@@ -32,6 +32,7 @@ import {
   merchantSignalDisplay,
   resolveVisibilityGrade,
   buildLockedSections,
+  buildFocusTeasers,
 } from '../lib/seed-report-teaser';
 import { prisma } from '../prisma';
 import { logger } from '../logger';
@@ -268,6 +269,21 @@ router.get('/marketing/seed/:seedId/report/preview', async (req: Request, res: R
       const firstSignal = signals[0]
         ? merchantSignalDisplay(signals[0].code, signals[0].label, signals[0].basis)
         : null;
+      // Focus-area teasers — the report's own chapters. The 1–2 richest
+      // domains each unlock one signal; the rest of each domain stays
+      // behind the claim wall via locked_sections.
+      const focus = buildFocusTeasers(signals);
+      // Shelf-expansion benefit — live-resolved like the shelf teaser;
+      // appended to the DTO's frozen claim_benefits so every published
+      // version promises it (mirrors the PDF's shelfBenefit line).
+      const shelfBenefit =
+        pendingCategories.length > 0
+          ? `Go live on ${pendingCategories.length} more director${
+              pendingCategories.length === 1 ? 'y shelf' : 'y shelves'
+            } — ${pendingCategories.slice(0, 3).join(', ')}${
+              pendingCategories.length > 3 ? ` and ${pendingCategories.length - 3} more` : ''
+            }`
+          : null;
       const preview = {
         access: 'preview' as const,
         report_id: report.report_id,
@@ -296,6 +312,9 @@ router.get('/marketing/seed/:seedId/report/preview', async (req: Request, res: R
           signal_count: signals.length,
           // One unlocked signal — concrete "what we noticed", merchant-voiced.
           signal: firstSignal,
+          // Focus-area teasers — the 1–2 richest report chapters, each
+          // with one unlocked signal (supersedes `signal` on the page).
+          focus: focus.entries,
           // The shelf the listing is filed under + the staged extras by
           // name — the claim preview the owner can act on (empty when
           // the CTA gate is closed).
@@ -303,10 +322,13 @@ router.get('/marketing/seed/:seedId/report/preview', async (req: Request, res: R
           pending_shelves: pendingCategories,
           opportunity: auditHighlights?.growth_opportunities?.items?.[0] ?? null,
         },
-        locked_sections: buildLockedSections(report, pendingCategories, auditHighlights),
+        locked_sections: buildLockedSections(report, pendingCategories, auditHighlights, focus),
         claim_summary: {
           claim_status: 'unclaimed',
-          claim_benefits: report.claim_summary.claim_benefits,
+          claim_benefits: [
+            ...report.claim_summary.claim_benefits,
+            ...(shelfBenefit ? [shelfBenefit] : []),
+          ],
         },
         next_actions: {
           primary_cta: report.next_actions.primary_cta,

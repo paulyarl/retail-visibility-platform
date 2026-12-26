@@ -205,6 +205,108 @@ export interface LockedSection {
   blurb: string;
 }
 
+// ── Focus areas ────────────────────────────────────────────────────────────
+// The platform's own chapters — shared by the report PDF, the preview
+// route and the teaser manifest so every surface groups signals the same
+// way. OX_* outreach-machinery signals are operator state, never
+// merchant-facing, and are dropped everywhere by `signalDomain`.
+
+export type FocusDomainKey = 'visibility' | 'website' | 'reputation' | 'showcase' | 'market';
+
+export const FOCUS_DOMAINS: ReadonlyArray<{ key: FocusDomainKey; title: string }> = [
+  { key: 'visibility', title: 'Where you show up' },
+  { key: 'website', title: 'Your website' },
+  { key: 'reputation', title: 'Your reputation' },
+  { key: 'showcase', title: 'Your showcase' },
+  { key: 'market', title: 'What else we noticed' },
+];
+
+export function signalDomain(code: string): FocusDomainKey | 'internal' {
+  const fam = (code ?? '').split('_')[0];
+  if (fam === 'DS' || fam === 'CP') return 'visibility';
+  if (fam === 'WC') return 'website';
+  if (fam === 'RA') return 'reputation';
+  if (fam === 'VP') return 'showcase';
+  if (fam === 'OX') return 'internal';
+  return 'market';
+}
+
+export interface SignalLike {
+  code: string;
+  label: string;
+  basis: string;
+}
+
+export function bucketSignalsByDomain<T extends SignalLike>(
+  signals: T[],
+): Record<FocusDomainKey, T[]> {
+  const out: Record<FocusDomainKey, T[]> = {
+    visibility: [],
+    website: [],
+    reputation: [],
+    showcase: [],
+    market: [],
+  };
+  for (const s of signals ?? []) {
+    const d = signalDomain(s.code);
+    if (d !== 'internal') out[d].push(s);
+  }
+  return out;
+}
+
+export interface FocusTeaserEntry {
+  key: FocusDomainKey;
+  title: string;
+  /** Total signals in this domain — the unlocked one plus what's locked. */
+  signal_count: number;
+  /** The one unlocked signal for this domain — merchant-voiced. */
+  signal: { label: string; basis: string } | null;
+}
+
+export interface FocusTeaserResult {
+  /** The richest 1–2 populated domains, each with one unlocked signal. */
+  entries: FocusTeaserEntry[];
+  /** Domains the teaser unlocked. */
+  teased: FocusDomainKey[];
+  /** Signals still locked per domain (total minus the unlocked one). */
+  remainder: Record<FocusDomainKey, number>;
+}
+
+/**
+ * Pick the 1–2 focus areas with the most signals and unlock one signal in
+ * each — a real taste shaped like the full report's chapters. The rest of
+ * the domain stays behind the claim wall via `remainder`.
+ */
+export function buildFocusTeasers(signals: SignalLike[], maxEntries = 2): FocusTeaserResult {
+  const buckets = bucketSignalsByDomain(signals);
+  const populated = FOCUS_DOMAINS.filter((d) => buckets[d.key].length > 0);
+  const ranked = [...populated].sort(
+    (a, b) => buckets[b.key].length - buckets[a.key].length,
+  );
+  const teased = ranked.slice(0, Math.max(1, maxEntries)).map((d) => d.key);
+  const entries = populated
+    .filter((d) => teased.includes(d.key))
+    .map((d) => ({
+      key: d.key,
+      title: d.title,
+      signal_count: buckets[d.key].length,
+      signal: buckets[d.key][0]
+        ? merchantSignalDisplay(buckets[d.key][0].code, buckets[d.key][0].label, buckets[d.key][0].basis)
+        : null,
+    }));
+  const remainder: Record<FocusDomainKey, number> = {
+    visibility: 0,
+    website: 0,
+    reputation: 0,
+    showcase: 0,
+    market: 0,
+  };
+  for (const d of FOCUS_DOMAINS) {
+    remainder[d.key] = buckets[d.key].length - (teased.includes(d.key) ? 1 : 0);
+  }
+  return { entries, teased, remainder };
+}
+
 /**
  * The "what claiming unlocks" manifest for the locked preview — one entry
  * per section the full report carries, built from actual data presence so
@@ -214,6 +316,7 @@ export function buildLockedSections(
   report: any,
   pendingCategories: string[],
   auditHighlights: any,
+  focus?: FocusTeaserResult,
 ): LockedSection[] {
   const sections: LockedSection[] = [];
   const narrative = report.narrative;
@@ -248,22 +351,39 @@ export function buildLockedSections(
         ? `The market detail behind the ${shelves + 1} shelves your listing is filed under`
         : 'Your market classification and where your listing is filed',
   });
+  // Focus areas — the full report's own chapters. A domain the teaser
+  // unlocked still earns a locked entry for the signals behind it; an
+  // untouched domain promises the whole area. Platform presence folds
+  // into 'Where you show up' (same as the full report's section 3).
   const platforms = report.platform_presence?.platforms?.length ?? 0;
-  if (platforms > 0) {
+  const buckets = bucketSignalsByDomain(report.intelligence_signals?.signals ?? []);
+  const domainBlurb = (d: FocusDomainKey, count: number): string => {
+    const noun = `${count} ${count === 1 ? 'signal' : 'signals'}`;
+    switch (d) {
+      case 'visibility':
+        return platforms > 0
+          ? `Your footprint across ${platforms} ${platforms === 1 ? 'platform' : 'platforms'}${count > 0 ? `, plus ${noun} on listings and contact consistency` : ''}`
+          : `${noun} about where customers find you`;
+      case 'website':
+        return `${noun} about your website`;
+      case 'reputation':
+        return `${noun} about reviews, ratings and trust marks`;
+      case 'showcase':
+        return `${noun} about photos and social freshness`;
+      case 'market':
+        return `${noun} about how your market works`;
+    }
+  };
+  for (const d of FOCUS_DOMAINS) {
+    const total =
+      buckets[d.key].length + (d.key === 'visibility' ? platforms : 0);
+    const unlocked = focus?.teased.includes(d.key) ? 1 : 0;
+    const lockedCount = total - unlocked;
+    if (lockedCount <= 0) continue;
     sections.push({
-      key: 'platforms',
-      title: 'Platform presence',
-      blurb: `Where your business appears across ${platforms} platforms — and what's already claimed`,
-    });
-  }
-  const signals = report.intelligence_signals?.signals?.length ?? 0;
-  // The first signal ships unlocked in the teaser — the locked section
-  // only exists when there are more behind it.
-  if (signals > 1) {
-    sections.push({
-      key: 'signals',
-      title: 'What else we noticed',
-      blurb: `${signals - 1} more ${signals - 1 === 1 ? 'signal' : 'signals'} we found about how your market works`,
+      key: `focus_${d.key}`,
+      title: unlocked > 0 ? `${d.title} — more inside` : d.title,
+      blurb: domainBlurb(d.key, buckets[d.key].length - unlocked),
     });
   }
   const opps = auditHighlights?.growth_opportunities;

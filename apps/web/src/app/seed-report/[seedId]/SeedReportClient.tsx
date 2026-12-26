@@ -186,6 +186,14 @@ interface LockedReportPreview {
     signal_count: number;
     /** One unlocked "what we noticed" signal — merchant-voiced. */
     signal: { label: string; basis: string } | null;
+    /** Focus-area teasers — the report's chapters; the richest 1–2 each
+     *  carry one unlocked signal (supersedes `signal` when present). */
+    focus?: Array<{
+      key: string;
+      title: string;
+      signal_count: number;
+      signal: { label: string; basis: string } | null;
+    }>;
     /** The shelf the listing is filed under + the staged extras by name
      *  (the claim preview; empty when the CTA gate is closed). */
     category: string | null;
@@ -690,19 +698,46 @@ export default function SeedReportClient() {
                 </div>
               )}
 
-              {/* One unlocked signal — the concrete "we noticed" */}
-              {report.teaser.signal && (
-                <div className="flex items-start gap-3 mb-4">
-                  <ThemeIcon color="teal" size="sm" variant="light" mt={2}>
-                    <IconSearch size={14} />
-                  </ThemeIcon>
-                  <div>
-                    <Text size="sm" fw={500}>{report.teaser.signal.label}</Text>
-                    {report.teaser.signal.basis && (
-                      <Text size="xs" c="dimmed">{report.teaser.signal.basis}</Text>
-                    )}
+              {/* Focus-area teasers — the report's own chapters; the
+                  richest 1–2 domains each unlock one signal, the rest
+                  stay behind the claim wall. Falls back to the flat
+                  `signal` on payloads predating `focus`. */}
+              {(report.teaser.focus?.length ?? 0) > 0 ? (
+                report.teaser.focus!.map((f) =>
+                  f.signal ? (
+                    <div key={f.key} className="flex items-start gap-3 mb-4">
+                      <ThemeIcon color="teal" size="sm" variant="light" mt={2}>
+                        <IconSearch size={14} />
+                      </ThemeIcon>
+                      <div>
+                        <Text size="xs" c="dimmed">{f.title}</Text>
+                        <Text size="sm" fw={500}>{f.signal.label}</Text>
+                        {f.signal.basis && (
+                          <Text size="xs" c="dimmed">{f.signal.basis}</Text>
+                        )}
+                        {f.signal_count > 1 && (
+                          <Text size="xs" c="dimmed" mt={2}>
+                            +{f.signal_count - 1} more in the full report
+                          </Text>
+                        )}
+                      </div>
+                    </div>
+                  ) : null,
+                )
+              ) : (
+                report.teaser.signal && (
+                  <div className="flex items-start gap-3 mb-4">
+                    <ThemeIcon color="teal" size="sm" variant="light" mt={2}>
+                      <IconSearch size={14} />
+                    </ThemeIcon>
+                    <div>
+                      <Text size="sm" fw={500}>{report.teaser.signal.label}</Text>
+                      {report.teaser.signal.basis && (
+                        <Text size="xs" c="dimmed">{report.teaser.signal.basis}</Text>
+                      )}
+                    </div>
                   </div>
-                </div>
+                )
               )}
 
               {opp && (

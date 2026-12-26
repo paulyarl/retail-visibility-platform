@@ -179,7 +179,7 @@ describe('Public seed intelligence report routes', () => {
     expect(data.teaser.opportunity.title).toBe('Add product photos to Google');
     const keys = data.locked_sections.map((s: any) => s.key);
     expect(keys).toEqual(
-      expect.arrayContaining(['identity', 'sources', 'category', 'signals', 'opportunities', 'checklist']),
+      expect.arrayContaining(['identity', 'sources', 'category', 'focus_market', 'opportunities', 'checklist']),
     );
     // The locked sections stay locked — no section payload ships.
     expect(data.intelligence_signals).toBeUndefined();
@@ -251,8 +251,19 @@ describe('Public seed intelligence report routes', () => {
     expect(data.teaser.signal_count).toBe(2);
     // Only the first signal ships — merchant-voiced, rest stay locked.
     expect(data.teaser.signal).toEqual({ label: 'Signal A', basis: 'basis a' });
-    const signals = data.locked_sections.find((s: any) => s.key === 'signals');
-    expect(signals.blurb).toContain('1 more signal');
+    // Focus-area teasers: both test codes fall to the 'market' domain, so
+    // the first ships unlocked under its chapter title and the second is
+    // the domain's locked remainder.
+    expect(data.teaser.focus).toEqual([
+      {
+        key: 'market',
+        title: 'What else we noticed',
+        signal_count: 2,
+        signal: { label: 'Signal A', basis: 'basis a' },
+      },
+    ]);
+    const signals = data.locked_sections.find((s: any) => s.key === 'focus_market');
+    expect(signals.blurb).toContain('1 signal');
   });
 
   // ─── Full access (claimed) ────────────────────────────────────────────

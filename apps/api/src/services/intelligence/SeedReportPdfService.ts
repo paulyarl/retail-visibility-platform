@@ -37,6 +37,8 @@ import {
   merchantSignalDisplay,
   resolveVisibilityGrade,
   buildLockedSections,
+  buildFocusTeasers,
+  bucketSignalsByDomain,
 } from '../../lib/seed-report-teaser';
 import type { SeedIntelligenceReport, ReportFact } from '../../validators/seed-report-dto.schema';
 
@@ -381,14 +383,33 @@ export async function generateSeedReportPdf(
       `We checked ${ss?.sources_checked_count ?? 0} public sources and found ` +
         `${signals.length} signal${signals.length !== 1 ? 's' : ''} about this business and its market.`,
     );
-    const firstSignal = signals[0]
-      ? merchantSignalDisplay(signals[0].code, signals[0].label, signals[0].basis)
-      : null;
-    if (firstSignal) {
+    // Focus-area teasers — the same 1–2 richest chapters the web preview
+    // unlocks, each with one signal; the rest of each domain stays locked.
+    const focus = buildFocusTeasers(signals);
+    for (const f of focus.entries) {
+      if (!f.signal) continue;
       yPos += 2;
-      bullet(firstSignal.label);
-      if (firstSignal.basis) {
-        bodyText(firstSignal.basis, 5);
+      doc.setFontSize(8);
+      doc.setTextColor(...palette.faint);
+      doc.text(f.title, margin + 5, yPos);
+      yPos += 4;
+      doc.setFontSize(10);
+      doc.setTextColor(...palette.body);
+      bullet(f.signal.label);
+      if (f.signal.basis) {
+        bodyText(f.signal.basis, 5);
+      }
+      if (f.signal_count > 1) {
+        doc.setFontSize(8);
+        doc.setTextColor(...palette.faint);
+        doc.text(
+          `+${f.signal_count - 1} more in the full report`,
+          margin + 5,
+          yPos,
+        );
+        yPos += 4;
+        doc.setFontSize(10);
+        doc.setTextColor(...palette.body);
       }
     }
     const category = report.market_classification?.category;
@@ -409,7 +430,7 @@ export async function generateSeedReportPdf(
     }
 
     // ── What claiming unlocks ─────────────────────────────────────────────
-    const lockedSections = buildLockedSections(report, pendingCategories, auditHighlights);
+    const lockedSections = buildLockedSections(report, pendingCategories, auditHighlights, focus);
     if (lockedSections.length > 0) {
       teaserHeading('What claiming unlocks');
       for (const s of lockedSections) {
@@ -603,30 +624,12 @@ export async function generateSeedReportPdf(
 
   // ── Focus areas — the platform's own chapters (visibility, website,
   // reputation, showcase), each fed by the signal families the audit
-  // produces. OX_* outreach signals are operator machinery — never rendered.
-  const signals = report.intelligence_signals?.signals ?? [];
-  const domainOf = (code: string): 'visibility' | 'website' | 'reputation' | 'showcase' | 'market' | 'internal' => {
-    const fam = (code ?? '').split('_')[0];
-    if (fam === 'DS' || fam === 'CP') return 'visibility';
-    if (fam === 'WC') return 'website';
-    if (fam === 'RA') return 'reputation';
-    if (fam === 'VP') return 'showcase';
-    if (fam === 'OX') return 'internal';
-    return 'market';
-  };
-  const bucketed = {
-    visibility: [] as typeof signals,
-    website: [] as typeof signals,
-    reputation: [] as typeof signals,
-    showcase: [] as typeof signals,
-    market: [] as typeof signals,
-  };
-  for (const sig of signals) {
-    const d = domainOf(sig.code);
-    if (d !== 'internal') bucketed[d].push(sig);
-  }
+  // produces. Shared bucketing with the preview route/lib — OX_* outreach
+  // signals are operator machinery and drop out inside the helper.
+  const bucketed = bucketSignalsByDomain(report.intelligence_signals?.signals ?? []);
+  type SignalItem = (typeof bucketed)['market'][number];
 
-  const signalList = (items: typeof signals) => {
+  const signalList = (items: SignalItem[]) => {
     for (const sig of items) {
       // Merchant-voice the generated copy — DTOs published before the
       // divergence signal was merchant-voiced carry the analyst basis.
