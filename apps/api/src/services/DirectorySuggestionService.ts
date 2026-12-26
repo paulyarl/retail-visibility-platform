@@ -62,6 +62,21 @@ export function describeSourcePage(sourcePage?: string | null): string {
   return `${url} (${surface})`;
 }
 
+/**
+ * Plain-text email body → paragraph HTML — the same conversion the
+ * announce/composer sends use for operator-edited copy.
+ */
+function suggestionReplyTextToHtml(body: string): string {
+  const escaped = body
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  return escaped
+    .split(/\n{2,}/)
+    .map((para) => `<p>${para.replace(/\n/g, '<br/>')}</p>`)
+    .join('\n');
+}
+
 export interface SuggestionRecord {
   id: string;
   businessName: string;
@@ -941,31 +956,32 @@ Review at Settings → Directory → Suggestions.`,
   }
 
   /**
-   * §7.4 — suggestion reply. Answers a consenting submitter whose suggestion
-   * already maps to a live seed: acknowledges the submission, shows the live
-   * listing, and hands them the claim + report links in one send. Seed-base —
-   * fires per ready seed rather than waiting for the whole suggested cluster;
-   * pending sibling suggestions from the same submitter are named "in review".
-   * The target resolves from an explicit seedId, the suggestion's stored links
-   * (seed_id / link_to_seed_id), or an exact name+city match. When the
-   * suggestion is still pending the same gesture records the link (chain-tag
-   * equivalent) and resolves it 'duplicate' — already-listed resolution.
+   * §7.4 — shared target resolution for the suggestion reply draft + send.
+   * Resolves the seed the suggestion maps to (explicit → stored links →
+   * exact name+city match), reuses or mints the claim token (the reply IS
+   * the invite — minting at draft-time matches the announce draft), and
+   * gathers the report hook, listing URL, pending same-submitter siblings,
+   * and regulated covering copy the reply copy needs.
    */
-  async respondToSuggestion(
+  private async resolveSuggestionReplyTarget(
     suggestionId: string,
-    input: { seedId?: string } = {},
-    actorId?: string,
-  ): Promise<{
-    emailed: boolean;
-    emailedTo?: string;
-    seedId?: string;
-    claimUrl?: string;
-    reportUrl?: string | null;
-    listingUrl?: string;
-    pendingSiblings?: Array<{ id: string; businessName: string; city: string | null }>;
-    error?: string;
-  }> {
-    const ctx = { actorType: 'user', actorId } as any;
+    inputSeedId: string | undefined,
+    ctx: any,
+  ): Promise<
+    | {
+        ok: true;
+        suggestion: any;
+        seed: any;
+        seedId: string;
+        claimUrl: string;
+        reportUrl: string | null;
+        listingUrl: string;
+        pendingSiblings: Array<{ id: string; businessName: string; city: string | null }>;
+        covering: { noteHtml: string; noteText: string; creditHtml: string; creditText: string } | null;
+        expiresInDays: number;
+      }
+    | { ok: false; error: string; seedId?: string }
+  > {
     const rows = await prisma.$queryRaw<any[]>`
       SELECT s.id, s.business_name, s.city, s.status, s.submitter_email, s.contact_consent,
              s.seed_id, s.link_to_seed_id
@@ -973,14 +989,14 @@ Review at Settings → Directory → Suggestions.`,
       WHERE s.id = ${suggestionId} LIMIT 1
     `;
     const suggestion = rows[0];
-    if (!suggestion) return { emailed: false, error: 'suggestion_not_found' };
+    if (!suggestion) return { ok: false, error: 'suggestion_not_found' };
     if (!suggestion.submitter_email || suggestion.contact_consent !== true) {
-      return { emailed: false, error: 'no_consenting_email' };
+      return { ok: false, error: 'no_consenting_email' };
     }
 
     // Resolve the target seed: explicit → stored links → name+city match
     // (unclaimed + publicly live only — the reply hands them a claim link).
-    let seedId = input.seedId || suggestion.seed_id || suggestion.link_to_seed_id || null;
+    let seedId = inputSeedId || suggestion.seed_id || suggestion.link_to_seed_id || null;
     if (!seedId) {
       const match = await prisma.$queryRaw<any[]>`
         SELECT dps.id
@@ -995,7 +1011,7 @@ Review at Settings → Directory → Suggestions.`,
       `;
       seedId = match[0]?.id || null;
     }
-    if (!seedId) return { emailed: false, error: 'no_matching_seed' };
+    if (!seedId) return { ok: false, error: 'no_matching_seed' };
 
     const seedRows = await prisma.$queryRaw<any[]>`
       SELECT dps.id, dps.status, dps.claimed_at,
@@ -1006,10 +1022,10 @@ Review at Settings → Directory → Suggestions.`,
       WHERE dps.id = ${seedId} LIMIT 1
     `;
     const seed = seedRows[0];
-    if (!seed) return { emailed: false, error: 'seed_not_found' };
-    if (seed.claimed_at) return { emailed: false, seedId, error: 'seed_claimed' };
+    if (!seed) return { ok: false, error: 'seed_not_found' };
+    if (seed.claimed_at) return { ok: false, seedId, error: 'seed_claimed' };
     if (!['published', 'invited'].includes(seed.status)) {
-      return { emailed: false, seedId, error: 'seed_not_live' };
+      return { ok: false, seedId, error: 'seed_not_live' };
     }
 
     const baseUrl = process.env.WEB_URL || process.env.NEXT_PUBLIC_WEB_URL || 'http://localhost:3000';
@@ -1056,7 +1072,41 @@ Review at Settings → Directory → Suggestions.`,
     // so the "you asked, we built" credit applies whenever a policy tag fires.
     const covering = await DirectoryPresenceSeedService.regulatedCoveringCopy([seed.category], true);
 
-    const location = [seed.city, seed.state].filter(Boolean).join(', ');
+    return {
+      ok: true,
+      suggestion,
+      seed,
+      seedId,
+      claimUrl,
+      reportUrl,
+      listingUrl,
+      pendingSiblings,
+      covering,
+      expiresInDays,
+    };
+  }
+
+  /**
+   * §7.4 — the reply copy: deterministic template (subject + text + html)
+   * plus the insertable fragments the reply compose modal's rail collects
+   * (links, sibling acknowledgement, regulated covering copy, expiry note).
+   */
+  private composeSuggestionReplyCopy(parts: {
+    businessName: string;
+    location: string;
+    listingUrl: string;
+    claimUrl: string;
+    reportUrl: string | null;
+    pendingSiblings: Array<{ id: string; businessName: string; city: string | null }>;
+    covering: { noteHtml: string; noteText: string; creditHtml: string; creditText: string } | null;
+    expiresInDays: number;
+  }): {
+    subject: string;
+    text: string;
+    html: string;
+    fragments: Array<{ key: string; label: string; text: string }>;
+  } {
+    const { businessName, location, listingUrl, claimUrl, reportUrl, pendingSiblings, covering, expiresInDays } = parts;
     const siblingNames = pendingSiblings
       .map((s) => `${s.businessName}${s.city ? ` in ${s.city}` : ''}`)
       .join(' and ');
@@ -1067,9 +1117,10 @@ Review at Settings → Directory → Suggestions.`,
       ? `\n\nYou also suggested ${siblingNames} — in review; we'll reply with the link as soon as it's live.`
       : '';
 
+    const subject = `Your ${businessName} suggestion is live on VisibleShelf`;
     const html = `
       <h1>Your suggestion is listed</h1>
-      <p>Thanks for suggesting <strong>${seed.business_name}</strong>${location ? ` in ${location}` : ''} — it's already listed on VisibleShelf:</p>
+      <p>Thanks for suggesting <strong>${businessName}</strong>${location ? ` in ${location}` : ''} — it's already listed on VisibleShelf:</p>
       <p><a href="${listingUrl}">${listingUrl}</a></p>
       <p>Is this your business? Claim the listing to manage it and see everything we found:</p>
       <p><a href="${claimUrl}" style="padding: 12px 24px; background: #2563eb; color: white; text-decoration: none; border-radius: 6px; display: inline-block;">Claim my listing</a></p>
@@ -1081,7 +1132,7 @@ Review at Settings → Directory → Suggestions.`,
       <p>If you didn't submit this suggestion, please ignore this email.</p>
     `;
     const text =
-      `Thanks for suggesting ${seed.business_name}${location ? ` in ${location}` : ''} — it's already listed on VisibleShelf:\n\n` +
+      `Thanks for suggesting ${businessName}${location ? ` in ${location}` : ''} — it's already listed on VisibleShelf:\n\n` +
       `Your listing: ${listingUrl}\n` +
       `Is this your business? Claim it to manage the listing and see everything we found:\n${claimUrl}\n` +
       (reportUrl ? `\nFree visibility report preview: ${reportUrl} (claiming unlocks the full report).\n` : '') +
@@ -1090,18 +1141,180 @@ Review at Settings → Directory → Suggestions.`,
       `Claiming is free and takes a few minutes. Your claim link expires in ${expiresInDays} days.\n` +
       `If you didn't submit this suggestion, please ignore this email.`;
 
+    const fragments: Array<{ key: string; label: string; text: string }> = [
+      { key: 'listing_url', label: 'Listing link', text: `Your listing:\n  ${listingUrl}` },
+      { key: 'claim_url', label: 'Claim link', text: `Claim your listing free:\n  ${claimUrl}` },
+    ];
+    if (reportUrl) {
+      fragments.push({
+        key: 'report_url',
+        label: 'Report preview',
+        text: `Free visibility report preview:\n  ${reportUrl} (claiming unlocks the full report).`,
+      });
+    }
+    if (pendingSiblings.length) {
+      fragments.push({
+        key: 'siblings',
+        label: 'Sibling suggestions',
+        text: `You also suggested ${siblingNames} — in review; we'll reply with the link as soon as it's live.`,
+      });
+    }
+    if (covering?.noteText) {
+      fragments.push({ key: 'regulated_note', label: 'Category note', text: covering.noteText });
+    }
+    if (covering?.creditText) {
+      fragments.push({ key: 'regulated_credit', label: 'Suggestion credit', text: covering.creditText });
+    }
+    fragments.push({
+      key: 'expiry_note',
+      label: 'Claim expiry',
+      text: `Claiming is free and takes a few minutes. Your claim link expires in ${expiresInDays} days.`,
+    });
+
+    return { subject, text, html, fragments };
+  }
+
+  /**
+   * §7.4 — operator-editable draft for the suggestion reply modal. Same
+   * resolution as respondToSuggestion (seed → claim/report/listing links,
+   * pending siblings, covering copy) but returns the composed copy instead
+   * of sending — the operator reviews and edits before anything goes out.
+   */
+  async getSuggestionReplyDraft(
+    suggestionId: string,
+    input: { seedId?: string } = {},
+    actorId?: string,
+  ): Promise<{
+    suggestionId: string;
+    suggestionStatus?: string;
+    submitterEmail?: string | null;
+    seedId?: string;
+    businessName?: string;
+    city?: string | null;
+    state?: string | null;
+    category?: string | null;
+    to?: string;
+    subject?: string;
+    body?: string;
+    claimUrl?: string;
+    reportUrl?: string | null;
+    listingUrl?: string;
+    pendingSiblings?: Array<{ id: string; businessName: string; city: string | null }>;
+    fragments?: Array<{ key: string; label: string; text: string }>;
+    error?: string;
+  }> {
+    const ctx = { actorType: 'user', actorId } as any;
+    const resolved = await this.resolveSuggestionReplyTarget(suggestionId, input.seedId, ctx);
+    if (!resolved.ok) {
+      return { suggestionId, seedId: resolved.seedId, error: resolved.error };
+    }
+    const { suggestion, seed, seedId, claimUrl, reportUrl, listingUrl, pendingSiblings, covering, expiresInDays } = resolved;
+
+    const location = [seed.city, seed.state].filter(Boolean).join(', ');
+    const composed = this.composeSuggestionReplyCopy({
+      businessName: seed.business_name,
+      location,
+      listingUrl,
+      claimUrl,
+      reportUrl,
+      pendingSiblings,
+      covering,
+      expiresInDays,
+    });
+
+    return {
+      suggestionId,
+      suggestionStatus: suggestion.status,
+      submitterEmail: suggestion.submitter_email,
+      seedId,
+      businessName: seed.business_name,
+      city: seed.city,
+      state: seed.state,
+      category: seed.category,
+      to: suggestion.submitter_email,
+      subject: composed.subject,
+      body: composed.text,
+      claimUrl,
+      reportUrl,
+      listingUrl,
+      pendingSiblings,
+      fragments: composed.fragments,
+    };
+  }
+
+  /**
+   * §7.4 — suggestion reply. Answers a consenting submitter whose suggestion
+   * already maps to a live seed: acknowledges the submission, shows the live
+   * listing, and hands them the claim + report links in one send. Seed-base —
+   * fires per ready seed rather than waiting for the whole suggested cluster;
+   * pending sibling suggestions from the same submitter are named "in review".
+   * The target resolves from an explicit seedId, the suggestion's stored links
+   * (seed_id / link_to_seed_id), or an exact name+city match. When the
+   * suggestion is still pending the same gesture records the link (chain-tag
+   * equivalent) and resolves it 'duplicate' — already-listed resolution.
+   *
+   * Operator-editable: the reply compose modal posts back `to`/`subject`/
+   * `body`; a custom body ships as paragraph HTML instead of the template.
+   * `test: true` sends a `[TEST]` copy to the given address with no
+   * bookkeeping — no link stamp, no verdict flip, no invite marker, no touch.
+   */
+  async respondToSuggestion(
+    suggestionId: string,
+    input: { seedId?: string; to?: string; subject?: string; body?: string; test?: boolean } = {},
+    actorId?: string,
+  ): Promise<{
+    emailed: boolean;
+    emailedTo?: string;
+    seedId?: string;
+    claimUrl?: string;
+    reportUrl?: string | null;
+    listingUrl?: string;
+    pendingSiblings?: Array<{ id: string; businessName: string; city: string | null }>;
+    test?: boolean;
+    error?: string;
+  }> {
+    const ctx = { actorType: 'user', actorId } as any;
+    const resolved = await this.resolveSuggestionReplyTarget(suggestionId, input.seedId, ctx);
+    if (!resolved.ok) {
+      return { emailed: false, seedId: resolved.seedId, error: resolved.error };
+    }
+    const { suggestion, seed, seedId, claimUrl, reportUrl, listingUrl, pendingSiblings, covering, expiresInDays } = resolved;
+
+    const isTest = Boolean(input.test);
+    const location = [seed.city, seed.state].filter(Boolean).join(', ');
+    const composed = this.composeSuggestionReplyCopy({
+      businessName: seed.business_name,
+      location,
+      listingUrl,
+      claimUrl,
+      reportUrl,
+      pendingSiblings,
+      covering,
+      expiresInDays,
+    });
+
+    const customBody = input.body?.trim() || null;
+    const baseSubject = input.subject?.trim() || composed.subject;
+    const subject = isTest && !baseSubject.startsWith('[TEST]') ? `[TEST] ${baseSubject}` : baseSubject;
+    const text = customBody || composed.text;
+    const html = customBody ? suggestionReplyTextToHtml(customBody) : composed.html;
+    const sendTo = (input.to || suggestion.submitter_email).trim();
+
     try {
       const { unifiedConfig } = await import('../config/unifiedConfig');
       const { emailService } = await import('./email-service');
-      await emailService.sendEmail({
-        to: suggestion.submitter_email,
+      const result = await emailService.sendEmail({
+        to: sendTo,
         from: unifiedConfig.emailReplyTo,
         fromName: 'Claims',
         replyTo: unifiedConfig.emailReplyTo,
-        subject: `Your ${seed.business_name} suggestion is live on VisibleShelf`,
+        subject,
         html,
         text,
       });
+      if (result && result.success === false) {
+        throw new Error(result.error || 'provider_failed');
+      }
     } catch (err) {
       logger.error('[DirectorySuggestionService] respondToSuggestion send failed', undefined, {
         suggestionId,
@@ -1109,6 +1322,21 @@ Review at Settings → Directory → Suggestions.`,
         error: { name: (err as any)?.name || 'Error', message: (err as any)?.message || String(err) },
       });
       return { emailed: false, seedId, error: 'send_failed' };
+    }
+
+    // Test sends skip all bookkeeping — nothing resolves and the seed's
+    // invite markers stay untouched until the live send.
+    if (isTest) {
+      return {
+        emailed: true,
+        emailedTo: sendTo,
+        seedId,
+        claimUrl,
+        reportUrl,
+        listingUrl,
+        pendingSiblings,
+        test: true,
+      };
     }
 
     // Bookkeeping — record the link when pending, stamp the seed's one-shot
@@ -1125,7 +1353,7 @@ Review at Settings → Directory → Suggestions.`,
     await prisma.$executeRaw`
       UPDATE directory_presence_seeds
       SET invite_email_sent_at = COALESCE(invite_email_sent_at, now()),
-          invite_email_sent_to = COALESCE(invite_email_sent_to, ${suggestion.submitter_email}),
+          invite_email_sent_to = COALESCE(invite_email_sent_to, ${sendTo}),
           updated_at = now()
       WHERE id = ${seedId}
     `;
@@ -1136,8 +1364,9 @@ Review at Settings → Directory → Suggestions.`,
         notes:
           `Suggestion reply sent — acknowledged the suggestion is listed; delivered claim link` +
           `${reportUrl ? ' + report preview' : ''}` +
-          `${pendingSiblings.length ? `; named ${pendingSiblings.length} pending sibling suggestion${pendingSiblings.length > 1 ? 's' : ''} in review` : ''}.`,
-        metadata: { trigger: 'suggestion_respond', suggestionId, claimUrl, reportUrl, listingUrl },
+          `${pendingSiblings.length ? `; named ${pendingSiblings.length} pending sibling suggestion${pendingSiblings.length > 1 ? 's' : ''} in review` : ''}` +
+          `${customBody ? ' (operator-edited copy)' : ''}.`,
+        metadata: { trigger: 'suggestion_respond', suggestionId, claimUrl, reportUrl, listingUrl, edited: !!customBody, message_snapshot: customBody || undefined },
       }, ctx);
     } catch (err) {
       logger.warn('[DirectorySuggestionService] respondToSuggestion touch log failed (non-fatal)', undefined, {
@@ -1150,17 +1379,17 @@ Review at Settings → Directory → Suggestions.`,
       actor: actorId,
       actorType: 'user',
       action: 'directory_presence_suggestion.response_sent',
-      payload: { suggestionId, seedId, emailedTo: suggestion.submitter_email, pendingSiblings: pendingSiblings.length },
+      payload: { suggestionId, seedId, emailedTo: sendTo, pendingSiblings: pendingSiblings.length },
     });
     logger.info('[DirectorySuggestionService] suggestion reply sent', undefined, {
       suggestionId,
       seedId,
-      emailedTo: suggestion.submitter_email,
+      emailedTo: sendTo,
     });
 
     return {
       emailed: true,
-      emailedTo: suggestion.submitter_email,
+      emailedTo: sendTo,
       seedId,
       claimUrl,
       reportUrl,

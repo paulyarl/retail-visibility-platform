@@ -3702,14 +3702,49 @@ router.patch('/suggestions/:id/chain-tag', requirePlatformStaff, async (req: Req
   }
 });
 
+/** GET /api/admin/directory-presence/suggestions/:id/reply-draft — §7.4.
+ *  Operator-editable draft for the suggestion reply modal: same target
+ *  resolution as /respond (seed → claim/report/listing links, pending
+ *  siblings, covering copy) but composes without sending. */
+router.get('/suggestions/:id/reply-draft', requirePlatformStaff, async (req: Request, res: Response) => {
+  try {
+    const actorId = (req as any).user?.id || 'system';
+    const seedId = (req.query.seedId as string | undefined)?.trim() || undefined;
+    const draft = await DirectorySuggestionService.getSuggestionReplyDraft(req.params.id, { seedId }, actorId);
+    if (draft.error) {
+      const statusMap: Record<string, number> = {
+        suggestion_not_found: 404,
+        seed_not_found: 404,
+        no_matching_seed: 404,
+        no_consenting_email: 409,
+        seed_claimed: 409,
+        seed_not_live: 409,
+      };
+      return res.status(statusMap[draft.error] || 400).json({ success: false, error: draft.error, seedId: draft.seedId });
+    }
+    res.json({ success: true, draft });
+  } catch (error) {
+    logger.error('[GET /api/admin/directory-presence/suggestions/:id/reply-draft] Error:', undefined, {
+      error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) },
+    });
+    res.status(500).json({ error: 'internal_error' });
+  }
+});
+
 /** POST /api/admin/directory-presence/suggestions/:id/respond — §7.4.
  *  The seed-base reply: acknowledges the suggestion to a consenting
  *  submitter and delivers the live listing + claim + report links for the
  *  seed it maps to. Optional seedId override; otherwise resolves stored
  *  links or an exact name+city match. Pending suggestions get linked +
- *  resolved 'duplicate' by the same gesture. */
+ *  resolved 'duplicate' by the same gesture. The reply modal posts the
+ *  operator-edited to/subject/body; test sends a [TEST] copy without
+ *  bookkeeping. */
 const respondSchema = z.object({
   seedId: z.string().min(1).optional(),
+  to: z.string().trim().email().optional(),
+  subject: z.string().trim().min(1).max(300).optional(),
+  body: z.string().trim().min(1).max(10000).optional(),
+  test: z.boolean().optional(),
 });
 
 router.post('/suggestions/:id/respond', requirePlatformStaff, async (req: Request, res: Response) => {
@@ -3719,7 +3754,7 @@ router.post('/suggestions/:id/respond', requirePlatformStaff, async (req: Reques
       return res.status(400).json({ error: 'invalid_input', issues: parse.error.flatten().fieldErrors });
     }
     const actorId = (req as any).user?.id || 'system';
-    const result = await DirectorySuggestionService.respondToSuggestion(req.params.id, { seedId: parse.data.seedId }, actorId);
+    const result = await DirectorySuggestionService.respondToSuggestion(req.params.id, parse.data, actorId);
     if (!result.emailed) {
       const statusMap: Record<string, number> = {
         suggestion_not_found: 404,

@@ -2294,21 +2294,66 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
     return !!result.success;
   }
 
+  /** GET /api/admin/directory-presence/suggestions/:id/reply-draft — §7.4.
+   *  Operator-editable reply draft for the compose modal: recipient,
+   *  subject, body, claim/report/listing links, pending siblings, and the
+   *  insertable fragments. Nothing is sent. Throws on resolution errors
+   *  (no_consenting_email / seed_claimed / seed_not_live / …). */
+  async getSuggestionReplyDraft(suggestionId: string, seedId?: string): Promise<{
+    suggestionId: string;
+    suggestionStatus: string;
+    submitterEmail: string | null;
+    seedId: string;
+    businessName: string;
+    city: string | null;
+    state: string | null;
+    category: string | null;
+    to: string;
+    subject: string;
+    body: string;
+    claimUrl: string | null;
+    reportUrl: string | null;
+    listingUrl: string | null;
+    pendingSiblings: Array<{ id: string; businessName: string; city: string | null }>;
+    fragments: Array<{ key: string; label: string; text: string }>;
+  }> {
+    const result = await this.makeDefaultRequest<any>(
+      `/api/admin/directory-presence/suggestions/${encodeURIComponent(suggestionId)}/reply-draft${seedId ? `?seedId=${encodeURIComponent(seedId)}` : ''}`,
+      { method: 'GET', cache: 'no-store' },
+      undefined,
+      0,
+    );
+    if (!result.success) {
+      const data = result.data ?? result;
+      throw new Error(
+        (data as any)?.error || (typeof result.error === 'string' ? result.error : 'Failed to load reply draft'),
+      );
+    }
+    const data = result.data?.data ?? result.data;
+    return data?.draft ?? data;
+  }
+
   /** POST /api/admin/directory-presence/suggestions/:id/respond — §7.4.
    *  The seed-base reply: emails the consenting submitter that their
-   *  suggestion is listed, with the listing + claim + report links. */
-  async respondToSuggestion(suggestionId: string, seedId?: string): Promise<{
+   *  suggestion is listed, with the listing + claim + report links. The
+   *  compose modal posts the operator-edited to/subject/body; `test` sends
+   *  a [TEST] copy without resolving the suggestion or stamping the seed. */
+  async respondToSuggestion(
+    suggestionId: string,
+    opts: { seedId?: string; to?: string; subject?: string; body?: string; test?: boolean } = {},
+  ): Promise<{
     success: boolean;
     emailedTo?: string;
     seedId?: string;
     claimUrl?: string;
     reportUrl?: string | null;
     listingUrl?: string;
+    test?: boolean;
     error?: string;
   }> {
     const result = await this.makeDefaultRequest<any>(
       `/api/admin/directory-presence/suggestions/${encodeURIComponent(suggestionId)}/respond`,
-      { method: 'POST', body: JSON.stringify(seedId ? { seedId } : {}) },
+      { method: 'POST', body: JSON.stringify(opts) },
       undefined,
       0,
     );
@@ -2316,7 +2361,7 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
     if (!result.success && !data?.success) {
       return { success: false, error: data?.error || 'respond_failed' };
     }
-    return { success: true, emailedTo: data?.emailedTo, seedId: data?.seedId, claimUrl: data?.claimUrl, reportUrl: data?.reportUrl ?? null, listingUrl: data?.listingUrl };
+    return { success: true, emailedTo: data?.emailedTo, seedId: data?.seedId, claimUrl: data?.claimUrl, reportUrl: data?.reportUrl ?? null, listingUrl: data?.listingUrl, test: data?.test };
   }
 
   /** POST /api/admin/directory-presence/presence-seeds/:id/owner-requests/:requestId/triage */
