@@ -157,6 +157,7 @@ export class DirectorySuggestionAdminService extends AdminApiSingleton {
     success: boolean;
     error?: string;
     approved?: Array<{ suggestionId: string; seedId: string }>;
+    linked?: Array<{ suggestionId: string; seedId: string }>;
     failed?: Array<{ suggestionId: string; error: string }>;
     chainGroup?: { chainGroupId: string; memberCount: number; confidence: string } | null;
     groupedInvite?: { sent: boolean; emailedTo?: string; memberCount?: number };
@@ -173,6 +174,7 @@ export class DirectorySuggestionAdminService extends AdminApiSingleton {
       success: result.success,
       error,
       approved: data?.approved,
+      linked: data?.linked,
       failed: data?.failed,
       chainGroup: data?.chainGroup,
       groupedInvite: data?.groupedInvite,

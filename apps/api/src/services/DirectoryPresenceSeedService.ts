@@ -1235,7 +1235,7 @@ class DirectoryPresenceSeedService {
   async publishSeed(
     seedId: string,
     ctx?: SeedAuditCtx,
-    opts?: { force?: boolean },
+    opts?: { force?: boolean; deferOwnerInvite?: boolean },
   ): Promise<void> {
     const seed = await prisma.$queryRaw<any[]>`
       SELECT tenant_id, listing_id, status FROM directory_presence_seeds WHERE id = ${seedId} LIMIT 1
@@ -1310,9 +1310,13 @@ class DirectoryPresenceSeedService {
     await this.notifyOwnerSeedPublished(seedId, ctx);
     // Owner-invite automation — firing point 1 (publish). Fire-and-forget:
     // the evaluator gates on published status + owner email and is idempotent.
-    import('./SeedOwnerInviteService')
-      .then((m) => m.seedOwnerInviteService.maybeFireOwnerInvite(seedId, { actorType: 'system' }))
-      .catch(() => undefined);
+    // deferOwnerInvite: callers with their own invite ordering (approve-as-
+    // chain's grouped send) suppress the per-seed fire here.
+    if (!opts?.deferOwnerInvite) {
+      import('./SeedOwnerInviteService')
+        .then((m) => m.seedOwnerInviteService.maybeFireOwnerInvite(seedId, { actorType: 'system' }))
+        .catch(() => undefined);
+    }
     logger.info('DirectoryPresenceSeedService.publishSeed', undefined, { seedId });
   }
 
@@ -2194,7 +2198,9 @@ class DirectoryPresenceSeedService {
     // Owner-submitted / operator-approved seeds bypass the §4.8 enrichment
     // gate: the submitter is the source of truth, and refusing here would
     // break the public-suggestion flow. The gate targets discovery-born seeds.
-    await this.publishSeed(seedId, ctx, { force: true });
+    // deferOwnerInvite — this method sends the invite itself (grouped when a
+    // volunteered group exists); the publish-time evaluator would race it.
+    await this.publishSeed(seedId, ctx, { force: true, deferOwnerInvite: true });
 
     // §7.2 — grouped seed + shared bound_email: mint all unclaimed members
     // and emit the single grouped send instead of the per-seed email below.
@@ -2287,6 +2293,13 @@ class DirectoryPresenceSeedService {
           text,
         });
         emailSent = true;
+        // Stamp the idempotency pair — without it the invite evaluator /
+        // sweep re-fires a second "homework" email on top of this send.
+        await prisma.$executeRaw`
+          UPDATE directory_presence_seeds
+          SET invite_email_sent_at = now(), invite_email_sent_to = ${seed[0].owner_email}, updated_at = now()
+          WHERE id = ${seedId}
+        `;
       } catch (error) {
         logger.error('[DirectoryPresenceSeedService.approveAndInvite] Failed to send claim invite:', undefined, {
           error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) },

@@ -627,34 +627,93 @@ Review at Settings → Directory → Suggestions.`,
     actorId: string,
   ): Promise<{
     approved: Array<{ suggestionId: string; seedId: string }>;
+    linked: Array<{ suggestionId: string; seedId: string }>;
     failed: Array<{ suggestionId: string; error: string }>;
     chainGroup: any;
     groupedInvite: { sent: boolean; emailedTo?: string; memberCount?: number };
   }> {
     const ctx = { actorType: 'user', actorId } as any;
     const seeds: Array<{ id: string }> = [];
+    const seenSeedIds = new Set<string>();
+    const foldSeed = (seedId: string) => {
+      if (!seenSeedIds.has(seedId)) {
+        seenSeedIds.add(seedId);
+        seeds.push({ id: seedId });
+      }
+    };
     const approved: Array<{ suggestionId: string; seedId: string }> = [];
+    const linked: Array<{ suggestionId: string; seedId: string }> = [];
     const failed: Array<{ suggestionId: string; error: string }> = [];
 
+    // Load the cluster first — a shared submitter email is the same-owner
+    // signal (§7.2's shared bound_email) that lets the gesture fold
+    // already-seeded storefronts into the association.
+    const suggestions: SuggestionRecord[] = [];
     for (const id of ids) {
+      const suggestion = await this.getSuggestion(id);
+      if (suggestion) suggestions.push(suggestion);
+      else failed.push({ suggestionId: id, error: 'not_found' });
+    }
+    const emails = new Set(
+      suggestions.map((s) => (s.submitterEmail || '').trim().toLowerCase()).filter(Boolean),
+    );
+    const sharedEmail = suggestions.length > 0 && emails.size === 1 ? [...emails][0] : null;
+
+    // Same-owner seeds — a live seed already bound to this email is the same
+    // owner's storefront. Fold same-name seeds into the association; a
+    // suggestion whose name+city matches one is a duplicate OF it — resolve
+    // against the canonical seed instead of publishing a second listing.
+    const clusterNames = new Set(suggestions.map((s) => s.businessName.trim().toLowerCase()));
+    let ownerSeeds: Array<{ id: string; businessName: string; city: string | null }> = [];
+    if (sharedEmail && clusterNames.size) {
+      ownerSeeds = (
+        await prisma.$queryRaw<Array<{ id: string; businessName: string; city: string | null }>>`
+          SELECT dps.id, COALESCE(dl.business_name, '') AS "businessName", dps.city
+          FROM directory_presence_seeds dps
+          LEFT JOIN directory_listings_list dl ON dl.id = dps.listing_id
+          WHERE lower(dps.owner_email) = ${sharedEmail}
+            AND dps.status IN ('published', 'invited')
+        `
+      ).filter((r) => clusterNames.has((r.businessName || '').trim().toLowerCase()));
+    }
+
+    for (const suggestion of suggestions) {
       try {
-        const suggestion = await this.getSuggestion(id);
-        if (!suggestion) {
-          failed.push({ suggestionId: id, error: 'not_found' });
-          continue;
-        }
         if (suggestion.status === 'approved' && suggestion.seedId) {
           // Already approved earlier — fold its seed into the association.
-          seeds.push({ id: suggestion.seedId });
-          approved.push({ suggestionId: id, seedId: suggestion.seedId });
+          foldSeed(suggestion.seedId);
+          approved.push({ suggestionId: suggestion.id, seedId: suggestion.seedId });
+          continue;
+        }
+        const canonical = ownerSeeds.find(
+          (o) =>
+            o.businessName.trim().toLowerCase() === suggestion.businessName.trim().toLowerCase() &&
+            (o.city || '').trim().toLowerCase() === (suggestion.city || '').trim().toLowerCase(),
+        );
+        if (canonical) {
+          // Same storefront already listed under the same owner email —
+          // resolve the suggestion as a duplicate of the canonical seed and
+          // fold that seed in, so the grouped invite covers the real listing.
+          await this.updateStatus(suggestion.id, 'duplicate', actorId, canonical.id);
+          await prisma.$executeRaw`
+            UPDATE mkt_prospect_queue
+            SET seed_id = ${canonical.id}, updated_at = now()
+            WHERE business_snapshot->>'suggestion_id' = ${suggestion.id}
+              AND seed_id IS NULL
+          `;
+          foldSeed(canonical.id);
+          linked.push({ suggestionId: suggestion.id, seedId: canonical.id });
           continue;
         }
         const seed = await this.createSeedForSuggestion(suggestion, actorId);
-        await DirectoryPresenceSeedService.publishSeed(seed.id, ctx, { force: true });
-        seeds.push({ id: seed.id });
-        approved.push({ suggestionId: id, seedId: seed.id });
+        // deferOwnerInvite — the publish-time evaluator would fire a
+        // per-seed invite before the association exists; §7.3's ordering
+        // promise is that the grouped send below is the first email out.
+        await DirectoryPresenceSeedService.publishSeed(seed.id, ctx, { force: true, deferOwnerInvite: true });
+        foldSeed(seed.id);
+        approved.push({ suggestionId: suggestion.id, seedId: seed.id });
       } catch (err: any) {
-        failed.push({ suggestionId: id, error: err?.message || 'approve_failed' });
+        failed.push({ suggestionId: suggestion.id, error: err?.message || 'approve_failed' });
       }
     }
 
@@ -708,11 +767,12 @@ Review at Settings → Directory → Suggestions.`,
 
     logger.info('[DirectorySuggestionService] approveAsChain', undefined, {
       approved: approved.length,
+      linked: linked.length,
       failed: failed.length,
       chainGroupId: chainGroup?.chainGroupId,
       groupedInviteSent: groupedInvite.sent,
     });
-    return { approved, failed, chainGroup, groupedInvite };
+    return { approved, linked, failed, chainGroup, groupedInvite };
   }
 
   /**

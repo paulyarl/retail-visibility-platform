@@ -61,6 +61,7 @@ export default function SuggestionsQueueClient() {
     groupedInviteSent: boolean;
     emailedTo?: string;
     failed: number;
+    linked: number;
   } | null>(null);
 
   const limit = 25;
@@ -318,13 +319,17 @@ export default function SuggestionsQueueClient() {
         setError(result.error || 'Approve-as-chain failed');
         return;
       }
-      // Reflect the new approved state + seed ids locally.
+      // Reflect the new approved state + seed ids locally; linked rows are
+      // suggestions resolved as duplicates of an already-listed seed.
       const seedBySuggestion = new Map((result.approved || []).map((a) => [a.suggestionId, a.seedId]));
+      const linkedBySuggestion = new Map((result.linked || []).map((l) => [l.suggestionId, l.seedId]));
       setSuggestions((prev) =>
         prev.map((s) =>
           seedBySuggestion.has(s.id)
             ? { ...s, status: 'approved', seedId: seedBySuggestion.get(s.id)! }
-            : s,
+            : linkedBySuggestion.has(s.id)
+              ? { ...s, status: 'duplicate', seedId: linkedBySuggestion.get(s.id)! }
+              : s,
         ),
       );
       setChainResult({
@@ -333,6 +338,7 @@ export default function SuggestionsQueueClient() {
         groupedInviteSent: result.groupedInvite?.sent ?? false,
         emailedTo: result.groupedInvite?.emailedTo,
         failed: result.failed?.length ?? 0,
+        linked: result.linked?.length ?? 0,
       });
     } catch (err: any) {
       setError(err?.message || 'Approve-as-chain failed');
@@ -745,6 +751,12 @@ export default function SuggestionsQueueClient() {
                 ? <>One grouped claim invite was sent to <span className="font-medium">{chainResult.emailedTo}</span> — each location claims under its own link in that email.</>
                 : 'Claim tokens minted per location — no shared owner email on the group, so each link is operator-managed.'}
             </p>
+            {chainResult.linked > 0 && (
+              <p className="text-gray-700 dark:text-gray-300">
+                {chainResult.linked} suggestion(s) matched an already-listed seed under the same owner
+                email — resolved as duplicates of it (that listing's claim link is in the email).
+              </p>
+            )}
             {chainResult.failed > 0 && (
               <p className="text-amber-700 dark:text-amber-400">
                 {chainResult.failed} suggestion(s) failed to approve — check the queue.
