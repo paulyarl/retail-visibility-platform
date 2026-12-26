@@ -1296,6 +1296,15 @@ export interface SeedOwnerRequest {
   created_at: string;
 }
 
+/** Owner-aware proactive ask — derived from seed state (contact on file,
+ *  verification, outreach window, proposed shelves) so the requests panel
+ *  isn't blind to what the seed already knows. */
+export interface SeedOwnerSuggestion {
+  key: string;
+  title: string;
+  detail?: string;
+}
+
 export class DirectoryPresenceAdminService extends AdminApiSingleton {
   private static instance: DirectoryPresenceAdminService;
 
@@ -2235,7 +2244,11 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
   // ============================
 
   /** GET /api/admin/directory-presence/presence-seeds/:id/owner-requests */
-  async listOwnerRequests(seedId: string): Promise<{ requests: SeedOwnerRequest[]; takedownSlaHours: number }> {
+  async listOwnerRequests(seedId: string): Promise<{
+    requests: SeedOwnerRequest[];
+    suggestions: SeedOwnerSuggestion[];
+    takedownSlaHours: number;
+  }> {
     const result = await this.makeDefaultRequest<any>(
       `/api/admin/directory-presence/presence-seeds/${encodeURIComponent(seedId)}/owner-requests`,
       { method: 'GET' },
@@ -2245,6 +2258,7 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
     const data = result.data?.data ?? result.data;
     return {
       requests: (data as any)?.requests ?? [],
+      suggestions: (data as any)?.suggestions ?? [],
       takedownSlaHours: (data as any)?.takedownSlaHours ?? 48,
     };
   }

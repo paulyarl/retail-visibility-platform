@@ -1,11 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ShieldAlert, CheckCircle, XCircle, Flag, Eye, Loader2 } from 'lucide-react';
+import { ShieldAlert, CheckCircle, XCircle, Flag, Eye, Loader2, Lightbulb } from 'lucide-react';
 
 import directoryPresenceAdminService, {
   type SeedOwnerRequest,
   type SeedOwnerRequestTriageAction,
+  type SeedOwnerSuggestion,
 } from '@/services/DirectoryPresenceAdminService';
 
 interface OwnerRequestsPanelProps {
@@ -71,6 +72,7 @@ function SlaBadge({ dueAt, now }: { dueAt: string; now: number }) {
  */
 export default function OwnerRequestsPanel({ seedId }: OwnerRequestsPanelProps) {
   const [requests, setRequests] = useState<SeedOwnerRequest[]>([]);
+  const [suggestions, setSuggestions] = useState<SeedOwnerSuggestion[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
@@ -78,8 +80,9 @@ export default function OwnerRequestsPanel({ seedId }: OwnerRequestsPanelProps) 
   const [now, setNow] = useState(() => Date.now());
 
   const load = useCallback(async () => {
-    const { requests: list } = await directoryPresenceAdminService.listOwnerRequests(seedId);
+    const { requests: list, suggestions: asks } = await directoryPresenceAdminService.listOwnerRequests(seedId);
     setRequests(list);
+    setSuggestions(asks);
     setLoaded(true);
   }, [seedId]);
 
@@ -125,6 +128,24 @@ export default function OwnerRequestsPanel({ seedId }: OwnerRequestsPanelProps) 
       </div>
 
       {error && <p className="text-xs text-red-600">{error}</p>}
+
+      {/* Owner-aware asks — the seed often already knows the owner, so
+          the panel suggests what to proactively request; the actions live
+          in the Outreach & Enrichment card. */}
+      {suggestions.length > 0 && (
+        <div className="rounded-lg border border-blue-100 bg-blue-50/40 p-3 space-y-1.5">
+          <p className="text-[10px] font-semibold uppercase tracking-wide text-blue-700 flex items-center gap-1">
+            <Lightbulb className="w-3 h-3" />
+            Suggested owner asks
+          </p>
+          {suggestions.map((s) => (
+            <div key={s.key} className="text-xs">
+              <p className="font-medium text-gray-800">{s.title}</p>
+              {s.detail && <p className="text-[11px] text-gray-500">{s.detail}</p>}
+            </div>
+          ))}
+        </div>
+      )}
 
       {loaded && requests.length === 0 && (
         <p className="text-xs text-gray-400">No owner requests yet.</p>

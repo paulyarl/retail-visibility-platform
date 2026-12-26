@@ -415,8 +415,9 @@ export async function generateSeedReportPdf(
         `${signals.length} signal${signals.length !== 1 ? 's' : ''} about this business and its market.`,
     );
     // Focus-area teasers — the same 1–2 richest chapters the web preview
-    // unlocks, each with one signal; the rest of each domain stays locked.
-    const focus = buildFocusTeasers(signals);
+    // unlocks, each with one item; the rest of each domain stays locked.
+    // Platform rows feed the visibility domain here too.
+    const focus = buildFocusTeasers(signals, report.platform_presence?.platforms);
     for (const f of focus.entries) {
       if (!f.signal) continue;
       yPos += 2;

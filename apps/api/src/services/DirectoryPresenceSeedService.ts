@@ -5530,6 +5530,79 @@ class DirectoryPresenceSeedService {
     `;
   }
 
+  /**
+   * Owner-aware suggestions for the Owner Requests panel — the seed often
+   * already knows the owner (enriched contact, verification state,
+   * outreach window), so the panel surfaces the proactive asks the
+   * operator can send, not just inbound anonymous requests. Derived live
+   * from seed state; informational only — the actions themselves live in
+   * the Outreach & Enrichment card.
+   */
+  async ownerAskSuggestions(seedId: string): Promise<Array<{ key: string; title: string; detail?: string }>> {
+    const [seed] = await prisma.$queryRaw<any[]>`
+      SELECT owner_name, owner_email, owner_phone, contact_status,
+             owner_verified_at, nap_verified_at, claimed_at, invited_at,
+             invite_email_sent_at, invite_email_sent_to, outreach_state,
+             owner_proposed_categories
+      FROM directory_presence_seeds
+      WHERE id = ${seedId}
+      LIMIT 1
+    `;
+    if (!seed) return [];
+    const suggestions: Array<{ key: string; title: string; detail?: string }> = [];
+    if (seed.claimed_at) return suggestions; // owner already inside — nothing to ask for
+
+    const contact = seed.owner_email || seed.owner_phone || null;
+    const proposed = Array.isArray(seed.owner_proposed_categories)
+      ? seed.owner_proposed_categories.length
+      : 0;
+
+    if (proposed > 0) {
+      suggestions.push({
+        key: 'review-proposed-shelves',
+        title: `Review ${proposed} owner-proposed ${proposed === 1 ? 'shelf' : 'shelves'}`,
+        detail: 'The owner suggested categories through the preview storefront — they wait in Edit Fields.',
+      });
+    }
+    if (!contact) {
+      suggestions.push({
+        key: 'enrich-contact',
+        title: 'Find an owner contact',
+        detail: 'No owner email or phone on file — the enrichment link or a call to the listing is the way in.',
+      });
+    } else {
+      if (seed.contact_status !== 'contact_verified' && !seed.owner_verified_at) {
+        suggestions.push({
+          key: 'verify-contact',
+          title: 'Verify the contact on file',
+          detail: `${contact} — a call (Mark Verified) or the enrichment link confirms it reaches the owner.`,
+        });
+      }
+      if (!seed.nap_verified_at) {
+        suggestions.push({
+          key: 'confirm-details',
+          title: 'Ask the owner to confirm the listing details',
+          detail: 'Name/address/phone not yet verified — the enrichment flow collects corrections.',
+        });
+      }
+      if (seed.owner_email && !seed.invite_email_sent_at) {
+        suggestions.push({
+          key: 'send-invite',
+          title: `Send the claim invite to ${seed.owner_email}`,
+          detail: 'The report and QR kit exist — the invite converts owner awareness into a claim.',
+        });
+      }
+      if (seed.outreach_state === 'not_started') {
+        suggestions.push({
+          key: 'start-outreach',
+          title: 'Start the courtesy window',
+          detail: 'Outreach has not begun — logging the first attempt starts the clock.',
+        });
+      }
+    }
+    return suggestions;
+  }
+
   /** Record an operator verdict. Terminal actions (anything but
    *  'acknowledge') also resolve the linked crm_inquiries row and log an
    *  outreach touch so the triage is visible on the seed timeline. */

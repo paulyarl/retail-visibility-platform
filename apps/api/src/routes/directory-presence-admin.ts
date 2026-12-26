@@ -828,9 +828,14 @@ router.post('/presence-seeds/:id/touches', requirePlatformStaff, async (req: Req
  */
 router.get('/presence-seeds/:id/owner-requests', requirePlatformStaff, async (req: Request, res: Response) => {
   try {
-    const requests = await DirectoryPresenceSeedService.listOwnerRequests(req.params.id);
+    const [requests, suggestions] = await Promise.all([
+      DirectoryPresenceSeedService.listOwnerRequests(req.params.id),
+      // Owner-aware asks — the seed often already knows the owner, so the
+      // panel shows what to proactively request, not just inbound traffic.
+      DirectoryPresenceSeedService.ownerAskSuggestions(req.params.id),
+    ]);
     const { TAKEDOWN_SLA_HOURS } = await import('../services/DirectoryPresenceSeedService');
-    res.json({ success: true, requests, takedownSlaHours: TAKEDOWN_SLA_HOURS });
+    res.json({ success: true, requests, suggestions, takedownSlaHours: TAKEDOWN_SLA_HOURS });
   } catch (error) {
     logger.error('[GET /api/admin/directory-presence/presence-seeds/:id/owner-requests] Error:', undefined, {
       error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) },

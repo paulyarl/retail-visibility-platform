@@ -257,9 +257,12 @@ export function bucketSignalsByDomain<T extends SignalLike>(
 export interface FocusTeaserEntry {
   key: FocusDomainKey;
   title: string;
-  /** Total signals in this domain — the unlocked one plus what's locked. */
+  /** Total content in this domain — the unlocked item plus what's locked.
+   *  For 'visibility' this counts platform rows as well as DS/CP signals. */
   signal_count: number;
-  /** The one unlocked signal for this domain — merchant-voiced. */
+  /** What the unlocked item is — a registry signal or a platform finding. */
+  via: 'signal' | 'platform';
+  /** The one unlocked item for this domain — merchant-voiced. */
   signal: { label: string; basis: string } | null;
 }
 
@@ -273,27 +276,55 @@ export interface FocusTeaserResult {
 }
 
 /**
- * Pick the 1–2 focus areas with the most signals and unlock one signal in
- * each — a real taste shaped like the full report's chapters. The rest of
- * the domain stays behind the claim wall via `remainder`.
+ * Pick the 1–2 focus areas with the most content and unlock one item in
+ * each — a real taste shaped like the full report's chapters. 'Where you
+ * show up' counts platform_presence rows as well as DS/CP signals (a seed
+ * found on two platforms has a populated visibility chapter even with no
+ * directory signals). The rest of each domain stays behind the claim wall.
  */
-export function buildFocusTeasers(signals: SignalLike[], maxEntries = 2): FocusTeaserResult {
+export function buildFocusTeasers(
+  signals: SignalLike[],
+  platforms?: Array<{ platform: string; presence?: string; source_url?: string | null; business_name?: string | null }>,
+  maxEntries = 2,
+): FocusTeaserResult {
   const buckets = bucketSignalsByDomain(signals);
-  const populated = FOCUS_DOMAINS.filter((d) => buckets[d.key].length > 0);
-  const ranked = [...populated].sort(
-    (a, b) => buckets[b.key].length - buckets[a.key].length,
-  );
+  const platformCount = platforms?.length ?? 0;
+  const domainCount = (key: FocusDomainKey) =>
+    buckets[key].length + (key === 'visibility' ? platformCount : 0);
+  const populated = FOCUS_DOMAINS.filter((d) => domainCount(d.key) > 0);
+  const ranked = [...populated].sort((a, b) => domainCount(b.key) - domainCount(a.key));
   const teased = ranked.slice(0, Math.max(1, maxEntries)).map((d) => d.key);
   const entries = populated
     .filter((d) => teased.includes(d.key))
-    .map((d) => ({
-      key: d.key,
-      title: d.title,
-      signal_count: buckets[d.key].length,
-      signal: buckets[d.key][0]
-        ? merchantSignalDisplay(buckets[d.key][0].code, buckets[d.key][0].label, buckets[d.key][0].basis)
-        : null,
-    }));
+    .map((d) => {
+      const first = buckets[d.key][0];
+      if (first) {
+        return {
+          key: d.key,
+          title: d.title,
+          signal_count: domainCount(d.key),
+          via: 'signal' as const,
+          signal: merchantSignalDisplay(first.code, first.label, first.basis),
+        };
+      }
+      // Visibility domain populated by platform rows, not signals — the
+      // unlocked item is the first observed platform.
+      const platform = platforms?.find((p) => p.presence === 'observed') ?? platforms?.[0];
+      return {
+        key: d.key,
+        title: d.title,
+        signal_count: domainCount(d.key),
+        via: 'platform' as const,
+        signal: platform
+          ? {
+              label: `${platform.platform}: Found`,
+              basis: platform.business_name
+                ? `Listed as ${platform.business_name}`
+                : (platform.source_url ?? ''),
+            }
+          : null,
+      };
+    });
   const remainder: Record<FocusDomainKey, number> = {
     visibility: 0,
     website: 0,
@@ -302,7 +333,7 @@ export function buildFocusTeasers(signals: SignalLike[], maxEntries = 2): FocusT
     market: 0,
   };
   for (const d of FOCUS_DOMAINS) {
-    remainder[d.key] = buckets[d.key].length - (teased.includes(d.key) ? 1 : 0);
+    remainder[d.key] = domainCount(d.key) - (teased.includes(d.key) ? 1 : 0);
   }
   return { entries, teased, remainder };
 }
@@ -357,12 +388,12 @@ export function buildLockedSections(
   // into 'Where you show up' (same as the full report's section 3).
   const platforms = report.platform_presence?.platforms?.length ?? 0;
   const buckets = bucketSignalsByDomain(report.intelligence_signals?.signals ?? []);
-  const domainBlurb = (d: FocusDomainKey, count: number): string => {
-    const noun = `${count} ${count === 1 ? 'signal' : 'signals'}`;
+  const domainBlurb = (d: FocusDomainKey, signalCount: number, platformCount: number): string => {
+    const noun = `${signalCount} ${signalCount === 1 ? 'signal' : 'signals'}`;
     switch (d) {
       case 'visibility':
-        return platforms > 0
-          ? `Your footprint across ${platforms} ${platforms === 1 ? 'platform' : 'platforms'}${count > 0 ? `, plus ${noun} on listings and contact consistency` : ''}`
+        return platformCount > 0
+          ? `Your footprint across ${platformCount} ${platformCount === 1 ? 'platform' : 'platforms'}${signalCount > 0 ? `, plus ${noun} on listings and contact consistency` : ''}`
           : `${noun} about where customers find you`;
       case 'website':
         return `${noun} about your website`;
@@ -377,13 +408,18 @@ export function buildLockedSections(
   for (const d of FOCUS_DOMAINS) {
     const total =
       buckets[d.key].length + (d.key === 'visibility' ? platforms : 0);
-    const unlocked = focus?.teased.includes(d.key) ? 1 : 0;
-    const lockedCount = total - unlocked;
+    const teasedEntry = focus?.entries.find((e) => e.key === d.key);
+    // The unlocked item might be a platform row — decrement the right side.
+    const signalsLocked =
+      buckets[d.key].length - (teasedEntry?.via === 'signal' ? 1 : 0);
+    const platformsLocked =
+      d.key === 'visibility' ? platforms - (teasedEntry?.via === 'platform' ? 1 : 0) : 0;
+    const lockedCount = total - (teasedEntry ? 1 : 0);
     if (lockedCount <= 0) continue;
     sections.push({
       key: `focus_${d.key}`,
-      title: unlocked > 0 ? `${d.title} — more inside` : d.title,
-      blurb: domainBlurb(d.key, buckets[d.key].length - unlocked),
+      title: teasedEntry ? `${d.title} — more inside` : d.title,
+      blurb: domainBlurb(d.key, signalsLocked, platformsLocked),
     });
   }
   const opps = auditHighlights?.growth_opportunities;

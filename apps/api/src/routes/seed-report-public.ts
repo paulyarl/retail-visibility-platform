@@ -270,9 +270,11 @@ router.get('/marketing/seed/:seedId/report/preview', async (req: Request, res: R
         ? merchantSignalDisplay(signals[0].code, signals[0].label, signals[0].basis)
         : null;
       // Focus-area teasers — the report's own chapters. The 1–2 richest
-      // domains each unlock one signal; the rest of each domain stays
-      // behind the claim wall via locked_sections.
-      const focus = buildFocusTeasers(signals);
+      // domains each unlock one item; the rest of each domain stays
+      // behind the claim wall via locked_sections. Platform rows feed the
+      // visibility domain (a found-on-two-platforms seed has content even
+      // without directory signals).
+      const focus = buildFocusTeasers(signals, report.platform_presence?.platforms);
       // Shelf-expansion benefit — live-resolved like the shelf teaser;
       // appended to the DTO's frozen claim_benefits so every published
       // version promises it (mirrors the PDF's shelfBenefit line).
