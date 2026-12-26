@@ -16,6 +16,7 @@ import { useStoreStatus } from '@/hooks/useStoreStatus';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import DemoBadge from '@/components/shared/DemoBadge';
 import ListingClaimBadge from '@/components/directory/ListingClaimBadge';
+import SuggestionBadge from '@/components/directory/SuggestionBadge';
 import { getDirectoryListingUrl } from '@/utils/slug';
 import { reportShelfListingClick } from '@/services/DirectoryPresencePublicService';
 import type { DirectoryStore } from '@/services/DirectorySingletonService';
@@ -108,6 +109,7 @@ export default function StoreCardV2({
                 </p>
               )}
               <ListingClaimBadge listingOrigin={store.listingOrigin} isClaimed={store.isClaimed} />
+              <SuggestionBadge listingOrigin={store.listingOrigin} />
             </div>
             <div className="flex items-center gap-2 mt-1">
               {store.ratingAvg > 0 && (
@@ -234,6 +236,7 @@ export default function StoreCardV2({
               </span>
             )}
             <ListingClaimBadge listingOrigin={store.listingOrigin} isClaimed={store.isClaimed} />
+              <SuggestionBadge listingOrigin={store.listingOrigin} />
           </div>
 
           {/* Location + Hours */}

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowRight, Info, MapPin, ShieldCheck, Tag } from 'lucide-react';
+import { ArrowRight, Info, MapPin, ShieldCheck, Sparkles, Tag } from 'lucide-react';
 import { getCategoryUrl, getCityUrl, getPlaceCityShelfUrl } from '@/utils/slug';
 
 import ShelfSiblingsRail from '@/components/place/ShelfSiblingsRail';
@@ -103,6 +103,13 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-500/20 border border-yellow-500/40 text-sm font-medium text-yellow-300">
                   <span className="w-2 h-2 rounded-full bg-yellow-400" aria-hidden="true" />
                   Unclaimed listing
+                </span>
+              )}
+              {c.listing.listingOrigin === 'public_suggestion' && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-fuchsia-500/20 border border-fuchsia-500/40 text-sm font-medium text-fuchsia-200"
+                  title="Suggested by a community member">
+                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                  Community pick
                 </span>
               )}
             </div>

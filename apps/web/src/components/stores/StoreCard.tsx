@@ -9,6 +9,7 @@ import { Card, Group, Text, ActionIcon, Button, Badge as MantineBadge } from '@m
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import DemoBadge from '@/components/shared/DemoBadge';
 import ListingClaimBadge from '@/components/directory/ListingClaimBadge';
+import SuggestionBadge from '@/components/directory/SuggestionBadge';
 import { getDirectoryListingUrl } from '@/utils/slug';
 import { reportShelfListingClick } from '@/services/DirectoryPresencePublicService';
 import {
@@ -282,6 +283,7 @@ export function StoreCard({
                   )
                 )}
                 <ListingClaimBadge listingOrigin={store.listingOrigin} isClaimed={store.isClaimed} />
+                <SuggestionBadge listingOrigin={store.listingOrigin} />
               </div>
             )}
             
@@ -437,6 +439,7 @@ export function StoreCard({
                       </span>
                     )}
                     <ListingClaimBadge listingOrigin={store.listingOrigin} isClaimed={store.isClaimed} />
+                <SuggestionBadge listingOrigin={store.listingOrigin} />
                   </span>
 
                   <div className="flex items-center space-x-4 mt-2 text-sm text-gray-600 dark:text-gray-400">
