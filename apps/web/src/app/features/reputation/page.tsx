@@ -83,6 +83,9 @@ export default function ReputationFeaturePage() {
                 <TrackedLink href="/features#pricing" event="pricing_anchor_click" eventParams={{ page: '/features/reputation' }} className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-white px-6 py-2.5 font-semibold text-neutral-900 hover:bg-neutral-50">
                   See packages and pricing
                 </TrackedLink>
+                <TrackedLink href="/auth/signup" eventParams={{ page: '/features/reputation', label: 'signup_directly' }} className="inline-flex min-h-11 items-center text-sm font-semibold text-teal-700 underline-offset-4 hover:underline">
+                  Or sign up directly →
+                </TrackedLink>
               </div>
             </div>
           </div>

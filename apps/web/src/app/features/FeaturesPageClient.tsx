@@ -72,6 +72,48 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
         </div>
       </section>
 
+      {/* Ways in — every entry lane ends in the same account; the directory
+          claim is one path, not the only door. */}
+      <section className="py-16 bg-white border-b border-neutral-200">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl md:text-3xl font-bold text-neutral-900 mb-3 text-center">
+            Three ways in — same account either way
+          </h2>
+          <p className="text-lg text-neutral-600 mb-8 text-center max-w-2xl mx-auto">
+            We may already have your business in the directory. Claiming it is free — but you never have to wait for us to find you.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="border-2 border-neutral-900 bg-white p-6 vs-feature-hard-shadow">
+              <h3 className="font-bold text-neutral-900 mb-2">We found you</h3>
+              <p className="text-sm text-neutral-700 mb-4">
+                Your business may already be listed. Claim it free — your listing, your report, your upgrades.
+              </p>
+              <a href={withUTM('/directory')} onClick={() => trackPublicEvent('cta_click', { page: '/features', label: 'way_in_claim', destination: '/directory' })} className="text-sm font-semibold text-teal-700 underline-offset-4 hover:underline">
+                Find my business →
+              </a>
+            </div>
+            <div className="border-2 border-neutral-900 bg-white p-6 vs-feature-hard-shadow">
+              <h3 className="font-bold text-neutral-900 mb-2">You sign up</h3>
+              <p className="text-sm text-neutral-700 mb-4">
+                Pick a package and start the 14-day trial directly. We seed your listing and run your free intel report.
+              </p>
+              <a href={withUTM('/auth/signup')} onClick={() => trackPublicEvent('cta_click', { page: '/features', label: 'way_in_signup', destination: '/auth/signup' })} className="text-sm font-semibold text-teal-700 underline-offset-4 hover:underline">
+                Sign up directly →
+              </a>
+            </div>
+            <div className="border-2 border-neutral-900 bg-white p-6 vs-feature-hard-shadow">
+              <h3 className="font-bold text-neutral-900 mb-2">You run many</h3>
+              <p className="text-sm text-neutral-700 mb-4">
+                Chains and franchises — organization accounts, propagation, scoped pricing. Talk to us.
+              </p>
+              <a href={withUTM('/contact?topic=sales')} onClick={() => trackPublicEvent('cta_click', { page: '/features', label: 'way_in_multi_location', destination: '/contact' })} className="text-sm font-semibold text-teal-700 underline-offset-4 hover:underline">
+                Talk to us →
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* The invisible shelf problem — compressed; the full argument lives at /why-visibleshelf */}
       <section className="py-16 bg-white border-b border-neutral-200">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">

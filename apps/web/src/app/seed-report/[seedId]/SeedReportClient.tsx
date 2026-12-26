@@ -71,7 +71,7 @@ interface FullReportPreview {
   source_summary: {
     sources_checked_count: number;
     sources_with_evidence_count: number;
-    source_types: Array<{ source_type: string; source_name: string; label?: string; role: string; observation_count: number }>;
+    source_types: Array<{ source_type: string; source_name: string; label?: string; role: string; observation_count: number; filed_fields?: string[] }>;
     name_variants_count: number;
     address_variants_count: number;
     discovery_attribution?: Array<{ reason_key: string; basis: string | null; label?: string | null }>;
@@ -171,7 +171,15 @@ interface LockedReportPreview {
     state: { value: string };
   };
   teaser: {
+    /** Public sources we checked + how many signals they yielded. */
+    sources_checked: number;
     signal_count: number;
+    /** One unlocked "what we noticed" signal — merchant-voiced. */
+    signal: { label: string; basis: string } | null;
+    /** The shelf the listing is filed under + the staged extras by name
+     *  (the claim preview; empty when the CTA gate is closed). */
+    category: string | null;
+    pending_shelves: string[];
     opportunity: { title: string; description: string | null; impact: string | null } | null;
   };
   locked_sections: Array<{ key: string; title: string; blurb: string }>;
@@ -522,8 +530,12 @@ export default function SeedReportClient() {
             </Text>
           </Card>
 
-          {/* Teaser — the signal count + one unlocked opportunity */}
-          {(report.teaser.signal_count > 0 || opp) && (
+          {/* Teaser — a real taste: sources checked, the shelves the
+              listing is filed under, one unlocked signal + opportunity */}
+          {(report.teaser.signal_count > 0 ||
+            report.teaser.sources_checked > 0 ||
+            report.teaser.category ||
+            opp) && (
             <Card withBorder radius="md" p="lg">
               <Group gap="sm" mb="md">
                 <ThemeIcon color="teal" size="lg" variant="light">
@@ -531,13 +543,71 @@ export default function SeedReportClient() {
                 </ThemeIcon>
                 <Text fw={600} size="lg">A taste of what we found</Text>
               </Group>
-              {report.teaser.signal_count > 0 && (
-                <Text size="sm" c="dimmed" mb={opp ? 'md' : 0}>
-                  We found {report.teaser.signal_count}{' '}
-                  {report.teaser.signal_count === 1 ? 'signal' : 'signals'} about how
-                  your market works.
+
+              {(report.teaser.sources_checked > 0 || report.teaser.signal_count > 0) && (
+                <Text size="sm" c="dimmed" mb="md">
+                  We checked {report.teaser.sources_checked} public{' '}
+                  {report.teaser.sources_checked === 1 ? 'source' : 'sources'}
+                  {report.teaser.signal_count > 0 && (
+                    <>
+                      {' '}and found {report.teaser.signal_count}{' '}
+                      {report.teaser.signal_count === 1 ? 'signal' : 'signals'} about
+                      how your market works
+                    </>
+                  )}
+                  .
                 </Text>
               )}
+
+              {/* Filed under — real market filing, not a scraped
+                  category tag: the shelves were chosen by the market
+                  analysis, and the staged extras prove the architecture
+                  behind the report. */}
+              {(report.teaser.category || report.teaser.pending_shelves.length > 0) && (
+                <div className="mb-4">
+                  <Text size="xs" c="dimmed" mb={4}>
+                    Our market analysis already filed your listing on these shelves —
+                    not one category bucket:
+                  </Text>
+                  <div className="flex flex-wrap gap-1">
+                    {report.teaser.category && (
+                      <Badge variant="light" size="sm" color="blue">
+                        {report.teaser.category}
+                      </Badge>
+                    )}
+                    {report.teaser.pending_shelves.map((shelf) => (
+                      <Badge key={shelf} variant="light" size="sm" color="violet">
+                        {shelf}
+                      </Badge>
+                    ))}
+                  </div>
+                  {report.teaser.pending_shelves.length > 0 && (
+                    <Text size="xs" c="dimmed" mt={4}>
+                      {report.teaser.pending_shelves.length === 1
+                        ? 'The extra shelf goes'
+                        : `The ${report.teaser.pending_shelves.length} extra shelves go`}{' '}
+                      live on the directory when you claim — shelf filing decides
+                      which searches you show up in.
+                    </Text>
+                  )}
+                </div>
+              )}
+
+              {/* One unlocked signal — the concrete "we noticed" */}
+              {report.teaser.signal && (
+                <div className="flex items-start gap-3 mb-4">
+                  <ThemeIcon color="teal" size="sm" variant="light" mt={2}>
+                    <IconSearch size={14} />
+                  </ThemeIcon>
+                  <div>
+                    <Text size="sm" fw={500}>{report.teaser.signal.label}</Text>
+                    {report.teaser.signal.basis && (
+                      <Text size="xs" c="dimmed">{report.teaser.signal.basis}</Text>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {opp && (
                 <div className="flex items-start gap-3">
                   <ThemeIcon color="teal" size="sm" variant="light" mt={2}>
@@ -728,13 +798,33 @@ export default function SeedReportClient() {
             {' '}{report.source_summary.sources_with_evidence_count} with evidence.
           </Text>
           {report.source_summary.source_types.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {report.source_summary.source_types.map((s, i) => (
-                <Badge key={i} variant="light" size="sm" color="gray">
-                  {s.label ?? s.source_name} ({s.observation_count})
-                </Badge>
-              ))}
-            </div>
+            <>
+              <div className="flex flex-wrap gap-2">
+                {report.source_summary.source_types
+                  .filter((s) => s.role !== 'filing')
+                  .map((s, i) => (
+                    <Badge key={i} variant="light" size="sm" color="gray">
+                      {s.label ?? s.source_name} ({s.observation_count})
+                    </Badge>
+                  ))}
+              </div>
+              {/* Field filings — the sources that filed listing fields
+                  (what each one showed), part of the checked count */}
+              {report.source_summary.source_types.some((s) => s.role === 'filing') && (
+                <div className="mt-3 space-y-1">
+                  {report.source_summary.source_types
+                    .filter((s) => s.role === 'filing')
+                    .map((s, i) => (
+                      <Text key={i} size="xs" c="dimmed">
+                        {s.label ?? s.source_name}
+                        {(s.filed_fields?.length ?? 0) > 0 && (
+                          <> — filed: {s.filed_fields!.join(', ')}</>
+                        )}
+                      </Text>
+                    ))}
+                </div>
+              )}
+            </>
           )}
           {(report.source_summary.name_variants_count > 1 || report.source_summary.address_variants_count > 1) && (
             <Text size="xs" c="dimmed" mt="sm">

@@ -56,7 +56,12 @@ export type ProspectSourceKind =
   | 'owner_submission'
   | 'gold_standard_candidate'
   | 'search_batch'
-  | 'partner_referral';
+  | 'partner_referral'
+  // 'intel_report_request' — a business asked for (or was nominated for) the
+  // free business intel report; the queue row is the request ledger and
+  // business_snapshot.tenant_id carries the tenant subject when present.
+  // See ANY_BUSINESS_INTEL_REPORT_SPEC §4/G1.
+  | 'intel_report_request';
 
 // Migration 262 — 'hold' parks the prospect (touch-cap / nurture; re-enters
 // at next_touch_at) and 'in_thread' marks a live conversation (the ladder is

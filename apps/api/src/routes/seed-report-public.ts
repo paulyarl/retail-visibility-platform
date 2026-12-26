@@ -214,9 +214,11 @@ function buildLockedSections(
   sections.push({
     key: 'category',
     title: 'Category & market',
+    // The staged shelves are named in the unlocked teaser — the locked
+    // section promises the classification detail, not the shelf labels.
     blurb:
       shelves > 0
-        ? `Your market classification — including ${shelves} more ${shelves === 1 ? 'shelf' : 'shelves'} your listing is filed under`
+        ? `The market detail behind the ${shelves + 1} shelves your listing is filed under`
         : 'Your market classification and where your listing is filed',
   });
   const platforms = report.platform_presence?.platforms?.length ?? 0;
@@ -228,11 +230,13 @@ function buildLockedSections(
     });
   }
   const signals = report.intelligence_signals?.signals?.length ?? 0;
-  if (signals > 0) {
+  // The first signal ships unlocked in the teaser — the locked section
+  // only exists when there are more behind it.
+  if (signals > 1) {
     sections.push({
       key: 'signals',
-      title: 'What we noticed',
-      blurb: `${signals} ${signals === 1 ? 'signal' : 'signals'} we found about how your market works`,
+      title: 'What else we noticed',
+      blurb: `${signals - 1} more ${signals - 1 === 1 ? 'signal' : 'signals'} we found about how your market works`,
     });
   }
   const opps = auditHighlights?.growth_opportunities;
@@ -391,9 +395,14 @@ router.get('/marketing/seed/:seedId/report/preview', async (req: Request, res: R
 
     if (!claimed) {
       // Locked preview — enough to confirm the business is theirs and
-      // want the rest: identity basics, the signal count, one unlocked
-      // opportunity, and the manifest of what claiming unlocks.
+      // want the rest: identity basics, a real taste (sources checked,
+      // the shelf the listing is filed under + the staged extras by
+      // name, one merchant-voiced signal, one unlocked opportunity),
+      // and the manifest of what claiming unlocks.
       const signals = report.intelligence_signals?.signals ?? [];
+      const firstSignal = signals[0]
+        ? merchantSignalDisplay(signals[0].code, signals[0].label, signals[0].basis)
+        : null;
       const preview = {
         access: 'preview' as const,
         report_id: report.report_id,
@@ -417,7 +426,15 @@ router.get('/marketing/seed/:seedId/report/preview', async (req: Request, res: R
           state: report.business_identity.state,
         },
         teaser: {
+          sources_checked: report.source_summary?.sources_checked_count ?? 0,
           signal_count: signals.length,
+          // One unlocked signal — concrete "what we noticed", merchant-voiced.
+          signal: firstSignal,
+          // The shelf the listing is filed under + the staged extras by
+          // name — the claim preview the owner can act on (empty when
+          // the CTA gate is closed).
+          category: report.market_classification?.category ?? null,
+          pending_shelves: pendingCategories,
           opportunity: auditHighlights?.growth_opportunities?.items?.[0] ?? null,
         },
         locked_sections: buildLockedSections(report, pendingCategories, auditHighlights),

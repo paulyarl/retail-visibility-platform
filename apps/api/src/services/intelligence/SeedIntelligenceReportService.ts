@@ -908,7 +908,7 @@ export class SeedIntelligenceReportService extends BaseService {
     provenanceRows: ProvenanceRow[],
     reportContext?: SeedReportContext | null,
   ): SourceSummarySection {
-    const sourceTypesMap = new Map<string, { source_type: string; source_name: string; label: string; role: string; observation_count: number }>();
+    const sourceTypesMap = new Map<string, { source_type: string; source_name: string; label: string; role: string; observation_count: number; filed_fields?: string[] }>();
     for (const obs of evidence.observations) {
       const key = `${obs.source_type}:${obs.source_name}`;
       const existing = sourceTypesMap.get(key);
@@ -921,6 +921,31 @@ export class SeedIntelligenceReportService extends BaseService {
           label: sourceDisplayLabel(obs.source_name),
           role: 'discovery',
           observation_count: 1,
+        });
+      }
+    }
+
+    // Field filings (directory_field_provenance) are part of the checked
+    // footprint — they feed sources_checked_count, so they must appear in
+    // the listing or the count under-delivers. One entry per source_name
+    // with the fields it filed — that is "what each one showed".
+    for (const p of provenanceRows) {
+      const name = p.source_name?.trim() || 'operator_filing';
+      const key = `filing:${name}`;
+      const existing = sourceTypesMap.get(key);
+      if (existing) {
+        existing.observation_count++;
+        if (p.field_key && !existing.filed_fields!.includes(p.field_key)) {
+          existing.filed_fields!.push(p.field_key);
+        }
+      } else {
+        sourceTypesMap.set(key, {
+          source_type: 'field_filing',
+          source_name: name,
+          label: name === 'operator_filing' ? 'Operator filing' : sourceDisplayLabel(name),
+          role: 'filing',
+          observation_count: 1,
+          filed_fields: p.field_key ? [p.field_key] : [],
         });
       }
     }

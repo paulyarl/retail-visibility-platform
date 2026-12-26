@@ -29,6 +29,13 @@ export default function CommerceCta({ variant = 'dark' }: { variant?: 'dark' | '
       >
         See Get Sales pricing
       </Link>
+      <a
+        href={withUTM('/auth/signup')}
+        onClick={() => trackPublicEvent('cta_click', { page: '/features/commerce', label: 'signup_directly', destination: '/auth/signup' })}
+        className={`inline-flex min-h-11 items-center text-sm font-semibold underline-offset-4 hover:underline ${variant === 'dark' ? 'text-white/80' : 'text-teal-700'}`}
+      >
+        Or sign up directly →
+      </a>
     </div>
   );
 }

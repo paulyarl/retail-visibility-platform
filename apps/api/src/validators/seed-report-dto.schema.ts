@@ -128,6 +128,10 @@ export const sourceSummarySectionSchema = z.object({
       label: z.string().optional(),
       role: z.string(),
       observation_count: z.number(),
+      // Field filings (role 'filing') — the listing fields this source
+      // filed, i.e. "what it showed". Absent on discovery sources and on
+      // report versions built before filings joined the listing.
+      filed_fields: z.array(z.string()).optional(),
     }).passthrough(),
   ),
   identity_signals_count: z.number(),

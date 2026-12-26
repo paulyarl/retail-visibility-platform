@@ -220,11 +220,39 @@ describe('Public seed intelligence report routes', () => {
     const response = await request(app).get('/api/public/marketing/seed/seed-1/report/preview');
 
     expect(response.status).toBe(200);
-    const category = response.body.data.locked_sections.find((s: any) => s.key === 'category');
-    // Deduped + primary excluded → 2 pending shelves named in the blurb,
-    // but the shelf labels themselves stay locked.
-    expect(category.blurb).toContain('2 more shelves');
-    expect(response.body.data.listing_preview).toBeUndefined();
+    const data = response.body.data;
+    const category = data.locked_sections.find((s: any) => s.key === 'category');
+    // Deduped + primary excluded → 2 pending shelves, named in the
+    // unlocked teaser (2 staged + the primary = 3 in the locked blurb).
+    expect(category.blurb).toContain('3 shelves');
+    expect(data.teaser.pending_shelves).toEqual(['Halal Grocery', 'African Goods']);
+    expect(data.teaser.category).toBe('Grocery Store');
+    expect(data.listing_preview).toBeUndefined();
+  });
+
+  it('unlocks the first signal + sources count in the teaser', async () => {
+    mockReportService.getLatestPublishedReport.mockResolvedValueOnce(
+      report({
+        source_summary: { ...report().source_summary, sources_checked_count: 21 },
+        intelligence_signals: {
+          signals: [
+            { code: 'A', label: 'Signal A', basis: 'basis a' },
+            { code: 'B', label: 'Signal B', basis: 'basis b' },
+          ],
+        },
+      }),
+    );
+
+    const response = await request(app).get('/api/public/marketing/seed/seed-1/report/preview');
+
+    expect(response.status).toBe(200);
+    const data = response.body.data;
+    expect(data.teaser.sources_checked).toBe(21);
+    expect(data.teaser.signal_count).toBe(2);
+    // Only the first signal ships — merchant-voiced, rest stay locked.
+    expect(data.teaser.signal).toEqual({ label: 'Signal A', basis: 'basis a' });
+    const signals = data.locked_sections.find((s: any) => s.key === 'signals');
+    expect(signals.blurb).toContain('1 more signal');
   });
 
   // ─── Full access (claimed) ────────────────────────────────────────────

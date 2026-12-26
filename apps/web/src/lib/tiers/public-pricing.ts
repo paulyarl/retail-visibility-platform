@@ -246,6 +246,7 @@ export const PUBLIC_FEATURES: Record<PublicPackageKey, string[]> = {
     'Claimed directory listing',
     '5 product slots',
     'Hours & contact info',
+    'Free business intel report on request',
   ],
   established: [
     'Editorial & immersive layouts (design service)',

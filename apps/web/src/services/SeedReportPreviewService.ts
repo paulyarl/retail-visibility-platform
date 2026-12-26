@@ -45,7 +45,7 @@ export interface FullReportPreview {
   source_summary: {
     sources_checked_count: number;
     sources_with_evidence_count: number;
-    source_types: Array<{ source_type: string; source_name: string; label?: string; role: string; observation_count: number }>;
+    source_types: Array<{ source_type: string; source_name: string; label?: string; role: string; observation_count: number; filed_fields?: string[] }>;
     name_variants_count: number;
     address_variants_count: number;
     discovery_attribution?: Array<{ reason_key: string; basis: string | null; label?: string | null }>;
@@ -147,7 +147,11 @@ export interface LockedReportPreview {
     state: { value: string };
   };
   teaser: {
+    sources_checked: number;
     signal_count: number;
+    signal: { label: string; basis: string } | null;
+    category: string | null;
+    pending_shelves: string[];
     opportunity: { title: string; description: string | null; impact: string | null } | null;
   };
   locked_sections: Array<{ key: string; title: string; blurb: string }>;

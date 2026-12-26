@@ -88,6 +88,9 @@ export default function CatalogFeaturePage() {
                 <TrackedLink href="/contact?topic=pos" eventParams={{ page: '/features/catalog', label: 'ask_about_pos_connection' }} className="inline-flex min-h-11 items-center justify-center border-2 border-blue-700 bg-white px-6 py-2.5 font-semibold text-blue-700 hover:bg-blue-50">
                   Ask about register connection
                 </TrackedLink>
+                <TrackedLink href="/auth/signup" eventParams={{ page: '/features/catalog', label: 'signup_directly' }} className="inline-flex min-h-11 items-center text-sm font-semibold text-teal-700 underline-offset-4 hover:underline">
+                  Or sign up directly →
+                </TrackedLink>
               </div>
             </div>
           </div>

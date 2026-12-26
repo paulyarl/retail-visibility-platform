@@ -206,6 +206,7 @@ import PlaybookChecklistService from '../services/PlaybookChecklistService';
 import CampaignTriageService from '../services/CampaignTriageService';
 import { BusinessProspectService } from '../services/BusinessProspectService';
 import prospectReportService from '../services/ProspectReportService';
+import reportSubjectService from '../services/ReportSubjectService';
 import type {
   ProspectReportChapterId,
   ProspectReportTier,
@@ -6499,7 +6500,7 @@ const prospectQueueAddSchema = z.object({
   category: z.string().max(255).optional(),
   city: z.string().max(255).optional(),
   state: z.string().max(255).optional(),
-  source_kind: z.enum(['category_analysis', 'city_category_audit', 'scan_unmatched', 'manual', 'intelligence_seek', 'category_identification', 'public_suggestion', 'owner_submission', 'gold_standard_candidate', 'search_batch', 'partner_referral']),
+  source_kind: z.enum(['category_analysis', 'city_category_audit', 'scan_unmatched', 'manual', 'intelligence_seek', 'directory_lead_gen', 'category_identification', 'public_suggestion', 'owner_submission', 'gold_standard_candidate', 'search_batch', 'partner_referral', 'intel_report_request']),
   // source_campaign_id is required for audit-derived entries; optional for
   // manual + public_suggestion + owner_submission + gold_standard_candidate
   // entries (no parent campaign — the originating surface is a
@@ -6535,7 +6536,7 @@ const prospectQueueAddSchema = z.object({
 }).superRefine((data, ctx) => {
   // manual + public_suggestion + owner_submission + gold_standard_candidate
   // are parentless kinds — no source campaign.
-  if (!['manual', 'public_suggestion', 'owner_submission', 'gold_standard_candidate', 'search_batch', 'partner_referral'].includes(data.source_kind) && !data.source_campaign_id) {
+  if (!['manual', 'public_suggestion', 'owner_submission', 'gold_standard_candidate', 'search_batch', 'partner_referral', 'intel_report_request'].includes(data.source_kind) && !data.source_campaign_id) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: ['source_campaign_id'],
@@ -6964,6 +6965,118 @@ router.post('/prospect-queue/:id/resolve-verification', async (req: any, res: Re
       actingUserId: req.user?.id,
     }, getCtx(req));
     res.json({ success: true, data: result });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ success: false, error: 'validation_error', details: error.issues });
+    }
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+// ====================
+// ANY-BUSINESS INTEL REPORT — request ledger + subject resolution
+// (ANY_BUSINESS_INTEL_REPORT_SPEC M1). The prospect queue is the unified
+// request worklist (source_kind='intel_report_request'); resolve promotes a
+// row to the report triad (campaign + business_prospect_id) and returns
+// readiness for the generate-vs-serve decision.
+// ====================
+
+const reportRequestSchema = z.object({
+  seedId: z.string().min(1).optional(),
+  tenantId: z.string().min(1).optional(),
+  business: z.object({
+    business_name: z.string().min(1).max(255),
+    category: z.string().max(255).optional(),
+    city: z.string().max(255).optional(),
+    state: z.string().max(255).optional(),
+    phone: z.string().max(50).optional(),
+    email: z.string().max(255).optional(),
+    website_url: z.string().max(500).optional(),
+    contact_info: z.string().max(500).optional(),
+    note: z.string().max(2000).optional(),
+  }).partial().optional(),
+  priority: z.enum(['high', 'normal']).optional(),
+  note: z.string().max(2000).optional(),
+});
+
+// POST /report-requests — record an intel-report request on the queue.
+// business is optional when seedId/tenantId resolves the subject identity.
+router.post('/report-requests', async (req: any, res: Response) => {
+  try {
+    const parsed = reportRequestSchema.parse(req.body ?? {});
+    const result = await reportSubjectService.recordRequest({
+      seedId: parsed.seedId,
+      tenantId: parsed.tenantId,
+      business: parsed.business,
+      priority: parsed.priority,
+      note: parsed.note,
+    }, getCtx(req));
+    if (result.kind === 'campaign_exists') {
+      return res.status(200).json({ success: true, data: { kind: 'campaign_exists', campaignId: result.campaignId }, created: false });
+    }
+    res.status(result.created ? 201 : 200).json({ success: true, data: result.entry, created: result.created });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ success: false, error: 'validation_error', details: error.issues });
+    }
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+// GET /report-requests — the intel-report request worklist (queue rows with
+// source_kind='intel_report_request'; same filters as the queue list).
+router.get('/report-requests', async (req: any, res: Response) => {
+  try {
+    const result = await MarketingProspectQueueService.list({
+      status: req.query.status as any,
+      source_kind: 'intel_report_request',
+      assigned_to: req.query.assigned_to as string | undefined,
+      includeCampaigns: true,
+      limit: req.query.limit ? parseInt(req.query.limit as string, 10) : 100,
+    }, getCtx(req));
+    res.json({ success: true, ...result });
+  } catch (error) {
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+// POST /report-requests/:id/resolve — promote a request row to the triad:
+// campaign (reuse or mint) + business_prospect_id + report readiness
+// (available chapters, latest audit timestamp). Idempotent.
+router.post('/report-requests/:id/resolve', async (req: any, res: Response) => {
+  try {
+    const result = await reportSubjectService.resolveRequest(req.params.id, getCtx(req));
+    res.json({ success: true, data: result });
+  } catch (error) {
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+// POST /report-subjects/resolve — resolve any subject ref to the triad
+// without a request row (seed / queue entry / tenant / bare business).
+const reportSubjectResolveSchema = z.object({
+  seedId: z.string().min(1).optional(),
+  queueEntryId: z.string().min(1).optional(),
+  tenantId: z.string().min(1).optional(),
+  business: reportRequestSchema.shape.business.unwrap().required({ business_name: true }).optional(),
+}).refine(
+  (d) => d.seedId || d.queueEntryId || d.tenantId || d.business,
+  { message: 'one of seedId, queueEntryId, tenantId, business is required' },
+);
+
+router.post('/report-subjects/resolve', async (req: any, res: Response) => {
+  try {
+    const parsed = reportSubjectResolveSchema.parse(req.body ?? {});
+    const ref = parsed.seedId
+      ? { kind: 'seed' as const, seedId: parsed.seedId }
+      : parsed.queueEntryId
+        ? { kind: 'queue' as const, queueEntryId: parsed.queueEntryId }
+        : parsed.tenantId
+          ? { kind: 'tenant' as const, tenantId: parsed.tenantId }
+          : { kind: 'business' as const, business: parsed.business! };
+    const resolved = await reportSubjectService.resolveSubject(ref, getCtx(req));
+    const readiness = await reportSubjectService.readiness(resolved.prospectId, resolved.campaignId, getCtx(req));
+    res.json({ success: true, data: { ...resolved, ...readiness } });
   } catch (error) {
     if (error instanceof z.ZodError) {
       return res.status(400).json({ success: false, error: 'validation_error', details: error.issues });
