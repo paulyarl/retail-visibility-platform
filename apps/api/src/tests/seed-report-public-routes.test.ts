@@ -259,6 +259,7 @@ describe('Public seed intelligence report routes', () => {
         key: 'market',
         title: 'What else we noticed',
         signal_count: 2,
+        via: 'signal',
         signal: { label: 'Signal A', basis: 'basis a' },
       },
     ]);
