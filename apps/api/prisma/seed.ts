@@ -1,4 +1,4 @@
-import { PrismaClient, user_role } from "@prisma/client";
+import { PrismaClient, user_role, user_tenant_role } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 const db = new PrismaClient();
@@ -11,16 +11,16 @@ async function main() {
   const t = await db.tenants.upsert({
     where: { id: "demo-tenant" },
     update: {
-      subscription_tier: "starter", 
-      subscription_status: "trial", 
-      trialEndsAt: trialEndsAt,
+      subscription_tier: "starter",
+      subscription_status: "trial",
+      trial_ends_at: trialEndsAt,
     },
     create: {
       id: "demo-tenant",
       name: "Demo Tenant",
       subscription_tier: "starter",
       subscription_status: "trial",
-      trialEndsAt: trialEndsAt,
+      trial_ends_at: trialEndsAt,
     },
   });
 
@@ -30,64 +30,71 @@ async function main() {
     where: { email: "owner@demo.local" },
     update: {},
     create: {
+      id: "usr-demo-owner",
       email: "owner@demo.local",
-      passwordHash: hashedPassword,
+      password_hash: hashedPassword,
       role: user_role.ADMIN,
-      firstName: "Demo",
-      lastName: "Owner",
-      emailVerified: true,
+      first_name: "Demo",
+      last_name: "Owner",
+      email_verified: true,
+      updated_at: new Date(),
     },
   });
 
   // Link user to tenant
   await db.user_tenants.upsert({
     where: {
-      userId_tenantId: {
-        userId: user.id,
-        tenantId: t.id,
+      user_id_tenant_id: {
+        user_id: user.id,
+        tenant_id: t.id,
       },
     },
     update: {},
     create: {
-      userId: user.id,
-      tenantId: t.id,
-      role: user_role.OWNER,
+      id: "ut-demo-owner",
+      user_id: user.id,
+      tenant_id: t.id,
+      role: user_tenant_role.OWNER,
+      updated_at: new Date(),
     },
   });
 
-  // SQLite does not support createMany({ skipDuplicates }) in this Prisma version.
-  // Use idempotent upserts keyed by the unique [tenantId, sku] constraint.
+  // Use idempotent upserts keyed by the unique [tenant_id, sku] constraint.
   await Promise.all([
     db.inventory_items.upsert({
-      where: { uq_tenant_sku: { tenantId: t.id, sku: "SKU-001" } },
-      update: { name: "Organic Apples", priceCents: 299, stock: 50 },
+      where: { tenant_id_sku: { tenant_id: t.id, sku: "SKU-001" } },
+      update: { name: "Organic Apples", price_cents: 299, stock: 50 },
       create: {
-        tenantId: t.id,
+        id: "item-sku-001",
+        tenant_id: t.id,
         sku: "SKU-001",
         name: "Organic Apples",
         title: "Organic Apples",
         brand: "Fresh Farms",
-        priceCents: 299,
+        price_cents: 299,
         price: 2.99,
         currency: "USD",
         stock: 50,
         availability: "in_stock",
+        updated_at: new Date(),
       },
     }),
     db.inventory_items.upsert({
-      where: { uq_tenant_sku: { tenantId: t.id, sku: "SKU-002" } },
-      update: { name: "Whole Milk 1L", priceCents: 349, stock: 40 },
+      where: { tenant_id_sku: { tenant_id: t.id, sku: "SKU-002" } },
+      update: { name: "Whole Milk 1L", price_cents: 349, stock: 40 },
       create: {
-        tenantId: t.id,
+        id: "item-sku-002",
+        tenant_id: t.id,
         sku: "SKU-002",
         name: "Whole Milk 1L",
         title: "Whole Milk 1L",
         brand: "Dairy Fresh",
-        priceCents: 349,
+        price_cents: 349,
         price: 3.49,
         currency: "USD",
         stock: 40,
         availability: "in_stock",
+        updated_at: new Date(),
       },
     }),
   ]);
