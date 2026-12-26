@@ -27,7 +27,7 @@ import prospectReportService from '../services/ProspectReportService';
 
 const router = Router();
 
-const VALID_CHANNELS = new Set(['phone', 'email', 'social', 'in_person', 'text', 'banner']);
+const VALID_CHANNELS = new Set(['phone', 'email', 'social', 'in_person', 'text', 'banner', 'unlock']);
 
 const CHANNEL_SURFACE: Record<string, QrSurfaceType> = {
   phone: 'prospect_report_phone',
@@ -36,6 +36,7 @@ const CHANNEL_SURFACE: Record<string, QrSurfaceType> = {
   in_person: 'prospect_report_in_person',
   text: 'prospect_report_text',
   banner: 'prospect_report_banner',
+  unlock: 'prospect_report_unlock',
 };
 
 /**

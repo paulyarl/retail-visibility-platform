@@ -224,6 +224,122 @@ class MarketIntelAccessService extends BaseService {
   }
 
   /**
+   * Resolve whether the customer owns a specific seed by id — the
+   * seed-keyed variant of `isOwner` used by the owner-report offer gate
+   * (spec §5.7: claimed-owner-only). An unclaimed seed has no claimed
+   * tenant row the customer can own, so it can never pass.
+   */
+  async isSeedOwner(customerId: string, seedId: string): Promise<boolean> {
+    try {
+      const seed = await this.prisma.directory_presence_seeds.findUnique({
+        where: { id: seedId },
+        select: { tenant_id: true },
+      });
+      if (!seed?.tenant_id) return false;
+
+      const customer = await this.prisma.customers.findUnique({
+        where: { id: customerId },
+        select: { linked_user_id: true },
+      });
+      if (!customer?.linked_user_id) return false;
+
+      const ownerRow = await this.prisma.user_tenants.findFirst({
+        where: {
+          user_id: customer.linked_user_id,
+          tenant_id: seed.tenant_id,
+          role: 'OWNER',
+        },
+        select: { id: true },
+      });
+      return !!ownerRow;
+    } catch (error) {
+      logger.error('[MarketIntelAccessService.isSeedOwner] Error', undefined, {
+        error: (error as Error).message,
+        customerId,
+        seedId,
+      });
+      return false;
+    }
+  }
+
+  /**
+   * Resolve whether the customer owns the claimed tenant of ANY seed
+   * linked into the prospect's campaign family — the `prospect_report`
+   * surface's owner check. Mirrors `isOwner`'s chain but walks
+   * prospect → campaigns → seed links → claimed seed tenant →
+   * user_tenants(OWNER) → customer.linked_user_id. `prospectId` may be a
+   * bare campaign id (singleton prospect group, G-6).
+   */
+  async isProspectReportOwner(customerId: string, prospectId: string): Promise<boolean> {
+    try {
+      const rows = await this.prisma.$queryRaw<{ hit: number }[]>`
+        SELECT 1 AS hit
+        FROM customers cu
+        JOIN user_tenants ut
+          ON ut.user_id = cu.linked_user_id AND ut.role = 'OWNER'
+        JOIN directory_presence_seeds dps
+          ON dps.tenant_id = ut.tenant_id
+        JOIN directory_seed_campaign_links dscl
+          ON dscl.seed_id = dps.id
+        JOIN mkt_campaigns_list mc
+          ON mc.id = dscl.campaign_id
+        WHERE cu.id = ${customerId}
+          AND (mc.business_prospect_id = ${prospectId} OR mc.id = ${prospectId})
+        LIMIT 1
+      `;
+      return (rows?.length ?? 0) > 0;
+    } catch (error) {
+      logger.error('[MarketIntelAccessService.isProspectReportOwner] Error', undefined, {
+        error: (error as Error).message,
+        customerId,
+        prospectId,
+      });
+      return false;
+    }
+  }
+
+  /**
+   * Resolve the claimed tenant behind a prospect's campaign family — the
+   * claimed seed's `tenant_id` plus its OWNER-linked customer id, when one
+   * exists. Purchases and operator grants for `prospect_report` write the
+   * unlock under this tenant (not the customer's first-owned tenant) so
+   * grant and purchase land on the same key space.
+   */
+  async resolveProspectClaimedTenant(
+    prospectId: string,
+  ): Promise<{ tenantId: string; customerId: string | null } | null> {
+    try {
+      const rows = await this.prisma.$queryRaw<
+        { tenant_id: string; customer_id: string | null }[]
+      >`
+        SELECT dps.tenant_id, cu.id AS customer_id
+        FROM directory_presence_seeds dps
+        JOIN directory_seed_campaign_links dscl
+          ON dscl.seed_id = dps.id
+        JOIN mkt_campaigns_list mc
+          ON mc.id = dscl.campaign_id
+        LEFT JOIN user_tenants ut
+          ON ut.tenant_id = dps.tenant_id AND ut.role = 'OWNER'
+        LEFT JOIN customers cu
+          ON cu.linked_user_id = ut.user_id
+        WHERE dps.tenant_id IS NOT NULL
+          AND (mc.business_prospect_id = ${prospectId} OR mc.id = ${prospectId})
+        ORDER BY dscl.link_role ASC, dscl.created_at ASC
+        LIMIT 1
+      `;
+      const row = rows?.[0];
+      if (!row?.tenant_id) return null;
+      return { tenantId: row.tenant_id, customerId: row.customer_id ?? null };
+    } catch (error) {
+      logger.error('[MarketIntelAccessService.resolveProspectClaimedTenant] Error', undefined, {
+        error: (error as Error).message,
+        prospectId,
+      });
+      return null;
+    }
+  }
+
+  /**
    * Resolve the tenant the customer can purchase under (via
    * linked_user_id → user_tenants). Returns the FIRST owned tenant, or
    * null if the customer doesn't own a tenant yet (paywall step 1:

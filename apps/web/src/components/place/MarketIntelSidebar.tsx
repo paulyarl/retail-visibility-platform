@@ -8,10 +8,14 @@ import marketIntelCustomerService, {
   MarketIntelPartialContent,
   MarketIntelFullContent,
 } from '@/services/MarketIntelCustomerService';
+import prospectReportCustomerService, {
+  ProspectReportOffer,
+} from '@/services/ProspectReportCustomerService';
 import { useCustomerAuth } from '@/contexts/CustomerAuthContext';
 import { MarketIntelCard } from './MarketIntelCard';
 import { MarketIntelPaywall } from './MarketIntelPaywall';
 import { MarketIntelBanner, bannerReportTrackedPath } from './MarketIntelBanner';
+import { OwnerReportOfferCard } from './OwnerReportOfferCard';
 import type { PersistedQrStyle } from '@/lib/qr-engine';
 
 interface MarketIntelSidebarProps {
@@ -57,6 +61,19 @@ export function MarketIntelSidebar({ slug, initialTeaser, activeClaimToken, seed
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [open, setOpen] = useState(false);
   const [reportPromotable, setReportPromotable] = useState(false);
+  const [ownerReportOffer, setOwnerReportOffer] = useState<ProspectReportOffer | null>(null);
+
+  // §5.7 owner-report offer — claimed-owner-only, enforced server-side:
+  // 401 anonymous / 403 non-owner / {available:false} partial lane all
+  // leave the card unmounted.
+  useEffect(() => {
+    if (!isAuthenticated || !seedId || ownerReportOffer) return;
+    let cancelled = false;
+    prospectReportCustomerService.getSeedOffer(seedId).then((data) => {
+      if (!cancelled && data?.available) setOwnerReportOffer(data);
+    });
+    return () => { cancelled = true; };
+  }, [isAuthenticated, seedId, ownerReportOffer]);
 
   // Seed-report check on mount — the "How We Found" card sits outside the
   // collapsible as its always-visible teaser, so it can't wait for the
@@ -156,6 +173,15 @@ export function MarketIntelSidebar({ slug, initialTeaser, activeClaimToken, seed
             ctaLabel="Read the free report →"
             ctaHref={bannerReportTrackedPath(seedId, reportShortCode)}
           />
+        </div>
+      )}
+
+      {/* Business Visibility Report offer — the sibling-archetype fix
+          diagnostic, distinct from the free-on-claim seed report. Free
+          chapter as the credible preview, $29 full diagnostic behind it. */}
+      {ownerReportOffer && (
+        <div className="mb-2">
+          <OwnerReportOfferCard offer={ownerReportOffer} seedId={seedId ?? undefined} />
         </div>
       )}
 

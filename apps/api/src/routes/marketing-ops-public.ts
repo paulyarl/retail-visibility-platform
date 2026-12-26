@@ -1315,6 +1315,7 @@ router.post('/public/marketing/confirm/:token', async (req, res) => {
  */
 const intelReportRequestSchema = z.object({
   seedId: z.string().min(1).optional(),
+  prospectId: z.string().min(1).optional(),
   business: z.object({
     business_name: z.string().min(1).max(255),
     category: z.string().max(255).optional(),
@@ -1337,14 +1338,14 @@ router.post('/public/marketing/intel-report-request', async (req, res) => {
     if (!parsed.success) {
       return res.status(400).json({ success: false, error: 'validation_error', details: parsed.error.issues });
     }
-    const { seedId, business, note } = parsed.data;
+    const { seedId, prospectId, business, note } = parsed.data;
     if (!seedId && !business?.business_name) {
       return res.status(400).json({ success: false, error: 'validation_error', message: 'seedId or business.business_name required' });
     }
     const reqCtx = { region: 'us-east-1', ip: req.ip, userAgent: req.get('User-Agent') };
 
     const { default: reportSubjectService } = await import('../services/ReportSubjectService.js');
-    const queued = await reportSubjectService.recordRequest({ seedId, business, note }, reqCtx);
+    const queued = await reportSubjectService.recordRequest({ seedId, prospectId, business, note }, reqCtx);
 
     // Seed + published report → the established event chain too
     // (claim_activity ledger + CRM alert). No published report → the queue

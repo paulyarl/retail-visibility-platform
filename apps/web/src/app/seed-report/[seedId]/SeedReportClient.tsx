@@ -42,6 +42,11 @@ import { AppContext, CacheIsolation } from '@/utils/contextCacheManager';
 import { clientLogger } from '@/lib/client-logger';
 import { generateQrDataUrl } from '@/lib/qr-engine';
 import { useUTM } from '@/hooks/useUTM';
+import { useCustomerAuth } from '@/contexts/CustomerAuthContext';
+import prospectReportCustomerService, {
+  ProspectReportOffer,
+} from '@/services/ProspectReportCustomerService';
+import { OwnerReportOfferCard } from '@/components/place/OwnerReportOfferCard';
 
 // ─── Types ────────────────────────────────────────────────────────────────
 
@@ -353,6 +358,7 @@ function claimStatusBadge(status: string) {
 export default function SeedReportClient() {
   const params = useParams();
   const { withUTM } = useUTM();
+  const { isAuthenticated } = useCustomerAuth();
   const seedId = (params?.seedId as string) || '';
 
   const [report, setReport] = useState<ReportPreviewData | null>(null);
@@ -361,6 +367,8 @@ export default function SeedReportClient() {
   const [notFound, setNotFound] = useState(false);
   // Prospect hand-raise — "request the full audit" (partial lane only).
   const [auditRequestState, setAuditRequestState] = useState<'idle' | 'sending' | 'sent'>('idle');
+  // §5.7 owner-report offer — the claimed view's paid-ladder banner.
+  const [ownerReportOffer, setOwnerReportOffer] = useState<ProspectReportOffer | null>(null);
 
   useEffect(() => {
     if (!seedId) {
@@ -400,6 +408,19 @@ export default function SeedReportClient() {
 
     return () => { cancelled = true; };
   }, [seedId]);
+
+  // §5.7 offer fetch — claimed view + authenticated claimed owner only;
+  // the server gate (isSeedOwner) returns 403/null for everyone else and
+  // the card simply never mounts.
+  const isClaimedForOffer = report?.claim_summary.claim_status === 'claimed';
+  useEffect(() => {
+    if (!isAuthenticated || !isClaimedForOffer || !seedId || ownerReportOffer) return;
+    let cancelled = false;
+    prospectReportCustomerService.getSeedOffer(seedId).then((data) => {
+      if (!cancelled && data?.available) setOwnerReportOffer(data);
+    });
+    return () => { cancelled = true; };
+  }, [isAuthenticated, isClaimedForOffer, seedId, ownerReportOffer]);
 
   if (loading) {
     return (
@@ -1264,6 +1285,10 @@ export default function SeedReportClient() {
 
         {/* Full-audit request — partial lane only */}
         {fullAuditCard}
+
+        {/* §5.7 owner-report banner — the paid fix diagnostic, distinct
+            from this free claim report. Claimed owner only. */}
+        {ownerReportOffer && <OwnerReportOfferCard offer={ownerReportOffer} seedId={seedId} />}
 
         {/* Claim CTA + QR */}
         {claimCtaCard}

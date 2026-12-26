@@ -1745,3 +1745,141 @@ describe('archetypeFactSlice', () => {
     expect(archetypes.sort()).toEqual(['A1', 'A2', 'A3', 'A4', 'A6', 'A8']);
   });
 });
+
+// ─── §5.7 offer + §5.6 paid-rung links ───────────────────────────────────
+
+const SEED_LINK_ROWS = [
+  { campaign_id: 'cmp-web', scope: 'business', parent_campaign_id: null },
+  { campaign_id: 'cmp-scan', scope: 'city', parent_campaign_id: null },
+];
+
+function stageOfferFamily() {
+  // $queryRaw order: resolveSeedAuditChain's links read first, then any
+  // claim-token reads inside assembleReport.
+  mockQueryRaw
+    .mockResolvedValueOnce(SEED_LINK_ROWS)
+    .mockResolvedValue([]);
+  // findFirst order: stamped-prospect probe, then the tenant-CTA lookup
+  // inside assembleReport (null → claim polarity).
+  mockCampaignFindFirst
+    .mockResolvedValueOnce({ business_prospect_id: 'bp_raja' })
+    .mockResolvedValue(null);
+  mockCampaignFindMany.mockResolvedValue(SIBLINGS);
+  mockAuditFindMany.mockResolvedValue([AUDIT_ROW, BA_AUDIT_ROW]);
+  mockTriageFindMany.mockResolvedValue([]);
+}
+
+describe('resolveSeedOwnerReportOffer (§5.7)', () => {
+  it('resolves seed → family → chapters → existing banner link + honest pain summary', async () => {
+    stageOfferFamily();
+    mockLinkFindFirst.mockResolvedValue({ code: 'BNR123' });
+
+    const offer = await prospectReportService.resolveSeedOwnerReportOffer('seed-1');
+    expect(offer).not.toBeNull();
+    expect(offer!.prospectId).toBe('bp_raja');
+    expect(offer!.url).toBe('/r/pr/BNR123');
+    expect(offer!.chapters).toContain('website');
+    expect(offer!.chapters).toContain('repair');
+    // The honest preview — real audit lines, never marketing copy.
+    expect(offer!.painSummary.headlines[0]).toContain('delivery banner');
+    expect(offer!.painSummary.findingCount).toBeGreaterThan(0);
+    expect(offer!.painSummary.lockedChapters[0].title).toBe('Your public profiles');
+    expect(offer!.painSummary.lockedChapters[0].findingCount).toBeGreaterThan(0);
+    expect(mockLinkCreate).not.toHaveBeenCalled();
+  });
+
+  it('mints the tier=free banner link when none exists yet', async () => {
+    stageOfferFamily();
+    mockLinkFindFirst
+      .mockResolvedValueOnce(null)   // no existing banner row
+      .mockResolvedValue(null);      // collision check → unique
+    mockLinkCreate.mockResolvedValue({});
+
+    const offer = await prospectReportService.resolveSeedOwnerReportOffer('seed-1');
+    expect(offer).not.toBeNull();
+    expect(mockLinkCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          channel: 'banner',
+          tier: 'free',
+          business_prospect_id: 'bp_raja',
+          preview: false,
+        }),
+      }),
+    );
+    expect(offer!.url).toMatch(/^\/r\/pr\/[A-Z2-9]{6}$/);
+  });
+
+  it('falls back to minting the prospect id when no family campaign is stamped', async () => {
+    stageOfferFamily();
+    // Override the stamped probe: nothing carries business_prospect_id.
+    mockCampaignFindFirst.mockReset();
+    mockCampaignFindFirst
+      .mockResolvedValueOnce(null)   // no stamped prospect
+      .mockResolvedValue(null);      // tenant-CTA lookup
+    mockLinkFindFirst.mockResolvedValue({ code: 'BNR456' });
+
+    const offer = await prospectReportService.resolveSeedOwnerReportOffer('seed-1');
+    // initializeProspectFromCampaign is mocked to 'bp_init' — the anchor
+    // is the tier-1 business-scope campaign (cmp-web), never the scan.
+    expect(offer!.prospectId).toBe('bp_init');
+    expect(offer!.campaignId).toBe('cmp-web');
+  });
+
+  it('returns null on the partial lane — no reportable audit in the family', async () => {
+    stageOfferFamily();
+    mockAuditFindMany.mockResolvedValue([BA_STUB_ROW]); // stub only → unreportable
+
+    expect(await prospectReportService.resolveSeedOwnerReportOffer('seed-1')).toBeNull();
+    expect(mockLinkCreate).not.toHaveBeenCalled();
+  });
+
+  it('returns null when the seed has no linked campaigns', async () => {
+    mockQueryRaw.mockResolvedValueOnce([]);
+
+    expect(await prospectReportService.resolveSeedOwnerReportOffer('seed-none')).toBeNull();
+  });
+});
+
+describe('findOrMintFullUnlockLink (§5.6)', () => {
+  function stageUnlockFamily() {
+    mockCampaignFindMany.mockResolvedValue(SIBLINGS);
+    mockAuditFindMany.mockResolvedValue([AUDIT_ROW, BA_AUDIT_ROW]);
+    mockTriageFindMany.mockResolvedValue([]);
+  }
+
+  it('mints a tier=full unlock-channel link with the page plan signed in', async () => {
+    stageUnlockFamily();
+    mockLinkFindFirst
+      .mockResolvedValueOnce(null)   // no existing unlock row
+      .mockResolvedValue(null);      // collision check → unique
+    mockCampaignFindFirst.mockResolvedValue({ id: 'cmp-web' });
+    mockLinkCreate.mockResolvedValue({});
+
+    const link = await prospectReportService.findOrMintFullUnlockLink('bp_raja');
+    expect(link).not.toBeNull();
+    const data = (mockLinkCreate.mock.calls[0][0] as any).data;
+    expect(data.channel).toBe('unlock');
+    expect(data.tier).toBe('full');
+    expect(data.business_prospect_id).toBe('bp_raja');
+    // The paid artifact includes the page plan — signed into the token.
+    expect(prospectReportService.verifyToken(data.token)?.includePagePlan).toBe(true);
+  });
+
+  it('reuses the existing unlock link — one code per prospect', async () => {
+    stageUnlockFamily();
+    mockLinkFindFirst.mockResolvedValue({ code: 'ULK999' });
+
+    const link = await prospectReportService.findOrMintFullUnlockLink('bp_raja');
+    expect(link!.url).toBe('/r/pr/ULK999');
+    expect(mockLinkCreate).not.toHaveBeenCalled();
+  });
+
+  it('returns null when no chapter can build', async () => {
+    mockCampaignFindMany.mockResolvedValue(SIBLINGS);
+    mockAuditFindMany.mockResolvedValue([BA_STUB_ROW]);
+    mockTriageFindMany.mockResolvedValue([]);
+
+    expect(await prospectReportService.findOrMintFullUnlockLink('bp_raja')).toBeNull();
+  });
+});

@@ -324,6 +324,7 @@ import marketIntelPublicRoutes from '../routes/market-intel-public';
 import marketIntelCustomerRoutes from '../routes/market-intel-customer';
 import marketIntelSurfacePublicRoutes from '../routes/market-intel-surface-public';
 import marketIntelSurfaceCustomerRoutes from '../routes/market-intel-surface-customer';
+import prospectReportCustomerRoutes from '../routes/prospect-report-customer';
 
 // Middleware (extended with checkTenantAccess, authenticateCustomer, auditLogger)
 import { authenticateToken, requireAdmin, checkTenantAccess, authenticateCustomer } from '../middleware/auth';
@@ -1157,6 +1158,13 @@ export const routeRegistry: RouteEntry[] = [
     domain: 'customer',
     authLevel: 'public', // auth handled by requireCustomerAuth middleware inside
     comment: 'Market Intel customer routes for category + city surfaces (§12.4, requireCustomerAuth only)',
+  },
+  {
+    path: '/api/customer/prospect-report',
+    router: prospectReportCustomerRoutes,
+    domain: 'customer',
+    authLevel: 'public', // auth handled by requireCustomerAuth middleware inside
+    comment: 'Owner report offer + paid unlock for claimed owners (WEBSITE_GAP_OWNER_REPORT_SPEC §5.6/§5.7)',
   },
   {
     path: '/api/customer-addresses',

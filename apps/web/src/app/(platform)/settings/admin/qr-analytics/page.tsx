@@ -37,6 +37,7 @@ const SURFACE_OPTIONS: { value: string; label: string }[] = [
   { value: 'prospect_report_in_person', label: 'Prospect Report (In Person)' },
   { value: 'prospect_report_text', label: 'Prospect Report (Text)' },
   { value: 'prospect_report_banner', label: 'Prospect Report (Banner)' },
+  { value: 'prospect_report_unlock', label: 'Prospect Report (Unlock)' },
 ];
 
 export default function AdminQrAnalyticsPage() {

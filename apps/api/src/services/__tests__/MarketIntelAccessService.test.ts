@@ -10,6 +10,7 @@ const {
   mockUnlockFindMany,
   mockUnlockUpsert,
   mockUser,
+  mockQueryRaw,
 } = vi.hoisted(() => ({
   mockListing: vi.fn(),
   mockSeed: vi.fn(),
@@ -18,6 +19,7 @@ const {
   mockUnlockFindMany: vi.fn(),
   mockUnlockUpsert: vi.fn(),
   mockUser: vi.fn(),
+  mockQueryRaw: vi.fn(),
 }));
 
 vi.mock('../../prisma', () => ({
@@ -31,6 +33,7 @@ vi.mock('../../prisma', () => ({
       findMany: mockUnlockFindMany,
       upsert: mockUnlockUpsert,
     },
+    $queryRaw: mockQueryRaw,
   },
 }));
 
@@ -52,6 +55,7 @@ describe('MarketIntelAccessService', () => {
     mockUnlockFindMany.mockReset();
     mockUnlockUpsert.mockReset();
     mockUser.mockReset();
+    mockQueryRaw.mockReset();
     // Default: no linked user → not a platform admin.
     mockUser.mockResolvedValue(null);
   });
@@ -269,5 +273,87 @@ describe('MarketIntelAccessService', () => {
     mockUnlockFindMany.mockResolvedValue([]);
     const result = await service.hasUnlock('tenant-1', 'place', 'some-slug');
     expect(result).toBe(false);
+  });
+
+  // ── isSeedOwner (§5.7 claimed-owner gate) ─────────────────────────────
+
+  it('isSeedOwner: an unclaimed seed can never have an owner', async () => {
+    mockSeed.mockResolvedValue({ tenant_id: null });
+    expect(await service.isSeedOwner('cust-1', 'seed-1')).toBe(false);
+    expect(mockCustomer).not.toHaveBeenCalled();
+  });
+
+  it('isSeedOwner: a missing seed short-circuits before the customer lookup', async () => {
+    mockSeed.mockResolvedValue(null);
+    expect(await service.isSeedOwner('cust-1', 'seed-gone')).toBe(false);
+  });
+
+  it('isSeedOwner: true only when the linked user holds OWNER on the seed tenant', async () => {
+    mockSeed.mockResolvedValue({ tenant_id: 'tenant-1' });
+    mockCustomer.mockResolvedValue({ linked_user_id: 'user-1' });
+    mockUserTenant.mockResolvedValue({ id: 'ut-1' });
+    expect(await service.isSeedOwner('cust-1', 'seed-1')).toBe(true);
+    expect(mockUserTenant).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { user_id: 'user-1', tenant_id: 'tenant-1', role: 'OWNER' },
+      }),
+    );
+  });
+
+  it('isSeedOwner: a non-OWNER membership does not pass', async () => {
+    mockSeed.mockResolvedValue({ tenant_id: 'tenant-1' });
+    mockCustomer.mockResolvedValue({ linked_user_id: 'user-1' });
+    mockUserTenant.mockResolvedValue(null);
+    expect(await service.isSeedOwner('cust-1', 'seed-1')).toBe(false);
+  });
+
+  it('isSeedOwner: db errors fail closed — the offer never shows', async () => {
+    mockSeed.mockRejectedValue(new Error('down'));
+    expect(await service.isSeedOwner('cust-1', 'seed-1')).toBe(false);
+  });
+
+  // ── isProspectReportOwner (prospect_report surface owner check) ───────
+
+  it('isProspectReportOwner: true when the family walk finds an OWNER hit', async () => {
+    mockQueryRaw.mockResolvedValue([{ hit: 1 }]);
+    expect(await service.isProspectReportOwner('cust-1', 'bp_raja')).toBe(true);
+  });
+
+  it('isProspectReportOwner: false on an unclaimed family', async () => {
+    mockQueryRaw.mockResolvedValue([]);
+    expect(await service.isProspectReportOwner('cust-1', 'bp_raja')).toBe(false);
+  });
+
+  it('isProspectReportOwner: db errors fail closed', async () => {
+    mockQueryRaw.mockRejectedValue(new Error('down'));
+    expect(await service.isProspectReportOwner('cust-1', 'bp_raja')).toBe(false);
+  });
+
+  // ── resolveProspectClaimedTenant (purchase/grant key space) ───────────
+
+  it('resolveProspectClaimedTenant: returns the claimed tenant + owner customer', async () => {
+    mockQueryRaw.mockResolvedValue([{ tenant_id: 'tenant-1', customer_id: 'cust-1' }]);
+    expect(await service.resolveProspectClaimedTenant('bp_raja')).toEqual({
+      tenantId: 'tenant-1',
+      customerId: 'cust-1',
+    });
+  });
+
+  it('resolveProspectClaimedTenant: claimed tenant without a linked customer still resolves', async () => {
+    mockQueryRaw.mockResolvedValue([{ tenant_id: 'tenant-1', customer_id: null }]);
+    expect(await service.resolveProspectClaimedTenant('bp_raja')).toEqual({
+      tenantId: 'tenant-1',
+      customerId: null,
+    });
+  });
+
+  it('resolveProspectClaimedTenant: null when no claimed seed is in the family', async () => {
+    mockQueryRaw.mockResolvedValue([]);
+    expect(await service.resolveProspectClaimedTenant('bp_raja')).toBeNull();
+  });
+
+  it('resolveProspectClaimedTenant: db errors fail closed', async () => {
+    mockQueryRaw.mockRejectedValue(new Error('down'));
+    expect(await service.resolveProspectClaimedTenant('bp_raja')).toBeNull();
   });
 });

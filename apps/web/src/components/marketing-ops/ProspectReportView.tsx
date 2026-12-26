@@ -416,6 +416,29 @@ export default function ProspectReportView({ report }: { report: ProspectReport 
         </section>
       )}
 
+      {/* About this report — the authority disclaimer, same text as the
+          seed report's card (mirrors PDF §15): internal judgment,
+          our-offerings bias, no external authority. */}
+      <section className="rounded-lg border border-gray-200 dark:border-neutral-700 p-4 space-y-1.5">
+        <p className="text-xs font-semibold text-gray-900 dark:text-gray-100">
+          About this report
+        </p>
+        <p className="text-[11px] text-gray-500 dark:text-gray-500">
+          This report was assembled by {platform?.platformName || 'VisibleShelf'} from
+          public sources checked on the generation date. Three honest things to know
+          about it:
+        </p>
+        {[
+          "It is our judgment — the verdicts, the costing reads, and the recommendations weigh evidence on our platform's terms. They reflect no external standard.",
+          `It favors what we sell — the recommendations point at ${platform?.platformName || 'VisibleShelf'} offerings: our products, services, tiers, and capabilities. They are our pitch, not independent advice.`,
+          'It carries no external authority — nothing here is a rating, certification, accreditation, or endorsement by Google, any directory, or any other authority.',
+        ].map((point) => (
+          <p key={point} className="text-[11px] text-gray-500 dark:text-gray-500">
+            • {point}
+          </p>
+        ))}
+      </section>
+
       {/* Footer CTA (§6.6) */}
       <footer className="border-t border-gray-200 dark:border-neutral-700 pt-4">
         {report.cta.url ? (

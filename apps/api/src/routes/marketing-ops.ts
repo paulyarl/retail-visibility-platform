@@ -206,6 +206,7 @@ import PlaybookChecklistService from '../services/PlaybookChecklistService';
 import CampaignTriageService from '../services/CampaignTriageService';
 import { BusinessProspectService } from '../services/BusinessProspectService';
 import prospectReportService from '../services/ProspectReportService';
+import { MarketIntelAccessService } from '../services/MarketIntelAccessService';
 import reportSubjectService from '../services/ReportSubjectService';
 import type {
   ProspectReportChapterId,
@@ -2104,6 +2105,53 @@ router.get('/campaigns/:id/prospect-report/share', async (req: any, res: Respons
         qr_url: `${baseUrl}/r/pr/${code}`,
       },
     });
+  } catch (error) {
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+/**
+ * POST /prospects/:prospectId/owner-report/grant
+ *
+ * Operator grant of the full owner diagnostic — "the report is free when
+ * the platform is asked to fix a pain" (the engage-to-fix lane beside the
+ * $29 self-serve unlock, spec §5.6). Records a permanent
+ * market_intel_unlocks(owner_claim) row under the family's claimed tenant
+ * and returns the minted tier=full /r/pr/{code} link so the operator can
+ * also hand the owner the URL directly. 422 when the family has no
+ * claimed seed tenant or no owner customer to attribute the grant to.
+ */
+router.post('/prospects/:prospectId/owner-report/grant', async (req: any, res: Response) => {
+  try {
+    const { prospectId } = req.params;
+    const accessService = MarketIntelAccessService.getInstance();
+
+    const claimed = await accessService.resolveProspectClaimedTenant(prospectId);
+    if (!claimed) {
+      return res.status(422).json({
+        success: false,
+        error: 'no_claimed_seed',
+        message: 'No claimed seed in this prospect family — nothing to attribute the grant to.',
+      });
+    }
+    if (!claimed.customerId) {
+      return res.status(422).json({
+        success: false,
+        error: 'no_owner_customer',
+        message: "The seed's claimed tenant has no owner-linked customer to grant access to.",
+      });
+    }
+
+    await accessService.recordUnlock({
+      tenantId: claimed.tenantId,
+      customerId: claimed.customerId,
+      surfaceType: 'prospect_report',
+      surfaceKey: prospectId,
+      unlockType: 'owner_claim',
+    });
+
+    const full = await prospectReportService.findOrMintFullUnlockLink(prospectId, getCtx(req));
+    res.json({ success: true, data: { granted: true, tenantId: claimed.tenantId, url: full?.url ?? null } });
   } catch (error) {
     handleServiceError(res, error, getCtx(req));
   }

@@ -7216,6 +7216,67 @@ class MarketingOpsService extends AdminApiSingleton {
     return result.data?.data ?? result.data;
   }
 
+  /**
+   * POST /report-subjects/resolve — resolve any subject ref (seed / queue /
+   * tenant / bare business) to the prospect-report triad + readiness.
+   */
+  async resolveReportSubject(input: {
+    seedId?: string;
+    queueEntryId?: string;
+    tenantId?: string;
+    business?: {
+      business_name: string;
+      category?: string;
+      city?: string;
+      state?: string;
+      phone?: string;
+      email?: string;
+      website_url?: string;
+    };
+  }): Promise<{
+    prospectId: string | null;
+    campaignId: string | null;
+    seedId?: string | null;
+    tenantId?: string | null;
+    availableChapters?: string[];
+    latestAuditAt?: string | null;
+    reportReady?: boolean;
+  }> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/report-subjects/resolve`,
+      { method: 'POST', body: JSON.stringify(input) },
+      'mkt-ops-report-subject-resolve',
+      0,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : 'Failed to resolve report subject');
+    }
+    return result.data?.data ?? result.data;
+  }
+
+  /**
+   * POST /prospects/:prospectId/owner-report/grant — operator grant of the
+   * full owner diagnostic ("free when the platform is asked to fix a
+   * pain"). Writes market_intel_unlocks(owner_claim) under the family's
+   * claimed tenant and returns the minted tier=full link.
+   */
+  async grantOwnerReport(prospectId: string): Promise<{
+    granted: boolean;
+    tenantId: string;
+    url: string | null;
+  }> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/prospects/${encodeURIComponent(prospectId)}/owner-report/grant`,
+      { method: 'POST', body: JSON.stringify({}) },
+      `mkt-ops-owner-report-grant-${prospectId}`,
+      0,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : 'Grant failed');
+    }
+    return result.data?.data ?? result.data;
+  }
+
   async seedReportSubject(input: { campaignId: string; queueEntryId?: string; publish?: boolean }): Promise<{
     created: boolean;
     seedId: string;

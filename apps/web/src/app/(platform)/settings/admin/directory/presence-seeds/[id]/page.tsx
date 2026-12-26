@@ -76,6 +76,7 @@ import SeedPhotoCapturePanel from './SeedPhotoCapturePanel';
 import SeedLogoUploadPanel from './SeedLogoUploadPanel';
 import DemoWindowPanel from './DemoWindowPanel';
 import SeedCascadeCard from '@/components/marketing-ops/SeedCascadeCard';
+import SeedOwnerReportPanel from '@/components/marketing-ops/SeedOwnerReportPanel';
 import SurfacePolicyReadoutCard from '@/components/policy/SurfacePolicyReadoutCard';
 import ResolveVerificationModal from '@/components/marketing-ops/ResolveVerificationModal';
 import ProspectTouchLogModal from '@/components/marketing-ops/ProspectTouchLogModal';
@@ -3007,6 +3008,12 @@ function PresenceSeedDetailClient() {
           onBannerSaved={(style) => setBannerQrStyle(bannerStyleToPersisted(style))}
         />
       )}
+
+      {/* Business Visibility Report — the sibling-archetype owner diagnostic
+          (spec §5.5a/§5.7). Resolves the seed's campaign family and mounts the
+          same panel the campaign page carries; self-hides on the partial
+          lane (no reportable audit in the family). */}
+      <SeedOwnerReportPanel seedId={seedId} />
 
       {/* Outreach Anchors — manual outreach thesis layer (spec §11) */}
       <section className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4">

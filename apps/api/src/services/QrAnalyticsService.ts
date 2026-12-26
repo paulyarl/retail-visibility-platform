@@ -21,7 +21,7 @@ import { unifiedConfig } from '../config/unifiedConfig';
 // TYPES
 // ====================
 
-export type QrSurfaceType = 'storefront' | 'product' | 'directory' | 'qr_landing' | 'promo' | 'private_grant' | 'general' | 'claim_invite' | 'claim_invite_walkin' | 'claim_invite_social' | 'claim_invite_email' | 'report_delivery_phone' | 'report_delivery_email' | 'report_delivery_social' | 'report_delivery_in_person' | 'report_delivery_text' | 'report_banner' | 'report_claimed' | 'intake_link_sms' | 'intake_link_email' | 'intake_link_qr' | 'intake_link_call' | 'prospect_report_phone' | 'prospect_report_email' | 'prospect_report_social' | 'prospect_report_in_person' | 'prospect_report_text' | 'prospect_report_banner' | 'prospect_report_preview' | 'cascade_postcard' | 'cascade_confirm' | 'cascade_gallery';
+export type QrSurfaceType = 'storefront' | 'product' | 'directory' | 'qr_landing' | 'promo' | 'private_grant' | 'general' | 'claim_invite' | 'claim_invite_walkin' | 'claim_invite_social' | 'claim_invite_email' | 'report_delivery_phone' | 'report_delivery_email' | 'report_delivery_social' | 'report_delivery_in_person' | 'report_delivery_text' | 'report_banner' | 'report_claimed' | 'intake_link_sms' | 'intake_link_email' | 'intake_link_qr' | 'intake_link_call' | 'prospect_report_phone' | 'prospect_report_email' | 'prospect_report_social' | 'prospect_report_in_person' | 'prospect_report_text' | 'prospect_report_banner' | 'prospect_report_unlock' | 'prospect_report_preview' | 'cascade_postcard' | 'cascade_confirm' | 'cascade_gallery';
 export type QrConsumerType = 'merchant' | 'admin';
 export type PeriodType = 'day' | 'week' | 'month';
 export type DeviceType = 'mobile' | 'desktop' | 'tablet' | 'unknown';
@@ -181,6 +181,9 @@ const SURFACE_LABELS: Record<QrSurfaceType, string> = {
   // banner clicks stay outside the delivered-funnel surfaces (same discipline
   // as report_banner).
   prospect_report_banner: 'Prospect Report (Banner)',
+  // Paid-rung links minted at unlock confirm / re-entry (§5.6) — the
+  // unlock→full-view funnel step.
+  prospect_report_unlock: 'Prospect Report (Unlock)',
   // Operator preview mints (preview-flagged mkt_prospect_report_links rows)
   // — kept out of the per-channel delivery surfaces so cockpit previews
   // never inflate scan counts.

@@ -149,6 +149,47 @@ export class ProspectReportPublicService extends PublicApiSingleton {
   }
 
   /**
+   * POST /api/public/marketing/intel-report-request — the any-business
+   * "request your report" hand-raise (ANY_BUSINESS_INTEL_REPORT_SPEC
+   * §4/M2): an unlisted business proves its identity on the request form
+   * and lands on the operator prospect queue.
+   */
+  async requestReport(input: {
+    seedId?: string;
+    prospectId?: string;
+    business: {
+      business_name: string;
+      category?: string;
+      city?: string;
+      state?: string;
+      phone?: string;
+      email?: string;
+      website_url?: string;
+    };
+    note?: string;
+  }): Promise<{ success: boolean; error?: string }> {
+    try {
+      const result = await this.makeDefaultRequest<any>(
+        '/api/public/marketing/intel-report-request',
+        { method: 'POST', body: JSON.stringify(input) },
+        'intel-report-request',
+        0,
+        { context: AppContext.SHOP, isolation: CacheIsolation.SHOP },
+      );
+      if (!result.success) {
+        const err = result.error;
+        const msg =
+          typeof err === 'string' ? err : err?.message || 'Request failed';
+        return { success: false, error: msg };
+      }
+      return { success: true };
+    } catch (error) {
+      clientLogger.error('[ProspectReportPublicService] Report request failed:', { detail: error });
+      return { success: false, error: 'Request failed' };
+    }
+  }
+
+  /**
    * Resolve a /r/pr/{code} short link — records the qr_scan_events row under
    * prospect_report_{channel} and returns the report path to redirect to.
    */

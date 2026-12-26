@@ -83,11 +83,28 @@ const BUSINESS = {
   state: 'MI',
 };
 
+let chainRows: { campaign_id: string; scope: string | null; parent_campaign_id: string | null }[];
+let linkedSeedRows: { seed_id: string }[];
+let identityRows: any[];
+
 beforeEach(() => {
   vi.clearAllMocks();
   mockResolveProspectId.mockResolvedValue('bp-resolved');
   mockListChapters.mockResolvedValue(['drift', 'reviews']);
-  mockQueryRaw.mockResolvedValue([]);
+  chainRows = [];
+  linkedSeedRows = [];
+  identityRows = [];
+  // Dispatch on the tagged-template SQL: resolveSeedAuditChain reads the
+  // link family, linkedSeedId the family→seed probe, describeSubjectIdentity
+  // the seed business snapshot. A test that needs one raw answer for every
+  // call can still override with mockResolvedValue.
+  mockQueryRaw.mockImplementation((strings: TemplateStringsArray) => {
+    const sql = strings.join(' ');
+    if (sql.includes('FROM directory_seed_campaign_links l')) return Promise.resolve(chainRows);
+    if (sql.includes('dscl.seed_id')) return Promise.resolve(linkedSeedRows);
+    if (sql.includes('directory_presence_seeds dps')) return Promise.resolve(identityRows);
+    return Promise.resolve([]);
+  });
 });
 
 describe('recordRequest', () => {
@@ -137,14 +154,32 @@ describe('recordRequest', () => {
 });
 
 describe('resolveSubject — seed lane', () => {
-  it('reuses the primary linked campaign', async () => {
+  it('reuses the family anchor — first business-scope link, link order', async () => {
     mockSeedLinks.findMany.mockResolvedValue([
       { campaign_id: 'c-sib', link_role: 'sibling' },
       { campaign_id: 'c-primary', link_role: 'primary' },
     ]);
+    // Chain order is link_role order — primary before sibling.
+    chainRows = [
+      { campaign_id: 'c-primary', scope: 'business', parent_campaign_id: null },
+      { campaign_id: 'c-sib', scope: 'business', parent_campaign_id: null },
+    ];
     const result = await ReportSubjectService.resolveSubject({ kind: 'seed', seedId: 'dps-1' });
     expect(result).toMatchObject({ campaignId: 'c-primary', prospectId: 'bp-resolved', campaignCreated: false, source: 'seed' });
     expect(mockCreateFromSeed).not.toHaveBeenCalled();
+  });
+
+  it('a business-scope sibling anchors over a city-scope primary — tier-1 policy', async () => {
+    mockSeedLinks.findMany.mockResolvedValue([
+      { campaign_id: 'c-scan', link_role: 'primary' },
+      { campaign_id: 'c-biz', link_role: 'sibling' },
+    ]);
+    chainRows = [
+      { campaign_id: 'c-scan', scope: 'city', parent_campaign_id: null },
+      { campaign_id: 'c-biz', scope: 'business', parent_campaign_id: null },
+    ];
+    const result = await ReportSubjectService.resolveSubject({ kind: 'seed', seedId: 'dps-1' });
+    expect(result.campaignId).toBe('c-biz');
   });
 
   it('spawns a campaign when the seed has no links', async () => {
@@ -236,6 +271,7 @@ describe('resolveRequest', () => {
   it('resolves seed-linked requests through the seed family and stamps the row', async () => {
     mockQueue.findUnique.mockResolvedValue({ id: 'mpq-s', source_kind: 'intel_report_request', seed_id: 'dps-9', processed_campaign_id: null });
     mockSeedLinks.findMany.mockResolvedValue([{ campaign_id: 'c-seed', link_role: 'primary' }]);
+    chainRows = [{ campaign_id: 'c-seed', scope: 'business', parent_campaign_id: null }];
     mockAudits.findFirst.mockResolvedValue(null);
 
     const result = await ReportSubjectService.resolveRequest('mpq-s');
@@ -253,6 +289,7 @@ describe('resolveRequest', () => {
       processed_campaign_id: null, business_snapshot: { tenant_id: 't-5' },
     });
     mockSeedLinks.findMany.mockResolvedValue([{ campaign_id: 'c-seed', link_role: 'primary' }]);
+    chainRows = [{ campaign_id: 'c-seed', scope: 'business', parent_campaign_id: null }];
     mockAudits.findFirst.mockResolvedValue(null);
 
     await ReportSubjectService.resolveRequest('mpq-ts');

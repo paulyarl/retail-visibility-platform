@@ -31,6 +31,7 @@ import type { RequestCtx } from '../context';
 import { NotFoundError, ValidationError } from '../middleware/errorHandler';
 import MarketingProspectQueueService from './MarketingProspectQueueService';
 import prospectReportService from './ProspectReportService';
+import { resolveSeedAuditChain } from '../lib/seed-audit-chain';
 import type { AddToQueueResult } from './MarketingProspectQueueService';
 
 // ─── Inputs ──────────────────────────────────────────────────────────────
@@ -52,6 +53,9 @@ export interface ReportRequestInput {
   tenantId?: string;
   /** Business identity — optional when seedId or tenantId supplies it. */
   business?: Partial<SubjectBusinessInput>;
+  /** Prospect-family reference (owner-report pain asks from
+      /prospect-report) — stamped into business_snapshot for triage. */
+  prospectId?: string;
   priority?: 'high' | 'normal';
   note?: string;
 }
@@ -157,6 +161,7 @@ export class ReportSubjectService extends BaseService {
       ...described,
       request_kind: 'intel_report',
       ...(input.tenantId ? { tenant_id: input.tenantId } : {}),
+      ...(input.prospectId ? { prospect_id: input.prospectId } : {}),
     };
     return MarketingProspectQueueService.addToQueue(
       {
@@ -218,8 +223,12 @@ export class ReportSubjectService extends BaseService {
       logger.info('ReportSubject: campaign spawned from seed', ctx, { seedId, campaignId: result.campaign.id });
       return this.finish(result.campaign.id, 'seed', true, ctx);
     }
-    const primary = links.find((l) => l.link_role === 'primary') ?? links[0];
-    return this.finish(primary.campaign_id as string, 'seed', false, ctx);
+    // Family-wide policy: the tier-1 business-scope campaign owns the
+    // subject — link_role stays an association signal, never a resolver
+    // filter (same doctrine as seed-audit-chain consumers).
+    const chain = await resolveSeedAuditChain(seedId, this.prisma);
+    const anchorCampaignId = chain.priorityCampaignIds[0] ?? chain.linkedCampaignIds[0];
+    return this.finish(anchorCampaignId as string, 'seed', false, ctx);
   }
 
   private async resolveFromQueueEntry(queueEntryId: string, ctx?: RequestCtx): Promise<ResolvedSubject> {

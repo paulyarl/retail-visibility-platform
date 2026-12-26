@@ -38,6 +38,7 @@ import {
   generateProspectReportLinkId,
 } from '../lib/id-generator';
 import { isStubBusinessAnalysisAudit } from '../lib/marketing-audits';
+import { resolveSeedAuditChain } from '../lib/seed-audit-chain';
 import { surfaceNoun, surfaceRef } from '../lib/channel-surfaces';
 import { PRESENT_STATUSES, platformLabel } from '../lib/platform-presence';
 import { archetypeFacts, sharedCoreKeys } from '../lib/archetype-facts';
@@ -2537,6 +2538,161 @@ class ProspectReportService extends BaseService {
       campaignId,
       ctx,
     );
+  }
+
+  // ─── Seed → owner-report offer (spec §5.7) ─────────────────────────────
+
+  /**
+   * Resolve the owner-report offer for a seed subject: seed → link family
+   * (family-wide `resolveSeedAuditChain`, never primary-only) → prospect id
+   * → buildable chapters → the prospect's tier=free `banner` link.
+   *
+   * The banner link is find-or-mint: one `channel='banner'`, `tier='free'`
+   * row per prospect, reused across every offer surface so the
+   * `prospect_report_banner` scan attribution stays consolidated. The
+   * caller owns the claimed-owner gate — this resolves the artifact only.
+   * Null when the family has no reportable audit (the partial lane).
+   */
+  async resolveSeedOwnerReportOffer(
+    seedId: string,
+    ctx?: RequestCtx,
+  ): Promise<{
+    prospectId: string;
+    campaignId: string;
+    chapters: ProspectReportChapterId[];
+    code: string;
+    url: string;
+    /** Honest teaser content from the assembled free report — real pain
+     * headlines and locked-chapter counts, never marketing copy: the
+     * promise is that the full report documents each pain and its fix. */
+    painSummary: {
+      headlines: string[];
+      findingCount: number;
+      lockedChapters: { title: string; findingCount: number }[];
+    };
+  } | null> {
+    const chain = await resolveSeedAuditChain(seedId, this.prisma);
+    const anchorCampaignId = chain.priorityCampaignIds[0] ?? chain.campaignChainIds[0];
+    if (!anchorCampaignId) return null;
+
+    // Prospect id — a family campaign already stamped wins; only when none
+    // carries one do we initialize on the business-scope leader (the panel
+    // preview's same first-access convention).
+    const stamped = (await this.prisma.mkt_campaigns_list.findFirst({
+      where: {
+        id: { in: chain.campaignChainIds },
+        business_prospect_id: { not: null },
+      } as any,
+      orderBy: { created_at: 'asc' },
+      select: { business_prospect_id: true },
+    })) as any;
+    const prospectId =
+      (stamped?.business_prospect_id as string | null) ??
+      (await this.resolveProspectIdForCampaign(anchorCampaignId, ctx));
+    if (!prospectId) return null;
+
+    const chapters = await this.listAvailableChapters(prospectId, ctx);
+    if (chapters.length === 0) return null;
+
+    // The honest preview — assemble the free tier once so the offer
+    // surfaces carry the real pain lines and true locked-chapter counts.
+    const free = await this.assembleReport(prospectId, chapters, 'free', {}, ctx);
+    if (!free) return null;
+    const painSummary = {
+      headlines: [
+        ...free.problems.map((p) => p.problem),
+        ...free.chapters.flatMap((c) => c.costing_customers.map((i) => i.headline)),
+      ]
+        .filter((h): h is string => !!h)
+        .slice(0, 3),
+      findingCount: free.chapters.reduce((n, c) => n + c.costing_customers.length, 0),
+      lockedChapters: free.locked_chapters.map((l) => ({
+        title: l.title,
+        findingCount: l.finding_count,
+      })),
+    };
+
+    const existing = await this.prisma.mkt_prospect_report_links.findFirst({
+      where: {
+        business_prospect_id: prospectId,
+        channel: 'banner',
+        tier: 'free',
+        preview: false,
+      },
+      orderBy: { created_at: 'asc' },
+      select: { code: true },
+    });
+    if (existing) {
+      return { prospectId, campaignId: anchorCampaignId, chapters, code: existing.code, url: `/r/pr/${existing.code}`, painSummary };
+    }
+
+    const token = this.mintToken({ prospectId, tier: 'free', chapters, includePagePlan: false });
+    if (!token) return null;
+    const code = await this.mintLinkCode(
+      {
+        prospectId,
+        campaignId: anchorCampaignId,
+        token,
+        tier: 'free',
+        chapters,
+        channel: 'banner',
+        createdBy: null,
+      },
+      ctx,
+    );
+    if (!code) return null;
+    return { prospectId, campaignId: anchorCampaignId, chapters, code, url: `/r/pr/${code}`, painSummary };
+  }
+
+  /**
+   * The paid-rung artifact (spec §5.6): the prospect's tier=full
+   * `channel='unlock'` link — find-or-mint so a re-entering unlocked owner
+   * (old free link, banner CTA) lands on the same tracked code. Includes
+   * the page plan: the full diagnostic's fix plan is part of the paid
+   * deliverable. Null when no chapter can build or signing is off.
+   */
+  async findOrMintFullUnlockLink(
+    prospectId: string,
+    ctx?: RequestCtx,
+  ): Promise<{ code: string; url: string } | null> {
+    const chapters = await this.listAvailableChapters(prospectId, ctx);
+    if (chapters.length === 0) return null;
+
+    const existing = await this.prisma.mkt_prospect_report_links.findFirst({
+      where: {
+        business_prospect_id: prospectId,
+        channel: 'unlock',
+        tier: 'full',
+        preview: false,
+      },
+      orderBy: { created_at: 'asc' },
+      select: { code: true },
+    });
+    if (existing) return { code: existing.code, url: `/r/pr/${existing.code}` };
+
+    const campaign = (await this.prisma.mkt_campaigns_list.findFirst({
+      where: { business_prospect_id: prospectId, scope: 'business' } as any,
+      orderBy: { created_at: 'asc' },
+      select: { id: true },
+    })) as any;
+    const campaignId = (campaign?.id as string | undefined) ?? prospectId;
+
+    const token = this.mintToken({ prospectId, tier: 'full', chapters, includePagePlan: true });
+    if (!token) return null;
+    const code = await this.mintLinkCode(
+      {
+        prospectId,
+        campaignId,
+        token,
+        tier: 'full',
+        chapters,
+        channel: 'unlock',
+        createdBy: null,
+      },
+      ctx,
+    );
+    if (!code) return null;
+    return { code, url: `/r/pr/${code}` };
   }
 }
 
