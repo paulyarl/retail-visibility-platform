@@ -82,7 +82,7 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('**/pnpm-lock.yaml') }}
 
       - name: Install Playwright Browsers
-        run: npx playwright install --with-deps chromium
+        run: pnpm -C apps/web exec playwright install --with-deps chromium
 
       - name: Start API server
         env:
