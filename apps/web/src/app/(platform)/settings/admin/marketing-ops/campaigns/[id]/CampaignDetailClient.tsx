@@ -2260,6 +2260,20 @@ export default function CampaignDetailClient({
                                       </a>
                                     </>
                                   )}
+                                  {/* Seed-report preview — the claim-funnel
+                                      report the owner sees. Report-published
+                                      ≠ listing-published, so the link shows
+                                      whenever the seed exists. */}
+                                  <span className="text-gray-300 dark:text-neutral-600">·</span>
+                                  <a
+                                    href={`/seed-report/${seed.seedId}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-0.5 text-sky-600 dark:text-sky-400 hover:underline"
+                                  >
+                                    <ExternalLink className="w-3 h-3" />
+                                    Report
+                                  </a>
                                   <span className="text-gray-300 dark:text-neutral-600">·</span>
                                   <Link
                                     href={`/settings/admin/directory/presence-seeds/${seed.seedId}?sync=${campaign.id}`}

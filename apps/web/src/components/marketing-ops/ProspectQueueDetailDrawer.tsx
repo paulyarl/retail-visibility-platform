@@ -724,13 +724,26 @@ function IntelReportRequestSection({
           )}
 
           {seedId ? (
-            <Link
-              href={`/settings/admin/directory/presence-seeds/${seedId}`}
-              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-300 hover:bg-teal-200 dark:hover:bg-teal-900/50"
-            >
-              <ExternalLink className="w-2.5 h-2.5" />
-              Seed
-            </Link>
+            <>
+              <Link
+                href={`/settings/admin/directory/presence-seeds/${seedId}`}
+                className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-300 hover:bg-teal-200 dark:hover:bg-teal-900/50"
+              >
+                <ExternalLink className="w-2.5 h-2.5" />
+                Seed
+              </Link>
+              {/* The claim-funnel report the owner sees — previewable
+                  straight from the resolved row. */}
+              <a
+                href={`/seed-report/${seedId}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/30 dark:text-sky-300 hover:bg-sky-200 dark:hover:bg-sky-900/50"
+              >
+                <ExternalLink className="w-2.5 h-2.5" />
+                Report
+              </a>
+            </>
           ) : campaignId && (
             <button
               onClick={runSeed}
