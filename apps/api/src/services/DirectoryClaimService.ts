@@ -1939,6 +1939,7 @@ Accept or reject each proposal at the seed's Owner Verification section.`,
         SELECT chain_group_id FROM directory_chain_group_members WHERE seed_id = ${seedId}
       )
         AND dcg.status <> 'dismissed'
+        AND dps.status <> 'suppressed'
     `;
     if (rows.length === 0) return null;
 

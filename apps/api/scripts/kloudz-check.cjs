@@ -1,0 +1,20 @@
+const { Client } = require('pg');
+const raw = process.env.DIRECT_URL || process.env.DATABASE_URL;
+const u = new URL(raw);
+[...u.searchParams.keys()].forEach((k) => { if (/^ssl/.test(k) || k === 'uselibpqcompat') u.searchParams.delete(k); });
+const c = new Client({ connectionString: u.toString(), ssl: { rejectUnauthorized: false } });
+const IDS = `('dps-GGML-0qfoyqlx','dps-6S96-kinu2659','dps-Z5PK-d0r9l67r')`;
+(async () => {
+  await c.connect();
+  const r1 = await c.query(`SELECT seed_id, campaign_id, link_role FROM directory_seed_campaign_links WHERE seed_id IN ${IDS}`);
+  console.log('links:', JSON.stringify(r1.rows));
+  const r2 = await c.query(`SELECT id, seed_id, status, processed_campaign_id FROM mkt_prospect_queue WHERE seed_id IN ${IDS}`);
+  console.log('queue:', JSON.stringify(r2.rows));
+  const r3 = await c.query(`SELECT seed_id, count(*) FILTER (WHERE consumed_at IS NULL AND expires_at > now()) AS live, count(*) AS total FROM directory_claim_tokens WHERE seed_id IN ${IDS} GROUP BY seed_id`);
+  console.log('tokens:', JSON.stringify(r3.rows));
+  const r4 = await c.query(`SELECT id, seed_id, status FROM directory_presence_suggestions WHERE seed_id IN ${IDS}`);
+  console.log('suggestions:', JSON.stringify(r4.rows));
+  const r5 = await c.query(`SELECT id, seed_ids, match_key, verdict, merge_into FROM mkt_prospect_dedup_verdicts WHERE seed_ids && ARRAY['dps-GGML-0qfoyqlx','dps-6S96-kinu2659','dps-Z5PK-d0r9l67r']::varchar[]`);
+  console.log('verdicts:', JSON.stringify(r5.rows));
+  await c.end();
+})().catch((e) => { console.error('ERR', e.message); process.exit(1); });

@@ -12,6 +12,8 @@ import {
   X,
   Network,
   Send,
+  EyeOff,
+  Unlink,
 } from 'lucide-react';
 
 type Candidate = {
@@ -30,11 +32,21 @@ type Candidate = {
   confidence: 'chain_confirmed' | 'chain_probable' | null;
 };
 
+type GroupMember = {
+  seedId: string;
+  businessName: string;
+  city: string | null;
+  state: string | null;
+  claimed: boolean;
+  status: string;
+};
+
 type SeedGroup = {
   chainGroupId: string;
   displayName: string | null;
   status: string;
   memberSeedIds: string[];
+  members?: GroupMember[];
 };
 
 interface Props {
@@ -193,6 +205,57 @@ export default function ChainAssociationsPanel({ seedId, canEdit, seedBusinessNa
     }
   };
 
+  const handleSuppressMember = async (member: GroupMember) => {
+    if (
+      !confirm(
+        `Suppress "${member.businessName}" as a duplicate of "${seedBusinessName || 'this seed'}"?\n\n` +
+          `This records a same_entity verdict (keeper: ${seedBusinessName || seedId}), revokes its live claim tokens, ` +
+          `and retires the listing. If it's a distinct location that was linked by mistake, use Remove instead.`,
+      )
+    ) return;
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      setLinkingSeedId(member.seedId);
+      const result = await directoryPresenceAdminService.resolveDuplicateGroup({
+        keepSeedId: seedId,
+        suppressSeedIds: [member.seedId],
+        matchKey: 'name_city',
+        rationale: `Chain member suppressed as duplicate from the seed detail panel (keeper: ${seedId}).`,
+      });
+      setActionSuccess(
+        `Suppressed "${member.businessName}" — ${result.tokensRevoked ?? 0} claim token(s) revoked, listing retired, chain membership detached.`,
+      );
+      fetchMembership();
+    } catch (err: any) {
+      setActionError(err instanceof Error ? err.message : 'Failed to suppress member');
+    } finally {
+      setLinkingSeedId(null);
+    }
+  };
+
+  const handleRemoveMember = async (member: GroupMember) => {
+    if (
+      !confirm(
+        `Remove "${member.businessName}" from the chain group?\n\n` +
+          `This only detaches the membership — the seed stays live. ` +
+          `Use this when it was linked by mistake but is a real distinct location.`,
+      )
+    ) return;
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      setLinkingSeedId(member.seedId);
+      await directoryPresenceAdminService.removeChainMember(seedId, member.seedId);
+      setActionSuccess(`Removed "${member.businessName}" from the group.`);
+      fetchMembership();
+    } catch (err: any) {
+      setActionError(err instanceof Error ? err.message : 'Failed to remove member');
+    } finally {
+      setLinkingSeedId(null);
+    }
+  };
+
   if (loading) {
     return (
       <section className="bg-white border border-gray-200 rounded-xl p-6">
@@ -275,6 +338,61 @@ export default function ChainAssociationsPanel({ seedId, canEdit, seedBusinessNa
               ? 'Locations are claimed under one organization — org standing applies across the group.'
               : 'Claimed members roll into one organization on first claim; unclaimed members share the grouped invite.'}
           </p>
+          {group.members && group.members.length > 0 && (
+            <ul className="divide-y divide-indigo-100 border-t border-indigo-100">
+              {group.members.map((m) => (
+                <li key={m.seedId} className="flex items-center justify-between gap-3 py-1.5">
+                  <div className="min-w-0 flex items-center gap-2 flex-wrap">
+                    <Link
+                      href={`/settings/admin/directory/presence-seeds/${m.seedId}`}
+                      className="text-xs font-medium text-indigo-800 hover:underline truncate"
+                    >
+                      {m.businessName}
+                    </Link>
+                    <span className="text-xs text-indigo-500">
+                      {[m.city, m.state].filter(Boolean).join(', ') || '—'}
+                    </span>
+                    {m.seedId === seedId && (
+                      <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-medium bg-indigo-100 text-indigo-700">
+                        this seed
+                      </span>
+                    )}
+                    <span className={`inline-flex px-1.5 py-0.5 rounded text-[10px] font-medium border ${
+                      m.claimed
+                        ? 'bg-purple-50 text-purple-700 border-purple-200'
+                        : m.status === 'invited'
+                          ? 'bg-blue-50 text-blue-700 border-blue-200'
+                          : m.status === 'published'
+                            ? 'bg-green-50 text-green-700 border-green-200'
+                            : 'bg-gray-50 text-gray-600 border-gray-200'
+                    }`}>
+                      {m.claimed ? 'claimed' : m.status}
+                    </span>
+                  </div>
+                  {canEdit && m.seedId !== seedId && !m.claimed && (
+                    <div className="shrink-0 flex items-center gap-1.5">
+                      <button
+                        onClick={() => handleSuppressMember(m)}
+                        disabled={linkingSeedId === m.seedId}
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700 hover:text-amber-900 px-1.5 py-0.5 rounded border border-amber-300 hover:bg-amber-50 disabled:opacity-50"
+                        title="File as a same-entity duplicate of this seed — retires the member's listing, revokes its tokens, detaches it"
+                      >
+                        <EyeOff className="w-3 h-3" /> {linkingSeedId === m.seedId ? '...' : 'Suppress'}
+                      </button>
+                      <button
+                        onClick={() => handleRemoveMember(m)}
+                        disabled={linkingSeedId === m.seedId}
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-gray-600 hover:text-gray-800 px-1.5 py-0.5 rounded border border-gray-300 hover:bg-gray-50 disabled:opacity-50"
+                        title="Detach from the chain group only — the seed stays live (wrong-link repair)"
+                      >
+                        <Unlink className="w-3 h-3" /> {linkingSeedId === m.seedId ? '...' : 'Remove'}
+                      </button>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       ) : (
         <p className="text-sm text-gray-500">

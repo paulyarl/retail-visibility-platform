@@ -1,0 +1,1428 @@
+{
+  "markets": [
+    {
+      "category_name": "Smoke Shop",
+      "category_key": "smoke_shop",
+      "city": "East Lansing",
+      "state": "MI",
+      "meta_title": "Smoke Shops in East Lansing, MI — VisibleShelf Places",
+      "description": "Browse smoke shops in East Lansing, MI on VisibleShelf. Find vape, tobacco, glass, and hookah retailers across the city, with listings compiled from public information.",
+      "keywords": [
+        "smoke shops East Lansing",
+        "vape shops East Lansing",
+        "tobacco stores East Lansing",
+        "smoke shop near me",
+        "hookah East Lansing",
+        "bongs East Lansing",
+        "disposable vapes East Lansing",
+        "head shops East Lansing",
+        "smoke shops near MSU"
+      ],
+      "secondary_categories": [
+        "Tobacco Store",
+        "Vaporizer Store",
+        "Hookah Store",
+        "Head Shop",
+        "Kratom Shop"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "East Lansing has one of the denser smoke-shop lineups in mid-Michigan for a city its size, spread between the campus corridors downtown and the retail strips that continue south into Lansing. This page collects those storefronts in one place so shoppers can compare what each carries before making the trip.\n\nListings are compiled from public sources — map platforms, business directories, and public records — so details like hours and phone numbers reflect what those sources publish and may occasionally differ between them.",
+      "category_overview": "Smoke shops are adult retail storefronts selling tobacco, vaporizers and e-liquid, glass pipes and bubblers, hookah and shisha supplies, papers, lighters, and related accessories. Most shops in this category operate as hybrids, combining several of those lines under one counter, and every sale is restricted to customers 21 and older with valid ID.\n\nThe category serves a broad customer base — regular tobacco buyers, vape users, hookah enthusiasts, and gift shoppers — and in a college town like East Lansing, late-evening hours and walk-up convenience matter as much as selection.",
+      "super_categories": [
+        "Convenience Store",
+        "General Store",
+        "Novelty Store"
+      ],
+      "sub_categories": [
+        "vape-focused",
+        "traditional tobacco",
+        "hybrid smoke and vape",
+        "hookah and shisha",
+        "glass and head shop"
+      ],
+      "adjacent_categories": [
+        "Glassware Store",
+        "Candle Store",
+        "Variety Store",
+        "Beer Store"
+      ],
+      "shopper_guide": "The fastest way to narrow the list is by what you are actually buying: vape shops skew toward devices and e-liquid, traditional tobacco stores toward cigarettes and cigars, and head shops toward glass and accessories. Check each listing's hours — many shops in this category stay open late, and hours can differ between sources.\n\nIf a shop's page looks thin, that usually reflects a light online footprint rather than a small selection; calling ahead for specific brands or stock is the reliable move.",
+      "faq": [
+        {
+          "question": "What do smoke shops in East Lansing sell?",
+          "answer": "Most carry a mix of vaporizers and e-liquid, tobacco and cigarettes, glass pipes, hookah supplies, papers, and accessories. Selection varies — some shops lean vape-heavy, others traditional tobacco or glass."
+        },
+        {
+          "question": "Is there an age requirement?",
+          "answer": "Yes. Smoke shops sell age-restricted products and require customers to be 21 or older with a valid photo ID."
+        },
+        {
+          "question": "Are there smoke shops near Michigan State University?",
+          "answer": "Several shops cluster along the Grand River Avenue and M.A.C. Avenue corridors near campus, within easy walking or short driving distance of the university."
+        },
+        {
+          "question": "Do smoke shops deliver?",
+          "answer": "Some shops offer local delivery or online ordering through their own sites or services like Saucey. Check the listing for a website or contact details."
+        },
+        {
+          "question": "What is the difference between a smoke shop and a head shop?",
+          "answer": "Smoke shops focus on tobacco and vape products; head shops emphasize glass pipes, papers, incense, and counterculture accessories. Many East Lansing shops blend both."
+        }
+      ],
+      "context": {
+        "category_summary": "East Lansing's smoke-shop market is dense for its size — roughly two dozen storefronts across the city and immediate corridors, concentrated on the campus spine and the south-Lansing retail strips. The category skews independent and owner-operated, with a handful of small local chains. Digital presence is uneven: Google profiles are near-universal, but owned websites, claimed Yelp pages, and social activity are rare, which makes the market's visible leaders stand out clearly.",
+        "keywords": [
+          "smoke shops East Lansing",
+          "vape shops East Lansing",
+          "hookah East Lansing",
+          "tobacco stores East Lansing",
+          "smoke shops near MSU"
+        ],
+        "secondary_categories": [
+          "Tobacco Store",
+          "Vaporizer Store",
+          "Hookah Store",
+          "Head Shop",
+          "Kratom Shop"
+        ],
+        "category_notes": "Category splits into vape-focused, traditional tobacco (one long-running cigar and pipe shop with an explicit no-vape position), hybrid counters, and hookah-leaning shops. Cannabis dispensaries operate nearby but are a different licensed category and should not be conflated.",
+        "category_profile": {
+          "business_model": "brick-and-mortar retail counter, product sales with high SKU turnover on consumables",
+          "typical_products": "vape devices and e-liquid, cigarettes and cigars, glass pipes and bubblers, hookah and shisha supplies, papers, lighters, accessories",
+          "customer_base": "adults 21+, skewing young in college towns; repeat-purchase consumables drive traffic",
+          "online_presence_pattern": "Google Business Profile near-universal; owned websites, claimed Yelp pages, and active social uncommon among independents",
+          "competitive_landscape": "independent and small local chains dominate; regional chains exist but local owners hold the campus corridors",
+          "typical_scale": "single storefronts and small multi-location owner groups"
+        },
+        "category_signals": [
+          "published hours with late-evening coverage",
+          "clear product specialization in listing descriptions or photos",
+          "active Google profile with recent reviews",
+          "21+ age-verification messaging",
+          "owned website or ordering/catalog link"
+        ],
+        "market_density": "dense — one of the stronger specialty-retail categories in the market",
+        "prospect_signals": [
+          "strong review base but no owned website",
+          "unclaimed Yelp or secondary profiles",
+          "thin or absent social presence",
+          "generic platform category labels hiding real smoke-shop assortment"
+        ]
+      }
+    },
+    {
+      "category_name": "Tobacco Store",
+      "category_key": "tobacco_store",
+      "city": "East Lansing",
+      "state": "MI",
+      "meta_title": "Tobacco Stores in East Lansing, MI — VisibleShelf Places",
+      "description": "Browse tobacco stores in East Lansing, MI on VisibleShelf. Cigarettes, cigars, pipe tobacco, and humidors from local retailers, with listings compiled from public information.",
+      "keywords": [
+        "tobacco stores East Lansing",
+        "cigarette shops East Lansing",
+        "cigar shops East Lansing",
+        "pipe tobacco East Lansing",
+        "tobacco store near me",
+        "humidor East Lansing",
+        "cigars East Lansing"
+      ],
+      "secondary_categories": [
+        "Smoke Shop",
+        "Cigar Store",
+        "Liquor Store",
+        "Wine Store"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "Traditional tobacco retail in East Lansing is smaller than the vape and smoke-shop segment but well established — a handful of storefronts carrying cigarettes, cigars, pipe tobacco, and related accessories, some with humidors and long operating histories. This page gathers them alongside the broader smoke-shop category so shoppers can find the format they prefer.\n\nListings come from public sources such as map platforms, directories, and business records; details reflect what those sources publish.",
+      "category_overview": "Tobacco stores are retail shops built around combustible and smokeless tobacco — cigarettes, cigars, pipe tobacco, rolling papers, lighters, and accessories — typically without the vape and glass focus of a full smoke shop. Many also carry a small general retail selection, and all sales are restricted to customers 21 and older.\n\nThe category serves long-tenured local customers as much as transient shoppers, and in smaller markets it often overlaps with smoke shops, liquor stores, and convenience stores that keep a tobacco wall.",
+      "super_categories": [
+        "Convenience Store",
+        "General Store"
+      ],
+      "sub_categories": [
+        "cigarette and cigar",
+        "pipe tobacco",
+        "traditional tobacco counter"
+      ],
+      "adjacent_categories": [
+        "Vaporizer Store",
+        "Hookah Store",
+        "Head Shop",
+        "Kratom Shop",
+        "Beer Store"
+      ],
+      "shopper_guide": "If you are looking for a specific brand, blend, or cigar vitola, call ahead — traditional tobacco shops keep narrower inventory than full smoke shops and stock turns matter. Listings that show a website or active profile tend to carry broader selections.\n\nNote that some shops in this category deliberately exclude vapes and e-cigarettes; others blend both. The listing description usually signals which format a shop follows.",
+      "faq": [
+        {
+          "question": "What is the difference between a tobacco store and a smoke shop?",
+          "answer": "Tobacco stores focus on cigarettes, cigars, and pipe tobacco. Smoke shops typically add vaporizers, glass, and hookah supplies. Some East Lansing shops bridge both."
+        },
+        {
+          "question": "Do tobacco stores sell cigars?",
+          "answer": "Yes — cigars are a core part of the category, and shops with humidors keep stock conditioned. Check listings for shops that mention cigar selections."
+        },
+        {
+          "question": "Is there an age requirement?",
+          "answer": "Yes. Tobacco sales require customers to be 21 or older with valid photo ID."
+        },
+        {
+          "question": "Can I find pipe tobacco in East Lansing?",
+          "answer": "Yes, though selection is narrower than in larger markets. The traditional tobacco shops on this page are the best places to look."
+        },
+        {
+          "question": "Do any shops here avoid selling vapes?",
+          "answer": "Some traditional tobacco shops maintain an explicit no-vape position. If that matters to you, the listing details or a quick call will confirm a shop's format."
+        }
+      ],
+      "context": {
+        "category_summary": "Traditional tobacco retail is a smaller slice of East Lansing's smoking-goods market than the vape and hybrid segment, but it includes the market's longest-operating storefronts — shops with decades of history, cigar humidors, and loyal repeat customers. The category overlaps with smoke shops and convenience stores that carry tobacco walls, which makes assortment evidence, not the platform label, the reliable qualifier.",
+        "keywords": [
+          "tobacco stores East Lansing",
+          "cigar shops East Lansing",
+          "pipe tobacco East Lansing",
+          "cigarettes East Lansing",
+          "tobacco store near MSU"
+        ],
+        "secondary_categories": [
+          "Smoke Shop",
+          "Cigar Store",
+          "Liquor Store",
+          "Wine Store"
+        ],
+        "category_notes": "One traditional shop operates with an explicit no-vape positioning and a humidor — a distinct sub-format within the category. Tobacco is also sold as a secondary line by many smoke shops and convenience stores.",
+        "category_profile": {
+          "business_model": "brick-and-mortar retail counter with high-margin tobacco and accessory sales",
+          "typical_products": "cigarettes, cigars, pipe tobacco, rolling papers, lighters, humidors, tobacco accessories",
+          "customer_base": "adults 21+, including long-tenured local regulars and cigar enthusiasts",
+          "online_presence_pattern": "thin — many traditional shops rely on Google profiles and word of mouth rather than owned websites",
+          "competitive_landscape": "small number of dedicated stores competing with tobacco walls inside smoke shops and convenience stores",
+          "typical_scale": "single storefronts, often family-run and long-established"
+        },
+        "category_signals": [
+          "humidor or cigar display mentioned",
+          "long operating history or established local name",
+          "published hours",
+          "21+ ID messaging",
+          "clear tobacco assortment in listing details"
+        ],
+        "market_density": "sparse — a few dedicated stores within a much larger smoke-shop category",
+        "prospect_signals": [
+          "established storefront with thin online presence",
+          "no owned website or managed profiles",
+          "reviews that emphasize staff knowledge and selection"
+        ]
+      }
+    },
+    {
+      "category_name": "Cigar Store",
+      "category_key": "cigar_store",
+      "city": "East Lansing",
+      "state": "MI",
+      "meta_title": "Cigar Stores in East Lansing, MI — VisibleShelf Places",
+      "description": "Browse cigar stores in East Lansing, MI on VisibleShelf. Premium cigars, humidors, and accessories from local tobacco retailers, listed from public information.",
+      "keywords": [
+        "cigar shops East Lansing",
+        "cigars East Lansing",
+        "humidor East Lansing",
+        "premium cigars near me",
+        "cigar lounge East Lansing",
+        "pipe tobacco East Lansing"
+      ],
+      "secondary_categories": [
+        "Tobacco Store",
+        "Smoke Shop",
+        "Wine Store"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "Cigar retail in East Lansing is carried mainly inside traditional tobacco shops and larger smoke shops rather than in dedicated cigar lounges — a handful of storefronts keep humidors and curated selections for regulars. This page gathers the listings where cigar retail is a meaningful part of the assortment.\n\nListings are compiled from public sources; where a shop's cigar focus is inferred from its category and description rather than a dedicated cigar page, treat the details as a starting point and call ahead for current stock.",
+      "category_overview": "Cigar stores are tobacco retailers specializing in premium cigars — boxed and bundle stock, single-stick sales, humidors, cutters, lighters, and related accessories. Some also serve as social lounges with seating and ventilation, though most in smaller markets operate as retail counters inside broader tobacco or smoke shops.\n\nThe category serves enthusiasts who buy by brand and vitola, as well as casual gift shoppers. All sales are restricted to customers 21 and older, and many shops keep inventory conditioned in humidors to protect the product.",
+      "super_categories": [
+        "Liquor Store",
+        "Convenience Store"
+      ],
+      "sub_categories": [
+        "premium cigar retail",
+        "humidor stock",
+        "cigar counter inside tobacco shop"
+      ],
+      "adjacent_categories": [
+        "Vaporizer Store",
+        "Head Shop",
+        "Kratom Shop",
+        "Beer Store"
+      ],
+      "shopper_guide": "Because cigar stock turns slowly and selection is brand-specific, calling ahead for a particular label or vitola is the reliable approach. Shops that maintain humidors and describe their cigar selection in more detail tend to carry deeper inventory.\n\nIf you are browsing for a gift, ask about bundle options and storage — a humidor or accessory starter is often part of the same trip.",
+      "faq": [
+        {
+          "question": "Are there dedicated cigar shops in East Lansing?",
+          "answer": "Cigar retail here is mostly inside traditional tobacco shops and larger smoke shops with humidors, rather than standalone cigar lounges. The listings on this page are the places where cigar stock is a real part of the assortment."
+        },
+        {
+          "question": "What should I look for in a cigar shop?",
+          "answer": "A humidor or conditioned storage, a stated brand range, and staff who can talk vitolas and strengths. Shops that describe their selection publicly usually carry more than a token case."
+        },
+        {
+          "question": "Is there an age requirement?",
+          "answer": "Yes. Cigar sales require customers to be 21 or older with valid photo ID."
+        },
+        {
+          "question": "Can I buy cigars online for pickup?",
+          "answer": "Some shops offer ordering by phone or through online catalogs. Check the listing for a website or contact details before making a special trip."
+        },
+        {
+          "question": "Do any shops sell pipe tobacco too?",
+          "answer": "Yes — traditional tobacco shops typically carry both cigars and pipe tobacco alongside cigarettes."
+        }
+      ],
+      "context": {
+        "category_summary": "Cigar retail in East Lansing is a niche within the tobacco category — premium cigars and humidors are stocked by a small number of traditional tobacco shops and hybrid smoke shops rather than dedicated cigar lounges. The customer base skews toward regulars and gift buyers, and the category's visibility depends heavily on whether a shop surfaces its cigar selection publicly.",
+        "keywords": [
+          "cigar shops East Lansing",
+          "cigars East Lansing",
+          "humidor East Lansing",
+          "premium cigars Michigan State area"
+        ],
+        "secondary_categories": [
+          "Tobacco Store",
+          "Smoke Shop",
+          "Wine Store"
+        ],
+        "category_notes": "No dedicated cigar lounge confirmed in the market; cigar retail is an assortment line inside tobacco and smoke shops. The enriched 'Cigar Store' shelf primarily captures shops where cigars are a stated focus.",
+        "category_profile": {
+          "business_model": "specialty retail counter, often inside a broader tobacco or smoke shop",
+          "typical_products": "premium cigars, boxed and bundle stock, humidors, cutters, lighters, cigar accessories",
+          "customer_base": "adults 21+, cigar enthusiasts and gift buyers",
+          "online_presence_pattern": "very thin — cigar selection rarely gets its own web surface",
+          "competitive_landscape": "few dedicated competitors; assortment depth inside general shops is the real competition",
+          "typical_scale": "single counter or small section within a storefront"
+        },
+        "category_signals": [
+          "humidor mentioned in listing or reviews",
+          "brand names or vitola range described",
+          "21+ messaging",
+          "staff knowledge referenced in reviews"
+        ],
+        "market_density": "sparse — a specialty line inside a small number of storefronts",
+        "prospect_signals": [
+          "tobacco shops with cigar stock but no dedicated cigar presence online",
+          "shops whose reviews mention cigars but whose listings omit the category"
+        ]
+      }
+    },
+    {
+      "category_name": "Vaporizer Store",
+      "category_key": "vaporizer_store",
+      "city": "East Lansing",
+      "state": "MI",
+      "meta_title": "Vaporizer Stores in East Lansing, MI — VisibleShelf Places",
+      "description": "Browse vaporizer stores in East Lansing, MI on VisibleShelf. Devices, pods, e-liquid, and disposables from local shops, with listings compiled from public information.",
+      "keywords": [
+        "vape shops East Lansing",
+        "vaporizer stores East Lansing",
+        "e-liquid East Lansing",
+        "disposable vapes East Lansing",
+        "vape shop near me",
+        "nicotine salts East Lansing",
+        "vape stores near MSU"
+      ],
+      "secondary_categories": [
+        "Smoke Shop",
+        "Tobacco Store",
+        "Kratom Shop",
+        "Vitamin And Supplements Store"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "Vape retail is the growth engine of East Lansing's smoking-goods market — dedicated vape shops and hybrid smoke shops compete for the same customers along the campus corridors and the strips heading south into Lansing. This page gathers the storefronts where devices, pods, e-liquid, and disposables are a core part of the assortment.\n\nListings are compiled from public sources; because many vape shops keep light web footprints, a listing's details reflect what directories and map platforms publish rather than a full catalog.",
+      "category_overview": "Vaporizer stores sell electronic nicotine delivery products — devices, pods, coils, e-liquid in freebase and nicotine-salt strengths, and disposable vapes — alongside the accessories that go with them. Most operate as standalone vape shops or as the vape wall inside a broader smoke shop, and every sale is restricted to customers 21 and older.\n\nThe category turns over fast: new device generations and disposable brands arrive constantly, so shops differentiate on selection depth, staff knowledge, and whether they offer local delivery or online ordering.",
+      "super_categories": [
+        "Convenience Store",
+        "Electronics Store",
+        "General Store"
+      ],
+      "sub_categories": [
+        "device and pod shop",
+        "e-liquid specialist",
+        "disposable vape retailer",
+        "vape counter inside smoke shop"
+      ],
+      "adjacent_categories": [
+        "Hookah Store",
+        "Head Shop",
+        "Glassware Store",
+        "Herbal Medicine Store"
+      ],
+      "shopper_guide": "Selection is the main thing to compare — shops vary widely in how many device lines, e-liquid flavors, and disposable brands they carry, and that changes week to week. Listings with a website or ordering link usually reflect a shop investing in its catalog.\n\nCheck hours carefully; vape customers often shop in the evening, and many shops in this category keep late hours that differ between sources.",
+      "faq": [
+        {
+          "question": "What do vaporizer stores sell?",
+          "answer": "Devices, pods, coils, e-liquid, and disposable vapes, plus accessories like batteries and cases. Many also carry the tobacco and glass lines of a full smoke shop."
+        },
+        {
+          "question": "Is there an age requirement?",
+          "answer": "Yes. Vape products are age-restricted and require customers to be 21 or older with valid photo ID."
+        },
+        {
+          "question": "Do any shops offer delivery?",
+          "answer": "Some shops offer local delivery or online ordering through their own sites or services like Saucey. Check the listing for a website or contact details."
+        },
+        {
+          "question": "What is the difference between freebase and nicotine salts?",
+          "answer": "Nicotine salts deliver a smoother, higher-nicotine hit in smaller devices; freebase e-liquid is the standard for larger devices. Shops typically stock both."
+        },
+        {
+          "question": "Are there vape shops near Michigan State?",
+          "answer": "Yes — several vape-focused and hybrid shops sit along the Grand River Avenue and M.A.C. Avenue corridors near campus."
+        }
+      ],
+      "context": {
+        "category_summary": "Vape retail is the fastest-moving part of East Lansing's smoking-goods market — dedicated vape shops compete with the vape walls of hybrid smoke shops and convenience stores for a young, repeat-purchase customer base. Review depth is the market's clearest competitive signal: the strongest vape shops carry hundreds of Google reviews, while newer entrants build slowly. Online ordering and delivery are emerging differentiators.",
+        "keywords": [
+          "vape shops East Lansing",
+          "e-liquid East Lansing",
+          "disposable vapes East Lansing",
+          "vaporizer stores East Lansing",
+          "vape shop near MSU"
+        ],
+        "secondary_categories": [
+          "Smoke Shop",
+          "Tobacco Store",
+          "Kratom Shop",
+          "Vitamin And Supplements Store"
+        ],
+        "category_notes": "Category overlap is heavy: many listings sit under 'Convenience store' or 'Smoke shop' labels while carrying full vape walls — assortment evidence, not the label, defines the category here.",
+        "category_profile": {
+          "business_model": "brick-and-mortar retail counter with fast inventory turnover on consumables",
+          "typical_products": "vape devices, pods, coils, e-liquid (freebase and salts), disposables, batteries, accessories",
+          "customer_base": "adults 21+, skewing young; repeat purchasers of consumables",
+          "online_presence_pattern": "Google profiles near-universal; owned sites and catalogs uncommon but growing via hosted platforms",
+          "competitive_landscape": "independents and small local chains; competition is on selection depth and service rather than price alone",
+          "typical_scale": "single storefronts and small multi-location groups"
+        },
+        "category_signals": [
+          "device and e-liquid brands named in reviews or listings",
+          "delivery or online ordering offered",
+          "late-night hours",
+          "active review cadence",
+          "21+ ID messaging"
+        ],
+        "market_density": "dense — the strongest segment of the smoking-goods category",
+        "prospect_signals": [
+          "high review volume with no owned website or catalog",
+          "new shops with thin review bases but real storefronts",
+          "shops carrying disposables and salts but invisible on niche directories"
+        ]
+      }
+    },
+    {
+      "category_name": "Hookah Store",
+      "category_key": "hookah_store",
+      "city": "East Lansing",
+      "state": "MI",
+      "meta_title": "Hookah Stores in East Lansing, MI — VisibleShelf Places",
+      "description": "Browse hookah stores in East Lansing, MI on VisibleShelf. Shisha flavors, hookah setups, coals, and accessories from local shops, listed from public information.",
+      "keywords": [
+        "hookah shops East Lansing",
+        "shisha East Lansing",
+        "hookah lounge East Lansing",
+        "hookah near me",
+        "shisha flavors East Lansing",
+        "hookah supplies East Lansing"
+      ],
+      "secondary_categories": [
+        "Smoke Shop",
+        "Tobacco Store",
+        "Vaporizer Store"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "Hookah retail in East Lansing lives mostly inside smoke shops rather than in dedicated hookah lounges — a set of storefronts along the campus corridors and south-side strips carries shisha flavors, setups, coals, and accessories alongside their broader smoking-goods assortment. This page gathers the listings where hookah is a real part of what a shop sells.\n\nListings are compiled from public sources; where hookah focus is inferred from descriptions or reviews rather than a dedicated category, treat it as a strong signal to call ahead.",
+      "category_overview": "Hookah stores sell shisha tobacco, hookah pipes and bowls, coals, foil, hoses, and related accessories — and some operate lounges where customers smoke on site. Most hookah retail in smaller markets is a department inside a smoke shop rather than a standalone business, and all sales are restricted to customers 21 and older.\n\nThe category serves both retail buyers building home setups and lounge customers, with flavored shisha selection and staff knowledge as the usual differentiators.",
+      "super_categories": [
+        "Convenience Store",
+        "General Store"
+      ],
+      "sub_categories": [
+        "hookah retail inside smoke shop",
+        "shisha specialist",
+        "hookah lounge"
+      ],
+      "adjacent_categories": [
+        "Head Shop",
+        "Kratom Shop",
+        "Glassware Store",
+        "Beer Store"
+      ],
+      "shopper_guide": "Because hookah is usually a section rather than a whole store, the practical question is which shops carry the flavors and setups you want — calling ahead beats browsing listings. Shops that name hookah brands or describe shisha selection publicly tend to stock deeper.\n\nIf you are looking for a lounge experience rather than retail, check whether a listing mentions on-site smoking; most hookah retail in this market is take-away focused.",
+      "faq": [
+        {
+          "question": "Are there dedicated hookah shops in East Lansing?",
+          "answer": "Hookah retail here is mostly a section inside smoke shops rather than standalone hookah stores. The listings on this page are shops where shisha and hookah supplies are a meaningful part of the assortment."
+        },
+        {
+          "question": "What do hookah shops sell?",
+          "answer": "Shisha flavors, hookah pipes and bowls, coals, foil, hoses, and accessories. Some also operate lounges where customers smoke on site."
+        },
+        {
+          "question": "Is there an age requirement?",
+          "answer": "Yes. Hookah and shisha sales require customers to be 21 or older with valid photo ID."
+        },
+        {
+          "question": "Do any shops let you smoke on site?",
+          "answer": "A few shops offer hookah lounge seating; most in this market are retail-focused. Check listing details or call ahead if that is what you are looking for."
+        },
+        {
+          "question": "What should I look for in shisha selection?",
+          "answer": "Flavor range and brand depth matter most — shops that carry multiple shisha brands and describe their selection tend to have the broadest stock."
+        }
+      ],
+      "context": {
+        "category_summary": "Hookah retail in East Lansing is an assortment line inside the smoke-shop category rather than a standalone segment — a handful of shops along the campus and south corridors carry meaningful shisha and hookah stock. Demand skews toward the student and young-adult population, and shops differentiate on flavor range and whether they offer lounge seating.",
+        "keywords": [
+          "hookah shops East Lansing",
+          "shisha East Lansing",
+          "hookah supplies East Lansing",
+          "hookah lounge East Lansing"
+        ],
+        "secondary_categories": [
+          "Smoke Shop",
+          "Tobacco Store",
+          "Vaporizer Store"
+        ],
+        "category_notes": "'Hookah Store' as a standalone shelf is thin in this market — most hookah retail surfaces under Smoke Shop with hookah as an assortment signal. Dedicated hookah lounges are rare.",
+        "category_profile": {
+          "business_model": "specialty retail section inside smoke shops; occasionally a lounge format",
+          "typical_products": "shisha flavors, hookah pipes and bowls, coals, foil, hoses, accessories",
+          "customer_base": "adults 21+, skewing young; social and group purchase patterns",
+          "online_presence_pattern": "rarely has its own listing — surfaces inside smoke-shop profiles",
+          "competitive_landscape": "competes as a department within shops rather than between dedicated stores",
+          "typical_scale": "a section or counter within a storefront"
+        },
+        "category_signals": [
+          "shisha or hookah brands named in reviews or listings",
+          "lounge seating mentioned",
+          "flavor range described",
+          "21+ messaging"
+        ],
+        "market_density": "sparse as a standalone category — embedded inside smoke shops",
+        "prospect_signals": [
+          "smoke shops with hookah stock but no hookah-specific online presence",
+          "shops whose reviews mention shisha but listings omit the category"
+        ]
+      }
+    },
+    {
+      "category_name": "Head Shop",
+      "category_key": "head_shop",
+      "city": "East Lansing",
+      "state": "MI",
+      "meta_title": "Head Shops in East Lansing, MI — VisibleShelf Places",
+      "description": "Browse head shops in East Lansing, MI on VisibleShelf. Glass pipes, papers, incense, and accessories from local counterculture retailers, listed from public information.",
+      "keywords": [
+        "head shops East Lansing",
+        "glass pipes East Lansing",
+        "bongs East Lansing",
+        "smoke shops East Lansing",
+        "incense shops East Lansing",
+        "head shop near me"
+      ],
+      "secondary_categories": [
+        "Smoke Shop",
+        "Tobacco Store",
+        "Glassware Store",
+        "Candle Store"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "Head shop retail in East Lansing overlaps heavily with the smoke-shop category — glass pipes, bubblers, papers, incense, and accessories are stocked alongside vape and tobacco lines in most of the city's smoking-goods storefronts, with a few shops leaning more counterculture in format. This page gathers the listings where that glass-and-accessories side of the category is the draw.\n\nListings are compiled from public sources; where a shop's head-shop character is inferred from its name, photos, or reviews rather than a category label, treat it as a signal to verify by phone.",
+      "category_overview": "Head shops are retail stores rooted in counterculture — glass pipes, bubblers, rigs, rolling papers, incense, candles, posters, and related accessories, historically alongside drug paraphernalia though modern shops in this market focus on legal smoking goods. Most also carry tobacco and vape lines, blurring the boundary with smoke shops.\n\nThe category serves enthusiasts who shop for glass and accessories as a hobby in itself, and in a college town it skews young. All tobacco and vape sales remain restricted to customers 21 and older.",
+      "super_categories": [
+        "Novelty Store",
+        "Convenience Store",
+        "General Store"
+      ],
+      "sub_categories": [
+        "glass and pipes",
+        "papers and incense",
+        "counterculture accessories",
+        "glass-forward smoke shop"
+      ],
+      "adjacent_categories": [
+        "Vaporizer Store",
+        "Hookah Store",
+        "Kratom Shop",
+        "Paper Store"
+      ],
+      "shopper_guide": "The practical difference between a head shop and a smoke shop here is emphasis — look for listings or reviews that mention glass brands, pipe selection, or the shop's atmosphere. Shops with photo-rich profiles usually show more of the glass side than text-only listings.\n\nIf you are shopping for a specific piece, call ahead; glass inventory turns slowly and selection varies store to store.",
+      "faq": [
+        {
+          "question": "What is the difference between a head shop and a smoke shop?",
+          "answer": "Head shops emphasize glass pipes, bubblers, papers, incense, and counterculture accessories; smoke shops emphasize tobacco and vape products. In East Lansing most shops blend both, so the distinction is about emphasis rather than a hard boundary."
+        },
+        {
+          "question": "Do head shops sell tobacco and vapes?",
+          "answer": "Most do — the categories overlap heavily in this market. Some shops lean more glass and accessories while still carrying vape and tobacco lines."
+        },
+        {
+          "question": "Is there an age requirement?",
+          "answer": "Yes. Any tobacco or vape sales require customers to be 21 or older with valid photo ID."
+        },
+        {
+          "question": "Can I find glass pipes and bubblers in East Lansing?",
+          "answer": "Yes — glass and pipe selection is a standard part of most smoke-shop assortments in the city. Check listings for shops that mention glass or pipes specifically."
+        },
+        {
+          "question": "Do any shops sell incense and candles?",
+          "answer": "Many head-shop-format stores carry incense, candles, and related accessories alongside smoking goods."
+        }
+      ],
+      "context": {
+        "category_summary": "Head-shop retail in East Lansing is folded into the broader smoke-shop category — glass pipes, papers, and counterculture accessories are standard assortment lines rather than a standalone segment. A few shops skew more glass-forward in format, but the category's true size is best understood as the accessories side of the smoke-shop market, serving a young customer base anchored by the university.",
+        "keywords": [
+          "head shops East Lansing",
+          "glass pipes East Lansing",
+          "bongs East Lansing",
+          "smoke shops East Lansing",
+          "head shop near MSU"
+        ],
+        "secondary_categories": [
+          "Smoke Shop",
+          "Tobacco Store",
+          "Glassware Store",
+          "Candle Store"
+        ],
+        "category_notes": "The 'Head Shop' shelf captures shops where glass and counterculture accessories are the emphasis; most head-shop-format retail in this market sits inside listings categorized as Smoke Shop.",
+        "category_profile": {
+          "business_model": "brick-and-mortar retail counter, accessories and glass alongside tobacco/vape",
+          "typical_products": "glass pipes and bubblers, papers, incense, candles, lighters, posters, accessories",
+          "customer_base": "adults 21+ for restricted goods; younger-skewing for accessories",
+          "online_presence_pattern": "thin — format often visible only through photos and review text",
+          "competitive_landscape": "competes inside the smoke-shop category on glass selection and atmosphere",
+          "typical_scale": "single storefronts, often attached to smoke-shop operations"
+        },
+        "category_signals": [
+          "glass or pipe brands mentioned",
+          "incense or candle selection described",
+          "counterculture atmosphere referenced in reviews",
+          "21+ messaging for tobacco/vape lines"
+        ],
+        "market_density": "embedded — part of the dense smoke-shop category rather than standalone",
+        "prospect_signals": [
+          "smoke shops with glass-forward identity but no dedicated head-shop presence",
+          "shops whose photos show pipe displays but listings omit the category"
+        ]
+      }
+    },
+    {
+      "category_name": "Smoke Shop",
+      "category_key": "smoke_shop",
+      "city": "Lansing",
+      "state": "MI",
+      "meta_title": "Smoke Shops in Lansing, MI — VisibleShelf Places",
+      "description": "Browse smoke shops in Lansing, MI on VisibleShelf. Vape, tobacco, glass, and hookah retailers across the capital city's commercial corridors, listed from public information.",
+      "keywords": [
+        "smoke shops Lansing",
+        "vape shops Lansing",
+        "tobacco stores Lansing",
+        "smoke shop near me",
+        "hookah Lansing",
+        "bongs Lansing",
+        "disposable vapes Lansing",
+        "head shops Lansing"
+      ],
+      "secondary_categories": [
+        "Tobacco Store",
+        "Vaporizer Store",
+        "Hookah Store",
+        "Head Shop",
+        "Kratom Shop"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "Lansing's smoke-shop market is larger and more spread out than East Lansing's — the category concentrates along the south-side retail corridors like Cedar Street and Pennsylvania Avenue, with additional storefronts on the west and north sides. This page gathers them so shoppers can compare selection and hours across the city's main shopping strips.\n\nListings are compiled from public sources — map platforms, directories, and business records — so details reflect what those sources publish and may occasionally differ between them.",
+      "category_overview": "Smoke shops are adult retail storefronts selling tobacco, vaporizers and e-liquid, glass pipes and bubblers, hookah and shisha supplies, papers, lighters, and related accessories. Most shops in this category operate as hybrids combining several lines under one counter, and every sale is restricted to customers 21 and older with valid ID.\n\nIn a capital city like Lansing the customer base is broader than a college town — steady residential demand across the corridors plus workers and visitors — and shops differentiate on selection depth, hours, and whether they offer delivery.",
+      "super_categories": [
+        "Convenience Store",
+        "General Store",
+        "Novelty Store"
+      ],
+      "sub_categories": [
+        "vape-focused",
+        "traditional tobacco",
+        "hybrid smoke and vape",
+        "hookah and shisha",
+        "glass and head shop"
+      ],
+      "adjacent_categories": [
+        "Glassware Store",
+        "Candle Store",
+        "Variety Store",
+        "Beer Store"
+      ],
+      "shopper_guide": "Lansing's shops spread across several corridors, so start by narrowing by what you need — vape selection, cigars, or glass — then compare hours, since evening and weekend hours vary widely between storefronts. Listings with websites or ordering links usually carry broader catalogs.\n\nFor anything specific like a brand or blend, calling ahead is the reliable move; inventory turns fast on consumables and selection differs store to store.",
+      "faq": [
+        {
+          "question": "Where are most smoke shops in Lansing?",
+          "answer": "The category concentrates along the south-side retail corridors — Cedar Street and Pennsylvania Avenue — with additional shops on the west side near Saginaw Highway and the north side. The listings on this page span all of them."
+        },
+        {
+          "question": "What do Lansing smoke shops sell?",
+          "answer": "Most carry a mix of vaporizers and e-liquid, tobacco and cigarettes, glass pipes, hookah supplies, papers, and accessories. Some lean vape-heavy, others traditional tobacco or glass."
+        },
+        {
+          "question": "Is there an age requirement?",
+          "answer": "Yes. Smoke shops sell age-restricted products and require customers to be 21 or older with valid photo ID."
+        },
+        {
+          "question": "Do any Lansing shops deliver?",
+          "answer": "Some shops offer local delivery or online ordering through their own sites or services like Saucey. Check listings for website or contact details."
+        },
+        {
+          "question": "Are smoke shops in Lansing different from East Lansing's?",
+          "answer": "The market is larger and more corridor-driven — Lansing shops serve a broader residential base rather than a campus population, though the product mix is similar."
+        }
+      ],
+      "context": {
+        "category_summary": "Lansing's smoke-shop market is the metro's largest — a mix of independent storefronts and small local chains spread across the south, west, and north corridors. The category includes both vape-focused shops and traditional tobacco stores, and it competes directly with smoke-shop retail spilling over from East Lansing. Digital presence follows the regional pattern: Google profiles near-universal, owned websites and claimed secondary profiles uncommon.",
+        "keywords": [
+          "smoke shops Lansing",
+          "vape shops Lansing",
+          "tobacco stores Lansing",
+          "hookah Lansing",
+          "smoke shop near me"
+        ],
+        "secondary_categories": [
+          "Tobacco Store",
+          "Vaporizer Store",
+          "Hookah Store",
+          "Head Shop",
+          "Kratom Shop"
+        ],
+        "category_notes": "Lansing holds the metro's densest smoke-shop corridor (south side) and several west-side storefronts; the category here includes both the vape-heavy independents and the traditional tobacco format. East Lansing shops are a separate but adjacent market.",
+        "category_profile": {
+          "business_model": "brick-and-mortar retail counter, product sales with high SKU turnover on consumables",
+          "typical_products": "vape devices and e-liquid, cigarettes and cigars, glass pipes and bubblers, hookah and shisha supplies, papers, lighters, accessories",
+          "customer_base": "adults 21+, residential and worker demand across corridors",
+          "online_presence_pattern": "Google profiles near-universal; owned sites, claimed Yelp, and social uncommon among independents",
+          "competitive_landscape": "independents plus small local chains; some regional groups operate locations here",
+          "typical_scale": "single storefronts and small multi-location owner groups"
+        },
+        "category_signals": [
+          "published hours with evening coverage",
+          "clear product specialization in listing details",
+          "active Google profile with recent reviews",
+          "21+ age-verification messaging",
+          "owned website or ordering link"
+        ],
+        "market_density": "dense — the metro's largest smoke-shop market",
+        "prospect_signals": [
+          "high review volume without owned website",
+          "unclaimed secondary profiles",
+          "thin social presence",
+          "generic platform labels hiding real assortment"
+        ]
+      }
+    },
+    {
+      "category_name": "Tobacco Store",
+      "category_key": "tobacco_store",
+      "city": "Lansing",
+      "state": "MI",
+      "meta_title": "Tobacco Stores in Lansing, MI — VisibleShelf Places",
+      "description": "Browse tobacco stores in Lansing, MI on VisibleShelf. Cigarettes, cigars, pipe tobacco, and humidors from local retailers, listed from public information.",
+      "keywords": [
+        "tobacco stores Lansing",
+        "cigarette shops Lansing",
+        "cigar shops Lansing",
+        "pipe tobacco Lansing",
+        "tobacco store near me",
+        "humidor Lansing",
+        "cigars Lansing"
+      ],
+      "secondary_categories": [
+        "Smoke Shop",
+        "Cigar Store",
+        "Liquor Store",
+        "Wine Store"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "Traditional tobacco retail in Lansing runs alongside a much larger smoke-shop and vape segment — a set of dedicated tobacco stores carrying cigarettes, cigars, pipe tobacco, and humidors, plus tobacco walls inside convenience stores and smoke shops across the corridors. This page gathers the dedicated storefronts.\n\nListings are compiled from public sources; details reflect what map platforms, directories, and business records publish.",
+      "category_overview": "Tobacco stores are retail shops built around combustible and smokeless tobacco — cigarettes, cigars, pipe tobacco, rolling papers, lighters, and accessories — typically without the vape and glass focus of a full smoke shop. Many also carry a small general retail selection, and all sales are restricted to customers 21 and older.\n\nIn a capital city the category serves steady residential demand — long-tenured regulars, cigar buyers, and convenience shoppers — and it overlaps with smoke shops and liquor stores that keep tobacco walls.",
+      "super_categories": [
+        "Convenience Store",
+        "General Store"
+      ],
+      "sub_categories": [
+        "cigarette and cigar",
+        "pipe tobacco",
+        "traditional tobacco counter"
+      ],
+      "adjacent_categories": [
+        "Vaporizer Store",
+        "Hookah Store",
+        "Head Shop",
+        "Kratom Shop",
+        "Beer Store"
+      ],
+      "shopper_guide": "For specific brands, blends, or cigar vitolas, call ahead — traditional tobacco shops keep narrower inventory and stock turns matter. Listings showing a website or active profile tend to carry broader selections.\n\nSome shops deliberately exclude vapes; others blend both formats. The listing description usually signals which way a shop leans.",
+      "faq": [
+        {
+          "question": "What is the difference between a tobacco store and a smoke shop in Lansing?",
+          "answer": "Tobacco stores focus on cigarettes, cigars, and pipe tobacco; smoke shops add vaporizers, glass, and hookah. Lansing has both formats, plus tobacco walls inside convenience stores."
+        },
+        {
+          "question": "Do tobacco stores sell cigars?",
+          "answer": "Yes — cigars are a core part of the category, and shops with humidors keep stock conditioned."
+        },
+        {
+          "question": "Is there an age requirement?",
+          "answer": "Yes. Tobacco sales require customers to be 21 or older with valid photo ID."
+        },
+        {
+          "question": "Where are tobacco stores concentrated in Lansing?",
+          "answer": "They spread across the city's retail corridors rather than clustering in one district — the listings on this page span the south, west, and north sides."
+        },
+        {
+          "question": "Can I find pipe tobacco in Lansing?",
+          "answer": "Yes, though selection is narrower than in larger markets. The traditional tobacco shops on this page are the best places to look."
+        }
+      ],
+      "context": {
+        "category_summary": "Traditional tobacco retail in Lansing is a smaller slice than the vape and hybrid segment but includes dedicated storefronts with cigar humidors and long operating histories. The category competes with tobacco walls inside the city's many convenience stores and smoke shops, which makes assortment evidence the reliable qualifier rather than the platform label.",
+        "keywords": [
+          "tobacco stores Lansing",
+          "cigar shops Lansing",
+          "pipe tobacco Lansing",
+          "cigarettes Lansing",
+          "tobacco store near me"
+        ],
+        "secondary_categories": [
+          "Smoke Shop",
+          "Cigar Store",
+          "Liquor Store",
+          "Wine Store"
+        ],
+        "category_notes": "Lansing's tobacco-store segment includes both independent shops and tobacco walls inside the corridor's convenience and smoke shops; dedicated storefronts are the cleaner category fit.",
+        "category_profile": {
+          "business_model": "brick-and-mortar retail counter with high-margin tobacco and accessory sales",
+          "typical_products": "cigarettes, cigars, pipe tobacco, rolling papers, lighters, humidors, tobacco accessories",
+          "customer_base": "adults 21+, including long-tenured local regulars",
+          "online_presence_pattern": "thin — many rely on Google profiles and foot traffic",
+          "competitive_landscape": "dedicated stores compete with tobacco walls inside smoke shops and convenience stores",
+          "typical_scale": "single storefronts, often family-run"
+        },
+        "category_signals": [
+          "humidor or cigar display mentioned",
+          "long operating history",
+          "published hours",
+          "21+ ID messaging",
+          "clear tobacco assortment in details"
+        ],
+        "market_density": "sparse-to-moderate — dedicated stores within a much larger smoke-shop category",
+        "prospect_signals": [
+          "established storefront with thin online presence",
+          "no owned website or managed profiles",
+          "reviews emphasizing staff knowledge and selection"
+        ]
+      }
+    },
+    {
+      "category_name": "Smoke Shop",
+      "category_key": "smoke_shop",
+      "city": "Okemos",
+      "state": "MI",
+      "meta_title": "Smoke Shops in Okemos, MI — VisibleShelf Places",
+      "description": "Browse smoke shops in Okemos, MI on VisibleShelf. Vape, tobacco, and smoking-accessory retailers in this east-side suburb, listed from public information.",
+      "keywords": [
+        "smoke shops Okemos",
+        "vape shops Okemos",
+        "tobacco stores Okemos",
+        "smoke shop near me",
+        "hookah Okemos",
+        "vape store Okemos"
+      ],
+      "secondary_categories": [
+        "Tobacco Store",
+        "Vaporizer Store",
+        "Hookah Store",
+        "Head Shop"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "Okemos is a smaller, family-oriented suburb east of East Lansing, and its smoking-goods retail is correspondingly compact — a handful of vape and smoke shops serving the residential base along the main roads, with the broader selection a short drive west into East Lansing or south into Lansing. This page gathers the storefronts located in Okemos itself.\n\nListings are compiled from public sources; details reflect what map platforms, directories, and business records publish.",
+      "category_overview": "Smoke shops are adult retail storefronts selling tobacco, vaporizers and e-liquid, glass pipes and bubblers, hookah and shisha supplies, papers, lighters, and related accessories. Most operate as hybrids combining several lines under one counter, and every sale is restricted to customers 21 and older with valid ID.\n\nIn a suburb like Okemos the category serves steady residential demand rather than student traffic — regulars who buy consumables weekly and families making occasional trips — and shops differentiate on selection and convenience rather than late-night hours.",
+      "super_categories": [
+        "Convenience Store",
+        "General Store",
+        "Novelty Store"
+      ],
+      "sub_categories": [
+        "vape-focused",
+        "hybrid smoke and vape",
+        "traditional tobacco"
+      ],
+      "adjacent_categories": [
+        "Kratom Shop",
+        "Glassware Store",
+        "Candle Store",
+        "Variety Store"
+      ],
+      "shopper_guide": "Okemos has fewer dedicated shops than the neighboring cities, so the practical move is checking which storefront carries your specific product — vape stock turns over faster than tobacco or glass. Listings with websites or ordering links tend to carry broader catalogs.\n\nIf nothing on this page fits, East Lansing and Lansing listings are a short drive away and cover the same product categories.",
+      "faq": [
+        {
+          "question": "Are there smoke shops in Okemos?",
+          "answer": "Yes — a small number of vape and smoke shops serve the suburb, mostly along its main roads. The listings on this page are the dedicated storefronts in Okemos."
+        },
+        {
+          "question": "What do Okemos smoke shops sell?",
+          "answer": "Most carry a mix of vaporizers and e-liquid, tobacco, and accessories. Selection is narrower than in East Lansing or Lansing, so calling ahead for specific items helps."
+        },
+        {
+          "question": "Is there an age requirement?",
+          "answer": "Yes. Smoke shops sell age-restricted products and require customers to be 21 or older with valid photo ID."
+        },
+        {
+          "question": "Should I check East Lansing or Lansing too?",
+          "answer": "Often yes — Okemos has a compact selection, and East Lansing and Lansing both have their own category pages with more storefronts a short drive away."
+        },
+        {
+          "question": "Do any Okemos shops deliver?",
+          "answer": "Some shops offer local delivery or online ordering. Check the listing for a website or contact details."
+        }
+      ],
+      "context": {
+        "category_summary": "Okemos' smoking-goods market is compact — a handful of dedicated vape and smoke shops serving a family-oriented residential base, with the metro's deeper selection a short drive away in East Lansing and Lansing. Shops here skew vape-focused and compete on convenience and selection depth for regulars rather than late-night student traffic.",
+        "keywords": [
+          "smoke shops Okemos",
+          "vape shops Okemos",
+          "tobacco stores Okemos",
+          "smoke shop near me"
+        ],
+        "secondary_categories": [
+          "Tobacco Store",
+          "Vaporizer Store",
+          "Hookah Store",
+          "Head Shop"
+        ],
+        "category_notes": "Small-market category — few dedicated storefronts; some vape retail may also surface inside convenience stores. East Lansing and Lansing are the adjacent markets for deeper selection.",
+        "category_profile": {
+          "business_model": "brick-and-mortar retail counter, product sales with repeat consumable purchases",
+          "typical_products": "vape devices and e-liquid, cigarettes and cigars, glass pipes, papers, accessories",
+          "customer_base": "adults 21+, residential regulars and families",
+          "online_presence_pattern": "Google profiles common; owned sites and claimed secondary profiles rare",
+          "competitive_landscape": "few dedicated competitors; convenience stores and neighboring cities absorb demand",
+          "typical_scale": "single storefronts"
+        },
+        "category_signals": [
+          "published hours",
+          "vape or tobacco assortment described",
+          "21+ messaging",
+          "active Google profile"
+        ],
+        "market_density": "sparse — a handful of dedicated storefronts",
+        "prospect_signals": [
+          "shops serving a residential base with thin online presence",
+          "vape-focused storefronts competing against neighboring cities"
+        ]
+      }
+    },
+    {
+      "category_name": "Vaporizer Store",
+      "category_key": "vaporizer_store",
+      "city": "Okemos",
+      "state": "MI",
+      "meta_title": "Vaporizer Stores in Okemos, MI — VisibleShelf Places",
+      "description": "Browse vaporizer stores in Okemos, MI on VisibleShelf. Devices, pods, e-liquid, and disposables from local shops, listed from public information.",
+      "keywords": [
+        "vape shops Okemos",
+        "vaporizer stores Okemos",
+        "e-liquid Okemos",
+        "disposable vapes Okemos",
+        "vape shop near me",
+        "vape store Okemos"
+      ],
+      "secondary_categories": [
+        "Smoke Shop",
+        "Tobacco Store",
+        "Kratom Shop",
+        "Vitamin And Supplements Store"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "Vape retail in Okemos is a compact segment — a small number of shops carry devices, pods, e-liquid, and disposables for the suburb's residential customers, with the metro's deeper vape selection a short drive into East Lansing or Lansing. This page gathers the storefronts in Okemos where vape products are a core part of the assortment.\n\nListings are compiled from public sources; details reflect what map platforms, directories, and business records publish.",
+      "category_overview": "Vaporizer stores sell electronic nicotine delivery products — devices, pods, coils, e-liquid in freebase and nicotine-salt strengths, and disposable vapes — plus the accessories that go with them. Most operate as standalone vape shops or as the vape wall inside a broader smoke shop, and every sale is restricted to customers 21 and older.\n\nIn a suburb like Okemos the category serves steady repeat-purchase demand from local regulars rather than student traffic, and shops differentiate on selection depth and convenience.",
+      "super_categories": [
+        "Convenience Store",
+        "Electronics Store",
+        "General Store"
+      ],
+      "sub_categories": [
+        "device and pod shop",
+        "e-liquid specialist",
+        "disposable vape retailer",
+        "vape counter inside smoke shop"
+      ],
+      "adjacent_categories": [
+        "Hookah Store",
+        "Head Shop",
+        "Glassware Store",
+        "Herbal Medicine Store"
+      ],
+      "shopper_guide": "With only a few dedicated vape shops in Okemos, the practical move is checking which one carries your specific devices or flavors — inventory turns over fast and selection differs store to store. Listings with a website or ordering link usually reflect a shop investing in its catalog.\n\nFor anything not stocked locally, East Lansing and Lansing category pages cover the same product lines a short drive away.",
+      "faq": [
+        {
+          "question": "Are there vape shops in Okemos?",
+          "answer": "Yes — a small number of dedicated vape shops and smoke shops with vape walls serve the suburb. The listings on this page are the storefronts where vape products are a core part of the assortment."
+        },
+        {
+          "question": "What do vaporizer stores sell?",
+          "answer": "Devices, pods, coils, e-liquid, and disposable vapes, plus accessories like batteries and cases."
+        },
+        {
+          "question": "Is there an age requirement?",
+          "answer": "Yes. Vape products are age-restricted and require customers to be 21 or older with valid photo ID."
+        },
+        {
+          "question": "Do any shops offer delivery?",
+          "answer": "Some shops offer local delivery or online ordering through their own sites or services like Saucey. Check the listing for a website or contact details."
+        },
+        {
+          "question": "What if a shop doesn't stock what I need?",
+          "answer": "East Lansing and Lansing have deeper vape retail a short drive away — their category pages list more storefronts carrying the same product lines."
+        }
+      ],
+      "context": {
+        "category_summary": "Vape retail in Okemos is a compact segment — a small number of dedicated shops serving a residential suburb, competing with the deeper selection in neighboring East Lansing and Lansing. Shops skew toward devices, pods, and disposables for repeat local customers, and online ordering is an emerging differentiator where present.",
+        "keywords": [
+          "vape shops Okemos",
+          "e-liquid Okemos",
+          "disposable vapes Okemos",
+          "vaporizer stores Okemos"
+        ],
+        "secondary_categories": [
+          "Smoke Shop",
+          "Tobacco Store",
+          "Kratom Shop",
+          "Vitamin And Supplements Store"
+        ],
+        "category_notes": "Thin standalone category — most vape retail in Okemos sits inside smoke-shop or convenience-store listings; the Vaporizer Store shelf captures shops where vape is the stated focus.",
+        "category_profile": {
+          "business_model": "brick-and-mortar retail counter with fast inventory turnover on consumables",
+          "typical_products": "vape devices, pods, coils, e-liquid, disposables, batteries, accessories",
+          "customer_base": "adults 21+, residential repeat purchasers",
+          "online_presence_pattern": "Google profiles common; owned catalogs rare",
+          "competitive_landscape": "few dedicated competitors; neighboring cities absorb overflow demand",
+          "typical_scale": "single storefronts"
+        },
+        "category_signals": [
+          "device and e-liquid brands named",
+          "delivery or online ordering offered",
+          "21+ ID messaging",
+          "active review cadence"
+        ],
+        "market_density": "sparse — a few dedicated shops in a small suburb",
+        "prospect_signals": [
+          "vape-focused shops with thin online presence",
+          "shops competing against deeper selection in neighboring cities"
+        ]
+      }
+    },
+    {
+      "category_name": "Kratom Shop",
+      "category_key": "kratom_shop",
+      "city": "Lansing",
+      "state": "MI",
+      "meta_title": "Kratom Shops in Lansing, MI — VisibleShelf Places",
+      "description": "Browse kratom shops in Lansing, MI on VisibleShelf. Kratom products and related botanicals from local retailers, listed from public information.",
+      "keywords": [
+        "kratom shops Lansing",
+        "kratom Lansing",
+        "kratom near me",
+        "kratom store Lansing",
+        "herbal supplements Lansing"
+      ],
+      "secondary_categories": [
+        "Smoke Shop",
+        "Herbal Medicine Store",
+        "Vitamin And Supplements Store"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "Kratom retail in Lansing is a niche carried mostly inside smoke shops and supplement-oriented stores rather than in dedicated kratom shops — a small set of storefronts across the corridors stocks kratom alongside their broader smoking-goods or wellness assortment. This page gathers the listings where kratom is a real part of what a shop carries.\n\nListings are compiled from public sources; where kratom focus is inferred from descriptions or reviews rather than a dedicated category, treat it as a signal to call ahead for current stock.",
+      "category_overview": "Kratom shops sell kratom — a botanical product sold as powders, capsules, and extracts — often alongside related botanicals, supplements, and sometimes smoking goods. Dedicated kratom shops are rare in smaller markets; most kratom retail surfaces as a section inside smoke shops, vitamin stores, or herbal suppliers.\n\nThe category serves a dedicated repeat-customer base that values strain selection, lab testing, and staff knowledge. Sales are subject to state and local regulations, and reputable shops are typically careful about labeling and sourcing.",
+      "super_categories": [
+        "Health Food Store",
+        "Convenience Store"
+      ],
+      "sub_categories": [
+        "kratom inside smoke shop",
+        "botanical supplements",
+        "dedicated kratom counter"
+      ],
+      "adjacent_categories": [
+        "Tobacco Store",
+        "Vaporizer Store",
+        "Head Shop",
+        "Organic Store"
+      ],
+      "shopper_guide": "Because kratom is usually a section rather than a whole store, the practical question is which shops carry the strains and formats you want — calling ahead beats browsing listings. Shops that mention lab testing, strain names, or kratom brands publicly tend to stock deeper and more consistent inventory.\n\nIf you are new to kratom, ask staff about sourcing and testing; reputable shops can speak to both.",
+      "faq": [
+        {
+          "question": "Are there dedicated kratom shops in Lansing?",
+          "answer": "Dedicated kratom shops are rare here — kratom retail mostly sits inside smoke shops and supplement-oriented stores. The listings on this page are where kratom is a meaningful part of the assortment."
+        },
+        {
+          "question": "What forms does kratom come in?",
+          "answer": "Powders, capsules, tablets, and extracts are the common formats. Shops vary in strain selection and whether they carry value-added products."
+        },
+        {
+          "question": "Is kratom legal in Michigan?",
+          "answer": "Kratom is legal for adults in Michigan at the state level, though some municipalities have considered restrictions. Shops selling it are typically careful about labeling and sourcing."
+        },
+        {
+          "question": "What should I look for in a kratom seller?",
+          "answer": "Strain selection, lab testing or sourcing transparency, and staff who can answer questions. Shops that describe their kratom stock publicly tend to be more established."
+        },
+        {
+          "question": "Do smoke shops sell kratom?",
+          "answer": "Many do — kratom is a common addition to the smoking-goods counter alongside vape, tobacco, and accessories."
+        }
+      ],
+      "context": {
+        "category_summary": "Kratom retail in Lansing is an embedded niche — most kratom sales happen inside smoke shops and supplement-oriented stores rather than dedicated shops. The customer base is small but loyal, and shops differentiate on strain depth, lab testing, and whether they surface kratom publicly at all. The category's visibility problem is that kratom often isn't mentioned in listings even when stocked.",
+        "keywords": [
+          "kratom shops Lansing",
+          "kratom Lansing",
+          "kratom store Lansing",
+          "herbal supplements Lansing"
+        ],
+        "secondary_categories": [
+          "Smoke Shop",
+          "Herbal Medicine Store",
+          "Vitamin And Supplements Store"
+        ],
+        "category_notes": "Embedded category — kratom is commonly stocked inside smoke shops without being listed as a category; the Kratom Shop shelf captures shops where kratom is a stated or strongly evidenced focus.",
+        "category_profile": {
+          "business_model": "specialty retail section inside smoke shops or supplement stores",
+          "typical_products": "kratom powders, capsules, extracts, related botanicals and supplements",
+          "customer_base": "adults, dedicated repeat buyers valuing strain selection and testing",
+          "online_presence_pattern": "very thin — rarely has its own listing",
+          "competitive_landscape": "competes as a department inside shops rather than between dedicated stores",
+          "typical_scale": "a section or counter within a storefront"
+        },
+        "category_signals": [
+          "kratom strains or brands named in reviews",
+          "lab testing or sourcing mentioned",
+          "powder/capsule/extract formats described",
+          "dedicated kratom customer base referenced"
+        ],
+        "market_density": "sparse as a standalone category — embedded inside smoke shops",
+        "prospect_signals": [
+          "smoke shops stocking kratom but not mentioning it publicly",
+          "supplement stores with kratom but no dedicated category presence"
+        ]
+      }
+    },
+    {
+      "category_name": "Vaporizer Store",
+      "category_key": "vaporizer_store",
+      "city": "Lansing",
+      "state": "MI",
+      "meta_title": "Vaporizer Stores in Lansing, MI — VisibleShelf Places",
+      "description": "Browse vaporizer stores in Lansing, MI on VisibleShelf. Devices, pods, e-liquid, and disposables from local shops across the capital's corridors, listed from public information.",
+      "keywords": [
+        "vape shops Lansing",
+        "vaporizer stores Lansing",
+        "e-liquid Lansing",
+        "disposable vapes Lansing",
+        "vape shop near me",
+        "nicotine salts Lansing",
+        "vape stores Lansing"
+      ],
+      "secondary_categories": [
+        "Smoke Shop",
+        "Tobacco Store",
+        "Kratom Shop",
+        "Vitamin And Supplements Store"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "Vape retail is a leading segment of Lansing's smoking-goods market — dedicated vape shops and the vape walls of hybrid smoke shops compete for customers across the south, west, and north corridors. This page gathers the storefronts where devices, pods, e-liquid, and disposables are a core part of the assortment.\n\nListings are compiled from public sources; because many vape shops keep light web footprints, a listing's details reflect what directories and map platforms publish rather than a full catalog.",
+      "category_overview": "Vaporizer stores sell electronic nicotine delivery products — devices, pods, coils, e-liquid in freebase and nicotine-salt strengths, and disposable vapes — plus the accessories that go with them. Most operate as standalone vape shops or as the vape wall inside a broader smoke shop, and every sale is restricted to customers 21 and older.\n\nThe category turns over fast: new device generations and disposable brands arrive constantly, so shops differentiate on selection depth, staff knowledge, and whether they offer local delivery or online ordering.",
+      "super_categories": [
+        "Convenience Store",
+        "Electronics Store",
+        "General Store"
+      ],
+      "sub_categories": [
+        "device and pod shop",
+        "e-liquid specialist",
+        "disposable vape retailer",
+        "vape counter inside smoke shop"
+      ],
+      "adjacent_categories": [
+        "Hookah Store",
+        "Head Shop",
+        "Glassware Store",
+        "Herbal Medicine Store"
+      ],
+      "shopper_guide": "Selection is the main thing to compare — shops vary widely in how many device lines, e-liquid flavors, and disposable brands they carry, and that changes week to week. Listings with a website or ordering link usually reflect a shop investing in its catalog.\n\nCheck hours carefully; many shops in this category keep evening and weekend hours that differ between sources, so a quick call ahead is worth it for anything time-sensitive.",
+      "faq": [
+        {
+          "question": "What do vaporizer stores in Lansing sell?",
+          "answer": "Devices, pods, coils, e-liquid, and disposable vapes, plus accessories like batteries and cases. Many also carry the tobacco and glass lines of a full smoke shop."
+        },
+        {
+          "question": "Is there an age requirement?",
+          "answer": "Yes. Vape products are age-restricted and require customers to be 21 or older with valid photo ID."
+        },
+        {
+          "question": "Do any Lansing shops offer delivery?",
+          "answer": "Some shops offer local delivery or online ordering through their own sites or services like Saucey. Check the listing for a website or contact details."
+        },
+        {
+          "question": "What is the difference between freebase and nicotine salts?",
+          "answer": "Nicotine salts deliver a smoother, higher-nicotine hit in smaller devices; freebase e-liquid is the standard for larger devices. Shops typically stock both."
+        },
+        {
+          "question": "Where are vape shops concentrated in Lansing?",
+          "answer": "They spread across the city's retail corridors — the south side near Cedar and Pennsylvania, the west side near Saginaw Highway, and the north side — rather than clustering in one district."
+        }
+      ],
+      "context": {
+        "category_summary": "Vape retail is a leading segment of Lansing's smoking-goods market — dedicated vape shops compete with the vape walls of hybrid smoke shops and convenience stores for a broad residential customer base. Review depth is the market's clearest competitive signal, and online ordering and delivery are emerging differentiators as shops invest in catalogs.",
+        "keywords": [
+          "vape shops Lansing",
+          "e-liquid Lansing",
+          "disposable vapes Lansing",
+          "vaporizer stores Lansing",
+          "vape shop near me"
+        ],
+        "secondary_categories": [
+          "Smoke Shop",
+          "Tobacco Store",
+          "Kratom Shop",
+          "Vitamin And Supplements Store"
+        ],
+        "category_notes": "Category overlap is heavy — many listings sit under 'Convenience store' or 'Smoke shop' labels while carrying full vape walls; assortment evidence, not the label, defines the category here.",
+        "category_profile": {
+          "business_model": "brick-and-mortar retail counter with fast inventory turnover on consumables",
+          "typical_products": "vape devices, pods, coils, e-liquid, disposables, batteries, accessories",
+          "customer_base": "adults 21+, residential repeat purchasers",
+          "online_presence_pattern": "Google profiles near-universal; owned sites and catalogs uncommon but growing",
+          "competitive_landscape": "independents and small local chains; competition on selection depth and service",
+          "typical_scale": "single storefronts and small multi-location groups"
+        },
+        "category_signals": [
+          "device and e-liquid brands named",
+          "delivery or online ordering offered",
+          "evening and weekend hours",
+          "active review cadence",
+          "21+ ID messaging"
+        ],
+        "market_density": "dense — a leading segment of the metro's smoking-goods market",
+        "prospect_signals": [
+          "high review volume with no owned website or catalog",
+          "new shops with thin review bases but real storefronts",
+          "shops carrying disposables and salts but invisible on niche directories"
+        ]
+      }
+    },
+    {
+      "category_name": "Head Shop",
+      "category_key": "head_shop",
+      "city": "Lansing",
+      "state": "MI",
+      "meta_title": "Head Shops in Lansing, MI — VisibleShelf Places",
+      "description": "Browse head shops in Lansing, MI on VisibleShelf. Glass pipes, papers, incense, and accessories from local retailers, listed from public information.",
+      "keywords": [
+        "head shops Lansing",
+        "glass pipes Lansing",
+        "bongs Lansing",
+        "smoke shops Lansing",
+        "incense shops Lansing",
+        "head shop near me"
+      ],
+      "secondary_categories": [
+        "Smoke Shop",
+        "Tobacco Store",
+        "Glassware Store",
+        "Candle Store"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "Head shop retail in Lansing overlaps heavily with the smoke-shop category — glass pipes, bubblers, papers, incense, and accessories are stocked alongside vape and tobacco lines in most of the city's smoking-goods storefronts, with a few shops leaning more counterculture in format. This page gathers the listings where that glass-and-accessories side of the category is the draw.\n\nListings are compiled from public sources; where a shop's head-shop character is inferred from its name, photos, or reviews rather than a category label, treat it as a signal to verify by phone.",
+      "category_overview": "Head shops are retail stores rooted in counterculture — glass pipes, bubblers, rigs, rolling papers, incense, candles, posters, and related accessories, historically alongside drug paraphernalia though modern shops in this market focus on legal smoking goods. Most also carry tobacco and vape lines, blurring the boundary with smoke shops.\n\nThe category serves enthusiasts who shop for glass and accessories as a hobby in itself. All tobacco and vape sales remain restricted to customers 21 and older.",
+      "super_categories": [
+        "Novelty Store",
+        "Convenience Store",
+        "General Store"
+      ],
+      "sub_categories": [
+        "glass and pipes",
+        "papers and incense",
+        "counterculture accessories",
+        "glass-forward smoke shop"
+      ],
+      "adjacent_categories": [
+        "Vaporizer Store",
+        "Hookah Store",
+        "Kratom Shop",
+        "Paper Store"
+      ],
+      "shopper_guide": "The practical difference between a head shop and a smoke shop here is emphasis — look for listings or reviews that mention glass brands, pipe selection, or the shop's atmosphere. Shops with photo-rich profiles usually show more of the glass side than text-only listings.\n\nIf you are shopping for a specific piece, call ahead; glass inventory turns slowly and selection varies store to store.",
+      "faq": [
+        {
+          "question": "What is the difference between a head shop and a smoke shop in Lansing?",
+          "answer": "Head shops emphasize glass pipes, bubblers, papers, incense, and counterculture accessories; smoke shops emphasize tobacco and vape products. In Lansing most shops blend both, so the distinction is about emphasis."
+        },
+        {
+          "question": "Do head shops sell tobacco and vapes?",
+          "answer": "Most do — the categories overlap heavily in this market. Some shops lean more glass and accessories while still carrying vape and tobacco lines."
+        },
+        {
+          "question": "Is there an age requirement?",
+          "answer": "Yes. Any tobacco or vape sales require customers to be 21 or older with valid photo ID."
+        },
+        {
+          "question": "Can I find glass pipes and bubblers in Lansing?",
+          "answer": "Yes — glass and pipe selection is a standard part of most smoke-shop assortments in the city."
+        },
+        {
+          "question": "Do any shops sell incense and candles?",
+          "answer": "Many head-shop-format stores carry incense, candles, and related accessories alongside smoking goods."
+        }
+      ],
+      "context": {
+        "category_summary": "Head-shop retail in Lansing is folded into the broader smoke-shop category — glass pipes, papers, and counterculture accessories are standard assortment lines rather than a standalone segment. A few shops skew more glass-forward in format, but the category's true size is best understood as the accessories side of the smoke-shop market serving the city's residential corridors.",
+        "keywords": [
+          "head shops Lansing",
+          "glass pipes Lansing",
+          "bongs Lansing",
+          "smoke shops Lansing",
+          "head shop near me"
+        ],
+        "secondary_categories": [
+          "Smoke Shop",
+          "Tobacco Store",
+          "Glassware Store",
+          "Candle Store"
+        ],
+        "category_notes": "The 'Head Shop' shelf captures shops where glass and counterculture accessories are the emphasis; most head-shop-format retail sits inside listings categorized as Smoke Shop.",
+        "category_profile": {
+          "business_model": "brick-and-mortar retail counter, accessories and glass alongside tobacco/vape",
+          "typical_products": "glass pipes and bubblers, papers, incense, candles, lighters, posters, accessories",
+          "customer_base": "adults 21+ for restricted goods",
+          "online_presence_pattern": "thin — format often visible only through photos and review text",
+          "competitive_landscape": "competes inside the smoke-shop category on glass selection and atmosphere",
+          "typical_scale": "single storefronts, often attached to smoke-shop operations"
+        },
+        "category_signals": [
+          "glass or pipe brands mentioned",
+          "incense or candle selection described",
+          "counterculture atmosphere referenced in reviews",
+          "21+ messaging for tobacco/vape lines"
+        ],
+        "market_density": "embedded — part of the dense smoke-shop category",
+        "prospect_signals": [
+          "smoke shops with glass-forward identity but no dedicated head-shop presence",
+          "shops whose photos show pipe displays but listings omit the category"
+        ]
+      }
+    },
+    {
+      "category_name": "Convenience Store",
+      "category_key": "convenience_store",
+      "city": "Lansing",
+      "state": "MI",
+      "meta_title": "Convenience Stores in Lansing, MI — VisibleShelf Places",
+      "description": "Browse convenience stores in Lansing, MI on VisibleShelf. Groceries, snacks, drinks, and essentials from neighborhood stores across the city, listed from public information.",
+      "keywords": [
+        "convenience stores Lansing",
+        "gas stations Lansing",
+        "corner stores Lansing",
+        "convenience store near me",
+        "mini marts Lansing",
+        "grocery stores Lansing"
+      ],
+      "secondary_categories": [
+        "Grocery Store",
+        "Liquor Store",
+        "Smoke Shop",
+        "Variety Store"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "Convenience stores are the most common retail format in Lansing — gas-station mini marts, corner stores, and small grocery hybrids spread across every corridor in the city, serving everything from late-night snacks to last-minute essentials. This page gathers them so shoppers can find the closest option for what they need.\n\nListings are compiled from public sources — map platforms, directories, and business records — so details like hours reflect what those sources publish and may occasionally differ between them.",
+      "category_overview": "Convenience stores are small-format retailers selling a focused range of everyday goods — snacks, drinks, basic groceries, tobacco and vape products, and often fuel — designed for quick in-and-out shopping. Most operate attached to gas stations or in neighborhood corners, stay open long hours, and serve customers who need something fast rather than a full grocery run.\n\nThe category serves everyone — commuters, students, shift workers, and residents — and in Lansing it includes both independent neighborhood stores and branded chains.",
+      "super_categories": [
+        "General Store",
+        "Discount Store",
+        "Supermarket"
+      ],
+      "sub_categories": [
+        "gas station mini mart",
+        "corner store",
+        "neighborhood convenience",
+        "tobacco and snack hybrid"
+      ],
+      "adjacent_categories": [
+        "Beer Store",
+        "Wine Store",
+        "Head Shop",
+        "Vaporizer Store"
+      ],
+      "shopper_guide": "The most useful detail on a convenience-store listing is usually hours — many stay open late or 24 hours, and hours vary by location even within the same chain. Check the listing for fuel, ATM, or SNAP/EBT availability if that matters for your trip.\n\nFor anything beyond basics — fresh produce, a real grocery run — the Grocery Store category on this directory covers the fuller-format options.",
+      "faq": [
+        {
+          "question": "What do convenience stores in Lansing sell?",
+          "answer": "Snacks, drinks, basic groceries, tobacco and vape products, and often fuel. Many also carry coffee, lottery, and pharmacy basics."
+        },
+        {
+          "question": "Are convenience stores open late in Lansing?",
+          "answer": "Many stay open late or 24 hours, especially along the main corridors. Check each listing's hours for specifics."
+        },
+        {
+          "question": "Do convenience stores sell tobacco and vapes?",
+          "answer": "Most do — tobacco and vape products are standard convenience-store stock, subject to the same 21+ age requirement."
+        },
+        {
+          "question": "What is the difference between a convenience store and a grocery store?",
+          "answer": "Convenience stores are small-format with a focused selection for quick trips; grocery stores are larger with full produce, meat, and pantry departments."
+        },
+        {
+          "question": "Can I use EBT/SNAP at convenience stores?",
+          "answer": "Many convenience stores are SNAP-authorized for eligible food items, though selection is narrower than a full grocery store. Check with the store directly."
+        }
+      ],
+      "context": {
+        "category_summary": "Convenience stores are Lansing's most common retail format — gas-station mini marts, corner stores, and small grocery hybrids spread across every corridor. The category overlaps heavily with smoke-shop retail (many stores carry tobacco and vape walls) and serves as the metro's late-night and last-minute shopping layer.",
+        "keywords": [
+          "convenience stores Lansing",
+          "gas stations Lansing",
+          "corner stores Lansing",
+          "mini marts Lansing",
+          "convenience store near me"
+        ],
+        "secondary_categories": [
+          "Grocery Store",
+          "Liquor Store",
+          "Smoke Shop",
+          "Variety Store"
+        ],
+        "category_notes": "Convenience stores frequently carry tobacco and vape walls — assortment evidence determines whether a store also belongs on Smoke Shop or Vaporizer Store shelves. 'Gas Station' is not a listed shelf; mini marts surface under Convenience Store.",
+        "category_profile": {
+          "business_model": "small-format retail counter, high-frequency quick-trip purchases",
+          "typical_products": "snacks, drinks, basic groceries, tobacco and vape, fuel, coffee, lottery",
+          "customer_base": "everyone — commuters, students, shift workers, residents",
+          "online_presence_pattern": "Google profiles near-universal; owned sites rare except chains",
+          "competitive_landscape": "branded chains plus independents; competition on location and hours",
+          "typical_scale": "single storefronts and small chains"
+        },
+        "category_signals": [
+          "extended or 24-hour hours",
+          "fuel or ATM availability noted",
+          "tobacco/vape wall mentioned",
+          "SNAP/EBT acceptance",
+          "active Google profile with recent reviews"
+        ],
+        "market_density": "very dense — the most common retail format in the city",
+        "prospect_signals": [
+          "independent stores with thin online presence",
+          "stores carrying tobacco/vape but miscategorized as pure convenience",
+          "locations with stale hours or missing attributes"
+        ]
+      }
+    }
+  ]
+}

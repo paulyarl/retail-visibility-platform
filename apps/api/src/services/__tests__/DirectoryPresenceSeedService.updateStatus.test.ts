@@ -108,6 +108,8 @@ describe('updateStatus → draft', () => {
     expect(queueWrite).toBeTruthy();
     expect(queueWrite).toContain("dismissed_reason = 'seed_suppressed'");
     expect(queueWrite).toContain("status = 'dismissed'");
+    // … and it's not a chain location — membership rows are detached.
+    expect(sql.some((s) => s.includes('DELETE FROM directory_chain_group_members'))).toBe(true);
   });
 });
 

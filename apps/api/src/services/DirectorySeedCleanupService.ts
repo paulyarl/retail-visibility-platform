@@ -801,6 +801,10 @@ class DirectorySeedCleanupService {
             AND status <> 'dismissed'
         `;
       }
+      // Same terminal detach: a suppressed seed is not a chain location —
+      // its membership rows die with it (else the group keeps counting the
+      // loser and the grouped invite can mint it a claim token).
+      await DirectoryChainService.removeMembers(suppressSeedIds, tx);
       return revoked;
     });
 

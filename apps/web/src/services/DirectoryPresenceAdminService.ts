@@ -3131,6 +3131,25 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
     return result.data?.data ?? result.data;
   }
 
+  /** DELETE /api/admin/directory-presence/presence-seeds/:id/chain-members/:memberSeedId —
+   *  "Remove from group": detach a member from the chain group(s) shared
+   *  with seed :id. No verdict/suppression — wrong-link repair. */
+  async removeChainMember(seedId: string, memberSeedId: string): Promise<{ groupsDismissed?: string[] }> {
+    const result = await this.makeDefaultRequest<any>(
+      `/api/admin/directory-presence/presence-seeds/${encodeURIComponent(seedId)}/chain-members/${encodeURIComponent(memberSeedId)}`,
+      { method: 'DELETE' },
+      undefined,
+      0,
+    );
+    if (!result.success) {
+      const payload = result.data?.data ?? result.data;
+      const errorMessage =
+        typeof result.error === 'string' ? result.error : (result.error?.message ?? (payload as any)?.error);
+      throw new Error(errorMessage || 'remove_chain_member_failed');
+    }
+    return (result.data?.data ?? result.data) as { groupsDismissed?: string[] };
+  }
+
   /** GET /api/admin/directory-presence/presence-seeds/chain-groups —
    *  the chain prospecting feed (Migration 359, spec §5.2). */
   async listChainGroups(): Promise<any[]> {

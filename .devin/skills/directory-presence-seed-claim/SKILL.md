@@ -118,7 +118,13 @@ On claim, `org_standing_mode` flips from `directory_seed` to `independent`. The 
 - `published` — listing is_published = true
 - `invited` — claim token minted
 - `claimed` — owner has accepted the claim
-- `suppressed` — operator has hidden the listing
+- `suppressed` — operator has hidden the listing. Terminal: also detaches
+  chain-group membership (`DirectoryChainService.removeMembers` — a
+  suppressed seed is not a location; a group that shrinks under 2 members
+  is dismissed). Enforced by both `resolveDuplicates` (inside the
+  suppression tx) and `updateStatus('suppressed')`; member reads
+  (`chainCandidatesForSeed`, `loadVolunteeredGroup`, `chainContextForSeed`,
+  the inviteSeed volunteered check) exclude suppressed rows defensively.
 
 ## Provenance Field Keys
 

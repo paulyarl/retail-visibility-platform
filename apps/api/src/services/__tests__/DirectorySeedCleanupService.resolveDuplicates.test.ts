@@ -15,12 +15,14 @@ const {
   mockTransaction,
   mockRecordVerdict,
   mockDismissForVerdict,
+  mockRemoveMembers,
 } = vi.hoisted(() => ({
   mockQueryRaw: vi.fn(),
   mockExecuteRaw: vi.fn(),
   mockTransaction: vi.fn(),
   mockRecordVerdict: vi.fn(),
   mockDismissForVerdict: vi.fn(),
+  mockRemoveMembers: vi.fn(),
 }));
 
 vi.mock('../../prisma', () => ({
@@ -45,7 +47,7 @@ vi.mock('../ProvingGroundDedupService', () => ({
   default: { recordVerdict: mockRecordVerdict },
 }));
 vi.mock('../DirectoryChainService', () => ({
-  default: { dismissForVerdict: mockDismissForVerdict },
+  default: { dismissForVerdict: mockDismissForVerdict, removeMembers: mockRemoveMembers },
   computeChainSignals: vi.fn(() => null),
 }));
 vi.mock('../directory/listingAttributes', () => ({
@@ -84,6 +86,7 @@ beforeEach(() => {
   mockExecuteRaw.mockResolvedValue(1);
   mockRecordVerdict.mockResolvedValue(undefined);
   mockDismissForVerdict.mockResolvedValue(undefined);
+  mockRemoveMembers.mockResolvedValue({ removed: 0, groupsDismissed: [] });
   // Run the callback against a tx stub sharing the execute mock so the
   // in-transaction writes are observable.
   mockTransaction.mockImplementation((fn: any) =>
@@ -116,6 +119,24 @@ describe('resolveDuplicates suppression coupling', () => {
     const queueWrite = sql.find((s) => s.includes('UPDATE mkt_prospect_queue'));
     expect(queueWrite).toBeTruthy();
     expect(queueWrite).toContain("dismissed_reason = 'seed_suppressed'");
+  });
+
+  it('detaches the losers from chain groups inside the transaction', async () => {
+    mockQueryRaw.mockResolvedValueOnce([KEEP, LOSER]);
+
+    await DirectorySeedCleanupService.resolveDuplicates({
+      keepSeedId: 'seed-keep',
+      suppressSeedIds: ['seed-lose'],
+      matchKey: 'phone',
+    });
+
+    // Suppressed is terminal — the loser is not a chain location either.
+    // The detach must run on the tx client so it commits with the
+    // suppression, never as an orphaned post-commit write.
+    expect(mockRemoveMembers).toHaveBeenCalledWith(
+      ['seed-lose'],
+      expect.objectContaining({ $executeRaw: mockExecuteRaw }),
+    );
   });
 
   it('records the same_entity verdict on both satisfied match keys', async () => {

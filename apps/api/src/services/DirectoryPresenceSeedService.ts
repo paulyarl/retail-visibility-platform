@@ -313,22 +313,43 @@ class DirectoryPresenceSeedService {
    */
   private toSeedProvenance(discoveryProvenance: any[] | null | undefined): NonNullable<CreateSeedInput['provenance']> {
     if (!Array.isArray(discoveryProvenance)) return [];
-    return discoveryProvenance
-      .filter((p) => p && (p.source || p.source_name))
-      .map((p) => {
-        const source = p.source || p.source_name;
-        const sourceKey = String(source).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
-        return {
-          // field_key is varchar(50) — 'discovery:' + slug, truncated.
-          fieldKey: `discovery:${sourceKey}`.slice(0, 50),
-          value: p.role || p.value || undefined,
-          sourceName: String(source).slice(0, 50),
-          sourceUrl: p.url || p.source_url || undefined,
-          accessedAt: p.accessed_at ? new Date(p.accessed_at) : p.accessedAt,
-          confidence: (['high', 'medium', 'low'].includes(p.confidence) ? p.confidence : 'medium') as 'high' | 'medium' | 'low',
-          showOnPublic: false,
-        };
+    // (seed_id, field_key) is UNIQUE — and one platform can hold two
+    // distinct listings for the business (alias listings: 'Puffers' /
+    // 'US GAPS' are separate shisha.com pages). Exact repeats collapse;
+    // distinct listings each keep an evidence row under a '~N' field-key
+    // suffix (the slug charset never produces '~', and 'discovery:%'
+    // prefix reads still match).
+    const seenRows = new Set<string>();
+    const usedKeys = new Map<string, number>();
+    const out: NonNullable<CreateSeedInput['provenance']> = [];
+    for (const p of discoveryProvenance) {
+      if (!p || !(p.source || p.source_name)) continue;
+      const source = p.source || p.source_name;
+      const sourceKey = String(source).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+      const sourceUrl = p.url || p.source_url || undefined;
+      const role = p.role || p.value || '';
+      // field_key is varchar(50) — 'discovery:' + slug, truncated.
+      const baseKey = `discovery:${sourceKey}`.slice(0, 50);
+      // A repeat is the same citation (platform + page + observed role);
+      // a differing URL or role is a distinct observation.
+      const rowKey = `${baseKey}|${sourceUrl ?? ''}|${role}`;
+      if (seenRows.has(rowKey)) continue;
+      seenRows.add(rowKey);
+      const ordinal = usedKeys.get(baseKey) ?? 0;
+      usedKeys.set(baseKey, ordinal + 1);
+      const fieldKey = ordinal === 0 ? baseKey
+        : `${baseKey.slice(0, 50 - String(ordinal + 1).length - 1)}~${ordinal + 1}`;
+      out.push({
+        fieldKey,
+        value: p.role || p.value || undefined,
+        sourceName: String(source).slice(0, 50),
+        sourceUrl,
+        accessedAt: p.accessed_at ? new Date(p.accessed_at) : p.accessedAt,
+        confidence: (['high', 'medium', 'low'].includes(p.confidence) ? p.confidence : 'medium') as 'high' | 'medium' | 'low',
+        showOnPublic: false,
       });
+    }
+    return out;
   }
 
   /**
@@ -1103,10 +1124,14 @@ class DirectoryPresenceSeedService {
       )
     `;
 
-    // Insert provenance rows
+    // Insert provenance rows. (seed_id, field_key) is UNIQUE — a repeat
+    // key inside one input keeps the first row instead of rolling back
+    // the whole seed transaction.
     if (input.provenance && input.provenance.length > 0) {
+      const seenFieldKeys = new Set<string>();
       for (const p of input.provenance) {
-        if (!p.fieldKey) continue;
+        if (!p.fieldKey || seenFieldKeys.has(p.fieldKey)) continue;
+        seenFieldKeys.add(p.fieldKey);
         const provenanceId = generateDirectoryFieldProvenanceId(tenantId);
         await tx.$executeRaw`
           INSERT INTO directory_field_provenance (
@@ -1506,6 +1531,7 @@ class DirectoryPresenceSeedService {
             SELECT chain_group_id FROM directory_chain_group_members WHERE seed_id = ${seedId}
           )
             AND dcg.status <> 'dismissed'
+            AND dps.status <> 'suppressed'
         `;
         const volunteered = members.length > 1 && members.every(
           (m) => m.owner_email && m.owner_email.toLowerCase() === boundEmail.toLowerCase(),
@@ -2010,6 +2036,7 @@ class DirectoryPresenceSeedService {
         SELECT chain_group_id FROM directory_chain_group_members WHERE seed_id = ${seedId}
       )
         AND dcg.status <> 'dismissed'
+        AND dps.status <> 'suppressed'
       ORDER BY dps.created_at ASC
     `;
     if (rows.length < 2) return null;
@@ -3531,6 +3558,10 @@ class DirectoryPresenceSeedService {
         WHERE seed_id = ${seedId}
           AND status <> 'dismissed'
       `;
+      // … and it's not a chain location either — detach the membership
+      // (same contract deleteSeed enforces).
+      const { default: DirectoryChainService } = await import('./DirectoryChainService.js');
+      await DirectoryChainService.removeMembers([seedId]);
     }
 
     audit({

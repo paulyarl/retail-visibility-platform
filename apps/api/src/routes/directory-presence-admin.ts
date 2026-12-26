@@ -3012,6 +3012,30 @@ router.post('/presence-seeds/:id/spawn-seed', requirePlatformAdmin, async (req: 
   }
 });
 
+/** DELETE /api/admin/directory/presence-seeds/:id/chain-members/:memberSeedId —
+ *  "Remove from group": detach memberSeedId from the chain group(s) shared
+ *  with seed :id. No verdict, no suppression — the repair path for a
+ *  wrongly-linked sibling. A group left under two members is dismissed. */
+router.delete('/presence-seeds/:id/chain-members/:memberSeedId', requirePlatformAdmin, async (req: Request, res: Response) => {
+  try {
+    const { id, memberSeedId } = req.params;
+    const result = await DirectoryChainService.detachMember({
+      seedId: id,
+      memberSeedId,
+      actorId: (req as any).user?.userId || (req as any).user?.id,
+    });
+    if (!result.removed) {
+      return res.status(404).json({ error: 'chain_membership_not_found' });
+    }
+    res.json({ success: true, groupsDismissed: result.groupsDismissed });
+  } catch (error: any) {
+    logger.error('[DELETE /api/admin/directory/presence-seeds/:id/chain-members/:memberSeedId] Error:', undefined, {
+      error: { name: error?.name || 'Error', message: error?.message || String(error) },
+    });
+    res.status(500).json({ error: 'internal_error' });
+  }
+});
+
 /** GET /api/admin/directory/presence-seeds/:id/campaign-candidates — search unlinked campaigns */
 router.get('/presence-seeds/:id/campaign-candidates', requirePlatformStaff, async (req: Request, res: Response) => {
   try {

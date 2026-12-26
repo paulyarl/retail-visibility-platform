@@ -37,6 +37,9 @@ import { generateDirectoryChainGroupId } from '../lib/id-generator';
 
 export type ChainConfidence = 'chain_confirmed' | 'chain_probable';
 
+/** prisma or a transaction client — lets callers keep the detach atomic. */
+type RawDb = Pick<typeof prisma, '$queryRaw' | '$executeRaw'>;
+
 export interface ChainMemberSignals {
   id: string;
   business_name: string | null;
@@ -436,6 +439,7 @@ class DirectoryChainService {
       WHERE dcgm.chain_group_id IN (
         SELECT chain_group_id FROM directory_chain_group_members WHERE seed_id = ${seedId}
       )
+        AND dps.status <> 'suppressed'
       ORDER BY dps.created_at ASC
     `;
     const sourceGroup = srcGroupRows[0]
@@ -528,6 +532,106 @@ class DirectoryChainService {
       },
       candidates: filtered,
     };
+  }
+
+  /**
+   * Dismiss groups that shrank below two members — a one-location chain
+   * is a resolved pair, not a chain. Shared by removeMembers/detachMember.
+   */
+  private async dismissShrunkenGroups(
+    groupIds: string[],
+    db: RawDb = prisma,
+  ): Promise<string[]> {
+    const ids = [...new Set(groupIds)];
+    if (ids.length === 0) return [];
+    const rows = await db.$queryRaw<{ id: string }[]>`
+      UPDATE directory_chain_groups dcg
+      SET status = 'dismissed', updated_at = now()
+      WHERE dcg.id = ANY(${ids}::varchar[])
+        AND dcg.status <> 'dismissed'
+        AND (
+          SELECT COUNT(*) FROM directory_chain_group_members m
+          WHERE m.chain_group_id = dcg.id
+        ) < 2
+      RETURNING dcg.id
+    `;
+    return rows.map((r) => r.id);
+  }
+
+  /**
+   * Suppression detach — a suppressed seed is terminal, not a location:
+   * its membership rows die with it (same contract deleteSeed enforces).
+   * Called inside the resolveDuplicates transaction and from
+   * updateStatus('suppressed'). Groups that drop below two members are
+   * dismissed — pass the tx client so the detach commits atomically with
+   * the suppression.
+   */
+  async removeMembers(
+    seedIds: string[],
+    db: RawDb = prisma,
+  ): Promise<{ removed: number; groupsDismissed: string[] }> {
+    const ids = [...new Set(seedIds)];
+    if (ids.length === 0) return { removed: 0, groupsDismissed: [] };
+    const affected = (await db.$queryRaw<{ chain_group_id: string }[]>`
+      SELECT DISTINCT chain_group_id FROM directory_chain_group_members
+      WHERE seed_id = ANY(${ids}::varchar[])
+    `) ?? [];
+    const removed = await db.$executeRaw`
+      DELETE FROM directory_chain_group_members WHERE seed_id = ANY(${ids}::varchar[])
+    `;
+    const groupsDismissed = await this.dismissShrunkenGroups(
+      affected.map((a) => a.chain_group_id),
+      db,
+    );
+    if (removed > 0 || groupsDismissed.length > 0) {
+      logger.info('DirectoryChainService.removeMembers', undefined, {
+        seedIds: ids,
+        removed,
+        groupsDismissed,
+      });
+    }
+    return { removed, groupsDismissed };
+  }
+
+  /**
+   * Panel "Remove from group" — detach one member from the groups the
+   * context seed belongs to (scoped: a member can't reach into a group
+   * the viewing seed isn't part of). No verdict, no suppression — the
+   * repair path for a wrongly-linked sibling. Same shrink-dismiss rule.
+   */
+  async detachMember(input: {
+    seedId: string;
+    memberSeedId: string;
+    actorId?: string | null;
+  }): Promise<{ removed: boolean; groupsDismissed: string[] }> {
+    const affected = await prisma.$queryRaw<{ chain_group_id: string }[]>`
+      DELETE FROM directory_chain_group_members
+      WHERE seed_id = ${input.memberSeedId}
+        AND chain_group_id IN (
+          SELECT chain_group_id FROM directory_chain_group_members WHERE seed_id = ${input.seedId}
+        )
+      RETURNING chain_group_id
+    `;
+    if (affected.length === 0) return { removed: false, groupsDismissed: [] };
+    const groupsDismissed = await this.dismissShrunkenGroups(
+      affected.map((a) => a.chain_group_id),
+    );
+    audit({
+      actor: input.actorId ?? undefined,
+      actorType: 'user',
+      action: 'directory_chain.detach_member',
+      payload: {
+        seedId: input.seedId,
+        memberSeedId: input.memberSeedId,
+        groupsDismissed,
+      },
+    });
+    logger.info('DirectoryChainService.detachMember', undefined, {
+      seedId: input.seedId,
+      memberSeedId: input.memberSeedId,
+      groupsDismissed,
+    });
+    return { removed: true, groupsDismissed };
   }
 
   /**
@@ -916,9 +1020,11 @@ class DirectoryChainService {
   async membershipsForSeeds(seedIds: string[]): Promise<Map<string, string>> {
     if (seedIds.length === 0) return new Map();
     const rows = await prisma.$queryRaw<{ seed_id: string; chain_group_id: string }[]>`
-      SELECT seed_id, chain_group_id
-      FROM directory_chain_group_members
-      WHERE seed_id = ANY(${seedIds}::varchar[])
+      SELECT dcgm.seed_id, dcgm.chain_group_id
+      FROM directory_chain_group_members dcgm
+      JOIN directory_presence_seeds dps ON dps.id = dcgm.seed_id
+      WHERE dcgm.seed_id = ANY(${seedIds}::varchar[])
+        AND dps.status <> 'suppressed'
     `;
     return new Map(rows.map((r) => [r.seed_id, r.chain_group_id]));
   }
