@@ -29,6 +29,10 @@ import { MarketContextLoader } from './intelligence/MarketContextLoader';
 import { resolveAuditPublicNarrative } from './intelligence/auditPublicNarrative';
 import { isStubBusinessAnalysisAudit } from '../lib/marketing-audits';
 import { pickPriorityAudit, resolveSeedAuditChain } from '../lib/seed-audit-chain';
+import {
+  isClaimStatusText,
+  isClaimStatusChecklistItem,
+} from '../lib/claim-status-filter';
 
 // ─── Constants ───────────────────────────────────────────────────────────
 
@@ -470,14 +474,23 @@ export class MarketIntelService extends BaseService {
     let lockedCount: number;
     let growthAvailable: boolean;
 
+    // Public-lane gate — a logged-in free shopper is still not the owner,
+    // so claim-status findings ("claim your Yelp listing", an unmet
+    // "profile claimed" check) never render in the partial view, locked
+    // or unlocked. They stay counted in lockedCount — the "N more" line
+    // keeps promising everything the full report carries.
     if (opportunities.length > 0) {
       const limit = MarketIntelService.PARTIAL_OPPORTUNITY_LIMIT;
-      growthItems = opportunities.map((opp, i) => ({
+      const visible = opportunities.filter(
+        (opp) => !isClaimStatusText(`${opp.title ?? ''} ${opp.description ?? ''}`),
+      );
+      const shown = Math.min(visible.length, limit);
+      growthItems = visible.map((opp, i) => ({
         title: opp.title,
         impact: opp.impact,
         locked: i >= limit,
       }));
-      lockedCount = Math.max(0, opportunities.length - limit);
+      lockedCount = Math.max(0, opportunities.length - shown);
       growthAvailable = true;
     } else {
       // Fallback: gap_analysis.gaps (§8.5.4) — title from the gap field,
@@ -485,12 +498,14 @@ export class MarketIntelService extends BaseService {
       const gaps = this.readGapAnalysisGaps(resolved.auditData);
       if (gaps.length > 0) {
         const limit = MarketIntelService.PARTIAL_OPPORTUNITY_LIMIT;
-        growthItems = gaps.map((gap, i) => ({
+        const visible = gaps.filter((gap) => !isClaimStatusText(gap.field));
+        const shown = Math.min(visible.length, limit);
+        growthItems = visible.map((gap, i) => ({
           title: gap.field ?? 'Growth opportunity identified',
           impact: gap.severity === 'non_negotiable' ? 'HIGH' : 'MEDIUM',
           locked: i >= limit,
         }));
-        lockedCount = Math.max(0, gaps.length - limit);
+        lockedCount = Math.max(0, gaps.length - shown);
         growthAvailable = true;
       } else {
         growthItems = [];
@@ -499,12 +514,15 @@ export class MarketIntelService extends BaseService {
       }
     }
 
-    // How It Stacks Up — full signal checklist (short by design).
+    // How It Stacks Up — the non-claim rows of the signal checklist
+    // (short by design); unmet claim checks stay behind the pay/owner
+    // wall via getFullContent.
     const checklist = this.readSignalChecklist(resolved.auditData);
     let signals: Array<{ signal: string; met: boolean | null }>;
     let stacksAvailable: boolean;
-    if (checklist && checklist.length > 0) {
-      signals = checklist.map((s) => ({ signal: s.signal, met: s.met }));
+    const publicChecklist = (checklist ?? []).filter((s) => !isClaimStatusChecklistItem(s));
+    if (publicChecklist.length > 0) {
+      signals = publicChecklist.map((s) => ({ signal: s.signal, met: s.met }));
       stacksAvailable = true;
     } else {
       signals = [];

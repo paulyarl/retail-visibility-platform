@@ -29,8 +29,9 @@ export interface ProspectReportOffer {
         card does not render these to anonymous viewers. */
     headlines: string[];
     /** Category-level areas — chapter label + true count + lock state.
-        The card's public-facing negatives. */
-    areas?: { title: string; findingCount: number; locked: boolean }[];
+        The card's public-facing negatives. Unlocked chapters carry
+        `fact` — their first real finding headline. */
+    areas?: { title: string; fact?: string | null; findingCount: number; locked: boolean }[];
     findingCount: number;
     lockedChapters: { title: string; findingCount: number }[];
   };

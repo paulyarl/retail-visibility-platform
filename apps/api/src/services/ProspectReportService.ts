@@ -58,6 +58,11 @@ import {
   type RepairChapterDto,
   type ReportProblemDto,
 } from '../validators/prospect-report-dto.schema';
+import {
+  isClaimStatusText,
+  filterClaimStatusSentences,
+  scrubClaimStatusClauses,
+} from '../lib/claim-status-filter';
 
 // ─── Chapter registry (§0.4 sprint contract) ──────────────────────────────
 
@@ -738,33 +743,8 @@ function parseBriefingRawOutput(rawOutput: unknown): any {
 // on a public, indexable free chapter. tier=free scrubs them: the finding
 // is dropped, mixed clauses are cut from kept items, and whole sentences
 // go from summary/lead copy. tier=full is the verified-owner lane and
-// keeps them intact. Positives ("claimed on Google") never match.
-
-const CLAIM_STATUS_PATTERN =
-  /\bunclaimed\b|\bnot claimed\b|\bcannot be claimed\b|\bcouldn.{1,4}verify[^.;]*\bclaim|\bcould not verify[^.;]*\bclaim|\bunable to verify[^.;]*\bclaim|\bclaim status\b[^.;]*\b(unverifi|unknown|not)\b/i;
-
-function isClaimStatusText(text: string | null | undefined): boolean {
-  return !!text && CLAIM_STATUS_PATTERN.test(text);
-}
-
-/** Drop whole sentences asserting claim-status — conservative by design
-    (a sentence that mixes a positive with an unclaimed finding goes too). */
-function filterClaimStatusSentences(text: string | null): string | null {
-  if (!text) return text;
-  const kept = text.split(/(?<=[.!?])\s+/).filter((s) => !isClaimStatusText(s));
-  const joined = kept.join(' ').trim();
-  return joined || null;
-}
-
-/** Evidence/cost fields are clause lists — cut only the claim-status
-    clauses so a kept finding keeps its remaining grounding. */
-function scrubClaimStatusClauses(text: string | null): string | null {
-  if (!text) return text;
-  const kept = text
-    .split(/\s*;\s*/)
-    .filter((c) => c.trim() && !isClaimStatusText(c));
-  return kept.length ? kept.join('; ') : null;
-}
+// keeps them intact. The shared predicate lives in lib/claim-status-filter
+// (same gate on the seed-report preview and Market Intel partial lanes).
 
 function filterFreeTierClaimStatus(chapter: ProspectReportChapterDto): ProspectReportChapterDto {
   return {
@@ -2664,8 +2644,11 @@ class ProspectReportService extends BaseService {
       /** Category-level finding areas — every chapter's label + true
        * finding count + lock state. These are the card's public-facing
        * "negatives": honest about where the gaps sit without narrating
-       * a named business's specifics to strangers. */
-      areas: { title: string; findingCount: number; locked: boolean }[];
+       * a named business's specifics to strangers. Unlocked chapters
+       * also carry `fact` — their first real finding headline (already
+       * claim-scrubbed at tier=free): a count alone points at a focus,
+       * the fact states a truth. */
+      areas: { title: string; fact?: string | null; findingCount: number; locked: boolean }[];
       findingCount: number;
       lockedChapters: { title: string; findingCount: number }[];
     };
@@ -2717,6 +2700,10 @@ class ProspectReportService extends BaseService {
       areas: [
         ...free.chapters.map((c) => ({
           title: CHAPTER_BUILDERS[c.chapter_id]?.teaserTitle ?? c.title,
+          // The one public fact — the chapter's first real finding
+          // headline (tier=free already dropped claim-status items; the
+          // check is belt-and-braces). Locked chapters state nothing.
+          fact: c.costing_customers.find((i) => !isClaimStatusText(i.headline))?.headline ?? null,
           findingCount: this.chapterFindingCount(c),
           locked: false,
         })),

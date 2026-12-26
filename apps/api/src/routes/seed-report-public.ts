@@ -34,6 +34,10 @@ import {
   buildLockedSections,
   buildFocusTeasers,
 } from '../lib/seed-report-teaser';
+import {
+  isClaimStatusSignal,
+  isClaimStatusText,
+} from '../lib/claim-status-filter';
 import { prisma } from '../prisma';
 import { logger } from '../logger';
 
@@ -266,15 +270,38 @@ router.get('/marketing/seed/:seedId/report/preview', async (req: Request, res: R
       // name, one merchant-voiced signal, one unlocked opportunity),
       // and the manifest of what claiming unlocks.
       const signals = report.intelligence_signals?.signals ?? [];
-      const firstSignal = signals[0]
-        ? merchantSignalDisplay(signals[0].code, signals[0].label, signals[0].basis)
+      // Claim-status gate — the unclaimed preview is the public lane:
+      // "profile is unclaimed / claim state unverifiable" findings would
+      // advertise a hijackable profile before the merchant ever sees the
+      // report, so they never lead a teaser or benefit line. They stay in
+      // the full (post-claim) payload and keep counting toward locked
+      // counts — the manifest stays honest about what's behind the wall.
+      const firstPublicSignal = signals.find((s) => !isClaimStatusSignal(s));
+      const firstSignal = firstPublicSignal
+        ? merchantSignalDisplay(
+            firstPublicSignal.code,
+            firstPublicSignal.label,
+            firstPublicSignal.basis,
+          )
         : null;
       // Focus-area teasers — the report's own chapters. The 1–2 richest
       // domains each unlock one item; the rest of each domain stays
       // behind the claim wall via locked_sections. Platform rows feed the
       // visibility domain (a found-on-two-platforms seed has content even
       // without directory signals).
-      const focus = buildFocusTeasers(signals, report.platform_presence?.platforms);
+      const focus = buildFocusTeasers(
+        signals,
+        report.platform_presence?.platforms,
+        2,
+        (s) => !isClaimStatusSignal(s),
+      );
+      // Same gate on the one unlocked opportunity — a "claim your Yelp
+      // listing" title is the claim-status finding in pitch form.
+      const teaserOpportunity =
+        auditHighlights?.growth_opportunities?.items?.find(
+          (item: { title?: string | null; description?: string | null }) =>
+            !isClaimStatusText(`${item?.title ?? ''} ${item?.description ?? ''}`),
+        ) ?? null;
       // Shelf-expansion benefit — live-resolved like the shelf teaser;
       // appended to the DTO's frozen claim_benefits so every published
       // version promises it (mirrors the PDF's shelfBenefit line).
@@ -322,13 +349,21 @@ router.get('/marketing/seed/:seedId/report/preview', async (req: Request, res: R
           // the CTA gate is closed).
           category: report.market_classification?.category ?? null,
           pending_shelves: pendingCategories,
-          opportunity: auditHighlights?.growth_opportunities?.items?.[0] ?? null,
+          opportunity: teaserOpportunity,
         },
-        locked_sections: buildLockedSections(report, pendingCategories, auditHighlights, focus),
+        locked_sections: buildLockedSections(
+          report,
+          pendingCategories,
+          auditHighlights,
+          focus,
+          teaserOpportunity,
+        ),
         claim_summary: {
           claim_status: 'unclaimed',
           claim_benefits: [
-            ...report.claim_summary.claim_benefits,
+            ...report.claim_summary.claim_benefits.filter(
+              (b: string | null | undefined) => !isClaimStatusText(b),
+            ),
             ...(shelfBenefit ? [shelfBenefit] : []),
           ],
         },

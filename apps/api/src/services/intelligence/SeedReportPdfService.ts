@@ -43,6 +43,10 @@ import {
   buildFocusTeasers,
   bucketSignalsByDomain,
 } from '../../lib/seed-report-teaser';
+import {
+  isClaimStatusSignal,
+  isClaimStatusText,
+} from '../../lib/claim-status-filter';
 import type { SeedIntelligenceReport, ReportFact } from '../../validators/seed-report-dto.schema';
 
 export interface SeedReportPdfInput {
@@ -432,8 +436,15 @@ export async function generateSeedReportPdf(
     );
     // Focus-area teasers — the same 1–2 richest chapters the web preview
     // unlocks, each with one item; the rest of each domain stays locked.
-    // Platform rows feed the visibility domain here too.
-    const focus = buildFocusTeasers(signals, report.platform_presence?.platforms);
+    // Platform rows feed the visibility domain here too. The preview is a
+    // public lane — claim-status findings ("unclaimed profile") never
+    // lead; they stay locked like everything else behind the claim wall.
+    const focus = buildFocusTeasers(
+      signals,
+      report.platform_presence?.platforms,
+      2,
+      (s) => !isClaimStatusSignal(s),
+    );
     for (const f of focus.entries) {
       if (!f.signal) continue;
       yPos += 2;
@@ -469,7 +480,10 @@ export async function generateSeedReportPdf(
             : ''),
       );
     }
-    const opportunity = auditHighlights?.growth_opportunities?.items?.[0];
+    const opportunity = auditHighlights?.growth_opportunities?.items?.find(
+      (item: { title?: string | null; description?: string | null }) =>
+        !isClaimStatusText(`${item?.title ?? ''} ${item?.description ?? ''}`),
+    );
     if (opportunity) {
       bodyText(
         `One thing worth doing: ${opportunity.title}` +
@@ -478,7 +492,13 @@ export async function generateSeedReportPdf(
     }
 
     // ── What claiming unlocks ─────────────────────────────────────────────
-    const lockedSections = buildLockedSections(report, pendingCategories, auditHighlights, focus);
+    const lockedSections = buildLockedSections(
+      report,
+      pendingCategories,
+      auditHighlights,
+      focus,
+      opportunity,
+    );
     if (lockedSections.length > 0) {
       teaserHeading('What claiming unlocks');
       for (const s of lockedSections) {
@@ -487,7 +507,9 @@ export async function generateSeedReportPdf(
     }
 
     // ── Claim ─────────────────────────────────────────────────────────────
-    const benefits = report.claim_summary?.claim_benefits ?? [];
+    const benefits = (report.claim_summary?.claim_benefits ?? []).filter(
+      (b: string | null | undefined) => !isClaimStatusText(b),
+    );
     if (benefits.length > 0 || shelfBenefit) {
       teaserHeading('Claiming is free');
       for (const b of benefits) {

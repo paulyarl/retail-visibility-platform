@@ -93,28 +93,33 @@ export function OwnerReportOfferCard({ offer, seedId, verifyHref }: OwnerReportO
         </div>
       )}
 
-      {/* Category-level findings — every chapter's area + true count.
-          The narrative detail stays inside the free chapter: a public
-          listing page is not the place to narrate a named business's
-          specifics to strangers. */}
+      {/* Finding areas — every chapter's label + true count; the
+          unlocked chapter also states its first real finding (a truth,
+          not just a pointer at a focus). The rest of the detail stays
+          inside the free chapter. */}
       {areas && areas.length > 0 && (
         <div className="mt-3">
           <p className="text-[11px] font-medium uppercase tracking-wide text-gray-400">
             {verified ? 'Where you\u2019re losing shoppers' : 'Where it\u2019s losing shoppers'}
           </p>
-          <ul className="mt-1.5 space-y-1">
+          <ul className="mt-1.5 space-y-1.5">
             {areas.map((a, i) => (
-              <li key={i} className="flex items-center gap-2 text-xs">
+              <li key={i} className="flex items-start gap-2 text-xs">
                 {a.locked ? (
-                  <Lock className="w-3 h-3 text-gray-400 shrink-0" />
+                  <Lock className="w-3 h-3 text-gray-400 shrink-0 mt-0.5" />
                 ) : (
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0 mt-1" />
                 )}
                 <span className={a.locked ? 'text-gray-500 dark:text-gray-400' : 'text-gray-700 dark:text-gray-300'}>
                   {a.title}
                   <span className="ml-1 text-gray-400">
                     · {a.findingCount} finding{a.findingCount !== 1 ? 's' : ''}
                   </span>
+                  {!a.locked && a.fact && (
+                    <span className="block mt-0.5 text-gray-500 dark:text-gray-400">
+                      {a.fact}
+                    </span>
+                  )}
                 </span>
               </li>
             ))}
@@ -169,17 +174,27 @@ export function OwnerReportOfferCard({ offer, seedId, verifyHref }: OwnerReportO
           <ArrowRight className="w-4 h-4" />
         </a>
       ) : (
-        <a
-          href={offer.url}
-          className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
-        >
-          Read the free chapter{chapters.length > 1
-            ? verified
-              ? ' — full detail for $29 if your own team fixes it'
-              : ' — full detail for $29'
-            : ''}
-          <ArrowRight className="w-4 h-4" />
-        </a>
+        <>
+          <a
+            href={offer.url}
+            className="mt-3 flex w-fit items-center gap-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
+          >
+            <Check className="w-4 h-4 shrink-0 text-emerald-500" />
+            Read the free chapter — it&apos;s free
+            <ArrowRight className="w-4 h-4" />
+          </a>
+
+          {chapters.length > 1 && (
+            <a
+              href={offer.url}
+              className="mt-1 flex w-fit items-center gap-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 hover:underline"
+            >
+              <Lock className="w-3.5 h-3.5 shrink-0 text-gray-400" />
+              Want the full diagnostic? {verified ? 'It\u2019s $29 if your team fixes it' : 'It\u2019s $29'}
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+          )}
+        </>
       )}
 
       {!alreadyUnlocked && !verified && (

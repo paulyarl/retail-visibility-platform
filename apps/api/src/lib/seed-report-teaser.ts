@@ -332,11 +332,19 @@ export interface FocusTeaserResult {
  * show up' counts platform_presence rows as well as DS/CP signals (a seed
  * found on two platforms has a populated visibility chapter even with no
  * directory signals). The rest of each domain stays behind the claim wall.
+ *
+ * `unlockable` gates which signals may be the unlocked item — public
+ * preview surfaces pass the claim-status exclusion (lib/claim-status-filter)
+ * so an unclaimed-profile finding never leads the taste. A domain whose
+ * every signal fails the gate falls back to its platform row (visibility)
+ * or unlocks nothing — it stays populated for ranking, but no item is
+ * revealed and the remainder keeps the true locked count.
  */
 export function buildFocusTeasers(
   signals: SignalLike[],
   platforms?: Array<{ platform: string; presence?: string; source_url?: string | null; business_name?: string | null }>,
   maxEntries = 2,
+  unlockable: (signal: SignalLike) => boolean = () => true,
 ): FocusTeaserResult {
   const buckets = bucketSignalsByDomain(signals);
   const platformCount = platforms?.length ?? 0;
@@ -348,7 +356,7 @@ export function buildFocusTeasers(
   const entries = populated
     .filter((d) => teased.includes(d.key))
     .map((d) => {
-      const first = buckets[d.key][0];
+      const first = buckets[d.key].find(unlockable);
       if (first) {
         return {
           key: d.key,
@@ -384,7 +392,8 @@ export function buildFocusTeasers(
     market: 0,
   };
   for (const d of FOCUS_DOMAINS) {
-    remainder[d.key] = domainCount(d.key) - (teased.includes(d.key) ? 1 : 0);
+    const unlocked = entries.find((e) => e.key === d.key)?.signal ? 1 : 0;
+    remainder[d.key] = domainCount(d.key) - unlocked;
   }
   return { entries, teased, remainder };
 }
@@ -399,6 +408,9 @@ export function buildLockedSections(
   pendingCategories: string[],
   auditHighlights: any,
   focus?: FocusTeaserResult,
+  /** The one opportunity actually revealed by the teaser — when the
+   *  public gate filters them all out, every opportunity stays locked. */
+  unlockedOpportunity?: unknown,
 ): LockedSection[] {
   const sections: LockedSection[] = [];
   const narrative = report.narrative;
@@ -460,27 +472,33 @@ export function buildLockedSections(
     const total =
       buckets[d.key].length + (d.key === 'visibility' ? platforms : 0);
     const teasedEntry = focus?.entries.find((e) => e.key === d.key);
+    // A domain whose only signals failed the unlock gate (e.g. claim-
+    // status findings on a public surface) reveals nothing — it keeps its
+    // full locked count and never earns the "more inside" suffix.
+    const unlocked = teasedEntry?.signal != null;
     // The unlocked item might be a platform row — decrement the right side.
     const signalsLocked =
-      buckets[d.key].length - (teasedEntry?.via === 'signal' ? 1 : 0);
+      buckets[d.key].length - (unlocked && teasedEntry!.via === 'signal' ? 1 : 0);
     const platformsLocked =
-      d.key === 'visibility' ? platforms - (teasedEntry?.via === 'platform' ? 1 : 0) : 0;
-    const lockedCount = total - (teasedEntry ? 1 : 0);
+      d.key === 'visibility' ? platforms - (unlocked && teasedEntry!.via === 'platform' ? 1 : 0) : 0;
+    const lockedCount = total - (unlocked ? 1 : 0);
     if (lockedCount <= 0) continue;
     sections.push({
       key: `focus_${d.key}`,
-      title: teasedEntry ? `${d.title} — more inside` : d.title,
+      title: unlocked ? `${d.title} — more inside` : d.title,
       blurb: domainBlurb(d.key, signalsLocked, platformsLocked),
     });
   }
   const opps = auditHighlights?.growth_opportunities;
-  // The first opportunity ships unlocked as the teaser — the rest are the
-  // locked remainder of the full analysis.
-  if (opps && opps.total > 1) {
+  // The first revealable opportunity ships unlocked as the teaser — the
+  // rest are the locked remainder of the full analysis. A filtered-out
+  // teaser (no revealable item) means all of them stay behind the wall.
+  const oppsLocked = (opps?.total ?? 0) - (unlockedOpportunity ? 1 : 0);
+  if (opps && oppsLocked > 0) {
     sections.push({
       key: 'opportunities',
       title: 'More opportunities',
-      blurb: `${opps.total - 1} more growth ${opps.total - 1 === 1 ? 'opportunity' : 'opportunities'} from the full analysis`,
+      blurb: `${oppsLocked} more growth ${oppsLocked === 1 ? 'opportunity' : 'opportunities'} from the full analysis`,
     });
   }
   const checklist = auditHighlights?.signal_checklist;

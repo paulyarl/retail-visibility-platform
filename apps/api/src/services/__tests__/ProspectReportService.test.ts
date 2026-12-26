@@ -1823,12 +1823,13 @@ describe('resolveSeedOwnerReportOffer (§5.7)', () => {
     expect(offer!.painSummary.lockedChapters[0].findingCount).toBeGreaterThan(0);
     // Balanced public preview — one verified positive leads (the visible
     // chapter's already_working + benefits), then every chapter as a
-    // category-level area: label + true count + lock state.
+    // category-level area: label + true count + lock state; the unlocked
+    // chapter also states its first real finding headline.
     expect(offer!.painSummary.strengths).toEqual([
       'A working owned storefront is present — this benchmark requirement is met',
     ]);
     expect(offer!.painSummary.areas).toEqual([
-      { title: 'Your website', findingCount: 5, locked: false },
+      { title: 'Your website', fact: 'Ordering widget shows a stale schedule', findingCount: 5, locked: false },
       { title: 'Your public profiles', findingCount: expect.any(Number), locked: true },
     ]);
     expect(offer!.painSummary.areas[1].findingCount).toBeGreaterThan(0);
