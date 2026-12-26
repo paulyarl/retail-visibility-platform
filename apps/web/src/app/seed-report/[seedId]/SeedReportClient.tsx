@@ -36,7 +36,7 @@ import {
   IconLock,
   IconGauge,
 } from '@tabler/icons-react';
-import { Badge, Button, Card, Group, Text, ThemeIcon, Alert, Loader, Center } from '@mantine/core';
+import { Anchor, Badge, Button, Card, Group, Text, ThemeIcon, Alert, Loader, Center } from '@mantine/core';
 import { PublicApiSingleton } from '@/providers/base/PublicApiSingleton';
 import { AppContext, CacheIsolation } from '@/utils/contextCacheManager';
 import { clientLogger } from '@/lib/client-logger';
@@ -509,10 +509,18 @@ export default function SeedReportClient() {
       </Group>
 
       {isClaimed ? (
-        <Text size="sm" c="dimmed">
-          This business has been claimed by its owner. The information above reflects
-          the verified listing.
-        </Text>
+        <>
+          <Text size="sm" c="dimmed">
+            This business has been claimed by its owner. The information above reflects
+            the verified listing.
+          </Text>
+          <Text size="xs" c="dimmed" mt="md" ta="center">
+            Not your business?{' '}
+            <Anchor component={Link} href="/auth/signup" size="xs">
+              Sign up for your own free report
+            </Anchor>
+          </Text>
+        </>
       ) : (
         <>
           <Text size="sm" c="dimmed" mb="md">
@@ -559,6 +567,17 @@ export default function SeedReportClient() {
               {report.next_actions.cta_disabled_reason || 'This report is not yet ready for claiming.'}
             </Alert>
           )}
+
+          {/* Direct path — this report circulates beyond the owner. Viewers
+              who aren't this business (or who'd rather start fresh) enter via
+              direct signup; the wizard's seed match reconverges a seeded
+              business into the claim card either way. */}
+          <Text size="xs" c="dimmed" mt="md" ta="center">
+            Not your business — or prefer a fresh start?{' '}
+            <Anchor component={Link} href="/auth/signup" size="xs">
+              Sign up for your own free report
+            </Anchor>
+          </Text>
         </>
       )}
     </Card>
