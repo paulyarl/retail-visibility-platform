@@ -14,8 +14,11 @@
  * a pain" — engage the platform on a fix and the report comes free
  * (operator grants it from the request queue).
  *
- * Renders only when the §5.7 gate passes server-side (claimed owner,
- * authenticated) — the card receives the already-resolved offer.
+ * Visible to everyone — the free chapter and honest pain summary are the
+ * pitch. The PAID rung is gated on verified ownership: `verifiedOwner`
+ * viewers get the unlock path; everyone else gets a "verify you're the
+ * owner" CTA (claim verification — free, no membership — is the gate a
+ * competitor can't pass).
  */
 
 import { useState } from 'react';
@@ -39,15 +42,21 @@ interface OwnerReportOfferCardProps {
   offer: ProspectReportOffer;
   /** Seed context for the engage-to-fix ask. */
   seedId?: string;
+  /** Where the "verify you're the owner" CTA goes (claim-verify path). */
+  verifyHref?: string;
 }
 
-export function OwnerReportOfferCard({ offer, seedId }: OwnerReportOfferCardProps) {
+export function OwnerReportOfferCard({ offer, seedId, verifyHref }: OwnerReportOfferCardProps) {
   const [fixOpen, setFixOpen] = useState(false);
   if (!offer.available || !offer.url) return null;
   const chapters = offer.chapters ?? [];
   const summary = offer.painSummary;
   const locked = summary?.lockedChapters ?? [];
   const headlines = summary?.headlines ?? [];
+  // undefined (older payload) falls back to the owner lane — the unlock
+  // endpoints 403 non-owners anyway, so the safe side of ambiguity is up.
+  const verified = offer.verifiedOwner !== false;
+  const alreadyUnlocked = !!offer.fullUrl;
 
   return (
     <div className="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4">
@@ -98,13 +107,36 @@ export function OwnerReportOfferCard({ offer, seedId }: OwnerReportOfferCardProp
         </p>
       )}
 
-      <a
-        href={offer.url}
-        className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
-      >
-        Read the free chapter{chapters.length > 1 ? ` — full detail for $29 if your own team fixes it` : ''}
-        <ArrowRight className="w-4 h-4" />
-      </a>
+      {alreadyUnlocked ? (
+        <a
+          href={offer.fullUrl!}
+          className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
+        >
+          Read your full report
+          <ArrowRight className="w-4 h-4" />
+        </a>
+      ) : (
+        <a
+          href={offer.url}
+          className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
+        >
+          Read the free chapter{chapters.length > 1 ? ` — full detail for $29 if your own team fixes it` : ''}
+          <ArrowRight className="w-4 h-4" />
+        </a>
+      )}
+
+      {!alreadyUnlocked && !verified && (
+        <p className="mt-1.5 text-[11px] text-gray-500 dark:text-gray-400">
+          Own this business?{' '}
+          <a
+            href={verifyHref ?? '#claim-inquiry'}
+            className="font-medium text-gray-700 dark:text-gray-200 hover:underline"
+          >
+            Verify you&apos;re the owner
+          </a>
+          {' '}to unlock the full diagnostic — verification is free, no membership needed.
+        </p>
+      )}
 
       <p className="mt-1.5 text-[11px] text-gray-400">
         Or{' '}

@@ -11,9 +11,17 @@ export interface RateLimitConfiguration {
 export interface RateLimitSettings {
   rateLimitingEnabled: boolean;
   templateFourEyesRequired?: boolean;
+  reportSellerTenantId?: string | null;
+  reportSellerTenantName?: string | null;
   rateLimitConfigurations: RateLimitConfiguration[];
   updatedAt: string;
   updatedBy: string;
+}
+
+export interface ReportSellerTenantOption {
+  id: string;
+  name: string;
+  tier?: string | null;
 }
 
 class RateLimitSettingsSingletonService extends AuthenticatedApiSingleton {
@@ -79,6 +87,24 @@ class RateLimitSettingsSingletonService extends AuthenticatedApiSingleton {
     } catch (error) {
       clientLogger.error('[RateLimitSettingsSingleton] Failed to update rate limit settings:', { detail: error });
       return null;
+    }
+  }
+
+  /**
+   * Tenants eligible as the report seller-of-record (admin picker options).
+   */
+  async listReportSellerTenantOptions(): Promise<ReportSellerTenantOption[]> {
+    try {
+      const response = await this.makeDefaultRequest<ReportSellerTenantOption[]>(
+        '/api/admin/tenants/list',
+        { method: 'GET' },
+        'report_seller_tenant_options'
+      );
+      if (!response.success) return [];
+      return response.data || [];
+    } catch (error) {
+      clientLogger.error('[RateLimitSettingsSingleton] Failed to fetch tenant options:', { detail: error });
+      return [];
     }
   }
 

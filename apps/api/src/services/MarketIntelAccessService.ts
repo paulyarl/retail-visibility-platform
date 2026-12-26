@@ -340,6 +340,36 @@ class MarketIntelAccessService extends BaseService {
   }
 
   /**
+   * Resolve the admin-selected "seller of record" tenant for platform
+   * report purchases (platform_settings_list.report_seller_tenant_id,
+   * migration 437). That tenant's orders/payments/fulfillment/inventory
+   * settings carry the purchase flow. Returns null when unset, the
+   * column is absent pre-migration, or the configured tenant no longer
+   * exists — callers fall back to the business/buyer tenant.
+   */
+  async resolveReportSellerTenant(): Promise<string | null> {
+    try {
+      const rows = await this.prisma.$queryRaw<{ tenant_id: string | null }[]>`
+        SELECT report_seller_tenant_id AS tenant_id
+        FROM platform_settings_list
+        WHERE id = 1
+      `;
+      const tenantId = rows?.[0]?.tenant_id;
+      if (!tenantId) return null;
+      const tenant = await this.prisma.tenants.findUnique({
+        where: { id: tenantId },
+        select: { id: true },
+      });
+      return tenant?.id ?? null;
+    } catch (error) {
+      logger.error('[MarketIntelAccessService.resolveReportSellerTenant] Error', undefined, {
+        error: (error as Error).message,
+      });
+      return null;
+    }
+  }
+
+  /**
    * Resolve the tenant the customer can purchase under (via
    * linked_user_id → user_tenants). Returns the FIRST owned tenant, or
    * null if the customer doesn't own a tenant yet (paywall step 1:

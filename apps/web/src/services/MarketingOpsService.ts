@@ -7258,16 +7258,17 @@ class MarketingOpsService extends AdminApiSingleton {
    * POST /prospects/:prospectId/owner-report/grant — operator grant of the
    * full owner diagnostic ("free when the platform is asked to fix a
    * pain"). Writes market_intel_unlocks(owner_claim) under the family's
-   * claimed tenant and returns the minted tier=full link.
+   * claimed tenant — or any operator-chosen tenant via `opts.tenantId`
+   * (`opts.customerId` overrides the owner-linked customer attribution).
    */
-  async grantOwnerReport(prospectId: string): Promise<{
+  async grantOwnerReport(prospectId: string, opts?: { tenantId?: string; customerId?: string }): Promise<{
     granted: boolean;
     tenantId: string;
     url: string | null;
   }> {
     const result = await this.makeDefaultRequest<any>(
       `${BASE_URL}/prospects/${encodeURIComponent(prospectId)}/owner-report/grant`,
-      { method: 'POST', body: JSON.stringify({}) },
+      { method: 'POST', body: JSON.stringify(opts ?? {}) },
       `mkt-ops-owner-report-grant-${prospectId}`,
       0,
     );

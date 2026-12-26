@@ -18,11 +18,13 @@
 import { Router, Request, Response } from 'express';
 import { MarketIntelService } from '../services/MarketIntelService';
 import { MarketIntelAccessService, AccessTier } from '../services/MarketIntelAccessService';
-import MarketingCampaignService from '../services/MarketingCampaignService';
 import { getSubscriptionBillingService } from '../services/subscription/SubscriptionBillingService';
 import { MarketIntelReportPdfService } from '../services/marketing/MarketIntelReportPdfService';
 import { logger } from '../logger';
 import { requireCustomerAuth } from '../middleware/customer-auth';
+import { PostPaymentFulfillment } from '../services/PostPaymentFulfillment';
+import { generateOrderId, generateOrderNumber, generateOrderItemId, generatePaymentId, generateItemId } from '../lib/id-generator';
+import { prisma } from '../prisma';
 
 const router = Router();
 const service = MarketIntelService.getInstance();
@@ -180,6 +182,9 @@ router.post('/:slug/market-intel/unlock', requireCustomerAuth, async (req: Reque
         message: 'A business (store) account is required to purchase a report.',
       });
     }
+    // The order/payment lands on the admin-selected seller-of-record tenant
+    // (migration 437) when configured; the unlock stays on the buyer's tenant.
+    const orderTenantId = (await accessService.resolveReportSellerTenant()) ?? tenantId;
 
     const amountCents = DEFAULT_UNLOCK_PRICE_CENTS;
     const billingService = getSubscriptionBillingService();
@@ -190,7 +195,7 @@ router.post('/:slug/market-intel/unlock', requireCustomerAuth, async (req: Reque
       metadata: {
         surface_type: 'place',
         surface_key: slug,
-        tenant_id: tenantId,
+        tenant_id: orderTenantId,
         customer_id: customerId,
         unlock_type: 'single_report',
       },
@@ -223,8 +228,10 @@ router.post('/:slug/market-intel/unlock', requireCustomerAuth, async (req: Reque
  *
  * Called by the frontend after Stripe Elements confirmation succeeds.
  * Verifies the PI status with Stripe, then:
- *   1. recordUnlock (UPSERT on the unique key).
- *   2. recordMarketingRevenue with source='market_intel_unlock'.
+ *   1. recordUnlock (UPSERT on the unique key) — the buyer's entitlement.
+ *   2. Orders + payments + PostPaymentFulfillment — the same billing rail
+ *      a multi-cart purchase writes (receipt email with a "Download →"
+ *      link back to the report page).
  */
 router.post('/:slug/market-intel/unlock/confirm', requireCustomerAuth, async (req: Request, res: Response) => {
   try {
@@ -261,7 +268,8 @@ router.post('/:slug/market-intel/unlock/confirm', requireCustomerAuth, async (re
       });
     }
 
-    // 1. Record the unlock (UPSERT).
+    // 1. Record the unlock (UPSERT) — stays on the buyer's tenant; the
+    //    access probe reads this key space.
     await accessService.recordUnlock({
       tenantId,
       customerId,
@@ -271,15 +279,122 @@ router.post('/:slug/market-intel/unlock/confirm', requireCustomerAuth, async (re
       paymentIntentId,
     });
 
-    // 2. Record the marketing_revenue row (source='market_intel_unlock').
-    await MarketingCampaignService.recordMarketingRevenue({
-      campaignId: `market-intel-${slug}`,
-      amountCents: DEFAULT_UNLOCK_PRICE_CENTS,
-      discountCents: 0,
-      orderId: paymentIntentId,
-      gatewayType: 'stripe',
-      gatewayTransactionId,
-      source: 'market_intel_unlock',
+    // 2. Billing record — the tenant-orders pattern (same as multi-cart
+    //    checkout). The report exists as a PRIVATE digital inventory item
+    //    on the seller-of-record tenant (admin-configured, else the
+    //    buyer's), and PostPaymentFulfillment's digital path mints an
+    //    access grant whose "Download →" link redirects to the report.
+    const orderTenantId = (await accessService.resolveReportSellerTenant()) ?? tenantId;
+    const baseUrl =
+      process.env.API_BASE_URL || process.env.WEB_URL || process.env.FRONTEND_URL || 'http://localhost:3000';
+    const reportUrl = `${baseUrl}/place/${slug}`;
+
+    const businessName =
+      (await prisma.directory_listings_list.findFirst({
+        where: { slug },
+        select: { business_name: true },
+      }))?.business_name ?? slug;
+
+    const customer = await prisma.customers.findUnique({
+      where: { id: customerId },
+      select: { email: true, first_name: true, last_name: true },
+    });
+
+    const reportSku = `market-intel-report-${slug}`;
+    const itemName = `Market Intel Report — ${businessName}`;
+    let reportItem = await prisma.inventory_items.findFirst({
+      where: { tenant_id: orderTenantId, sku: reportSku },
+      select: { id: true },
+    });
+    if (reportItem) {
+      await prisma.inventory_items.update({
+        where: { id: reportItem.id },
+        data: {
+          digital_assets: [{ storage_method: 'external', external_url: reportUrl }] as any,
+          updated_at: new Date(),
+        },
+      });
+    }
+    if (!reportItem) {
+      reportItem = await prisma.inventory_items.create({
+        data: {
+          id: generateItemId(),
+          tenant_id: orderTenantId,
+          sku: reportSku,
+          name: itemName,
+          title: itemName,
+          brand: 'Visible Shelf',
+          price_cents: DEFAULT_UNLOCK_PRICE_CENTS,
+          price: (DEFAULT_UNLOCK_PRICE_CENTS / 100).toFixed(2) as any,
+          product_type: 'digital',
+          digital_delivery_method: 'external_link',
+          digital_assets: [{ storage_method: 'external', external_url: reportUrl }] as any,
+          visibility: 'private',
+          track_inventory: false,
+          updated_at: new Date(),
+        },
+        select: { id: true },
+      });
+    }
+
+    const orderId = generateOrderId(orderTenantId, customerId);
+    const orderNumber = await generateOrderNumber(orderTenantId);
+    const order = await prisma.orders.create({
+      data: {
+        id: orderId,
+        order_number: orderNumber,
+        tenant_id: orderTenantId,
+        customer_id: customerId,
+        customer_email: customer?.email ?? '',
+        customer_name: [customer?.first_name, customer?.last_name].filter(Boolean).join(' ') || null,
+        order_status: 'paid',
+        paid_at: new Date(),
+        source: 'market_intel_unlock',
+        metadata: { surface_type: 'place', surface_key: slug },
+        subtotal_cents: DEFAULT_UNLOCK_PRICE_CENTS,
+        discount_cents: 0,
+        tax_cents: 0,
+        shipping_cents: 0,
+        total_cents: DEFAULT_UNLOCK_PRICE_CENTS,
+        order_items: {
+          create: [{
+            id: generateOrderItemId(orderId, orderTenantId),
+            inventory_item_id: reportItem.id,
+            sku: reportSku,
+            name: itemName,
+            description: 'Full market intel — all sections and recommendations',
+            quantity: 1,
+            unit_price_cents: DEFAULT_UNLOCK_PRICE_CENTS,
+            subtotal_cents: DEFAULT_UNLOCK_PRICE_CENTS,
+            tax_cents: 0,
+            discount_cents: 0,
+            total_cents: DEFAULT_UNLOCK_PRICE_CENTS,
+            product_type: 'digital',
+            updated_at: new Date(),
+          }],
+        },
+      },
+    });
+
+    await prisma.payments.create({
+      data: {
+        id: generatePaymentId(orderTenantId),
+        tenant_id: orderTenantId,
+        order_id: order.id,
+        gateway_type: 'stripe',
+        payment_method: 'stripe',
+        amount_cents: DEFAULT_UNLOCK_PRICE_CENTS,
+        payment_status: 'paid',
+        gateway_transaction_id: gatewayTransactionId,
+        captured_at: new Date(),
+        updated_at: new Date(),
+      },
+    });
+
+    // Fail-safe coordinator — mints the digital access grant (Download →
+    // redirects to the report page) and sends the standard receipt email.
+    void PostPaymentFulfillment.run(order.id, { baseUrl }).catch((e) => {
+      logger.error('[market-intel] fulfillment failed', undefined, { error: (e as Error).message, orderId: order.id });
     });
 
     res.json({
@@ -288,6 +403,8 @@ router.post('/:slug/market-intel/unlock/confirm', requireCustomerAuth, async (re
         unlocked: true,
         tier: AccessTier.Paid,
         gatewayTransactionId,
+        orderId: order.id,
+        orderNumber,
       },
     });
   } catch (error) {

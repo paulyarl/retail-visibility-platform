@@ -63,17 +63,18 @@ export function MarketIntelSidebar({ slug, initialTeaser, activeClaimToken, seed
   const [reportPromotable, setReportPromotable] = useState(false);
   const [ownerReportOffer, setOwnerReportOffer] = useState<ProspectReportOffer | null>(null);
 
-  // §5.7 owner-report offer — claimed-owner-only, enforced server-side:
-  // 401 anonymous / 403 non-owner / {available:false} partial lane all
-  // leave the card unmounted.
+  // §5.7 owner-report offer — public: the free chapter and honest pain
+  // summary pitch the report to every viewer (including the unclaimed
+  // owner who hasn't met us yet). Purchase stays gated on verified
+  // ownership server-side; `verifiedOwner` drives the card's CTA.
   useEffect(() => {
-    if (!isAuthenticated || !seedId || ownerReportOffer) return;
+    if (!seedId || ownerReportOffer) return;
     let cancelled = false;
     prospectReportCustomerService.getSeedOffer(seedId).then((data) => {
       if (!cancelled && data?.available) setOwnerReportOffer(data);
     });
     return () => { cancelled = true; };
-  }, [isAuthenticated, seedId, ownerReportOffer]);
+  }, [seedId, ownerReportOffer]);
 
   // Seed-report check on mount — the "How We Found" card sits outside the
   // collapsible as its always-visible teaser, so it can't wait for the
@@ -181,7 +182,7 @@ export function MarketIntelSidebar({ slug, initialTeaser, activeClaimToken, seed
           chapter as the credible preview, $29 full diagnostic behind it. */}
       {ownerReportOffer && (
         <div className="mb-2">
-          <OwnerReportOfferCard offer={ownerReportOffer} seedId={seedId ?? undefined} />
+          <OwnerReportOfferCard offer={ownerReportOffer} seedId={seedId ?? undefined} verifyHref={claimHref} />
         </div>
       )}
 

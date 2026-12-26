@@ -5,13 +5,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Switch } from '@/components/ui/Switch';
 import { Label } from '@/components/ui/Label';
 import { Input } from '@/components/ui/Input';
-import { Button } from '@mantine/core';
+import { Button, Select } from '@mantine/core';
 import { Badge } from '@/components/ui/Badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs';
 import { useToast } from '@/components/ui/use-toast';
 import { platformSettingsService } from '@/services/PlatformSettingsSingletonService';
-import { rateLimitSettingsService, type RateLimitConfiguration } from '@/services/RateLimitSettingsSingletonService';
-import { Zap, Shield, TrendingUp, Settings, Loader2, BarChart3 } from 'lucide-react';
+import { rateLimitSettingsService, type RateLimitConfiguration, type ReportSellerTenantOption } from '@/services/RateLimitSettingsSingletonService';
+import { Zap, Shield, TrendingUp, Settings, Loader2, BarChart3, Store } from 'lucide-react';
 import RateLimitTrends from './RateLimitTrends';
 import SecurityAlerts from './SecurityAlerts';
 import { clientLogger } from '@/lib/client-logger';
@@ -19,6 +19,8 @@ import { clientLogger } from '@/lib/client-logger';
 interface PlatformSettingsData {
   rateLimitingEnabled: boolean;
   templateFourEyesRequired: boolean;
+  reportSellerTenantId?: string | null;
+  reportSellerTenantName?: string | null;
   updatedAt: string;
   updatedBy: string;
   rateLimitConfigurations?: RateLimitConfiguration[];
@@ -29,6 +31,8 @@ export default function PlatformSettings() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [rateLimitConfigs, setRateLimitConfigs] = useState<PlatformSettingsData['rateLimitConfigurations']>([]); // Use proper type
+  const [tenantOptions, setTenantOptions] = useState<ReportSellerTenantOption[]>([]);
+  const [sellerTenantId, setSellerTenantId] = useState<string | null>(null);
   const { toast: toastFunction } = useToast();
 
   // Default rate limit configurations for different route types
@@ -84,6 +88,7 @@ export default function PlatformSettings() {
 
   useEffect(() => {
     loadSettings();
+    rateLimitSettingsService.listReportSellerTenantOptions().then(setTenantOptions);
   }, []);
 
   // Update rateLimitConfigs when settings are loaded (but not on every settings change)
@@ -108,6 +113,8 @@ export default function PlatformSettings() {
         const mappedSettings: PlatformSettingsData = {
           rateLimitingEnabled: settingsData.rateLimitingEnabled,
           templateFourEyesRequired: settingsData.templateFourEyesRequired ?? true,
+          reportSellerTenantId: settingsData.reportSellerTenantId ?? null,
+          reportSellerTenantName: settingsData.reportSellerTenantName ?? null,
           updatedAt: settingsData.updatedAt,
           updatedBy: settingsData.updatedBy,
           rateLimitConfigurations: settingsData.rateLimitConfigurations?.map((config: any) => ({
@@ -122,6 +129,7 @@ export default function PlatformSettings() {
         };
         
         setSettings(mappedSettings);
+        setSellerTenantId(mappedSettings.reportSellerTenantId ?? null);
         // Also update rateLimitConfigs to ensure UI reflects saved state
         setRateLimitConfigs(mappedSettings.rateLimitConfigurations);
       } else {
@@ -151,7 +159,10 @@ export default function PlatformSettings() {
     }
   };
 
-  const saveSettings = async (updates?: Partial<{ rateLimitingEnabled: boolean; rateLimitConfigurations: any[] }>) => {
+  const saveSettings = async (
+    updates?: Partial<{ rateLimitingEnabled: boolean; rateLimitConfigurations: any[] }>,
+    extras?: { reportSellerTenantId?: string | null },
+  ) => {
     setSaving(true);
     try {
       // Optimistic update - update local state immediately
@@ -169,6 +180,7 @@ export default function PlatformSettings() {
       const payload = {
         rateLimitingEnabled: settings?.rateLimitingEnabled || false,
         templateFourEyesRequired: settings?.templateFourEyesRequired ?? true,
+        ...(extras?.reportSellerTenantId !== undefined ? { reportSellerTenantId: extras.reportSellerTenantId } : {}),
         rateLimitConfigurations: (rateLimitConfigs || []).map(config => ({
           route_type: config.route_type,
           max_requests: config.max_requests,
@@ -357,6 +369,60 @@ export default function PlatformSettings() {
               >
                 {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Save Governance Settings
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Store className="h-5 w-5" />
+              Report Sales
+            </CardTitle>
+            <CardDescription>
+              Seller-of-record tenant for platform report purchases — Business
+              Visibility Report and Market Intel unlocks.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-1">
+              <Label htmlFor="report-seller" className="text-base font-medium">
+                Seller Tenant
+              </Label>
+              <p className="text-sm text-muted-foreground">
+                Report orders, payments, fulfillment and the private report SKU are
+                created on this tenant — its commerce settings carry the purchase
+                flow. When unset, orders fall back to the business's claimed tenant
+                (owner reports) or the buyer's tenant (market intel).
+              </p>
+            </div>
+            <Select
+              id="report-seller"
+              placeholder="— Not set (fallback to business / buyer tenant) —"
+              data={tenantOptions.map(t => ({
+                value: t.id,
+                label: t.name + (t.tier ? ` (${t.tier})` : ''),
+              }))}
+              value={sellerTenantId}
+              onChange={(value) => setSellerTenantId(value)}
+              searchable
+              clearable
+              disabled={saving}
+            />
+            {settings?.reportSellerTenantName && (
+              <p className="text-xs text-muted-foreground">
+                Currently saved: {settings.reportSellerTenantName}
+              </p>
+            )}
+
+            <div className="flex justify-end">
+              <Button
+                onClick={() => saveSettings({}, { reportSellerTenantId: sellerTenantId })}
+                disabled={saving}
+              >
+                {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Save Report Sales Settings
               </Button>
             </div>
           </CardContent>

@@ -26,6 +26,11 @@ export interface ProspectReportOffer {
     findingCount: number;
     lockedChapters: { title: string; findingCount: number }[];
   };
+  /** True when the viewer is the verified owner (claimed tenant OWNER or
+      PLATFORM_ADMIN) — drives the card's unlock-vs-verify CTA. */
+  verifiedOwner?: boolean;
+  /** '/r/pr/{code}' — the tier=full link, present when already unlocked. */
+  fullUrl?: string | null;
 }
 
 export interface ProspectReportAccess {
@@ -89,7 +94,8 @@ class ProspectReportCustomerService extends CustomerApiSingleton {
 
   /**
    * GET /api/customer/prospect-report/seed/:seedId/offer
-   * Claimed-owner-only — null on 401/403 (caller hides the surface).
+   * Public — null on errors (caller hides the surface). `verifiedOwner`
+   * says whether the viewer may purchase; anyone may read the teaser.
    */
   async getSeedOffer(seedId: string): Promise<ProspectReportOffer | null> {
     try {

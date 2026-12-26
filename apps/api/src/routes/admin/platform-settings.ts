@@ -23,6 +23,7 @@ const platformSettingsSchema = z.object({
   rateLimitingEnabled: z.boolean().optional(),
   rateLimitConfigurations: z.array(rateLimitConfigSchema).optional(),
   templateFourEyesRequired: z.boolean().optional(),
+  reportSellerTenantId: z.string().nullable().optional(),
 });
 
 // Schema for payment settings
@@ -68,6 +69,21 @@ router.get('/', async (req: Request, res: Response) => {
       updatedBy = fe[0]?.updatedBy ?? null;
     } catch { /* columns absent pre-402/403 — default strict */ }
 
+    // Migration-437 column — the admin-picked seller of record for platform
+    // report purchases; read defensively so pre-migration envs still serve.
+    let reportSellerTenantId: string | null = null;
+    let reportSellerTenantName: string | null = null;
+    try {
+      const rows = (await basePrisma.$queryRaw`
+        SELECT s.report_seller_tenant_id AS "tenantId", t.name AS "tenantName"
+        FROM platform_settings_list s
+        LEFT JOIN tenants t ON t.id = s.report_seller_tenant_id
+        WHERE s.id = 1
+      `) as Array<{ tenantId: string | null; tenantName: string | null }>;
+      reportSellerTenantId = rows[0]?.tenantId ?? null;
+      reportSellerTenantName = rows[0]?.tenantName ?? null;
+    } catch { /* column absent pre-437 */ }
+
     // Default settings if no configurations exist
     const defaultConfigs = [
       { route_type: 'auth', max_requests: 20, window_minutes: 1, enabled: true },
@@ -82,6 +98,8 @@ router.get('/', async (req: Request, res: Response) => {
     const settings = {
       rateLimitingEnabled: platformSettings[0]?.rate_limiting_enabled ?? true,
       templateFourEyesRequired,
+      reportSellerTenantId,
+      reportSellerTenantName,
       updatedAt: platformSettings[0]?.updatedAt || new Date().toISOString(),
       updatedBy: updatedBy ?? 'system',
       rateLimitConfigurations: configs,
@@ -109,7 +127,7 @@ router.put('/', async (req: Request, res: Response) => {
       });
     }
 
-    const { rateLimitingEnabled, rateLimitConfigurations, templateFourEyesRequired } = parsed.data;
+    const { rateLimitingEnabled, rateLimitConfigurations, templateFourEyesRequired, reportSellerTenantId } = parsed.data;
 
     // Update rate limiting configurations if provided
     if (rateLimitConfigurations && rateLimitConfigurations.length > 0) {
@@ -152,6 +170,24 @@ router.put('/', async (req: Request, res: Response) => {
       `;
     }
 
+    // Update the report seller-of-record tenant (migration 437); null clears.
+    if (reportSellerTenantId !== undefined) {
+      if (reportSellerTenantId !== null) {
+        const tenant = await basePrisma.tenants.findUnique({
+          where: { id: reportSellerTenantId },
+          select: { id: true },
+        });
+        if (!tenant) {
+          return res.status(400).json({ error: 'unknown_tenant', message: 'reportSellerTenantId does not match a tenant' });
+        }
+      }
+      await basePrisma.$executeRaw`
+        UPDATE platform_settings_list
+        SET report_seller_tenant_id = ${reportSellerTenantId}
+        WHERE id = 1
+      `;
+    }
+
     // Stamp provenance for the change (migration 403)
     await basePrisma.$executeRaw`
       UPDATE platform_settings_list
@@ -174,6 +210,7 @@ router.put('/', async (req: Request, res: Response) => {
     const updatedSettings = {
       rateLimitingEnabled: platformSettings[0]?.rate_limiting_enabled ?? true,
       templateFourEyesRequired,
+      reportSellerTenantId,
       updatedAt: platformSettings[0]?.updatedAt || new Date().toISOString(),
       updatedBy: userId(req),
       rateLimitConfigurations: rateLimitConfigurations || [],

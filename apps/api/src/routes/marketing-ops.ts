@@ -2118,40 +2118,78 @@ router.get('/campaigns/:id/prospect-report/share', async (req: any, res: Respons
  * $29 self-serve unlock, spec §5.6). Records a permanent
  * market_intel_unlocks(owner_claim) row under the family's claimed tenant
  * and returns the minted tier=full /r/pr/{code} link so the operator can
- * also hand the owner the URL directly. 422 when the family has no
- * claimed seed tenant or no owner customer to attribute the grant to.
+ * also hand the owner the URL directly. The operator may instead grant
+ * under ANY tenant of choice via body { tenantId, customerId? } — the
+ * customer defaults to that tenant's OWNER-linked customer. 422 when no
+ * tenant/customer can be resolved for the grant.
  */
 router.post('/prospects/:prospectId/owner-report/grant', async (req: any, res: Response) => {
   try {
     const { prospectId } = req.params;
     const accessService = MarketIntelAccessService.getInstance();
 
-    const claimed = await accessService.resolveProspectClaimedTenant(prospectId);
-    if (!claimed) {
-      return res.status(422).json({
-        success: false,
-        error: 'no_claimed_seed',
-        message: 'No claimed seed in this prospect family — nothing to attribute the grant to.',
+    // The owning tenant defaults to the family's claimed seed tenant, but
+    // the operator may grant under any tenant of choice — e.g. an
+    // administratively assigned owner before the seed is claimed.
+    const overrideTenantId = typeof req.body?.tenantId === 'string' ? req.body.tenantId : null;
+    const overrideCustomerId = typeof req.body?.customerId === 'string' ? req.body.customerId : null;
+
+    let tenantId: string | null = null;
+    let customerId: string | null = overrideCustomerId;
+
+    if (overrideTenantId) {
+      const tenant = await prisma.tenants.findUnique({
+        where: { id: overrideTenantId },
+        select: { id: true },
       });
+      if (!tenant) {
+        return res.status(422).json({ success: false, error: 'tenant_not_found' });
+      }
+      tenantId = tenant.id;
+      if (!customerId) {
+        const ownerRow = await prisma.user_tenants.findFirst({
+          where: { tenant_id: tenantId, role: 'OWNER' },
+          select: { user_id: true },
+        });
+        const cust = ownerRow
+          ? await prisma.customers.findFirst({
+              where: { linked_user_id: ownerRow.user_id },
+              select: { id: true },
+            })
+          : null;
+        customerId = cust?.id ?? null;
+      }
+    } else {
+      const claimed = await accessService.resolveProspectClaimedTenant(prospectId);
+      if (!claimed) {
+        return res.status(422).json({
+          success: false,
+          error: 'no_claimed_seed',
+          message: 'No claimed seed in this prospect family — nothing to attribute the grant to.',
+        });
+      }
+      tenantId = claimed.tenantId;
+      customerId = claimed.customerId;
     }
-    if (!claimed.customerId) {
+
+    if (!customerId) {
       return res.status(422).json({
         success: false,
         error: 'no_owner_customer',
-        message: "The seed's claimed tenant has no owner-linked customer to grant access to.",
+        message: "The grant tenant has no owner-linked customer to grant access to.",
       });
     }
 
     await accessService.recordUnlock({
-      tenantId: claimed.tenantId,
-      customerId: claimed.customerId,
+      tenantId,
+      customerId,
       surfaceType: 'prospect_report',
       surfaceKey: prospectId,
       unlockType: 'owner_claim',
     });
 
     const full = await prospectReportService.findOrMintFullUnlockLink(prospectId, getCtx(req));
-    res.json({ success: true, data: { granted: true, tenantId: claimed.tenantId, url: full?.url ?? null } });
+    res.json({ success: true, data: { granted: true, tenantId, url: full?.url ?? null } });
   } catch (error) {
     handleServiceError(res, error, getCtx(req));
   }
