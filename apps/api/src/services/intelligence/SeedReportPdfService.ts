@@ -1,19 +1,29 @@
 /**
  * SeedReportPdfService — Seed Intelligence Report PDF renderer (spec §14.2).
  *
- * Reuses the jsPDF pattern from MarketIntelReportPdfService. Generates a
- * multi-section PDF from the published SeedIntelligenceReport DTO:
+ * Reuses the jsPDF pattern from MarketIntelReportPdfService. Two render
+ * modes from the published SeedIntelligenceReport DTO:
  *
- *   1. Business Identity
- *   2. How We Found You (sources)
- *   3. Identity Reconciliation
- *   4. Market Classification
- *   5. Category Fit
- *   6. Platform Presence
- *   7. Intelligence Signals
- *   8. Verification Activity
- *   9. Claim Summary
- *  10. Next Actions
+ *   preview — the locked teaser the unclaimed recipient sees on
+ *             /seed-report/:id (grade, one unlocked signal/opportunity,
+ *             the locked_sections manifest, claim QR). The shareable
+ *             outreach artifact.
+ *   full    — the complete report, organized around the platform's focus
+ *             areas and fed by the audit's signal families (OX_* outreach
+ *             machinery never renders):
+ *               1. Your Business Details (identity facts + state markers)
+ *               2. How We Found You (sources)
+ *               3. Where You Show Up        — platform presence + DS/CP
+ *               4. Your Website             — WC_* signals
+ *               5. Your Reputation          — RA_* signals
+ *               6. Your Showcase            — VP_* signals
+ *               7. What Else We Noticed     — INT_* + other market reads
+ *               8. Your Business Across Sources (reconciliation)
+ *               9. Your Category & Market   — classification + fit
+ *              10. What We've Confirmed (verification events)
+ *              11. Claiming Your Listing
+ *              12. Recommended Next Steps
+ *             plus the "Questions? Talk to us" contact + policy block.
  *
  * Input: seed_id + published report version (or latest published).
  * Output: PDF buffer.
@@ -23,12 +33,20 @@ import { brandingLogoDataUri, loadPlatformBranding } from '../marketing/Marketin
 import { unifiedConfig } from '../../config/unifiedConfig';
 import { SeedReportEvidenceService } from './SeedReportEvidenceService';
 import type { SeedAuditHighlights } from './SeedReportEvidenceService';
+import {
+  merchantSignalDisplay,
+  resolveVisibilityGrade,
+  buildLockedSections,
+} from '../../lib/seed-report-teaser';
 import type { SeedIntelligenceReport, ReportFact } from '../../validators/seed-report-dto.schema';
 
 export interface SeedReportPdfInput {
   seedId: string;
   /** Specific version to render. Defaults to latest published. */
   version?: number;
+  /** 'preview' renders the locked teaser the unclaimed recipient sees;
+   *  'full' (default) renders the complete 10-section report. */
+  mode?: 'preview' | 'full';
 }
 
 export interface GeneratedSeedReportPdf {
@@ -52,7 +70,7 @@ const PUBLIC_REPORT_STATUSES = new Set(['provisional', 'complete', 'claimed']);
 export async function generateSeedReportPdf(
   input: SeedReportPdfInput,
 ): Promise<GeneratedSeedReportPdf> {
-  const { seedId, version } = input;
+  const { seedId, version, mode = 'full' } = input;
 
   const report = await loadReportVersion(seedId, version);
   if (!report || !PUBLIC_REPORT_STATUSES.has(report.status)) {
@@ -65,18 +83,26 @@ export async function generateSeedReportPdf(
   // are claim teasers (shelves are claim-gated on /directory until
   // listing_origin flips).
   const ctaEligible = report.next_actions?.cta_eligible === true;
-  const [claimToken, pendingCategories, auditHighlights]: [
+  const evidenceService = SeedReportEvidenceService.getInstance();
+  const [claimToken, pendingCategories, auditHighlights, auditLane]: [
     { token: string; shortCode: string | null } | null,
     string[],
     SeedAuditHighlights | null,
-  ] = ctaEligible
-    ? await Promise.all([
-        resolveClaimToken(seedId),
-        resolvePendingCategories(seedId, report.market_classification?.category),
-        SeedReportEvidenceService.getInstance().getSeedAuditHighlights(seedId),
-      ])
-    : [null, [], null];
+    'full' | 'partial',
+  ] = await Promise.all([
+    ctaEligible ? resolveClaimToken(seedId) : Promise.resolve(null),
+    ctaEligible
+      ? resolvePendingCategories(seedId, report.market_classification?.category)
+      : Promise.resolve([]),
+    ctaEligible
+      ? evidenceService.getSeedAuditHighlights(seedId)
+      : Promise.resolve(null),
+    evidenceService.resolveSeedAuditLane(seedId),
+  ]);
   const isClaimed = report.claim_summary?.claim_status === 'claimed';
+  // Same inputs as the public report page — the PDF's grade read can
+  // never disagree with what the recipient saw online.
+  const visibilityGrade = resolveVisibilityGrade(report, auditHighlights, auditLane);
 
   const branding = await loadPlatformBranding();
   const { jsPDF } = await import('jspdf');
@@ -85,6 +111,21 @@ export async function generateSeedReportPdf(
   const pageHeight = doc.internal.pageSize.getHeight();
   const margin = 20;
   let yPos = 20;
+
+  // Hallmark palette — every colour below flows from these tokens.
+  // One accent (platform brand), ink for headings, body/muted/faint for the
+  // text ramp, hair for hairlines, and the evidence-state marker colours.
+  const palette = {
+    accent: branding.primaryColor,
+    ink: [40, 40, 40],
+    body: [60, 60, 60],
+    muted: [90, 90, 90],
+    faint: [130, 130, 130],
+    hair: [210, 210, 210],
+    confirmed: [34, 130, 80],
+    corrected: [200, 120, 0],
+    conflict: [210, 150, 40],
+  } as const;
 
   // ── Helpers ────────────────────────────────────────────────────────────
 
@@ -96,23 +137,28 @@ export async function generateSeedReportPdf(
   };
 
   const sectionHeading = (num: number, title: string) => {
-    ensureSpace(20);
-    yPos += 6;
-    doc.setFontSize(14);
+    ensureSpace(26);
+    yPos += 9;
+    doc.setFontSize(13);
     doc.setFont('helvetica', 'bold');
-    doc.setTextColor(branding.primaryColor);
+    doc.setTextColor(...palette.ink);
     doc.text(`${num}. ${title}`, margin, yPos);
-    yPos += 8;
+    yPos += 3;
+    // hairline under the heading — structure by rule, not box
+    doc.setDrawColor(...palette.hair);
+    doc.setLineWidth(0.2);
+    doc.line(margin, yPos, pageWidth - margin, yPos);
+    yPos += 6;
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
-    doc.setTextColor(60, 60, 60);
+    doc.setTextColor(...palette.body);
   };
 
   const bodyText = (text: string, indent = 0) => {
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
-    doc.setTextColor(60, 60, 60);
-    const lines = doc.splitTextToSize(text, pageWidth - 2 * margin - indent);
+    doc.setTextColor(...palette.body);
+    const lines = doc.splitTextToSize(merchantVoice(text), pageWidth - 2 * margin - indent);
     for (const line of lines) {
       ensureSpace(6);
       doc.text(line, margin + indent, yPos);
@@ -122,35 +168,54 @@ export async function generateSeedReportPdf(
 
   const bullet = (text: string, indent = 0) => {
     ensureSpace(6);
-    doc.text(`• ${text}`, margin + indent, yPos);
+    doc.text(`• ${merchantVoice(text)}`, margin + indent, yPos);
     yPos += 5;
+  };
+
+  // Evidence-state marker — a small vector glyph after the fact's value
+  // (the [observed] text badge was noise). Legend renders under section 1.
+  const stateMarker = (x: number, y: number, state?: string) => {
+    const s = state ?? 'observed';
+    if (s === 'confirmed' || s === 'owner_confirmed') {
+      doc.setFillColor(...palette.confirmed);
+      doc.circle(x, y, 1.1, 'F');
+    } else if (s === 'owner_corrected') {
+      doc.setFillColor(...palette.corrected);
+      doc.rect(x - 1.1, y - 1.1, 2.2, 2.2, 'F');
+    } else if (s === 'conflicting') {
+      doc.setFillColor(...palette.conflict);
+      doc.triangle(x, y - 1.3, x - 1.3, y + 1, x + 1.3, y + 1, 'F');
+    } else if (s === 'not_found_during_discovery' || s === 'not_checked') {
+      doc.setDrawColor(...palette.faint);
+      doc.circle(x, y, 1.1, 'D');
+      doc.line(x - 0.7, y, x + 0.7, y);
+    } else {
+      // observed / probable — found in public sources
+      doc.setDrawColor(...palette.faint);
+      doc.circle(x, y, 1.1, 'D');
+    }
+    doc.setTextColor(...palette.body);
   };
 
   const factLine = (label: string, fact: ReportFact | undefined, indent = 0) => {
     if (!fact || fact.value === null || fact.value === undefined) return;
     ensureSpace(6);
     doc.setFont('helvetica', 'bold');
-    doc.setTextColor(40, 40, 40);
+    doc.setTextColor(...palette.ink);
     doc.text(`${label}:`, margin + indent, yPos);
     doc.setFont('helvetica', 'normal');
-    doc.setTextColor(60, 60, 60);
-    const valStr = String(fact.value);
+    doc.setTextColor(...palette.body);
+    const valStr = merchantVoice(String(fact.value));
     const labelWidth = doc.getTextWidth(`${label}: `);
     const valLines = doc.splitTextToSize(valStr, pageWidth - 2 * margin - indent - labelWidth - 5);
     doc.text(valLines[0], margin + indent + labelWidth + 2, yPos);
+    const markerX = margin + indent + labelWidth + 2 + doc.getTextWidth(valLines[0]) + 2.5;
+    stateMarker(markerX, yPos - 1.4, fact.state);
     yPos += 5;
     for (let i = 1; i < valLines.length; i++) {
       ensureSpace(6);
       doc.text(valLines[i], margin + indent + labelWidth + 2, yPos);
       yPos += 5;
-    }
-    if (fact.state && fact.state !== 'confirmed') {
-      ensureSpace(5);
-      doc.setFontSize(8);
-      doc.setTextColor(140, 140, 140);
-      doc.text(`  [${fact.state}]`, margin + indent + labelWidth + 2, yPos);
-      yPos += 4;
-      doc.setFontSize(10);
     }
   };
 
@@ -158,12 +223,12 @@ export async function generateSeedReportPdf(
     if (!value) return;
     ensureSpace(6);
     doc.setFont('helvetica', 'bold');
-    doc.setTextColor(40, 40, 40);
+    doc.setTextColor(...palette.ink);
     doc.text(`${label}:`, margin + indent, yPos);
     doc.setFont('helvetica', 'normal');
-    doc.setTextColor(60, 60, 60);
+    doc.setTextColor(...palette.body);
     const labelWidth = doc.getTextWidth(`${label}: `);
-    const valLines = doc.splitTextToSize(value, pageWidth - 2 * margin - indent - labelWidth - 5);
+    const valLines = doc.splitTextToSize(merchantVoice(value), pageWidth - 2 * margin - indent - labelWidth - 5);
     doc.text(valLines[0], margin + indent + labelWidth + 2, yPos);
     yPos += 5;
     for (let i = 1; i < valLines.length; i++) {
@@ -195,33 +260,65 @@ export async function generateSeedReportPdf(
   }
 
   doc.setFontSize(20);
-  doc.setTextColor(branding.primaryColor);
+  doc.setTextColor(...[palette.accent]);
   const textX = logoWidth > 0 ? margin + logoWidth + 5 : margin;
   doc.text(branding.platformName, textX, yPos);
 
   doc.setFontSize(14);
-  doc.setTextColor(0, 0, 0);
-  doc.text('Seed Intelligence Report', pageWidth - margin, 20, { align: 'right' });
+  doc.setTextColor(...palette.ink);
+  doc.text(
+    mode === 'preview' ? 'Free Report Preview' : 'Free Business Report',
+    pageWidth - margin,
+    20,
+    { align: 'right' },
+  );
 
   // Business name + version + date
   yPos = 38;
   doc.setFontSize(12);
-  doc.setTextColor(80, 80, 80);
+  doc.setTextColor(...palette.muted);
   const businessName =
-    (report.business_identity?.business_name?.value as string) ?? report.seed_id;
+    (report.business_identity?.business_name?.value as string) ?? 'Your business';
   doc.text(businessName, margin, yPos);
   yPos += 6;
   doc.setFontSize(9);
-  doc.setTextColor(120, 120, 120);
+  doc.setTextColor(...palette.faint);
   doc.text(
-    `Report v${report.version} • ${report.status} • Generated ${new Date(report.generated_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`,
+    `Report v${report.version} • Generated ${new Date(report.generated_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`,
     margin,
     yPos,
   );
 
+  // Visibility grade — the headline read, computed from the same inputs
+  // as the public report page so the PDF never disagrees with it.
+  yPos += 9;
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(...palette.muted);
+  doc.text('Your visibility grade', margin, yPos);
+  yPos += 7;
+  doc.setFontSize(16);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(...[palette.accent]);
+  doc.text(visibilityGrade.label, margin, yPos);
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'normal');
+  yPos += 5;
+  doc.setFontSize(9);
+  doc.setTextColor(...palette.muted);
+  const captionLines = doc.splitTextToSize(visibilityGrade.caption, pageWidth - 2 * margin);
+  doc.text(captionLines, margin, yPos);
+  yPos += captionLines.length * 3.5 + 1;
+  const pitchLines = doc.splitTextToSize(
+    `${visibilityGrade.improvement.offering} — ${visibilityGrade.improvement.pitch}`,
+    pageWidth - 2 * margin,
+  );
+  doc.text(pitchLines, margin, yPos);
+  yPos += pitchLines.length * 3.5 + 2;
+
   // Divider
-  yPos += 6;
-  doc.setDrawColor(200, 200, 200);
+  yPos += 4;
+  doc.setDrawColor(...palette.hair);
   doc.line(margin, yPos, pageWidth - margin, yPos);
   yPos += 6;
 
@@ -230,7 +327,7 @@ export async function generateSeedReportPdf(
   // ════════════════════════════════════════════════════════════════════════
 
   doc.setFontSize(9);
-  doc.setTextColor(90, 90, 90);
+  doc.setTextColor(...palette.muted);
   const introText =
     'Visibility is part of how customers discover, evaluate, and choose a business. ' +
     'Customers encounter businesses across search, maps, directories, social platforms, ' +
@@ -244,6 +341,119 @@ export async function generateSeedReportPdf(
   const introLines = doc.splitTextToSize(introText, pageWidth - 2 * margin);
   doc.text(introLines, margin, yPos);
   yPos += introLines.length * 4 + 4;
+
+  if (mode === 'preview') {
+    // ══════════════════════════════════════════════════════════════════════
+    // PREVIEW — the locked teaser the unclaimed recipient sees on
+    // /seed-report/:id (access:'preview'). Same data contract as the web
+    // preview payload: a real taste, the locked_sections manifest, claim.
+    // ══════════════════════════════════════════════════════════════════════
+
+    const teaserHeading = (title: string) => {
+      ensureSpace(18);
+      yPos += 4;
+      doc.setFontSize(12);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...[palette.accent]);
+      doc.text(title, margin, yPos);
+      yPos += 6;
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(...palette.body);
+    };
+
+    // ── A taste of what we found ──────────────────────────────────────────
+    teaserHeading('A taste of what we found');
+    const ss = report.source_summary;
+    const signals = report.intelligence_signals?.signals ?? [];
+    bodyText(
+      `We checked ${ss?.sources_checked_count ?? 0} public sources and found ` +
+        `${signals.length} signal${signals.length !== 1 ? 's' : ''} about this business and its market.`,
+    );
+    const firstSignal = signals[0]
+      ? merchantSignalDisplay(signals[0].code, signals[0].label, signals[0].basis)
+      : null;
+    if (firstSignal) {
+      yPos += 2;
+      bullet(firstSignal.label);
+      if (firstSignal.basis) {
+        bodyText(firstSignal.basis, 5);
+      }
+    }
+    const category = report.market_classification?.category;
+    if (category) {
+      bodyText(
+        `Filed under: ${category}` +
+          (pendingCategories.length > 0
+            ? ` — also staged on ${pendingCategories.join(', ')}`
+            : ''),
+      );
+    }
+    const opportunity = auditHighlights?.growth_opportunities?.items?.[0];
+    if (opportunity) {
+      bodyText(
+        `One thing worth doing: ${opportunity.title}` +
+          (opportunity.description ? ` — ${opportunity.description}` : ''),
+      );
+    }
+
+    // ── What claiming unlocks ─────────────────────────────────────────────
+    const lockedSections = buildLockedSections(report, pendingCategories, auditHighlights);
+    if (lockedSections.length > 0) {
+      teaserHeading('What claiming unlocks');
+      for (const s of lockedSections) {
+        bullet(`${s.title} — ${s.blurb}`);
+      }
+    }
+
+    // ── Claim ─────────────────────────────────────────────────────────────
+    const benefits = report.claim_summary?.claim_benefits ?? [];
+    if (benefits.length > 0) {
+      teaserHeading('Claiming is free');
+      for (const b of benefits) {
+        bullet(b);
+      }
+    }
+    if (ctaEligible && claimToken) {
+      ensureSpace(55);
+      yPos += 5;
+      const claimUrl = claimUrlFor(claimToken);
+      try {
+        const qrBuffer = await generateClaimQrPng(claimToken);
+        if (qrBuffer) {
+          const qrSize = 40;
+          const qrX = pageWidth - margin - qrSize;
+          doc.addImage(qrBuffer, 'PNG', qrX, yPos, qrSize, qrSize, undefined, 'SLOW');
+          doc.setFontSize(8);
+          doc.setTextColor(...palette.faint);
+          doc.text('Scan to claim', qrX + qrSize / 2, yPos + qrSize + 5, { align: 'center' });
+        }
+      } catch {
+        // QR generation is best-effort — the claim URL text still works.
+      }
+      doc.setFontSize(10);
+      doc.setTextColor(...palette.body);
+      bodyText('Claim this listing — it is already yours to take:');
+      doc.setFontSize(9);
+      doc.setTextColor(...[palette.accent]);
+      const urlLines = doc.splitTextToSize(claimUrl, pageWidth - 2 * margin - 45);
+      doc.text(urlLines, margin, yPos);
+      yPos += Math.max(urlLines.length * 3.5 + 6, 50);
+    } else if (report.next_actions?.cta_disabled_reason) {
+      bodyText('Claiming is not open for this listing right now — ask us and we will set it up.');
+    }
+
+    // ── The other door — the report circulates beyond its subject ─────────
+    yPos += 4;
+    doc.setFontSize(9);
+    doc.setTextColor(...palette.faint);
+    const hint =
+      'Not your business — or prefer a fresh start? ' +
+      `Sign up for your own free report: ${unifiedConfig.frontendUrl}/auth/signup`;
+    const hintLines = doc.splitTextToSize(hint, pageWidth - 2 * margin);
+    doc.text(hintLines, margin, yPos);
+    yPos += hintLines.length * 3.5 + 4;
+  } else {
 
   // ════════════════════════════════════════════════════════════════════════
   // NARRATIVE — Tier-C-safe audit narrative + market summary (§4.7)
@@ -260,7 +470,7 @@ export async function generateSeedReportPdf(
     ensureSpace(20);
     doc.setFontSize(11);
     doc.setFont('helvetica', 'bold');
-    doc.setTextColor(branding.primaryColor);
+    doc.setTextColor(...[palette.accent]);
     doc.text('About this business', margin, yPos);
     yPos += 6;
     doc.setFont('helvetica', 'normal');
@@ -286,7 +496,29 @@ export async function generateSeedReportPdf(
   // 1. BUSINESS IDENTITY
   // ════════════════════════════════════════════════════════════════════════
 
-  sectionHeading(1, 'Business Identity');
+  sectionHeading(1, 'Your Business Details');
+  // Icon legend — the marker after each fact says where it came from.
+  {
+    doc.setFontSize(8);
+    doc.setTextColor(...palette.faint);
+    const legend: Array<[string, string]> = [
+      ['confirmed', 'confirmed by the owner'],
+      ['owner_corrected', 'corrected by the owner'],
+      ['observed', 'found in public sources'],
+      ['conflicting', 'sources disagree'],
+    ];
+    let lx = margin;
+    for (const [state, label] of legend) {
+      stateMarker(lx + 1.1, yPos - 1.1, state);
+      doc.setFontSize(8);
+      doc.setTextColor(...palette.faint);
+      doc.text(label, lx + 3.5, yPos);
+      lx += 3.5 + doc.getTextWidth(label) + 6;
+    }
+    doc.setFontSize(10);
+    doc.setTextColor(...palette.body);
+    yPos += 6;
+  }
   const bi = report.business_identity;
   if (bi) {
     factLine('Name', bi.business_name);
@@ -298,7 +530,7 @@ export async function generateSeedReportPdf(
     factLine('Owner', bi.owner_name);
     factLine('Ownership', bi.ownership_type);
   } else {
-    bodyText('Business identity not yet resolved.');
+    bodyText('We have not confirmed the business details yet.');
   }
 
   // ════════════════════════════════════════════════════════════════════════
@@ -310,23 +542,23 @@ export async function generateSeedReportPdf(
   if (ss) {
     bodyText(
       `We checked ${ss.sources_checked_count} source${ss.sources_checked_count !== 1 ? 's' : ''} and found ` +
-        `${ss.identity_signals_count} observation${ss.identity_signals_count !== 1 ? 's' : ''}.`,
+        `${ss.identity_signals_count} detail${ss.identity_signals_count !== 1 ? 's' : ''}.`,
     );
     if (ss.source_types.length > 0) {
       yPos += 2;
       for (const src of ss.source_types) {
-        bullet(`${src.label ?? src.source_name ?? src.source_type}: ${src.observation_count} observation${src.observation_count !== 1 ? 's' : ''}`);
+        bullet(`${src.label ?? humanizeKey(src.source_name ?? src.source_type ?? 'source')}: ${src.observation_count} detail${src.observation_count !== 1 ? 's' : ''} found`);
       }
     }
     if (ss.name_variants_count > 1 || ss.address_variants_count > 1) {
       yPos += 2;
       bodyText(
-        `Variants found: ${ss.name_variants_count} name${ss.name_variants_count !== 1 ? 's' : ''}, ` +
+        `Different versions found: ${ss.name_variants_count} name${ss.name_variants_count !== 1 ? 's' : ''}, ` +
           `${ss.address_variants_count} address${ss.address_variants_count !== 1 ? 'es' : ''}.`,
       );
     }
     if (ss.unresolved_count > 0) {
-      bodyText(`${ss.unresolved_count} field${ss.unresolved_count !== 1 ? 's' : ''} unresolved.`);
+      bodyText(`${ss.unresolved_count} detail${ss.unresolved_count !== 1 ? 's' : ''} still need${ss.unresolved_count !== 1 ? '' : 's'} your confirmation.`);
     }
     // Discovery attribution (§7.4) — why this business surfaced in
     // emerging-lane research. The catalog label is the business-facing
@@ -343,7 +575,7 @@ export async function generateSeedReportPdf(
     // Report limitation language (spec §15.3)
     yPos += 2;
     doc.setFontSize(8);
-    doc.setTextColor(140, 140, 140);
+    doc.setTextColor(...palette.faint);
     const limitation =
       'This report reflects information available in the sources checked on the generation date. ' +
       '"Not found during discovery" means the information was not located in those sources — ' +
@@ -352,69 +584,171 @@ export async function generateSeedReportPdf(
     doc.text(limLines, margin, yPos);
     yPos += limLines.length * 3.5 + 2;
     doc.setFontSize(10);
-    doc.setTextColor(60, 60, 60);
+    doc.setTextColor(...palette.body);
   } else {
-    bodyText('Source summary not available.');
+    bodyText('We do not have the source detail yet.');
+  }
+
+  // ── Focus areas — the platform's own chapters (visibility, website,
+  // reputation, showcase), each fed by the signal families the audit
+  // produces. OX_* outreach signals are operator machinery — never rendered.
+  const signals = report.intelligence_signals?.signals ?? [];
+  const domainOf = (code: string): 'visibility' | 'website' | 'reputation' | 'showcase' | 'market' | 'internal' => {
+    const fam = (code ?? '').split('_')[0];
+    if (fam === 'DS' || fam === 'CP') return 'visibility';
+    if (fam === 'WC') return 'website';
+    if (fam === 'RA') return 'reputation';
+    if (fam === 'VP') return 'showcase';
+    if (fam === 'OX') return 'internal';
+    return 'market';
+  };
+  const bucketed = {
+    visibility: [] as typeof signals,
+    website: [] as typeof signals,
+    reputation: [] as typeof signals,
+    showcase: [] as typeof signals,
+    market: [] as typeof signals,
+  };
+  for (const sig of signals) {
+    const d = domainOf(sig.code);
+    if (d !== 'internal') bucketed[d].push(sig);
+  }
+
+  const signalList = (items: typeof signals) => {
+    for (const sig of items) {
+      // Merchant-voice the generated copy — DTOs published before the
+      // divergence signal was merchant-voiced carry the analyst basis.
+      const display = merchantSignalDisplay(sig.code, sig.label, sig.basis);
+      bullet(display.label);
+      if (display.basis) {
+        bodyText(display.basis, 5);
+      }
+    }
+  };
+
+  // ════════════════════════════════════════════════════════════════════════
+  // 3. WHERE YOU SHOW UP — Local Visibility (platform presence + DS/CP signals)
+  // ════════════════════════════════════════════════════════════════════════
+
+  sectionHeading(3, 'Where You Show Up');
+  const pp = report.platform_presence;
+  if (pp && pp.platforms.length > 0) {
+    for (const p of pp.platforms) {
+      const statusLabel =
+        p.presence === 'observed'
+          ? 'Found'
+          : p.presence === 'not_found_during_discovery'
+            ? 'Not found in the sources checked'
+            : 'Not checked';
+      bullet(`${p.platform}: ${statusLabel}${p.source_url ? ` — ${p.source_url}` : ''}`);
+      if (p.business_name) {
+        bodyText(`Listed as: ${p.business_name}`, 5);
+      }
+    }
+  }
+  if (bucketed.visibility.length > 0) {
+    if (pp && pp.platforms.length > 0) yPos += 2;
+    signalList(bucketed.visibility);
+  }
+  if ((!pp || pp.platforms.length === 0) && bucketed.visibility.length === 0) {
+    bodyText('Little presence showed up in the sources we checked.');
   }
 
   // ════════════════════════════════════════════════════════════════════════
-  // 3. IDENTITY RECONCILIATION
+  // 4. YOUR WEBSITE — Designed Website (WC_* website-crawl signals)
   // ════════════════════════════════════════════════════════════════════════
 
-  sectionHeading(3, 'Identity Reconciliation');
+  sectionHeading(4, 'Your Website');
+  if (bucketed.website.length > 0) {
+    signalList(bucketed.website);
+  } else {
+    bodyText('No website issues flagged.');
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // 5. YOUR REPUTATION — RA_* reputation signals
+  // ════════════════════════════════════════════════════════════════════════
+
+  sectionHeading(5, 'Your Reputation');
+  if (bucketed.reputation.length > 0) {
+    signalList(bucketed.reputation);
+  } else {
+    bodyText('No reputation issues flagged.');
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // 6. YOUR SHOWCASE — VP_* storefront/social showcase signals
+  // ════════════════════════════════════════════════════════════════════════
+
+  sectionHeading(6, 'Your Showcase');
+  if (bucketed.showcase.length > 0) {
+    signalList(bucketed.showcase);
+  } else {
+    bodyText('No showcase gaps flagged.');
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // 7. WHAT ELSE WE NOTICED — cross-cutting market reads (INT_* and others)
+  // ════════════════════════════════════════════════════════════════════════
+
+  if (bucketed.market.length > 0) {
+    sectionHeading(7, 'What Else We Noticed');
+    signalList(bucketed.market);
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // 8. YOUR BUSINESS ACROSS SOURCES (identity reconciliation)
+  // ════════════════════════════════════════════════════════════════════════
+
+  sectionHeading(8, 'Your Business Across Sources');
   const ir = report.identity_reconciliation;
   if (ir) {
     if (ir.canonical_candidate) {
-      bodyText(`Canonical identity: ${ir.canonical_candidate.business_name ?? 'N/A'}`);
-      bullet(`Confidence: ${ir.canonical_candidate.identity_confidence}`);
-      if (ir.canonical_candidate.source_observation_ids?.length) {
-        bullet(`Sources: ${ir.canonical_candidate.source_observation_ids.join(', ')}`);
-      }
+      bodyText(`Your business on file: ${ir.canonical_candidate.business_name ?? 'N/A'}`);
     }
     if (ir.alternate_names.length > 0) {
       yPos += 2;
-      bodyText('Alternate names:');
+      bodyText('Other names we found:');
       for (const name of ir.alternate_names) {
         bullet(name);
       }
     }
     if (ir.alternate_addresses.length > 0) {
       yPos += 2;
-      bodyText('Alternate addresses:');
+      bodyText('Other addresses we found:');
       for (const addr of ir.alternate_addresses) {
         bullet(addr);
       }
     }
     if (ir.conflicts.length > 0) {
       yPos += 2;
-      bodyText('Conflicts detected:');
+      bodyText('Where sources disagree:');
       for (const c of ir.conflicts) {
         bullet(`${c.field}: ${c.values.map((v) => v.value).join(' vs. ')}`);
       }
     }
-    bullet(`Identity confidence: ${ir.identity_confidence}`);
+    bullet(`Our confidence this is you: ${ir.identity_confidence}`);
   } else {
-    bodyText('Identity reconciliation not available.');
+    bodyText('Source comparison not available yet.');
   }
 
   // ════════════════════════════════════════════════════════════════════════
-  // 4. MARKET CLASSIFICATION
+  // 9. YOUR CATEGORY & MARKET — classification + fit merged
   // ════════════════════════════════════════════════════════════════════════
 
-  sectionHeading(4, 'Market Classification');
+  sectionHeading(9, 'Your Category & Market');
   const mc = report.market_classification;
   if (mc) {
     strFactLine('Category', mc.category);
     strFactLine('Subcategory', mc.subcategory);
-    strFactLine('Category Fit', mc.category_fit);
-    strFactLine('Location', mc.location_status);
-    strFactLine('Ownership', mc.ownership_type);
+    strFactLine('Market', mc.location_status ? humanizeKey(mc.location_status) : mc.location_status);
+    strFactLine('Ownership', mc.ownership_type ? humanizeKey(mc.ownership_type) : mc.ownership_type);
     if (mc.category_profile_context) {
       bodyText(mc.category_profile_context);
     }
     if (mc.operational_signals.length > 0) {
       yPos += 2;
-      bodyText('Operational signals:');
+      bodyText('What we noticed about how it operates:');
       for (const s of mc.operational_signals) {
         bullet(s);
       }
@@ -427,7 +761,15 @@ export async function generateSeedReportPdf(
       }
     }
   } else {
-    bodyText('Market classification not available.');
+    bodyText('Category and market detail not available yet.');
+  }
+  const cf = report.category_fit;
+  if (cf && cf.basis.length > 0) {
+    yPos += 2;
+    bodyText('Why it fits:');
+    for (const b of cf.basis) {
+      bullet(b);
+    }
   }
 
   // Stored secondary shelf filings — claim-gated on the directory while
@@ -479,80 +821,25 @@ export async function generateSeedReportPdf(
   }
 
   // ════════════════════════════════════════════════════════════════════════
-  // 5. CATEGORY FIT
+  // 10. VERIFICATION ACTIVITY
   // ════════════════════════════════════════════════════════════════════════
 
-  sectionHeading(5, 'Category Fit');
-  const cf = report.category_fit;
-  if (cf) {
-    strFactLine('Category', cf.category);
-    strFactLine('Subcategory', cf.subcategory);
-    strFactLine('Fit', cf.category_fit);
-    if (cf.basis.length > 0) {
-      yPos += 2;
-      bodyText('Basis:');
-      for (const b of cf.basis) {
-        bullet(b);
-      }
-    }
-  } else {
-    bodyText('Category fit assessment not available.');
-  }
-
-  // ════════════════════════════════════════════════════════════════════════
-  // 6. PLATFORM PRESENCE
-  // ════════════════════════════════════════════════════════════════════════
-
-  sectionHeading(6, 'Platform Presence');
-  const pp = report.platform_presence;
-  if (pp && pp.platforms.length > 0) {
-    for (const p of pp.platforms) {
-      const statusLabel =
-        p.presence === 'observed'
-          ? 'Observed'
-          : p.presence === 'not_found_during_discovery'
-            ? 'Not found during discovery'
-            : 'Not checked';
-      bullet(`${p.platform}: ${statusLabel}${p.source_url ? ` — ${p.source_url}` : ''}`);
-      if (p.business_name) {
-        bodyText(`Name: ${p.business_name}`, 5);
-      }
-    }
-  } else {
-    bodyText('Platform presence data not available.');
-  }
-
-  // ════════════════════════════════════════════════════════════════════════
-  // 7. INTELLIGENCE SIGNALS
-  // ════════════════════════════════════════════════════════════════════════
-
-  sectionHeading(7, 'Intelligence Signals');
-  const is = report.intelligence_signals;
-  if (is && is.signals.length > 0) {
-    for (const s of is.signals) {
-      // Merchant-voice the generated copy — DTOs published before the
-      // divergence signal was merchant-voiced carry the analyst basis.
-      const display = merchantSignalDisplay(s.code, s.label, s.basis);
-      bullet(`${s.code}: ${display.label}`);
-      if (display.basis) {
-        bodyText(display.basis, 5);
-      }
-    }
-  } else {
-    bodyText('No validated intelligence signals at this time.');
-  }
-
-  // ════════════════════════════════════════════════════════════════════════
-  // 8. VERIFICATION ACTIVITY
-  // ════════════════════════════════════════════════════════════════════════
-
-  sectionHeading(8, 'Verification Activity');
+  sectionHeading(10, "What We've Confirmed");
+  // The touches table doubles as the outreach ledger — the same rows carry
+  // automation events (claim_qr_generated, report_delivered, report_viewed)
+  // that are operator machinery, not contact. Only real contact outcomes
+  // and owner verifications belong on a merchant-facing artifact.
   const va = report.verification_activity;
-  if (va && va.events.length > 0) {
+  const contactEvents = (va?.events ?? []).filter(
+    (e) =>
+      e.channel === 'owner_claim' ||
+      (e.contact_outcome != null && CONTACT_OUTCOME_LABELS[e.contact_outcome] !== undefined),
+  );
+  if (contactEvents.length > 0) {
     // Owner-contact language (spec §15.4): owner responses are shown
     // separately from public-source observations.
     doc.setFontSize(8);
-    doc.setTextColor(140, 140, 140);
+    doc.setTextColor(...palette.faint);
     const ownerContactNote =
       'We contacted this business to verify specific facts. Responses are shown ' +
       'separately from public-source observations so it is clear what was ' +
@@ -561,19 +848,29 @@ export async function generateSeedReportPdf(
     doc.text(ocLines, margin, yPos);
     yPos += ocLines.length * 3.5 + 3;
     doc.setFontSize(10);
-    doc.setTextColor(60, 60, 60);
+    doc.setTextColor(...palette.body);
 
-    for (const e of va.events) {
+    for (const e of contactEvents) {
       ensureSpace(15);
       doc.setFont('helvetica', 'bold');
-      doc.text(`${e.date} — ${e.channel}`, margin, yPos);
+      const when = e.date && !isNaN(Date.parse(e.date))
+        ? new Date(e.date).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          })
+        : (e.date ?? '');
+      doc.text(`${when} — ${humanizeKey(e.channel ?? 'contact')}`, margin, yPos);
       yPos += 5;
       doc.setFont('helvetica', 'normal');
       if (e.purpose) {
-        bodyText(`Purpose: ${e.purpose}`, 5);
+        bodyText(`Purpose: ${humanizeKey(e.purpose)}`, 5);
       }
       if (e.contact_outcome) {
-        bodyText(`Outcome: ${e.contact_outcome}`, 5);
+        bodyText(
+          `Outcome: ${CONTACT_OUTCOME_LABELS[e.contact_outcome] ?? humanizeKey(e.contact_outcome)}`,
+          5,
+        );
       }
       if (e.facts_confirmed.length > 0) {
         bodyText(`Confirmed: ${e.facts_confirmed.join(', ')}`, 5);
@@ -587,17 +884,17 @@ export async function generateSeedReportPdf(
       yPos += 2;
     }
   } else {
-    bodyText('No verification activity recorded yet.');
+    bodyText('No direct confirmations on file yet.');
   }
 
   // ════════════════════════════════════════════════════════════════════════
-  // 9. CLAIM SUMMARY
+  // 11. CLAIM SUMMARY
   // ════════════════════════════════════════════════════════════════════════
 
-  sectionHeading(9, 'Claim Summary');
+  sectionHeading(11, 'Claiming Your Listing');
   const cs = report.claim_summary;
   if (cs) {
-    strFactLine('Status', cs.claim_status);
+    strFactLine('Status', cs.claim_status === 'claimed' ? 'Claimed' : 'Not claimed yet');
     if (cs.claim_url) {
       bullet(`Claim link: ${cs.claim_url}`);
     }
@@ -609,10 +906,10 @@ export async function generateSeedReportPdf(
       }
     }
     if (cs.owner_confirmation_count > 0) {
-      bullet(`${cs.owner_confirmation_count} owner confirmation${cs.owner_confirmation_count !== 1 ? 's' : ''}`);
+      bullet(`${cs.owner_confirmation_count} detail${cs.owner_confirmation_count !== 1 ? 's' : ''} confirmed by the owner`);
     }
     if (cs.owner_correction_count > 0) {
-      bullet(`${cs.owner_correction_count} owner correction${cs.owner_correction_count !== 1 ? 's' : ''}`);
+      bullet(`${cs.owner_correction_count} detail${cs.owner_correction_count !== 1 ? 's' : ''} corrected by the owner`);
     }
 
     // Claim QR — pre-claim reports embed a QR the owner can scan to claim.
@@ -627,7 +924,7 @@ export async function generateSeedReportPdf(
           const qrX = pageWidth - margin - qrSize;
           doc.addImage(qrBuffer, 'PNG', qrX, yPos, qrSize, qrSize, undefined, 'SLOW');
           doc.setFontSize(8);
-          doc.setTextColor(120, 120, 120);
+          doc.setTextColor(...palette.faint);
           doc.text('Scan to claim', qrX + qrSize / 2, yPos + qrSize + 5, { align: 'center' });
           yPos += qrSize + 10;
         }
@@ -636,59 +933,165 @@ export async function generateSeedReportPdf(
       }
     }
   } else {
-    bodyText('Claim summary not available.');
+    bodyText('Claim details not available yet.');
   }
 
   // ════════════════════════════════════════════════════════════════════════
-  // 10. NEXT ACTIONS
+  // 12. NEXT ACTIONS
   // ════════════════════════════════════════════════════════════════════════
 
-  sectionHeading(10, 'Next Actions');
+  sectionHeading(12, 'Recommended Next Steps');
   const na = report.next_actions;
   if (na) {
     if (na.cta_eligible && na.primary_cta) {
       bodyText('Recommended action: Claim your listing to verify and update your business information.');
-      bullet(`Claim URL: ${na.primary_cta}`);
+      // primary_cta is a CTA label, not a URL — the real link comes from
+      // the live claim token (the QR's target), never the DTO string.
+      if (claimToken) {
+        bullet(`Claim link: ${claimUrlFor(claimToken)}`);
+      }
     } else if (na.cta_disabled_reason) {
-      bodyText(`Claim not available: ${na.cta_disabled_reason}`);
+      bodyText('Claiming is not open for this listing right now — ask us and we will set it up.');
     }
-    if (na.suggested_actions.length > 0) {
+    // suggested_actions carries operator-work items (review_intelligence_signals
+    // = "please review our internal data") — only the owner-actionable rows
+    // belong on this artifact.
+    const ownerActions = na.suggested_actions.filter(
+      (a) => a.action === 'review_unresolved_fields',
+    );
+    if (ownerActions.length > 0) {
       yPos += 2;
       bodyText('Suggested actions:');
-      for (const a of na.suggested_actions) {
-        bullet(`[${a.priority}] ${a.action}: ${a.description}`);
+      for (const a of ownerActions) {
+        const n = parseInt(a.description, 10);
+        bullet(
+          Number.isFinite(n)
+            ? `${n} detail${n !== 1 ? 's' : ''} are waiting on your confirmation — claiming lets you set them right.`
+            : a.description,
+        );
       }
     }
     if (!na.cta_eligible && na.suggested_actions.length === 0) {
-      bodyText('No actions available at this time.');
+      bodyText('Nothing to do right now.');
     }
   } else {
-    bodyText('Next actions not available.');
+    bodyText('Nothing to do right now.');
   }
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // PLATFORM CONTACT — the artifact circulates as a shareable document;
+  // the recipient needs a way back to the platform, not just a logo.
+  // ════════════════════════════════════════════════════════════════════════
+
+  ensureSpace(50);
+  yPos += 8;
+  doc.setDrawColor(...palette.hair);
+  doc.line(margin, yPos, pageWidth - margin, yPos);
+  yPos += 8;
+  doc.setFontSize(11);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(...[palette.accent]);
+  doc.text('Questions? Talk to us', margin, yPos);
+  yPos += 6;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.setTextColor(...palette.muted);
+  const contactLines = [
+    branding.contactWebsite ? `Web: ${branding.contactWebsite}` : null,
+    branding.contactEmail ? `Email: ${branding.contactEmail}` : null,
+    branding.contactPhone ? `Phone: ${branding.contactPhone}` : null,
+    branding.contactWhatsapp ? `WhatsApp: ${branding.contactWhatsapp}` : null,
+    branding.contactAddress ? branding.contactAddress : null,
+  ].filter(Boolean) as string[];
+  for (const line of contactLines) {
+    // contact_address is stored multi-line — advance per rendered line so
+    // nothing below collides with the wrapped rows.
+    for (const part of String(line).split(/\r?\n/)) {
+      ensureSpace(5);
+      doc.text(part, margin, yPos);
+      yPos += 4.5;
+    }
+  }
+  // Policy pointers — the artifact circulates beyond its subject; terms
+  // and privacy belong on it for convenience.
+  ensureSpace(5);
+  doc.setFontSize(8);
+  doc.setTextColor(...palette.faint);
+  doc.text(
+    `Terms: ${unifiedConfig.frontendUrl}/terms   •   Privacy: ${unifiedConfig.frontendUrl}/privacy`,
+    margin,
+    yPos,
+  );
+  yPos += 4;
 
   // ════════════════════════════════════════════════════════════════════════
   // FOOTER (on every page)
   // ════════════════════════════════════════════════════════════════════════
 
+  const docTitle = mode === 'preview' ? 'Free Report Preview' : 'Free Business Report';
   const pageCount = doc.getNumberOfPages();
   for (let i = 1; i <= pageCount; i++) {
     doc.setPage(i);
     doc.setFontSize(8);
-    doc.setTextColor(150, 150, 150);
+    doc.setTextColor(...palette.faint);
     doc.text(
-      `${branding.platformName} — Seed Intelligence Report v${report.version} — ${businessName}`,
+      `${branding.platformName} — ${docTitle} v${report.version} — ${businessName}`,
       margin,
       pageHeight - 10,
     );
     doc.text(`Page ${i} of ${pageCount}`, pageWidth - margin, pageHeight - 10, { align: 'right' });
   }
 
-  const filename = `seed-intelligence-report-v${report.version}-${report.seed_id}.pdf`;
+  const slug = businessName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'business';
+  const filename = mode === 'preview'
+    ? `report-preview-v${report.version}-${slug}.pdf`
+    : `business-report-v${report.version}-${slug}.pdf`;
   const pdfBuffer = Buffer.from(doc.output('arraybuffer'));
   return { pdfBuffer, filename, reportVersion: report.version, reportStatus: report.status };
 }
 
 // ─── Internal helpers ────────────────────────────────────────────────────
+
+/**
+ * Contact-outcome vocabulary — the touches ledger records real contact
+ * outcomes alongside automation markers (claim_qr_generated,
+ * report_delivered, report_viewed) that are operator machinery. Events
+ * whose outcome is not in this map are filtered off the merchant-facing
+ * artifact (owner_claim events always render — they are real owner
+ * verifications, not touches).
+ */
+const CONTACT_OUTCOME_LABELS: Record<string, string> = {
+  connected: 'Reached',
+  no_response: 'No response',
+  no_answer: 'No answer',
+  no_reply: 'No reply',
+  voicemail: 'Left a voicemail',
+  unreachable: 'Could not reach',
+  wrong_business: 'Wrong business',
+  interested: 'Interested',
+  not_interested: 'Not interested',
+  follow_up: 'Follow-up planned',
+  fact_confirmed: 'Confirmed',
+  fact_corrected: 'Corrected',
+  identity_confirmed: 'Identity confirmed',
+};
+
+/**
+ * Re-voice internal vocabulary leaking through DTO content — the §17 lint
+ * covers generated narrative at build time, but chrome strings and older
+ * immutable versions still carry analyst terms ("resolved seed category",
+ * "intelligence signal(s) detected", "operator override"). Swept at render
+ * so every published version reads cleanly without regeneration.
+ */
+function merchantVoice(text: string): string {
+  return text
+    .replace(/\bseeds?\b/gi, (m) => (m[0] === 'S' ? 'Listing' : 'listing') + (m.length > 4 ? 's' : ''))
+    .replace(/\bintelligence signals?\b/gi, 'signals')
+    .replace(/\bintelligence profile\b/gi, 'our research')
+    .replace(/\boperator override\b/gi, 'verified by our team')
+    .replace(/\boperator\b/gi, 'our team');
+}
 
 /** Last-resort display for an internal snake_case key (e.g. a bronze
     reason_key with no catalog label and no basis). */
@@ -725,59 +1128,6 @@ async function loadReportVersion(
 }
 
 /**
- * Merchant voice for generated signal copy — mirrors
- * merchantSignalDisplay in routes/seed-report-public.ts. Reports published
- * before the divergence signal was merchant-voiced carry the analyst-grade
- * basis in their immutable DTO; translate it here so every published
- * report reads cleanly without regeneration.
- */
-const LEGACY_DIVERGENCE_BASIS =
-  /^\s*([a-z_ ]+?)\s*:\s*\w+ signal weight [\d.]+ diverges from the national estimate \(Δ\s*([+-]?[\d.]+)\)/i;
-
-const SIGNAL_PLATFORM_LABELS: Record<string, string> = {
-  google: 'Google',
-  yelp: 'Yelp',
-  facebook: 'Facebook',
-  instagram: 'Instagram',
-  apple: 'Apple Maps',
-  apple_maps: 'Apple Maps',
-  bbb: 'BBB',
-  bing: 'Bing',
-  nextdoor: 'Nextdoor',
-  tripadvisor: 'Tripadvisor',
-  tiktok: 'TikTok',
-  foursquare: 'Foursquare',
-};
-
-const MERCHANT_SIGNAL_LABELS: Record<string, string> = {
-  INT_PLATFORM_SIGNAL_DIVERGENCE: 'How this market differs',
-};
-
-function merchantSignalDisplay(
-  code: string,
-  label: string,
-  basis: string,
-): { label: string; basis: string } {
-  const merchantLabel = MERCHANT_SIGNAL_LABELS[code] ?? label;
-  if (code !== 'INT_PLATFORM_SIGNAL_DIVERGENCE') {
-    return { label: merchantLabel, basis };
-  }
-  const m = LEGACY_DIVERGENCE_BASIS.exec(basis ?? '');
-  if (!m) return { label: merchantLabel, basis }; // already merchant-voiced
-  const key = m[1].trim().toLowerCase();
-  const platform =
-    SIGNAL_PLATFORM_LABELS[key] ?? key.charAt(0).toUpperCase() + key.slice(1);
-  const delta = Number(m[2]);
-  return {
-    label: merchantLabel,
-    basis:
-      delta < 0
-        ? `${platform} carries less weight for businesses in this market than it does nationally — shoppers here lean more on other sources`
-        : `${platform} carries more weight for businesses in this market than it does nationally — it reaches further here than usual`,
-  };
-}
-
-/**
  * Resolve the seed's stored secondary shelf filings — claim-gated on
  * /directory while the seed is unclaimed; rendered on the free report as a
  * preview of the shelves claiming unlocks. Read live from the listing row
@@ -809,16 +1159,29 @@ async function resolvePendingCategories(seedId: string, primaryCategory?: string
 
 async function resolveClaimToken(seedId: string): Promise<{ token: string; shortCode: string | null } | null> {
   const rows = await prisma.$queryRaw<any[]>`
-    SELECT token, short_code
-    FROM directory_claim_tokens
-    WHERE seed_id = ${seedId}
-      AND consumed_at IS NULL
-      AND (expires_at IS NULL OR expires_at > now())
-    ORDER BY created_at DESC
+    SELECT dct.token, dct.short_code
+    FROM directory_claim_tokens dct
+    JOIN directory_presence_seeds dps ON dps.id = dct.seed_id
+    WHERE dct.seed_id = ${seedId}
+      AND dct.consumed_at IS NULL
+      AND (dct.expires_at IS NULL OR dct.expires_at > now())
+      -- Misaligned seeds degrade to the inquiry path on every surface
+      -- (project-phase spec §4/§6) — never a token flow.
+      AND dps.seed_fidelity IS DISTINCT FROM 'misaligned'
+    ORDER BY dct.created_at DESC
     LIMIT 1
   `;
   if (!rows[0]?.token) return null;
   return { token: rows[0].token, shortCode: rows[0].short_code ?? null };
+}
+
+/** The URL the owner lands on — the short-code redirect when it exists so
+ *  the scan/click is tracked, else the raw claim page. */
+function claimUrlFor(claimToken: { token: string; shortCode: string | null }): string {
+  const frontendUrl = unifiedConfig.frontendUrl;
+  return claimToken.shortCode
+    ? `${frontendUrl}/q/${claimToken.shortCode}`
+    : `${frontendUrl}/place/claim/${claimToken.token}`;
 }
 
 /**
@@ -828,13 +1191,7 @@ async function resolveClaimToken(seedId: string): Promise<{ token: string; short
 async function generateClaimQrPng(claimToken: { token: string; shortCode: string | null }): Promise<Buffer | null> {
   try {
     const QRCode = await import('qrcode');
-    const frontendUrl = unifiedConfig.frontendUrl;
-    // Prefer the short-code tracked redirect for the QR — it records the
-    // scan as claim_invite before landing on the claim page.
-    const claimUrl = claimToken.shortCode
-      ? `${frontendUrl}/q/${claimToken.shortCode}`
-      : `${frontendUrl}/place/claim/${claimToken.token}`;
-    const buffer = await QRCode.toBuffer(claimUrl, {
+    const buffer = await QRCode.toBuffer(claimUrlFor(claimToken), {
       type: 'png',
       width: 256,
       margin: 1,

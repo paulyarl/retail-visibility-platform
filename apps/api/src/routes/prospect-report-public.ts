@@ -117,10 +117,14 @@ router.get('/r/pr-scan/:code', async (req: Request, res: Response) => {
     // Resolution failure — still record the scan below
   }
 
+  // Preview mints (operator "Preview PDF" / share-preview links) attribute to
+  // their own surface — never into the per-channel delivery numbers.
   const surface: QrSurfaceType =
-    link && VALID_CHANNELS.has(link.channel)
-      ? CHANNEL_SURFACE[link.channel]
-      : 'prospect_report_in_person';
+    link?.preview === true
+      ? 'prospect_report_preview'
+      : link && VALID_CHANNELS.has(link.channel)
+        ? CHANNEL_SURFACE[link.channel]
+        : 'prospect_report_in_person';
 
   // Tenant: linked seed's tenant → minting campaign's tenant → 'platform'.
   let tenantId = 'platform';
@@ -150,7 +154,9 @@ router.get('/r/pr-scan/:code', async (req: Request, res: Response) => {
       surface,
       consumer: 'merchant',
       productId: link?.prospectId ?? undefined,
-      source: `prospect_report_${link?.channel ?? 'unknown'}`,
+      source: link?.preview === true
+        ? 'prospect_report_preview'
+        : `prospect_report_${link?.channel ?? 'unknown'}`,
       referrer: req.get('referer') ?? undefined,
       userAgent: req.get('user-agent') ?? undefined,
       ...scanGeoFromRequest(req),

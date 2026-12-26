@@ -1945,6 +1945,10 @@ class ProspectReportService extends BaseService {
     chapters: ProspectReportChapterId[];
     channel: string;
     createdBy?: string | null;
+    /** Operator preview mint — the row works (code + QR resolve) but is
+     *  excluded from tenant ready-detection and scan-attributed to the
+     *  prospect_report_preview surface. */
+    preview?: boolean;
   }, ctx?: RequestCtx): Promise<string | null> {
     for (let attempt = 0; attempt < 3; attempt++) {
       const candidate = generateProspectReportCode();
@@ -1970,6 +1974,7 @@ class ProspectReportService extends BaseService {
           chapters: input.chapters as any,
           channel: input.channel,
           created_by: input.createdBy ?? null,
+          preview: input.preview === true,
         },
       });
       logger.info('ProspectReportService.mintLinkCode', ctx, {
@@ -1997,6 +2002,7 @@ class ProspectReportService extends BaseService {
     tier: string;
     chapters: string[];
     channel: string;
+    preview: boolean;
   } | null> {
     const normalized = code.toUpperCase();
     const row = await this.prisma.mkt_prospect_report_links.findUnique({
@@ -2010,6 +2016,7 @@ class ProspectReportService extends BaseService {
       tier: row.tier,
       chapters: Array.isArray(row.chapters) ? (row.chapters as string[]) : [],
       channel: row.channel,
+      preview: row.preview === true,
     };
   }
 

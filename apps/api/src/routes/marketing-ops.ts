@@ -2042,6 +2042,7 @@ const prospectReportShareSchema = z.object({
   tier: z.enum(['free', 'full']),
   channel: z.string().min(1),
   includePagePlan: z.string().optional(),
+  preview: z.string().optional(),
 });
 
 router.get('/campaigns/:id/prospect-report/share', async (req: any, res: Response) => {
@@ -2076,6 +2077,7 @@ router.get('/campaigns/:id/prospect-report/share', async (req: any, res: Respons
       return res.status(500).json({ success: false, error: 'token_unavailable', message: 'PROSPECT_REPORT_TOKEN_SECRET is not configured' });
     }
 
+    const preview = parsed.data.preview === 'true';
     const code = await prospectReportService.mintLinkCode({
       prospectId,
       campaignId: req.params.id,
@@ -2084,6 +2086,7 @@ router.get('/campaigns/:id/prospect-report/share', async (req: any, res: Respons
       chapters: requested,
       channel,
       createdBy: req.user?.id ?? null,
+      preview,
     }, ctx);
     if (!code) {
       return res.status(500).json({ success: false, error: 'link_mint_failed' });
@@ -2095,6 +2098,7 @@ router.get('/campaigns/:id/prospect-report/share', async (req: any, res: Respons
       data: {
         channel,
         code,
+        preview,
         url: `${baseUrl}/r/pr/${code}`,
         pdf_url: `/api/public/marketing/prospect-report/${token}/pdf?qr=${code}`,
         qr_url: `${baseUrl}/r/pr/${code}`,

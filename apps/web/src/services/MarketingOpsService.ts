@@ -2924,6 +2924,8 @@ export interface ProspectReportShare {
   url: string;
   pdf_url: string;
   qr_url: string;
+  /** true on operator preview mints — flagged row, never counts as delivery. */
+  preview?: boolean;
 }
 
 export interface ProspectReportPreview {
@@ -5697,11 +5699,15 @@ class MarketingOpsService extends AdminApiSingleton {
     tier?: 'free' | 'full';
     channel: ProspectReportChannel;
     includePagePlan?: boolean;
+    /** Operator preview mint — flagged row; scan attribution goes to the
+     *  prospect_report_preview surface and tenant ready-detection skips it. */
+    preview?: boolean;
   }): Promise<ProspectReportShare> {
     const params = new URLSearchParams();
     if (opts.chapters?.length) params.set('chapters', opts.chapters.join(','));
     if (opts.tier) params.set('tier', opts.tier);
     if (opts.includePagePlan) params.set('includePagePlan', 'true');
+    if (opts.preview) params.set('preview', 'true');
     params.set('channel', opts.channel);
     const result = await this.makeDefaultRequest<any>(
       `${BASE_URL}/campaigns/${campaignId}/prospect-report/share?${params.toString()}`,

@@ -102,7 +102,13 @@ const adapters: Record<string, WriteBehindAdapter> = {
 
           await prisma.business_hours_special_list.upsert({
             where: {
-              tenant_id_date: { tenant_id: adapterCtx.tenantId, date },
+              // Migration 443 widened the unique to (tenant_id, date,
+              // period_index); this adapter writes the single-period row.
+              tenant_id_date_period_index: {
+                tenant_id: adapterCtx.tenantId,
+                date,
+                period_index: 0,
+              },
             },
             create: {
               id: `bhsl-${adapterCtx.tenantId}-${special.date}`,

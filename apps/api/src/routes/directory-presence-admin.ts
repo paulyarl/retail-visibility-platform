@@ -3953,17 +3953,21 @@ router.post('/presence-seeds/:id/report-qr-kit/postcard', requirePlatformStaff, 
   }
 });
 
-/** GET /api/admin/directory/presence-seeds/:id/report-pdf — downloadable report PDF (spec §14.2). */
+/** GET /api/admin/directory/presence-seeds/:id/report-pdf — downloadable report PDF (spec §14.2).
+ *  ?mode=preview renders the locked teaser the unclaimed recipient sees;
+ *  default 'full' is the complete 10-section report. */
 router.get('/presence-seeds/:id/report-pdf', requirePlatformStaff, async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const version = req.query.version ? parseInt(String(req.query.version), 10) : undefined;
+    const mode = req.query.mode === 'preview' ? ('preview' as const) : ('full' as const);
     const { generateSeedReportPdf } = await import(
       '../services/intelligence/SeedReportPdfService.js'
     );
     const { pdfBuffer, filename } = await generateSeedReportPdf({
       seedId: id,
       version: version && !isNaN(version) ? version : undefined,
+      mode,
     });
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `inline; filename="${filename}"`);

@@ -2500,12 +2500,16 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
   }
 
   /** GET /api/admin/directory-presence/presence-seeds/:id/report-pdf — downloadable report PDF (spec §14.2).
-   *  Pass version to render a specific report version; omit for latest published. */
+   *  Pass version to render a specific report version; omit for latest published.
+   *  mode 'preview' renders the locked teaser the unclaimed recipient sees. */
   async downloadReportPdf(
     seedId: string,
-    version?: number,
+    opts?: { version?: number; mode?: 'preview' | 'full' },
   ): Promise<Blob | null> {
-    const qs = version !== undefined ? `?version=${version}` : '';
+    const params = new URLSearchParams();
+    if (opts?.version !== undefined) params.set('version', String(opts.version));
+    if (opts?.mode) params.set('mode', opts.mode);
+    const qs = params.toString() ? `?${params.toString()}` : '';
     const result = await this.makeDefaultRequest<any>(
       `/api/admin/directory-presence/presence-seeds/${encodeURIComponent(seedId)}/report-pdf${qs}`,
       { method: 'GET' },

@@ -902,15 +902,17 @@ router.get('/:id/intel-report', authenticateToken, checkTenantAccess, async (req
   try {
     const tenantId = req.params.id;
     // Tenant's business campaigns → prospect → latest minted report link.
+    // Preview-flagged rows (operator preview mints) never count as delivered.
     const links = await prisma.$queryRaw<any[]>`
       SELECT prl.code, prl.created_at
       FROM mkt_prospect_report_links prl
       JOIN mkt_campaigns_list mc ON mc.id = prl.campaign_id
-      WHERE mc.tenant_id = ${tenantId}
+      WHERE prl.preview IS NOT TRUE
+        AND (mc.tenant_id = ${tenantId}
          OR prl.business_prospect_id IN (
            SELECT business_prospect_id FROM mkt_campaigns_list
            WHERE tenant_id = ${tenantId} AND business_prospect_id IS NOT NULL
-         )
+         ))
       ORDER BY prl.created_at DESC LIMIT 1
     `;
     const latest = links[0];

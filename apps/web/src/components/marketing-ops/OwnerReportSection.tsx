@@ -234,6 +234,27 @@ export default function OwnerReportSection({ campaign }: OwnerReportSectionProps
     setSharingChannel(null);
   };
 
+  // Preview PDF — mints a preview-flagged link row (the QR resolves so the
+  // artifact is exact) but never counts as delivery: scans attribute to the
+  // prospect_report_preview surface and tenant ready-detection skips it.
+  const previewPdf = async () => {
+    setSharingChannel('in_person');
+    setError(null);
+    try {
+      const res = await marketingOpsService.getProspectReportShare(campaign.id, {
+        chapters,
+        tier: tier === 'free' ? 'free' : 'full',
+        channel: 'in_person',
+        includePagePlan,
+        preview: true,
+      });
+      window.open(res.pdf_url, '_blank', 'noopener,noreferrer');
+    } catch (e: any) {
+      setError(e?.message || 'Failed to build preview PDF');
+    }
+    setSharingChannel(null);
+  };
+
   const copy = async (key: string, text: string) => {
     await navigator.clipboard.writeText(text);
     setCopiedKey(key);
@@ -330,6 +351,21 @@ export default function OwnerReportSection({ campaign }: OwnerReportSectionProps
             {label}
           </button>
         ))}
+        {/* Preview PDF — flagged mint (prospect_report_preview surface),
+            never a delivery row for the tenant card or channel stats. */}
+        <button
+          onClick={previewPdf}
+          disabled={!preview || chapters.length === 0 || sharingChannel !== null}
+          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-gray-600 dark:text-gray-300 bg-white dark:bg-neutral-800 border border-dashed border-gray-300 dark:border-neutral-600 hover:bg-gray-50 dark:hover:bg-neutral-800/70 rounded-md disabled:opacity-50"
+          title="Preview the PDF artifact — mints a preview-flagged link that never counts as delivery"
+        >
+          {sharingChannel === 'in_person' ? (
+            <Loader2 className="w-3 h-3 animate-spin" />
+          ) : (
+            <Download className="w-3 h-3" />
+          )}
+          Preview PDF
+        </button>
       </div>
 
       {/* Minted links — copy + pdf reuse the same code */}

@@ -8699,6 +8699,7 @@ model mkt_prospect_report_links {
   chapters             Json
   channel              String   @db.VarChar(30)
   created_by           String?  @db.VarChar(255)
+  preview              Boolean  @default(false)
   created_at           DateTime @default(now()) @db.Timestamptz(6)
 
   @@index([campaign_id], map: "idx_prl_campaign")

@@ -2781,12 +2781,40 @@ function PresenceSeedDetailClient() {
                   onClick={async () => {
                     setActionError(null);
                     try {
-                      const blob = await directoryPresenceAdminService.downloadReportPdf(seedId);
+                      const blob = await directoryPresenceAdminService.downloadReportPdf(seedId, {
+                        mode: 'preview',
+                      });
                       if (blob) {
                         const url = URL.createObjectURL(blob);
                         const a = document.createElement('a');
                         a.href = url;
-                        a.download = `seed-report-${seedId}.pdf`;
+                        a.download = `report-preview-${seedId}.pdf`;
+                        a.click();
+                        URL.revokeObjectURL(url);
+                      } else {
+                        setActionError('No published report available for PDF generation.');
+                      }
+                    } catch {
+                      setActionError('Failed to download report PDF.');
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-dashed border-gray-300 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-50"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  Preview PDF
+                </button>
+                <button
+                  onClick={async () => {
+                    setActionError(null);
+                    try {
+                      const blob = await directoryPresenceAdminService.downloadReportPdf(seedId, {
+                        mode: 'full',
+                      });
+                      if (blob) {
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `business-report-${seedId}.pdf`;
                         a.click();
                         URL.revokeObjectURL(url);
                       } else {
@@ -2799,7 +2827,7 @@ function PresenceSeedDetailClient() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-50"
                 >
                   <FileText className="w-3.5 h-3.5" />
-                  Report PDF
+                  Full PDF
                 </button>
               </>
             )}

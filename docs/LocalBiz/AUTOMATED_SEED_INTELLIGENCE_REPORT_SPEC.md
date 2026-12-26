@@ -1708,6 +1708,36 @@ Raw prompt output
 
 ### 14.2 Free report
 
+> **Shipped note (2026-12):** the report PDF renders in two modes via
+> `generateSeedReportPdf({ seedId, version?, mode? })` —
+> `mode: 'preview'` is the locked teaser matching the `/report/preview`
+> `access:'preview'` payload (visibility grade, one unlocked signal and
+> opportunity, the `locked_sections` manifest, claim QR + signup hint);
+> `mode: 'full'` (default) is the complete section render. Operator
+> buttons live in the seed detail Report QR Kit card ("Preview PDF" /
+> "Full PDF"); `GET .../presence-seeds/:id/report-pdf?mode=` selects.
+> The teaser semantics (`resolveVisibilityGrade`, `buildLockedSections`,
+> `merchantSignalDisplay`) live in `lib/seed-report-teaser.ts`, shared by
+> the public route and the PDF renderer so the surfaces never disagree.
+> All rendered strings pass a `merchantVoice` sweep — internal vocabulary
+> (`seed`, `intelligence signal`, `operator`, observation/canonical/
+> reconciliation wording) is re-voiced at render, and titles match the
+> public page ("Free Report Preview" / "Free Business Report").
+>
+> **Focus-area organization (2026-12):** the full render's middle sections
+> are organized around the platform's own chapters, each fed by the
+> `mkt_signal_registry.family` prefix of `intelligence_signals.signals`:
+> "Where You Show Up" (platform presence + `DS_*`/`CP_*`), "Your Website"
+> (`WC_*`), "Your Reputation" (`RA_*`), "Your Showcase" (`VP_*`), and
+> "What Else We Noticed" (`INT_*` + unmapped families — rendered only when
+> non-empty). `OX_*` outreach-machinery signals never render. Identity,
+> sources, reconciliation, category+market (merged), verification, claim
+> and next-steps sections bookend the domains. Layout follows the Hallmark
+> floor as it maps to print: a declared `palette` token block is the only
+> colour source, section headings are ink + hairline rule (no boxes), the
+> visibility grade renders as a large accent word (no tracked capitals),
+> and evidence state shows as a vector marker + one legend line.
+
 The free report should show:
 
 - business identity summary;
