@@ -21,7 +21,8 @@ import {
   ArrowUp,
   ArrowDown,
   Filter,
-  Download
+  Download,
+  MousePointerClick
 } from 'lucide-react';
 import AnalyticsOverview from '@/components/analytics/AnalyticsOverview';
 import PageTrafficAnalytics from '@/components/analytics/PageTrafficAnalytics';
@@ -30,6 +31,7 @@ import PopularContentAnalytics from '@/components/analytics/PopularContentAnalyt
 import AnalyticsFilters from '@/components/analytics/AnalyticsFilters';
 import TimeSeriesAnalytics from '@/components/analytics/TimeSeriesAnalytics';
 import GeographicAnalytics from '@/components/analytics/GeographicAnalytics';
+import CtaFunnelAnalytics from '@/components/analytics/CtaFunnelAnalytics';
 
 export interface AnalyticsFilters {
   period?: string;
@@ -123,6 +125,20 @@ export default function AnalyticsDashboard() {
               <PageTrafficAnalytics filters={filters} />
               <TimeSeriesAnalytics filters={filters} />
             </div>
+          </section>
+
+          {/* Acquisition Funnel Section */}
+          <section>
+            <div className="mb-6">
+              <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
+                <MousePointerClick className="w-5 h-5 text-indigo-600" />
+                Acquisition Funnel
+              </h2>
+              <p className="text-sm text-gray-600 mt-1">
+                Home-page CTA clicks → completed signups, attributed by utm_content
+              </p>
+            </div>
+            <CtaFunnelAnalytics filters={filters} />
           </section>
 
           {/* User Behavior Section */}

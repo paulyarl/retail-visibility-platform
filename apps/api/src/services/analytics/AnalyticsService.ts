@@ -185,6 +185,33 @@ export interface GeographicData {
   };
 }
 
+export interface CtaFunnelData {
+  windowDays: number;
+  ctas: Array<{
+    cta: string;
+    label: string;
+    clicks: number;
+    sessions: number;
+    utmParam: string | null;
+    signups: number | null;
+    conversionPct: number | null;
+  }>;
+  signupSources: Array<{
+    param: string;
+    signups: number;
+  }>;
+  clickDaily: Array<{
+    day: string;
+    cta: string;
+    clicks: number;
+  }>;
+  signupDaily: Array<{
+    day: string;
+    param: string;
+    signups: number;
+  }>;
+}
+
 export class AnalyticsService extends BaseService {
   private static instance: AnalyticsService;
   private cache: AnalyticsCacheAdapter | NoOpCacheAdapter;
@@ -672,6 +699,120 @@ export class AnalyticsService extends BaseService {
   }
 
   // Helper methods for complex calculations
+
+  /**
+   * Platform-home CTA funnel — clicks recorded in user_behavior_simple under
+   * entity_type 'platform' / entity_id 'home_*' joined to completed signups
+   * attributed by users.onboarding_data->>'utm_content'. Powers the admin
+   * click → signup conversion report per CTA / per utm param.
+   */
+  async getCtaFunnel(filters: AnalyticsFilters): Promise<CtaFunnelData> {
+    const cacheKey = `analytics-cta-funnel-${JSON.stringify(filters)}`;
+    const cached = await this.safeCacheGet(cacheKey);
+    if (cached) return cached;
+
+    try {
+      const { start, end } = this.resolveWindow(filters);
+
+      const [clickRows, clickDailyRows, signupRows, signupDailyRows] = await Promise.all([
+        prisma.$queryRaw<Array<{ cta: string; name: string | null; clicks: number; sessions: number }>>`
+          SELECT entity_id AS cta,
+                 MAX(entity_name) AS name,
+                 COUNT(*)::int AS clicks,
+                 COUNT(DISTINCT session_id)::int AS sessions
+          FROM user_behavior_simple
+          WHERE entity_type = 'platform'
+            AND starts_with(entity_id, 'home_')
+            AND "timestamp" >= ${start}
+            AND "timestamp" <= ${end}
+          GROUP BY entity_id
+          ORDER BY clicks DESC
+        `,
+        prisma.$queryRaw<Array<{ cta: string; day: Date; clicks: number }>>`
+          SELECT entity_id AS cta,
+                 date_trunc('day', "timestamp")::date AS day,
+                 COUNT(*)::int AS clicks
+          FROM user_behavior_simple
+          WHERE entity_type = 'platform'
+            AND starts_with(entity_id, 'home_')
+            AND "timestamp" >= ${start}
+            AND "timestamp" <= ${end}
+          GROUP BY entity_id, 2
+          ORDER BY 2
+        `,
+        prisma.$queryRaw<Array<{ param: string; signups: number }>>`
+          SELECT COALESCE(NULLIF(onboarding_data->>'utm_content', ''), '(unattributed)') AS param,
+                 COUNT(*)::int AS signups
+          FROM users
+          WHERE onboarding_completed = true
+            AND onboarding_data->>'completedAt' ~ '^\\d{4}-\\d{2}-\\d{2}'
+            AND (onboarding_data->>'completedAt')::timestamptz >= ${start}
+            AND (onboarding_data->>'completedAt')::timestamptz <= ${end}
+          GROUP BY 1
+          ORDER BY signups DESC
+        `,
+        prisma.$queryRaw<Array<{ param: string; day: Date; signups: number }>>`
+          SELECT COALESCE(NULLIF(onboarding_data->>'utm_content', ''), '(unattributed)') AS param,
+                 date_trunc('day', (onboarding_data->>'completedAt')::timestamptz)::date AS day,
+                 COUNT(*)::int AS signups
+          FROM users
+          WHERE onboarding_completed = true
+            AND onboarding_data->>'completedAt' ~ '^\\d{4}-\\d{2}-\\d{2}'
+            AND (onboarding_data->>'completedAt')::timestamptz >= ${start}
+            AND (onboarding_data->>'completedAt')::timestamptz <= ${end}
+          GROUP BY 1, 2
+          ORDER BY 2
+        `,
+      ]);
+
+      // home_<param>_signup CTAs carry a utm_content param; claim/demo/signin
+      // CTAs have no signup counterpart and report clicks only.
+      const utmForCta = (cta: string) => cta.match(/^home_(.+)_signup$/)?.[1] ?? null;
+      const signupsByParam = new Map(signupRows.map(r => [r.param, r.signups]));
+      const matchedParams = new Set<string>();
+
+      const toDay = (d: Date | string) => new Date(d).toISOString().slice(0, 10);
+
+      const result: CtaFunnelData = {
+        windowDays: Math.round((end.getTime() - start.getTime()) / 86400000),
+        ctas: clickRows.map(r => {
+          const utmParam = utmForCta(r.cta);
+          const signups = utmParam ? signupsByParam.get(utmParam) ?? 0 : null;
+          if (utmParam) matchedParams.add(utmParam);
+          return {
+            cta: r.cta,
+            label: r.name || r.cta,
+            clicks: r.clicks,
+            sessions: r.sessions,
+            utmParam,
+            signups,
+            conversionPct: signups !== null && r.clicks > 0
+              ? Math.round((signups / r.clicks) * 1000) / 10
+              : null,
+          };
+        }),
+        signupSources: signupRows.filter(r => !matchedParams.has(r.param)),
+        clickDaily: clickDailyRows.map(r => ({ day: toDay(r.day), cta: r.cta, clicks: r.clicks })),
+        signupDaily: signupDailyRows.map(r => ({ day: toDay(r.day), param: r.param, signups: r.signups })),
+      };
+
+      await this.safeCacheSet(cacheKey, result, 300);
+      return result;
+    } catch (error) {
+      logger.error('[AnalyticsService] Error getting CTA funnel:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
+      throw error;
+    }
+  }
+
+  private resolveWindow(filters: AnalyticsFilters): { start: Date; end: Date } {
+    if (filters.startDate && filters.endDate) {
+      return { start: new Date(filters.startDate), end: new Date(filters.endDate) };
+    }
+    const now = new Date();
+    const periods: Record<string, number> = { day: 1, week: 7, month: 30, quarter: 90, year: 365 };
+    const days = periods[filters.period || ''] || 30;
+    return { start: new Date(now.getTime() - days * 24 * 60 * 60 * 1000), end: now };
+  }
 
   private buildDateFilter(filters: AnalyticsFilters) {
     const filter: any = {};

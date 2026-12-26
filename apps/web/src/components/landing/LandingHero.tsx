@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { ShelfShader } from "./ShelfShader";
 import { trackPublicEvent } from "@/lib/analytics";
+import { trackBehaviorClient } from "@/utils/behaviorTracking";
 import { SurfacePolicyFootnote } from "@/components/policy/SurfacePolicyFootnote";
 
 // The H1 sets the subject — products. The rotation is the three-step motion
@@ -153,7 +154,15 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
               href="/auth/signup?utm_content=hero"
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => trackPublicEvent('cta_click', { page: '/', label: 'create_free_account', destination: '/auth/signup' })}
+              onClick={() => {
+                trackPublicEvent('cta_click', { page: '/', label: 'create_free_account', destination: '/auth/signup' });
+                trackBehaviorClient({
+                  entityType: 'platform',
+                  entityId: 'home_hero_signup',
+                  entityName: 'Create free account (hero)',
+                  pageType: 'platform_home',
+                });
+              }}
               className="w-full sm:w-auto px-6 py-3 rounded-none text-black font-semibold hover:bg-gray-100 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
               style={{ background: "rgba(255,255,255,0.95)" }}
             >
@@ -163,7 +172,15 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
               href="/directory"
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => trackPublicEvent('cta_click', { page: '/', label: 'claim_free_listing', destination: '/directory' })}
+              onClick={() => {
+                trackPublicEvent('cta_click', { page: '/', label: 'claim_free_listing', destination: '/directory' });
+                trackBehaviorClient({
+                  entityType: 'platform',
+                  entityId: 'home_hero_claim',
+                  entityName: 'Claim your free listing (hero)',
+                  pageType: 'platform_home',
+                });
+              }}
               className="w-full sm:w-auto px-6 py-3 rounded-none text-white font-semibold border border-white/20 hover:border-white/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
               style={{ background: "rgba(15,15,20,0.5)", backdropFilter: "blur(8px)" }}
             >
@@ -173,7 +190,15 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
               href="https://visibleshelf.com/tenant/tid-25we5qgj"
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => trackPublicEvent('cta_click', { page: '/', label: 'see_live_storefront', destination: 'tenant_demo' })}
+              onClick={() => {
+                trackPublicEvent('cta_click', { page: '/', label: 'see_live_storefront', destination: 'tenant_demo' });
+                trackBehaviorClient({
+                  entityType: 'platform',
+                  entityId: 'home_hero_demo',
+                  entityName: 'See a live storefront (hero)',
+                  pageType: 'platform_home',
+                });
+              }}
               className="w-full sm:w-auto px-6 py-3 rounded-none text-white font-semibold border border-white/20 hover:border-white/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
               style={{ background: "rgba(15,15,20,0.5)", backdropFilter: "blur(8px)" }}
             >

@@ -120,4 +120,21 @@ router.get('/geographic', async (req, res) => {
   }
 });
 
+/**
+ * GET /api/admin/analytics/cta-funnel
+ * Platform-home CTA clicks (user_behavior_simple 'home_*' events) joined to
+ * completed signups by users.onboarding_data->>'utm_content' — click → signup
+ * conversion per CTA plus daily trend.
+ */
+router.get('/cta-funnel', async (req, res) => {
+  try {
+    const filters = req.query as any;
+    const funnel = await analyticsService.getCtaFunnel(filters);
+    res.json(funnel);
+  } catch (error) {
+    logger.error('[Analytics API] CTA funnel error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
+    res.status(500).json({ error: 'Failed to fetch CTA funnel analytics' });
+  }
+});
+
 export default router;

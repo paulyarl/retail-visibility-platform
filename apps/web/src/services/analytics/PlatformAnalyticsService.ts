@@ -76,6 +76,33 @@ export interface UserBehaviorData {
   }>;
 }
 
+export interface CtaFunnelData {
+  windowDays: number;
+  ctas: Array<{
+    cta: string;
+    label: string;
+    clicks: number;
+    sessions: number;
+    utmParam: string | null;
+    signups: number | null;
+    conversionPct: number | null;
+  }>;
+  signupSources: Array<{
+    param: string;
+    signups: number;
+  }>;
+  clickDaily: Array<{
+    day: string;
+    cta: string;
+    clicks: number;
+  }>;
+  signupDaily: Array<{
+    day: string;
+    param: string;
+    signups: number;
+  }>;
+}
+
 export interface TimeSeriesData {
   dailyMetrics: Array<{
     date: string;
@@ -288,6 +315,47 @@ export class PlatformAnalyticsService extends AdminApiSingleton {
           clickThroughRate: 0
         },
         timeOfDayEngagement: []
+      };
+    }
+  }
+
+  /**
+   * Get platform-home CTA funnel — clicks per home CTA joined to completed
+   * signups by utm_content param (click → signup conversion + daily trend)
+   */
+  async getCtaFunnel(filters: AnalyticsFilters = {}): Promise<CtaFunnelData> {
+    const queryParams = new URLSearchParams();
+
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value && value !== 'all') {
+        queryParams.append(key, value.toString());
+      }
+    });
+
+    try {
+      const result = await this.makeDefaultRequest<CtaFunnelData>(
+        `/api/admin/analytics/cta-funnel?${queryParams.toString()}`,
+        {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        }
+      );
+
+      if (!result || !result.data) {
+        throw new Error('No data received from analytics API');
+      }
+
+      return result.data;
+    } catch (error) {
+      clientLogger.error('PlatformAnalyticsService.getCtaFunnel error:', { detail: error });
+      return {
+        windowDays: 0,
+        ctas: [],
+        signupSources: [],
+        clickDaily: [],
+        signupDaily: []
       };
     }
   }
