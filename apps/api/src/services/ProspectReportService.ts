@@ -732,6 +732,58 @@ function parseBriefingRawOutput(rawOutput: unknown): any {
   }
 }
 
+// ─── Claim-status gate (free tier) ───────────────────────────────────────
+// Findings that a profile is unclaimed — or that its claim state could not
+// be verified — advertise a hijackable profile to any reader when they sit
+// on a public, indexable free chapter. tier=free scrubs them: the finding
+// is dropped, mixed clauses are cut from kept items, and whole sentences
+// go from summary/lead copy. tier=full is the verified-owner lane and
+// keeps them intact. Positives ("claimed on Google") never match.
+
+const CLAIM_STATUS_PATTERN =
+  /\bunclaimed\b|\bnot claimed\b|\bcannot be claimed\b|\bcouldn.{1,4}verify[^.;]*\bclaim|\bcould not verify[^.;]*\bclaim|\bunable to verify[^.;]*\bclaim|\bclaim status\b[^.;]*\b(unverifi|unknown|not)\b/i;
+
+function isClaimStatusText(text: string | null | undefined): boolean {
+  return !!text && CLAIM_STATUS_PATTERN.test(text);
+}
+
+/** Drop whole sentences asserting claim-status — conservative by design
+    (a sentence that mixes a positive with an unclaimed finding goes too). */
+function filterClaimStatusSentences(text: string | null): string | null {
+  if (!text) return text;
+  const kept = text.split(/(?<=[.!?])\s+/).filter((s) => !isClaimStatusText(s));
+  const joined = kept.join(' ').trim();
+  return joined || null;
+}
+
+/** Evidence/cost fields are clause lists — cut only the claim-status
+    clauses so a kept finding keeps its remaining grounding. */
+function scrubClaimStatusClauses(text: string | null): string | null {
+  if (!text) return text;
+  const kept = text
+    .split(/\s*;\s*/)
+    .filter((c) => c.trim() && !isClaimStatusText(c));
+  return kept.length ? kept.join('; ') : null;
+}
+
+function filterFreeTierClaimStatus(chapter: ProspectReportChapterDto): ProspectReportChapterDto {
+  return {
+    ...chapter,
+    summary: filterClaimStatusSentences(chapter.summary),
+    costing_customers: chapter.costing_customers
+      .filter((i) => !isClaimStatusText(i.headline))
+      .map((i) => ({
+        ...i,
+        cost: scrubClaimStatusClauses(i.cost),
+        evidence: scrubClaimStatusClauses(i.evidence),
+      })),
+    expectations: chapter.expectations
+      .filter((e) => !isClaimStatusText(`${e.field} ${e.expected_text} ${e.actual_text}`))
+      .map((e) => ({ ...e, note: scrubClaimStatusClauses(e.note) })),
+    fix: { ...chapter.fix, scope_notes: filterClaimStatusSentences(chapter.fix.scope_notes) },
+  };
+}
+
 function briefingBenefitsFromRaw(rawOutput: unknown): string[] {
   const parsed = parseBriefingRawOutput(rawOutput);
   if (!parsed) return [];
@@ -2219,6 +2271,15 @@ class ProspectReportService extends BaseService {
       teaser: `${CHAPTER_BUILDERS[b.id]?.teaserTitle ?? 'This chapter'} — ${this.chapterFindingCount(b.chapter)} finding${this.chapterFindingCount(b.chapter) === 1 ? '' : 's'} inside`,
     }));
 
+    // Claim-status gate — the free chapter is public + indexable, so
+    // "unclaimed"/"couldn't verify claimed" findings (a hijackable-profile
+    // advertisement) are scrubbed from everything it renders. Locked
+    // teasers keep true counts — the withheld content stays whole for the
+    // verified-owner tier.
+    if (tier === 'free') {
+      for (const b of visible) b.chapter = filterFreeTierClaimStatus(b.chapter);
+    }
+
     // §6.2 — single chapter: summary verbatim; multi: composite + bullets.
     const teaserTitles = built.map(
       (b) => CHAPTER_BUILDERS[b.id]?.teaserTitle ?? 'this area',
@@ -2234,7 +2295,7 @@ class ProspectReportService extends BaseService {
               .map((t) => t.toLowerCase())
               .join(' and ')} — here's what we found.`,
             bullets: built
-              .map((b) => b.chapter.summary)
+              .map((b) => (tier === 'free' ? filterClaimStatusSentences(b.chapter.summary) : b.chapter.summary))
               .filter((s): s is string => !!s),
           };
 
@@ -2243,7 +2304,9 @@ class ProspectReportService extends BaseService {
     const union = <T>(lists: T[][]): T[] => [...new Set(lists.flat())];
     const dataQuality = {
       verified: union(visible.map((b) => b.dataQuality.verified)),
-      couldnt_check: union(visible.map((b) => b.dataQuality.couldnt_check)),
+      couldnt_check: union(visible.map((b) => b.dataQuality.couldnt_check)).filter(
+        (l) => tier !== 'free' || !isClaimStatusText(l),
+      ),
       limitations: union(visible.map((b) => b.dataQuality.limitations)),
     };
 
@@ -2305,6 +2368,26 @@ class ProspectReportService extends BaseService {
     for (const b of visible) {
       if (!briefingBenefits.has(b.ownerCampaignId)) {
         pushBenefits(ownerFacingBenefits(b.auditData));
+      }
+    }
+
+    // Claim-status gate on the annexes — pairs whose problem/line asserts
+    // an unclaimed (or unverifiable-claim) profile drop entirely; kept
+    // pairs lose only the claim-status clauses in their evidence/solution.
+    // Benefit lines that name the weakness ("...instead of sitting
+    // unclaimed") go too. tier=full is untouched.
+    if (tier === 'free') {
+      for (let i = problems.length - 1; i >= 0; i--) {
+        const p = problems[i];
+        if (isClaimStatusText(p.problem) || isClaimStatusText(p.line)) {
+          problems.splice(i, 1);
+          continue;
+        }
+        p.evidence = scrubClaimStatusClauses(p.evidence);
+        p.solution = filterClaimStatusSentences(p.solution);
+      }
+      for (let i = benefits.length - 1; i >= 0; i--) {
+        if (isClaimStatusText(benefits[i])) benefits.splice(i, 1);
       }
     }
 

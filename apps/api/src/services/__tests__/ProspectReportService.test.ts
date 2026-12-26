@@ -1025,7 +1025,43 @@ describe('assembleReport (§5.0, §5.1a)', () => {
     expect(report!.chapters).toHaveLength(1);
     expect(report!.chapters[0].chapter_id).toBe('repair');
     expect(report!.locked_chapters).toHaveLength(0);
-    expect(report!.short_version.lead).toContain('Raja Bazaar is confirmed');
+    // The fixture summary asserts "Yelp is unclaimed" — the free-tier
+    // claim-status gate drops the sentence, so the lead falls back to
+    // the chapter verdict.
+    expect(report!.short_version.lead).not.toContain('unclaimed');
+    expect(report!.short_version.lead).toContain('Raja Bazaar');
+  });
+
+  it('claim-status gate — free tier drops unclaimed findings, full tier keeps them', async () => {
+    mockCampaignFindMany.mockResolvedValue(SIBLINGS);
+    mockAuditFindMany.mockResolvedValue([BA_AUDIT_ROW]);
+    mockQueryRaw.mockResolvedValue([]);
+
+    const free = await prospectReportService.assembleReport('bp_raja', ['repair'], 'free');
+    const freeCh = free!.chapters[0];
+    // The finding itself is withheld on the public tier…
+    expect(freeCh.costing_customers.every((i) => !i.headline.includes('unclaimed'))).toBe(true);
+    // …the summary sentence naming it goes…
+    expect(freeCh.summary ?? '').not.toContain('unclaimed');
+    // …benefit lines that name the weakness go…
+    expect(free!.benefits.every((b) => !b.includes('unclaimed'))).toBe(true);
+    // …and the kept review-finding's evidence loses only the claim clause.
+    const kept = free!.problems.find((p) => p.problem.includes('Unanswered negative reviews'));
+    expect(kept?.evidence).not.toContain('unclaimed');
+    expect(kept?.evidence).toContain('2 unanswered negative Google reviews');
+    expect(JSON.stringify(free)).not.toContain('unclaimed');
+    // The positive counterpart ("claimed on Google") is fine to publish.
+    expect(freeCh.already_working.some((l) => l.includes('claimed'))).toBe(true);
+
+    mockCampaignFindMany.mockResolvedValue(SIBLINGS);
+    mockAuditFindMany.mockResolvedValue([BA_AUDIT_ROW]);
+    mockQueryRaw.mockResolvedValue([]);
+
+    const full = await prospectReportService.assembleReport('bp_raja', ['repair'], 'full');
+    // The verified-owner tier sees the finding intact.
+    expect(full!.chapters[0].costing_customers.some((i) => i.headline.includes('unclaimed'))).toBe(true);
+    expect(full!.benefits.some((b) => b.includes('unclaimed'))).toBe(true);
+    expect(full!.chapters[0].summary).toContain('unclaimed');
   });
 
   it('a repair-first selection leads with the repair chapter on free tier', async () => {
