@@ -94,6 +94,24 @@ export interface VisibilityGrade {
     offering: string;
     pitch: string;
   };
+  /** 0..1 blended read before banding. */
+  score: number;
+  /** The weighted inputs the blend used — the grade's justification.
+   *  Merchant-voiced; rendered by the full report's "How Your Grade Was
+   *  Scored" section. */
+  components: VisibilityGradeComponent[];
+}
+
+export interface VisibilityGradeComponent {
+  key: 'checklist' | 'platforms' | 'identity' | 'evidence';
+  /** Merchant-voiced input name. */
+  label: string;
+  /** The measured read behind this input. */
+  detail: string;
+  /** 0..1 — how this input scored. */
+  ratio: number;
+  /** The weight this input carried in the blend (0..1). */
+  weight: number;
 }
 
 const VISIBILITY_GRADES: Record<
@@ -149,32 +167,63 @@ export function resolveVisibilityGrade(
   auditLane: 'full' | 'partial',
 ): VisibilityGrade {
   const parts: Array<[number, number]> = []; // [ratio, weight]
+  const components: VisibilityGradeComponent[] = [];
 
   // Category checklist coverage — the gold-standard-shaped signal set
   // (BA-fed; absent on the partial lane).
   const checklist = auditHighlights?.signal_checklist;
   if (checklist?.total > 0) {
-    parts.push([checklist.met / checklist.total, 0.5]);
+    const ratio = checklist.met / checklist.total;
+    parts.push([ratio, 0.5]);
+    components.push({
+      key: 'checklist',
+      label: 'Category signals',
+      detail: `${checklist.met} of ${checklist.total} gold-standard checks confirmed`,
+      ratio,
+      weight: 0.5,
+    });
   }
 
   // Platform coverage — where the business was observed vs checked.
   const platforms = report.platform_presence?.platforms ?? [];
   if (platforms.length > 0) {
     const observed = platforms.filter((p: any) => p.presence === 'observed').length;
-    parts.push([observed / platforms.length, 0.3]);
+    const ratio = observed / platforms.length;
+    parts.push([ratio, 0.3]);
+    components.push({
+      key: 'platforms',
+      label: 'Platform footprint',
+      detail: `${observed} of ${platforms.length} platforms showed your business`,
+      ratio,
+      weight: 0.3,
+    });
   }
 
   // Identity confidence — how sure we are the footprint is theirs.
   const confidence = report.identity_reconciliation?.identity_confidence;
-  parts.push([confidence === 'high' ? 1 : confidence === 'medium' ? 0.55 : 0.2, 0.2]);
+  const confRatio = confidence === 'high' ? 1 : confidence === 'medium' ? 0.55 : 0.2;
+  parts.push([confRatio, 0.2]);
+  components.push({
+    key: 'identity',
+    label: 'Identity confidence',
+    detail: `${confidence ?? 'unknown'} — how sure we are this footprint is yours`,
+    ratio: confRatio,
+    weight: 0.2,
+  });
 
   // Evidence yield — sources that actually showed something.
   const checked = report.source_summary?.sources_checked_count ?? 0;
   if (checked > 0) {
-    parts.push([
-      (report.source_summary.sources_with_evidence_count ?? 0) / checked,
-      0.2,
-    ]);
+    const withEvidence = report.source_summary.sources_with_evidence_count ?? 0;
+    const ratio = withEvidence / checked;
+    parts.push([ratio, 0.2]);
+    components.push({
+      key: 'evidence',
+      label: 'Evidence yield',
+      detail: `${withEvidence} of ${checked} sources showed something`,
+      ratio,
+      weight: 0.2,
+    });
   }
 
   const weight = parts.reduce((s, p) => s + p[1], 0);
@@ -196,6 +245,8 @@ export function resolveVisibilityGrade(
       offering: g.offering,
       pitch: sellsOnline ? g.pitch_sells_online : g.pitch,
     },
+    score,
+    components,
   };
 }
 

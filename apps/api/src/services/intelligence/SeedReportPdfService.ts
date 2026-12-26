@@ -13,17 +13,18 @@
  *             machinery never renders):
  *               1. Your Business Details (identity facts + state markers)
  *               2. How We Found You (sources)
- *               3. Where You Show Up        — platform presence + DS/CP
- *               4. Your Website             — WC_* signals
- *               5. Your Reputation          — RA_* signals
- *               6. Your Showcase            — VP_* signals
- *               7. What Else We Noticed     — INT_* + other market reads
- *               8. Your Business Across Sources (reconciliation)
- *               9. Your Category & Market   — classification + fit
- *              10. What We've Confirmed (verification events)
- *              11. Growth Opportunities    — audit findings
- *              12. Claiming Your Listing
- *              13. Recommended Next Steps
+ *               3. How Your Grade Was Scored — the visibility-grade inputs
+ *               4. Where You Show Up        — platform presence + DS/CP
+ *               5. Your Website             — WC_* signals
+ *               6. Your Reputation          — RA_* signals
+ *               7. Your Showcase            — VP_* signals
+ *               8. What Else We Noticed     — INT_* + other market reads
+ *               9. Your Business Across Sources (reconciliation)
+ *              10. Your Category & Market   — classification + fit
+ *              11. What We've Confirmed (verification events)
+ *              12. Growth Opportunities    — audit findings
+ *              13. Claiming Your Listing
+ *              14. Recommended Next Steps
  *             plus the "Questions? Talk to us" contact + policy block.
  *
  * Input: seed_id + published report version (or latest published).
@@ -48,7 +49,7 @@ export interface SeedReportPdfInput {
   /** Specific version to render. Defaults to latest published. */
   version?: number;
   /** 'preview' renders the locked teaser the unclaimed recipient sees;
-   *  'full' (default) renders the complete 10-section report. */
+   *  'full' (default) renders the complete 14-section report. */
   mode?: 'preview' | 'full';
 }
 
@@ -675,10 +676,39 @@ export async function generateSeedReportPdf(
   };
 
   // ════════════════════════════════════════════════════════════════════════
-  // 3. WHERE YOU SHOW UP — Local Visibility (platform presence + DS/CP signals)
+  // 3. HOW YOUR GRADE WAS SCORED — the headline read's justification: the
+  //    weighted inputs (checklist, platforms, identity, evidence yield) with
+  //    the band the blend landed in.
   // ════════════════════════════════════════════════════════════════════════
 
-  sectionHeading(3, 'Where You Show Up');
+  sectionHeading(3, 'How Your Grade Was Scored');
+  if (visibilityGrade.components.length) {
+    bodyText(
+      `Your grade blends ${visibilityGrade.components.length} inputs from this report — ` +
+        'the strongest evidence counts most:',
+    );
+    yPos += 1;
+    for (const c of visibilityGrade.components) {
+      bullet(`${c.label} — ${c.detail} (${Math.round(c.weight * 100)}% of the read)`);
+    }
+    yPos += 1;
+    bodyText(
+      `Bands: Strong 75+, Established 50+, Emerging 25, Hidden below — ` +
+        `your read: ${Math.round(visibilityGrade.score * 100)} — ${visibilityGrade.label}.`,
+    );
+  }
+  if (visibilityGrade.provisional) {
+    bodyText(
+      'Early read — the category-signals input waits on the full audit; ' +
+        'when it lands, this grade sharpens.',
+    );
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // 4. WHERE YOU SHOW UP — Local Visibility (platform presence + DS/CP signals)
+  // ════════════════════════════════════════════════════════════════════════
+
+  sectionHeading(4, 'Where You Show Up');
   const pp = report.platform_presence;
   if (pp && pp.platforms.length > 0) {
     for (const p of pp.platforms) {
@@ -703,10 +733,10 @@ export async function generateSeedReportPdf(
   }
 
   // ════════════════════════════════════════════════════════════════════════
-  // 4. YOUR WEBSITE — Designed Website (WC_* website-crawl signals)
+  // 5. YOUR WEBSITE — Designed Website (WC_* website-crawl signals)
   // ════════════════════════════════════════════════════════════════════════
 
-  sectionHeading(4, 'Your Website');
+  sectionHeading(5, 'Your Website');
   if (bucketed.website.length > 0) {
     signalList(bucketed.website);
   } else {
@@ -714,10 +744,10 @@ export async function generateSeedReportPdf(
   }
 
   // ════════════════════════════════════════════════════════════════════════
-  // 5. YOUR REPUTATION — RA_* reputation signals
+  // 6. YOUR REPUTATION — RA_* reputation signals
   // ════════════════════════════════════════════════════════════════════════
 
-  sectionHeading(5, 'Your Reputation');
+  sectionHeading(6, 'Your Reputation');
   if (bucketed.reputation.length > 0) {
     signalList(bucketed.reputation);
   } else {
@@ -725,10 +755,10 @@ export async function generateSeedReportPdf(
   }
 
   // ════════════════════════════════════════════════════════════════════════
-  // 6. YOUR SHOWCASE — VP_* storefront/social showcase signals
+  // 7. YOUR SHOWCASE — VP_* storefront/social showcase signals
   // ════════════════════════════════════════════════════════════════════════
 
-  sectionHeading(6, 'Your Showcase');
+  sectionHeading(7, 'Your Showcase');
   if (bucketed.showcase.length > 0) {
     signalList(bucketed.showcase);
   } else {
@@ -736,19 +766,19 @@ export async function generateSeedReportPdf(
   }
 
   // ════════════════════════════════════════════════════════════════════════
-  // 7. WHAT ELSE WE NOTICED — cross-cutting market reads (INT_* and others)
+  // 8. WHAT ELSE WE NOTICED — cross-cutting market reads (INT_* and others)
   // ════════════════════════════════════════════════════════════════════════
 
   if (bucketed.market.length > 0) {
-    sectionHeading(7, 'What Else We Noticed');
+    sectionHeading(8, 'What Else We Noticed');
     signalList(bucketed.market);
   }
 
   // ════════════════════════════════════════════════════════════════════════
-  // 8. YOUR BUSINESS ACROSS SOURCES (identity reconciliation)
+  // 9. YOUR BUSINESS ACROSS SOURCES (identity reconciliation)
   // ════════════════════════════════════════════════════════════════════════
 
-  sectionHeading(8, 'Your Business Across Sources');
+  sectionHeading(9, 'Your Business Across Sources');
   const ir = report.identity_reconciliation;
   if (ir) {
     if (ir.canonical_candidate) {
@@ -781,10 +811,10 @@ export async function generateSeedReportPdf(
   }
 
   // ════════════════════════════════════════════════════════════════════════
-  // 9. YOUR CATEGORY & MARKET — classification + fit merged
+  // 10. YOUR CATEGORY & MARKET — classification + fit merged
   // ════════════════════════════════════════════════════════════════════════
 
-  sectionHeading(9, 'Your Category & Market');
+  sectionHeading(10, 'Your Category & Market');
   const mc = report.market_classification;
   if (mc) {
     strFactLine('Category', mc.category);
@@ -889,10 +919,10 @@ export async function generateSeedReportPdf(
   }
 
   // ════════════════════════════════════════════════════════════════════════
-  // 10. VERIFICATION ACTIVITY
+  // 11. VERIFICATION ACTIVITY
   // ════════════════════════════════════════════════════════════════════════
 
-  sectionHeading(10, "What We've Confirmed");
+  sectionHeading(11, "What We've Confirmed");
   // The touches table doubles as the outreach ledger — the same rows carry
   // automation events (claim_qr_generated, report_delivered, report_viewed)
   // that are operator machinery, not contact. Only real contact outcomes
@@ -956,11 +986,11 @@ export async function generateSeedReportPdf(
   }
 
   // ════════════════════════════════════════════════════════════════════════
-  // 11. GROWTH OPPORTUNITIES — the audit's payoff block, staged right before
+  // 12. GROWTH OPPORTUNITIES — the audit's payoff block, staged right before
   // the claim pitch: findings → proof → opportunity → claim.
   // ════════════════════════════════════════════════════════════════════════
 
-  sectionHeading(11, 'Growth Opportunities');
+  sectionHeading(12, 'Growth Opportunities');
   // Merchant-facing growth opportunities from the priority business_analysis
   // audit (live read; the first opportunities ship unlocked, the rest
   // promise the full analysis on claim).
@@ -994,10 +1024,10 @@ export async function generateSeedReportPdf(
   }
 
   // ════════════════════════════════════════════════════════════════════════
-  // 12. CLAIM SUMMARY
+  // 13. CLAIM SUMMARY
   // ════════════════════════════════════════════════════════════════════════
 
-  sectionHeading(12, 'Claiming Your Listing');
+  sectionHeading(13, 'Claiming Your Listing');
   const cs = report.claim_summary;
   if (cs) {
     strFactLine('Status', cs.claim_status === 'claimed' ? 'Claimed' : 'Not claimed yet');
@@ -1044,10 +1074,10 @@ export async function generateSeedReportPdf(
   }
 
   // ════════════════════════════════════════════════════════════════════════
-  // 12. NEXT ACTIONS
+  // 14. NEXT ACTIONS
   // ════════════════════════════════════════════════════════════════════════
 
-  sectionHeading(13, 'Recommended Next Steps');
+  sectionHeading(14, 'Recommended Next Steps');
   const na = report.next_actions;
   if (na) {
     if (na.cta_eligible && na.primary_cta) {
