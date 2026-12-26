@@ -2718,7 +2718,7 @@ function PresenceSeedDetailClient() {
 
       {/* Report QR Kit — delivery channels for the seed intelligence report */}
       <section className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4">
-        <div className="flex items-start justify-between">
+        <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="text-lg font-semibold text-gray-900">Report QR Kit</h2>
             <p className="text-xs text-gray-500 mt-1">
@@ -2731,108 +2731,111 @@ function PresenceSeedDetailClient() {
               itself (report_banner surface — tracked, not a delivery touch).
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={async () => {
-                setActionError(null);
-                setRefreshingReport(true);
-                try {
-                  const res = await directoryPresenceAdminService.refreshReport(seedId);
-                  if (!res) {
-                    setActionError('Report refresh failed.');
-                  } else {
-                    setActionSuccess(
-                      res.reused
-                        ? `Report unchanged — still version ${res.version}.`
-                        : res.lint_passed
-                          ? `Report version ${res.version} published.`
-                          : `Report version ${res.version} created but not published (lint findings).`,
-                    );
-                    if (!res.lint_passed && res.lint_findings.length > 0) {
-                      setActionError(`Lint: ${res.lint_findings[0].message}`);
-                    }
-                    loadReportQrKit();
-                    loadReportVersions();
-                  }
-                } catch {
+          <QrCode className="w-5 h-5 text-gray-400 shrink-0" />
+        </div>
+
+        {/* Report actions — refresh regenerates from the latest evidence;
+            View/Preview/Full render exactly what the recipient gets. */}
+        <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4">
+          <button
+            onClick={async () => {
+              setActionError(null);
+              setRefreshingReport(true);
+              try {
+                const res = await directoryPresenceAdminService.refreshReport(seedId);
+                if (!res) {
                   setActionError('Report refresh failed.');
-                } finally {
-                  setRefreshingReport(false);
+                } else {
+                  setActionSuccess(
+                    res.reused
+                      ? `Report unchanged — still version ${res.version}.`
+                      : res.lint_passed
+                        ? `Report version ${res.version} published.`
+                        : `Report version ${res.version} created but not published (lint findings).`,
+                  );
+                  if (!res.lint_passed && res.lint_findings.length > 0) {
+                    setActionError(`Lint: ${res.lint_findings[0].message}`);
+                  }
+                  loadReportQrKit();
+                  loadReportVersions();
                 }
-              }}
-              disabled={refreshingReport}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-medium hover:bg-blue-700 disabled:opacity-50"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              {refreshingReport ? 'Refreshing…' : 'Refresh report'}
-            </button>
-            {reportQrKit && (
-              <>
-                <a
-                  href={`/seed-report/${seedId}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-50"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  View Report
-                </a>
-                <button
-                  onClick={async () => {
-                    setActionError(null);
-                    try {
-                      const blob = await directoryPresenceAdminService.downloadReportPdf(seedId, {
-                        mode: 'preview',
-                      });
-                      if (blob) {
-                        const url = URL.createObjectURL(blob);
-                        const a = document.createElement('a');
-                        a.href = url;
-                        a.download = `report-preview-${seedId}.pdf`;
-                        a.click();
-                        URL.revokeObjectURL(url);
-                      } else {
-                        setActionError('No published report available for PDF generation.');
-                      }
-                    } catch {
-                      setActionError('Failed to download report PDF.');
+              } catch {
+                setActionError('Report refresh failed.');
+              } finally {
+                setRefreshingReport(false);
+              }
+            }}
+            disabled={refreshingReport}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-medium hover:bg-blue-700 disabled:opacity-50"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            {refreshingReport ? 'Refreshing…' : 'Refresh report'}
+          </button>
+          {reportQrKit && (
+            <>
+              <a
+                href={`/seed-report/${seedId}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-50"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                View Report
+              </a>
+              <button
+                onClick={async () => {
+                  setActionError(null);
+                  try {
+                    const blob = await directoryPresenceAdminService.downloadReportPdf(seedId, {
+                      mode: 'preview',
+                    });
+                    if (blob) {
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = `report-preview-${seedId}.pdf`;
+                      a.click();
+                      URL.revokeObjectURL(url);
+                    } else {
+                      setActionError('No published report available for PDF generation.');
                     }
-                  }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-dashed border-gray-300 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-50"
-                >
-                  <FileText className="w-3.5 h-3.5" />
-                  Preview PDF
-                </button>
-                <button
-                  onClick={async () => {
-                    setActionError(null);
-                    try {
-                      const blob = await directoryPresenceAdminService.downloadReportPdf(seedId, {
-                        mode: 'full',
-                      });
-                      if (blob) {
-                        const url = URL.createObjectURL(blob);
-                        const a = document.createElement('a');
-                        a.href = url;
-                        a.download = `business-report-${seedId}.pdf`;
-                        a.click();
-                        URL.revokeObjectURL(url);
-                      } else {
-                        setActionError('No published report available for PDF generation.');
-                      }
-                    } catch {
-                      setActionError('Failed to download report PDF.');
+                  } catch {
+                    setActionError('Failed to download report PDF.');
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-dashed border-gray-300 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-50"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                Preview PDF
+              </button>
+              <button
+                onClick={async () => {
+                  setActionError(null);
+                  try {
+                    const blob = await directoryPresenceAdminService.downloadReportPdf(seedId, {
+                      mode: 'full',
+                    });
+                    if (blob) {
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = `business-report-${seedId}.pdf`;
+                      a.click();
+                      URL.revokeObjectURL(url);
+                    } else {
+                      setActionError('No published report available for PDF generation.');
                     }
-                  }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-50"
-                >
-                  <FileText className="w-3.5 h-3.5" />
-                  Full PDF
-                </button>
-              </>
-            )}
-            <QrCode className="w-5 h-5 text-gray-400 shrink-0" />
-          </div>
+                  } catch {
+                    setActionError('Failed to download report PDF.');
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-50"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                Full PDF
+              </button>
+            </>
+          )}
         </div>
 
         {status === 'claimed' ? (
