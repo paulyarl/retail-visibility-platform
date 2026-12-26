@@ -9,6 +9,7 @@ describe('LandingHero chrome ownership', () => {
 
     expect(html).not.toContain('<nav');
     expect(html).toContain('Your shelf, made visible.');
+    expect(html).toContain('Create free account');
     expect(html).toContain('Claim your free listing');
     expect(html).toContain('See a live storefront');
     expect(html).toContain('How it works');

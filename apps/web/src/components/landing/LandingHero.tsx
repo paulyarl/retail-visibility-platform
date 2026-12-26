@@ -138,22 +138,34 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
             <span className="inline-block w-[3px] h-[0.9em] ml-1 align-middle bg-current opacity-70 motion-safe:animate-pulse" />
           </div>
           <p className="text-gray-300/90 mt-4 sm:mt-6 text-sm sm:text-base md:text-lg max-w-xl mx-auto">
-            Claim free, connect your register or spreadsheet, and put your products on Google Maps,*
-            in the directory, and on your storefront — all pointing to pickup at your counter.
+            Create a free account or claim the listing we already built — then connect your register
+            or spreadsheet and put your products on Google Maps,* in the directory, and on your
+            storefront — all pointing to pickup at your counter.
           </p>
           {/* §3.3 — the Google Maps promise carries the shared footnote for
               every visitor (headline "on the map" stands — not a Google claim). */}
           <SurfacePolicyFootnote className="mt-3 max-w-xl mx-auto text-white/40" />
 
-          {/* CTA buttons — claim is the primary top-of-funnel action */}
+          {/* CTA buttons — direct signup is the primary action; the seeded
+              claim path and the live demo stay one tap away beside it. */}
           <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+            <Link
+              href="/auth/signup?utm_content=hero"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackPublicEvent('cta_click', { page: '/', label: 'create_free_account', destination: '/auth/signup' })}
+              className="w-full sm:w-auto px-6 py-3 rounded-none text-black font-semibold hover:bg-gray-100 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+              style={{ background: "rgba(255,255,255,0.95)" }}
+            >
+              Create free account
+            </Link>
             <Link
               href="/directory"
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackPublicEvent('cta_click', { page: '/', label: 'claim_free_listing', destination: '/directory' })}
-              className="w-full sm:w-auto px-6 py-3 rounded-none text-black font-semibold hover:bg-gray-100 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
-              style={{ background: "rgba(255,255,255,0.95)" }}
+              className="w-full sm:w-auto px-6 py-3 rounded-none text-white font-semibold border border-white/20 hover:border-white/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+              style={{ background: "rgba(15,15,20,0.5)", backdropFilter: "blur(8px)" }}
             >
               Claim your free listing
             </Link>

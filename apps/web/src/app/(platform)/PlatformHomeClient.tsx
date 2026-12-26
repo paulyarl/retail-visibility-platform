@@ -1043,7 +1043,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
               Make your page yours — then connect your inventory
             </h3>
             <p className="text-sm text-neutral-600">
-              Your business may already be listed. Claiming is free and usually takes only a few minutes. Verify your hours, photos, and contact details; when you connect inventory, your products can reach your storefront and Google — helping neighbors choose your counter before they drive past it.
+              Your business may already be listed. Claiming is free and usually takes only a few minutes. Verify your hours, photos, and contact details; when you connect inventory, your products can reach your storefront and Google — helping neighbors choose your counter before they drive past it. Not listed yet? A free account opens a fresh storefront.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0">
@@ -1064,6 +1064,23 @@ function Home({ introRendered }: { introRendered: boolean }) {
                 Claim your free listing
               </Button>
             </Link>
+            <a
+              href={withUTM('/auth/signup?utm_content=claim_band')}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() =>
+                trackBehaviorClient({
+                  entityType: 'platform',
+                  entityId: 'home_claim_band_signup',
+                  entityName: 'Create free account (already-listed card)',
+                  pageType: 'platform_home',
+                })
+              }
+            >
+              <Button variant="outline" size="md">
+                Create free account
+              </Button>
+            </a>
             <Link prefetch={false} href={withUTM('/features')} target="_blank" rel="noopener noreferrer">
               <Button variant="outline" size="md">
                 See features &amp; pricing
