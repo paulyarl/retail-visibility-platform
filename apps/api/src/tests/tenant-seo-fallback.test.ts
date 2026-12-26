@@ -42,6 +42,12 @@ vi.mock('../prisma', () => ({
   },
 }));
 
+vi.mock('../utils/db-pool', () => ({
+  getDirectPool: vi.fn(() => ({
+    query: vi.fn(async () => ({ rows: [] })),
+  })),
+}));
+
 vi.mock('../middleware/auth', () => ({
   authenticateToken: (req: any, _res: any, next: any) => {
     req.user = { id: 'user-1', userId: 'user-1', email: 'owner@test.local', tenantIds: [] };

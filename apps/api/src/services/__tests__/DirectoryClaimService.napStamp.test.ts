@@ -26,12 +26,48 @@ vi.mock('../../prisma', () => ({
     // promoteListingToClaimed uses $executeRaw (covered above)
     // closeClaimTicket uses prisma.crm_support_tickets.update
     crm_support_tickets: { update: vi.fn().mockResolvedValue({}) },
+    // mintClaimedSubdomain reads tenants.slug/subdomain — null short-circuits it
+    tenants: { findUnique: vi.fn().mockResolvedValue(null) },
+    // applySeedClaimGrants reads/upserts tenant_feature_purchases
+    tenant_feature_purchases: {
+      findUnique: vi.fn().mockResolvedValue(null),
+      upsert: vi.fn().mockResolvedValue({}),
+    },
   },
 }));
 
 vi.mock('../../logger', () => ({ logger: mockLogger }));
 
 vi.mock('../../audit', () => ({ audit: mockAudit }));
+
+// Post-claim side-effect pipeline — lazy imports inside the claim methods.
+// These are heavyweight services; the NAP-stamp tests only assert the seed
+// UPDATE SQL, so stub them out to keep the tests fast and hermetic.
+vi.mock('../intelligence/SeedIntelligenceReportService', () => ({
+  SeedIntelligenceReportService: {
+    getInstance: () => ({ refreshReport: vi.fn().mockResolvedValue(undefined) }),
+  },
+}));
+vi.mock('../intelligence/SeedReportDeliveryService', () => ({
+  default: { recordClaimed: vi.fn().mockResolvedValue(undefined) },
+}));
+vi.mock('../SurfacePolicyService', () => ({
+  surfacePolicyService: { deriveTenantSurfacePolicy: vi.fn().mockResolvedValue(undefined) },
+}));
+vi.mock('../../lib/seed-preview', () => ({
+  retireSeedPreviewsForSource: vi.fn().mockResolvedValue(0),
+}));
+vi.mock('../../lib/subdomain', () => ({
+  assignSubdomain: vi.fn().mockResolvedValue({ ok: true }),
+}));
+vi.mock('../DirectoryPresenceSeedService', () => ({
+  default: { appendClaimActivity: vi.fn().mockResolvedValue(undefined) },
+}));
+vi.mock('../partner/PartnerLinkService', () => ({
+  getPartnerLinkService: () => ({
+    activateFromClaim: vi.fn().mockResolvedValue({ linked: true }),
+  }),
+}));
 
 vi.mock('bcryptjs', () => ({
   default: { compare: vi.fn().mockResolvedValue(true) },
@@ -204,6 +240,9 @@ describe('approveClaimRequest — NAP-stamp on operator approval (spec §7 gap 2
         token_id: 'tok-2',
         customer_id: null,
         status: 'pending',
+        // Minimum-verification gate: an operator method satisfies leg 1 —
+        // without it approval refuses with verification_required.
+        verification_method: 'phone',
         expires_at: new Date(Date.now() + 86400000),
         consumed_at: null,
         single_use: true,

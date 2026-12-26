@@ -29,6 +29,14 @@ vi.mock('../../utils/location-status', () => ({
   getLocationStatusInfo: () => ({ label: 'open' }),
 }));
 
+vi.mock('../../utils/tenant-agency-signals', () => ({
+  resolveTenantAgencySignals: vi.fn().mockResolvedValue({
+    managed: false,
+    linked: false,
+    agencyName: null,
+  }),
+}));
+
 // TrialManagementService dependencies (downgradeToExpired tests)
 vi.mock('../../services/subscription/SubscriptionBillingService', () => ({
   getSubscriptionBillingService: vi.fn(),

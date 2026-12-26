@@ -429,6 +429,23 @@ describe('Public seed intelligence report routes', () => {
         offering: 'Get Scale',
         pitch: 'Hold the standard while you grow — every tool, all included.',
       },
+      score: 1,
+      components: [
+        {
+          key: 'identity',
+          label: 'Identity confidence',
+          detail: 'high — how sure we are this footprint is yours',
+          ratio: 1,
+          weight: 0.2,
+        },
+        {
+          key: 'evidence',
+          label: 'Evidence yield',
+          detail: '2 of 2 sources showed something',
+          ratio: 1,
+          weight: 0.2,
+        },
+      ],
     });
   });
 

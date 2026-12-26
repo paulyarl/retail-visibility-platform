@@ -435,8 +435,13 @@ describe('mergeContextForCampaign', () => {
 
     const ctx = await ManualOutreachScriptService.mergeContextForCampaign('mcamp-test01');
 
-    expect(ctx.report_url).toBe('https://app.test/seed-report/seed-1');
-    expect(ctx.claim_url).toBe('https://app.test/place/claim/tok-1');
+    // report_url prefers the tracked email-channel /re/{code} link when a
+    // report kit exists (dominant message channel); /seed-report/{id} is the
+    // no-kit fallback.
+    expect(ctx.report_url).toBe('https://app.test/re/abc123');
+    // claim_url prefers the channel-neutral compact /c/{code} short link
+    // when the claim kit has one; the long /place/claim/{token} is fallback.
+    expect(ctx.claim_url).toBe('https://app.test/c/abc123');
     expect(ctx.claim_short_url).toBe('https://app.test/c/abc123');
     expect(ctx.qr_url_walkin).toBe('https://app.test/qw/abc123');
     expect(ctx.qr_url_report_in_person).toBe('https://app.test/r/abc123');

@@ -245,11 +245,15 @@ vi.mock('jspdf', () => {
   return { jsPDF: MockJsPDF };
 });
 
-vi.mock('fs', () => ({
-  existsSync: vi.fn().mockReturnValue(false),
-  mkdirSync: vi.fn(),
-  writeFileSync: vi.fn(),
-}));
+vi.mock('fs', async (importActual) => {
+  const actual = await importActual<typeof import('fs')>();
+  return {
+    ...actual,
+    existsSync: vi.fn().mockReturnValue(false),
+    mkdirSync: vi.fn(),
+    writeFileSync: vi.fn(),
+  };
+});
 
 // ── Imports (after mocks) ──────────────────────────────────────────────
 

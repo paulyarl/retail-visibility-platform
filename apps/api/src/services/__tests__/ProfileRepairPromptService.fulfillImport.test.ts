@@ -12,6 +12,7 @@ const { mockCampaigns, mockDeliverables, mockSections, mockPromptService } = vi.
     getTemplate: vi.fn(),
     createExecution: vi.fn(),
     updateExecution: vi.fn(),
+    createFilterFlag: vi.fn().mockResolvedValue({}),
   },
 }));
 

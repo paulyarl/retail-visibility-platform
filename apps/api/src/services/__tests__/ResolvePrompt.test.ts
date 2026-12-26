@@ -172,6 +172,41 @@ vi.mock('../CategoryVocabularyService', () => ({
   default: mockVocabService,
 }));
 
+// Hermetic prisma — resolvePrompt's auxiliary reads (prospect-queue
+// attribution, audit fallback, brief spine) are best-effort fallbacks that
+// must not hit the wire. Empty/null defaults exercise the same code paths
+// the production fallbacks take on a DB miss. Tests that need a specific
+// read override (service as any).prisma directly (CITY PROFILE cases).
+const { mockPrisma } = vi.hoisted(() => {
+  const modelProxy = new Proxy({} as Record<string, any>, {
+    get: (_t, prop) => {
+      if (prop === 'findMany') return vi.fn(async () => []);
+      if (prop === 'findFirst' || prop === 'findUnique') return vi.fn(async () => null);
+      if (prop === 'count' || prop === 'aggregate') return vi.fn(async () => 0);
+      return vi.fn(async () => ({}));
+    },
+  });
+  const prisma: any = new Proxy({} as Record<string, any>, {
+    get: (_t, prop) => {
+      if (prop === '$queryRaw' || prop === '$queryRawUnsafe') return vi.fn(async () => []);
+      if (prop === '$executeRaw' || prop === '$executeRawUnsafe') return vi.fn(async () => 0);
+      if (prop === '$transaction') {
+        return vi.fn(async (arg: any) => (typeof arg === 'function' ? arg(prisma) : []));
+      }
+      if (prop === '$connect' || prop === '$disconnect' || prop === '$on') {
+        return vi.fn(async () => undefined);
+      }
+      return modelProxy;
+    },
+  });
+  return { mockPrisma: prisma };
+});
+
+vi.mock('../../prisma', () => ({
+  prisma: mockPrisma,
+  basePrisma: mockPrisma,
+}));
+
 import { MarketingExecutionService } from '../MarketingExecutionService';
 
 describe('MarketingExecutionService.resolvePrompt (§1B profile amplification)', () => {
@@ -1683,9 +1718,9 @@ describe('MarketingExecutionService.resolvePrompt (§1B profile amplification)',
         variables: undefined,
       });
 
-      expect(renderedPrompt).toContain('- Halal Market — Fort Wayne, IN');
-      expect(renderedPrompt).toContain('- Butcher Shop — Auburn, IN');
-      expect(renderedPrompt).toContain('- Kebab House — Fort Wayne, IN');
+      expect(renderedPrompt).toContain('- category: Halal Market | city: Fort Wayne | state: IN');
+      expect(renderedPrompt).toContain('- category: Butcher Shop | city: Auburn | state: IN');
+      expect(renderedPrompt).toContain('- category: Kebab House | city: Fort Wayne | state: IN');
     });
 
     it('renders the single-market fallback line when no sweep set exists', async () => {
@@ -1732,9 +1767,9 @@ describe('MarketingExecutionService.resolvePrompt (§1B profile amplification)',
         variables: undefined,
       });
 
-      expect(renderedPrompt).toContain('- Halal Market — Fort Wayne, IN');
-      expect(renderedPrompt).not.toContain('- Butcher Shop — Auburn, IN');
-      expect(renderedPrompt).not.toContain('- Kebab House — Fort Wayne, IN');
+      expect(renderedPrompt).toContain('- category: Halal Market | city: Fort Wayne | state: IN');
+      expect(renderedPrompt).not.toContain('- category: Butcher Shop | city: Auburn | state: IN');
+      expect(renderedPrompt).not.toContain('- category: Kebab House | city: Fort Wayne | state: IN');
       expect(renderedPrompt).toContain('2 sweep markets already AI-enriched');
     });
 

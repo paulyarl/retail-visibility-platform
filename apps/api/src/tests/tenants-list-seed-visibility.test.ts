@@ -117,7 +117,7 @@ describe('GET /api/tenants — seed visibility', () => {
     mockUserTenantsFindMany.mockResolvedValue([]);
   });
 
-  it('platform path excludes tenants whose seed is not live', async () => {
+  it('platform path hides unclaimed seeds by default', async () => {
     mockTenantsFindMany.mockResolvedValue([
       tenantRow({ id: 'tid-live', org_standing_mode: 'directory_seed',
         directory_presence_seeds: { status: 'published' } }),
@@ -128,6 +128,22 @@ describe('GET /api/tenants — seed visibility', () => {
     expect(res.status).toBe(200);
     expect(res.body.map((t: any) => t.id)).toEqual(['tid-live', 'tid-normal']);
 
+    // Member surfaces hide every unclaimed seed (org_standing_mode =
+    // 'directory_seed' is the unclaimed marker — claim flips it to
+    // 'independent'). The seed's home is the seeds cockpit.
+    const where = mockTenantsFindMany.mock.calls[0][0].where;
+    expect(where.OR).toEqual([
+      { org_standing_mode: null },
+      { org_standing_mode: { not: 'directory_seed' } },
+    ]);
+  });
+
+  it('platform path restores the live-seed rule with ?include_unclaimed=1', async () => {
+    mockTenantsFindMany.mockResolvedValue([]);
+
+    const res = await request(app).get('/api/tenants?include_unclaimed=1');
+    expect(res.status).toBe(200);
+
     const where = mockTenantsFindMany.mock.calls[0][0].where;
     expect(where.OR).toEqual([
       { directory_presence_seeds: { is: null } },
@@ -136,7 +152,7 @@ describe('GET /api/tenants — seed visibility', () => {
     ]);
   });
 
-  it('user path keeps live seeds and real tenants, drops draft/suppressed', async () => {
+  it('user path keeps real tenants and claimed seeds, drops unclaimed seeds', async () => {
     mockState.user = { userId: 'u1', role: 'TENANT_OWNER' };
     const rows = [
       tenantRow({ id: 'tid-plain' }),
@@ -157,12 +173,15 @@ describe('GET /api/tenants — seed visibility', () => {
 
     const res = await request(app).get('/api/tenants');
     expect(res.status).toBe(200);
+    // tid-pub, tid-inv, tid-draft, tid-sup are unclaimed seeds
+    // (org_standing_mode='directory_seed') — hidden on member surfaces.
+    // tid-claimed-sup stays: claim flipped its standing to 'independent',
+    // so a real customer tenant is never hidden even if its seed row is
+    // later flipped back.
     expect(res.body.map((t: any) => t.id).sort()).toEqual([
       'tid-claimed',
       'tid-claimed-sup',
-      'tid-inv',
       'tid-plain',
-      'tid-pub',
     ]);
   });
 });

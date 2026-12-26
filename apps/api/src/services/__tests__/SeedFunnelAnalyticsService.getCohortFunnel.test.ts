@@ -144,8 +144,9 @@ const duplicateRows = [
   },
 ];
 
-/** Queue the five query results in execution order:
- *  1. per-campaign, 2. combined, 3. category rollups, 4. median, 5. duplicates.
+/** Queue the six query results in execution order:
+ *  1. per-campaign, 2. combined, 3. category rollups, 4. median, 5. duplicates,
+ *  6. facets (distinct category/city/state across linked campaigns).
  *  The dedup-verdict lookup ($queryRaw) is set separately via `verdicts`. */
 function queueQueries({
   perCampaign = [perCampaignRow],
@@ -153,6 +154,7 @@ function queueQueries({
   categories = [categoryRow],
   median = [medianRow],
   duplicates = duplicateRows,
+  facets = [] as any[],
   verdicts = [] as any[],
 } = {}) {
   // mockReset (not clearAllMocks): clears queued mockResolvedValueOnce
@@ -164,7 +166,8 @@ function queueQueries({
     .mockResolvedValueOnce(combined)
     .mockResolvedValueOnce(categories)
     .mockResolvedValueOnce(median)
-    .mockResolvedValueOnce(duplicates);
+    .mockResolvedValueOnce(duplicates)
+    .mockResolvedValueOnce(facets);
   mockQueryRaw.mockReset();
   mockQueryRaw.mockResolvedValue(verdicts);
 }
@@ -339,7 +342,26 @@ describe('getCohortFunnel — SQL path', () => {
     expect(report.duplicateSeedCount).toBe(1);
   });
 
-  it('propagates filters as bound params to all five queries', async () => {
+  it('maps facet rows into sorted categories/cities/states', async () => {
+    queueQueries({
+      facets: [
+        { kind: 'city', value: 'Madison' },
+        { kind: 'category', value: 'Middle Eastern Grocery Store' },
+        { kind: 'state', value: 'WI' },
+        { kind: 'city', value: 'Auburn' },
+      ],
+    });
+
+    const report = await SeedFunnelAnalyticsService.getCohortFunnel();
+
+    expect(report.facets).toEqual({
+      categories: ['Middle Eastern Grocery Store'],
+      cities: ['Auburn', 'Madison'],
+      states: ['WI'],
+    });
+  });
+
+  it('propagates filters as bound params to the five cohort queries', async () => {
     const filters = {
       campaignIds: ['camp-1', 'camp-2'],
       category: 'grocery',
@@ -349,8 +371,9 @@ describe('getCohortFunnel — SQL path', () => {
     };
     await SeedFunnelAnalyticsService.getCohortFunnel(filters);
 
-    expect(mockQueryRawUnsafe).toHaveBeenCalledTimes(5);
-    for (const call of mockQueryRawUnsafe.mock.calls) {
+    // 5 filtered cohort queries + 1 deliberately unfiltered facets query.
+    expect(mockQueryRawUnsafe).toHaveBeenCalledTimes(6);
+    for (const call of mockQueryRawUnsafe.mock.calls.slice(0, 5)) {
       const [sql, ...params] = call as [string, ...any[]];
       expect(sql).toContain('mc.id = ANY($1::text[])');
       expect(sql).toContain('mc.category ILIKE $2');
@@ -369,6 +392,10 @@ describe('getCohortFunnel — SQL path', () => {
     const medianSql = mockQueryRawUnsafe.mock.calls[3][0] as string;
     expect(medianSql).toContain('PERCENTILE_CONT');
     expect(medianSql).toContain('AND t2.consumed_at IS NOT NULL');
+    // The facets query stays unfiltered so dropdown options remain stable.
+    const facetSql = mockQueryRawUnsafe.mock.calls[5][0] as string;
+    expect(facetSql).toContain('UNION');
+    expect(facetSql).not.toContain('ILIKE');
   });
 
   it('keeps the median query valid SQL when no filters are passed', async () => {

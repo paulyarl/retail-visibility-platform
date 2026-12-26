@@ -30,6 +30,10 @@ const {
     isKnownLabel: vi.fn(),
     findRegisteredValue: vi.fn(async () => null),
     loadVocabulary: vi.fn(async () => ({ directoryLabels: [], registeredLabels: [] })),
+    ensurePlatformShelf: vi.fn(async (label: string) => ({
+      slug: String(label ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, ''),
+      minted: false,
+    })),
   },
   mockAuditFindFirst: vi.fn(async () => null),
 }));
@@ -46,6 +50,9 @@ vi.mock('../middleware/auth', () => ({
 vi.mock('../prisma', () => ({
   prisma: {
     mkt_audits_list: { findFirst: mockAuditFindFirst },
+    // Prior-attribution lookup (dual-lane carry) — non-fatal when empty.
+    mkt_prospect_queue: { findMany: vi.fn(async () => []) },
+    mkt_intelligence_runs: { findUnique: vi.fn(async () => null) },
   },
 }));
 

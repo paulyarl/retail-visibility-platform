@@ -81,7 +81,7 @@ const tokenRow = {
   token: 'TOK1',
   token_type: 'confirm_page',
   campaign_id: 'camp-1',
-  expires_at: new Date('2026-11-15T00:00:00Z'),
+  expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
   converted_at: null,
   metadata: { fact: { label: 'Your Google phone differs from Yelp' }, business_prospect_id: 'prospect-1' },
 };
