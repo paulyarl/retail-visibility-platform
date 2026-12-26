@@ -2300,8 +2300,9 @@ class ProspectReportService extends BaseService {
       }
     }
 
-    // §6.6 — footer CTA: claim URL when any sibling is seeded, else contact.
-    const cta = await this.resolveClaimCta(campaignIds, ctx);
+    // §6.6 — footer CTA: tenant subjects funnel to upgrade (§6 funnel
+    // polarity), claim URL when any sibling is seeded, else contact.
+    const cta = await this.resolveReportCta(campaignIds, ctx);
 
     const newestAudit = built.reduce((a, b) =>
       b.auditedAt > a.auditedAt ? b : a,
@@ -2411,14 +2412,28 @@ class ProspectReportService extends BaseService {
   }
 
   /**
-   * Footer CTA resolution (§6.6): the claim URL of any sibling's live seed
-   * (primary link role first), else the ops-contact fallback.
+   * Footer CTA resolution (§6.6 + ANY_BUSINESS_INTEL_REPORT_SPEC §6 funnel
+   * polarity): a tenant-linked subject is already on the platform — its
+   * report funnels to the upgrade surface, not a claim URL. Else the claim
+   * URL of any sibling's live seed (primary link role first), else the
+   * ops-contact fallback.
    */
-  private async resolveClaimCta(
+  private async resolveReportCta(
     campaignIds: string[],
     ctx?: RequestCtx,
   ): Promise<ProspectReportDto['cta']> {
     try {
+      const tenantRow = (await this.prisma.mkt_campaigns_list.findFirst({
+        where: { id: { in: campaignIds }, tenant_id: { not: null } } as any,
+        select: { tenant_id: true },
+      })) as any;
+      if (tenantRow?.tenant_id) {
+        return {
+          kind: 'upgrade',
+          label: 'See your upgrade options',
+          url: `${unifiedConfig.frontendUrl}/t/${tenantRow.tenant_id}/settings/subscription/upgrade`,
+        };
+      }
       const rows = await this.prisma.$queryRaw<any[]>`
         SELECT dct.short_code, dct.token
         FROM directory_seed_campaign_links dscl

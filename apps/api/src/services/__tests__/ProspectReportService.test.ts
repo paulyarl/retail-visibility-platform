@@ -11,9 +11,10 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const { mockCampaignFindMany, mockAuditFindMany, mockExecFindMany, mockTriageFindMany, mockLinkFindFirst, mockLinkFindUnique, mockLinkCreate, mockQueryRaw } =
+const { mockCampaignFindMany, mockCampaignFindFirst, mockAuditFindMany, mockExecFindMany, mockTriageFindMany, mockLinkFindFirst, mockLinkFindUnique, mockLinkCreate, mockQueryRaw } =
   vi.hoisted(() => ({
     mockCampaignFindMany: vi.fn(),
+    mockCampaignFindFirst: vi.fn(),
     mockAuditFindMany: vi.fn(),
     mockExecFindMany: vi.fn(),
     mockTriageFindMany: vi.fn(),
@@ -25,7 +26,7 @@ const { mockCampaignFindMany, mockAuditFindMany, mockExecFindMany, mockTriageFin
 
 vi.mock('../../prisma', () => ({
   prisma: {
-    mkt_campaigns_list: { findMany: mockCampaignFindMany },
+    mkt_campaigns_list: { findMany: mockCampaignFindMany, findFirst: mockCampaignFindFirst },
     mkt_audits_list: { findMany: mockAuditFindMany },
     mkt_prompt_executions_list: { findMany: mockExecFindMany },
     mkt_campaign_triage_results: { findMany: mockTriageFindMany },
@@ -856,6 +857,9 @@ describe('CHAPTER_BUILDERS registry', () => {
 
 beforeEach(() => {
   mockCampaignFindMany.mockReset();
+  // Tenant-CTA lookup — default no tenant-linked sibling so claim/contact
+  // polarity applies unless a test stages one.
+  mockCampaignFindFirst.mockReset().mockResolvedValue(null);
   mockAuditFindMany.mockReset();
   // Briefing-execution lookup — default no executions so the audit
   // fallback path applies unless a test stages briefing rows.
@@ -960,6 +964,19 @@ describe('assembleReport (§5.0, §5.1a)', () => {
     expect(report!.cta.url).toContain('/c/ABC123');
     expect(report!.tier).toBe('free');
     expect(report!.short_version.lead).toContain('Raja Bazaar runs a working');
+    expect(prospectReportSchema.safeParse(report).success).toBe(true);
+  });
+
+  it('tenant-linked subjects funnel to upgrade, not claim (funnel polarity §6)', async () => {
+    mockCampaignFindMany.mockResolvedValue(SIBLINGS);
+    mockAuditFindMany.mockResolvedValue([AUDIT_ROW]);
+    // A sibling carries tenant_id — the subject is already on the platform.
+    mockCampaignFindFirst.mockResolvedValue({ tenant_id: 't-77' });
+    mockQueryRaw.mockResolvedValue([{ short_code: 'ABC123', token: 'tok' }]);
+
+    const report = await prospectReportService.assembleReport('bp_raja', ['website'], 'free');
+    expect(report!.cta.kind).toBe('upgrade');
+    expect(report!.cta.url).toContain('/t/t-77/settings/subscription/upgrade');
     expect(prospectReportSchema.safeParse(report).success).toBe(true);
   });
 

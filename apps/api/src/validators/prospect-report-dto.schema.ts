@@ -217,9 +217,10 @@ export const prospectReportSchema = z.object({
     limitations: z.array(z.string()),
   }),
 
-  /** §6.6 — claim URL when any sibling is seeded, else ops contact. */
+  /** §6.6 — upgrade for tenant subjects, claim URL when any sibling is
+      seeded, else ops contact. */
   cta: z.object({
-    kind: z.enum(['claim', 'contact']),
+    kind: z.enum(['claim', 'contact', 'upgrade']),
     label: z.string(),
     url: z.string().nullable(),
   }),

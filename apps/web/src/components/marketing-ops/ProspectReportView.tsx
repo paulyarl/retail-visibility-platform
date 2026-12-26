@@ -271,9 +271,9 @@ export default function ProspectReportView({ report }: { report: ProspectReport 
         <ReportChapter key={chapter.chapter_id} chapter={chapter} />
       ))}
 
-      {/* Locked chapters — teaser cards; the upsell surface (§5.1a). At v1
-          every locked CTA resolves to the claim path (paid unlock is
-          post-claim — G-7; unlock plumbing lands with the paid tier). */}
+      {/* Locked chapters — teaser cards; the upsell surface (§5.1a). The
+          unlock verb follows the report's funnel polarity: tenant subjects
+          upgrade, unclaimed prospects claim, else talk to us. */}
       {report.locked_chapters.length > 0 && (
         <section className="space-y-2">
           {report.locked_chapters.map((locked) => (
@@ -297,7 +297,7 @@ export default function ProspectReportView({ report }: { report: ProspectReport 
                   href={report.cta.url}
                   className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-white bg-sky-600 hover:bg-sky-700 rounded-md shrink-0"
                 >
-                  {report.cta.kind === 'claim' ? 'Claim to unlock' : 'Unlock'}
+                  {report.cta.kind === 'claim' ? 'Claim to unlock' : report.cta.kind === 'upgrade' ? 'Upgrade to unlock' : 'Unlock'}
                 </a>
               )}
             </div>

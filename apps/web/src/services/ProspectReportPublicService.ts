@@ -107,7 +107,7 @@ export interface ProspectReport {
     couldnt_check: string[];
     limitations: string[];
   };
-  cta: { kind: 'claim' | 'contact'; label: string; url: string | null };
+  cta: { kind: 'claim' | 'contact' | 'upgrade'; label: string; url: string | null };
 }
 
 // ─── Service ──────────────────────────────────────────────────────────────

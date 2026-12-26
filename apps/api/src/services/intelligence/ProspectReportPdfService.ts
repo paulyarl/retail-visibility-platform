@@ -265,7 +265,9 @@ export async function generateProspectReportPdf(
       doc.text(
         report.cta.kind === 'claim'
           ? 'Claim your listing to unlock this chapter'
-          : 'Unlock the full assessment to read this chapter',
+          : report.cta.kind === 'upgrade'
+            ? 'Upgrade your package to unlock this chapter'
+            : 'Unlock the full assessment to read this chapter',
         margin + 4,
         yPos + 10.5,
       );
