@@ -1305,6 +1305,23 @@ export interface SeedOwnerSuggestion {
   detail?: string;
 }
 
+/** Public directory suggestion tied to a seed — 'minted' created it,
+ *  'linked' was chain-tagged by an operator, 'possible' is a pending
+ *  name+city match awaiting the link gesture. */
+export interface SeedPublicSuggestion {
+  id: string;
+  business_name: string;
+  city: string | null;
+  state: string | null;
+  submitter_email: string | null;
+  submitter_comment: string | null;
+  source_page: string | null;
+  status: string;
+  created_at: string;
+  link_kind: 'minted' | 'linked' | 'possible';
+  from_owner_contact: boolean;
+}
+
 export class DirectoryPresenceAdminService extends AdminApiSingleton {
   private static instance: DirectoryPresenceAdminService;
 
@@ -2247,6 +2264,7 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
   async listOwnerRequests(seedId: string): Promise<{
     requests: SeedOwnerRequest[];
     suggestions: SeedOwnerSuggestion[];
+    publicSuggestions: SeedPublicSuggestion[];
     takedownSlaHours: number;
   }> {
     const result = await this.makeDefaultRequest<any>(
@@ -2259,8 +2277,21 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
     return {
       requests: (data as any)?.requests ?? [],
       suggestions: (data as any)?.suggestions ?? [],
+      publicSuggestions: (data as any)?.publicSuggestions ?? [],
       takedownSlaHours: (data as any)?.takedownSlaHours ?? 48,
     };
+  }
+
+  /** PATCH /api/admin/directory-presence/suggestions/:id/chain-tag —
+   *  point a pending public suggestion at this seed (migration 441). */
+  async linkSuggestionToSeed(suggestionId: string, seedId: string): Promise<boolean> {
+    const result = await this.makeDefaultRequest<any>(
+      `/api/admin/directory-presence/suggestions/${encodeURIComponent(suggestionId)}/chain-tag`,
+      { method: 'PATCH', body: JSON.stringify({ seedId }) },
+      undefined,
+      0,
+    );
+    return !!result.success;
   }
 
   /** POST /api/admin/directory-presence/presence-seeds/:id/owner-requests/:requestId/triage */

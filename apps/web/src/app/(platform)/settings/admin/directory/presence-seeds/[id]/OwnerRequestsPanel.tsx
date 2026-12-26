@@ -7,6 +7,7 @@ import directoryPresenceAdminService, {
   type SeedOwnerRequest,
   type SeedOwnerRequestTriageAction,
   type SeedOwnerSuggestion,
+  type SeedPublicSuggestion,
 } from '@/services/DirectoryPresenceAdminService';
 
 interface OwnerRequestsPanelProps {
@@ -73,6 +74,7 @@ function SlaBadge({ dueAt, now }: { dueAt: string; now: number }) {
 export default function OwnerRequestsPanel({ seedId }: OwnerRequestsPanelProps) {
   const [requests, setRequests] = useState<SeedOwnerRequest[]>([]);
   const [suggestions, setSuggestions] = useState<SeedOwnerSuggestion[]>([]);
+  const [publicSuggestions, setPublicSuggestions] = useState<SeedPublicSuggestion[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
@@ -80,9 +82,10 @@ export default function OwnerRequestsPanel({ seedId }: OwnerRequestsPanelProps) 
   const [now, setNow] = useState(() => Date.now());
 
   const load = useCallback(async () => {
-    const { requests: list, suggestions: asks } = await directoryPresenceAdminService.listOwnerRequests(seedId);
+    const { requests: list, suggestions: asks, publicSuggestions: pubs } = await directoryPresenceAdminService.listOwnerRequests(seedId);
     setRequests(list);
     setSuggestions(asks);
+    setPublicSuggestions(pubs);
     setLoaded(true);
   }, [seedId]);
 
@@ -116,6 +119,18 @@ export default function OwnerRequestsPanel({ seedId }: OwnerRequestsPanelProps) 
 
   const unresolved = (r: SeedOwnerRequest) => r.status === 'open' || r.status === 'acknowledged';
 
+  async function linkSuggestion(suggestionId: string) {
+    setError(null);
+    setBusy(`sug:${suggestionId}`);
+    try {
+      const ok = await directoryPresenceAdminService.linkSuggestionToSeed(suggestionId, seedId);
+      if (!ok) setError('Link failed — the suggestion may already be resolved.');
+      await load();
+    } finally {
+      setBusy(null);
+    }
+  }
+
   return (
     <section className="bg-white border border-gray-200 rounded-xl p-6 space-y-4">
       <div>
@@ -142,6 +157,72 @@ export default function OwnerRequestsPanel({ seedId }: OwnerRequestsPanelProps) 
             <div key={s.key} className="text-xs">
               <p className="font-medium text-gray-800">{s.title}</p>
               {s.detail && <p className="text-[11px] text-gray-500">{s.detail}</p>}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Public suggestions tied to this seed — the directory's "suggest a
+          business" intake is a second inbound channel: an owner who can't
+          find their listing submits it publicly. Possible matches carry
+          the link gesture. */}
+      {publicSuggestions.length > 0 && (
+        <div className="rounded-lg border border-violet-100 bg-violet-50/40 p-3 space-y-2.5">
+          <p className="text-[10px] font-semibold uppercase tracking-wide text-violet-700 flex items-center gap-1">
+            <Flag className="w-3 h-3" />
+            Public suggestions
+          </p>
+          {publicSuggestions.map((s) => (
+            <div key={s.id} className="text-xs space-y-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-medium text-gray-800">
+                  {s.business_name}
+                  {s.city ? ` — ${s.city}, ${s.state ?? ''}` : ''}
+                </span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                    s.link_kind === 'possible'
+                      ? 'bg-amber-100 text-amber-800'
+                      : 'bg-violet-100 text-violet-700'
+                  }`}
+                >
+                  {s.link_kind === 'minted'
+                    ? 'Minted this listing'
+                    : s.link_kind === 'linked'
+                      ? 'Linked'
+                      : 'Possible match'}
+                </span>
+                <span className="ml-auto text-[10px] text-gray-400">
+                  {s.status} · {formatTime(s.created_at)}
+                </span>
+              </div>
+              <p className="text-[11px] text-gray-500">
+                {s.submitter_email || 'Anonymous submitter'}
+                {s.from_owner_contact && (
+                  <span className="text-violet-700 font-medium"> — the owner contact on file</span>
+                )}
+              </p>
+              {s.submitter_comment && (
+                <p className="text-[11px] text-gray-600 italic">&ldquo;{s.submitter_comment}&rdquo;</p>
+              )}
+              {s.link_kind === 'possible' && (
+                <div className="flex items-center gap-2 pt-0.5">
+                  <button
+                    onClick={() => linkSuggestion(s.id)}
+                    disabled={busy !== null}
+                    className="inline-flex items-center gap-1 rounded-lg bg-violet-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-violet-700 disabled:opacity-50"
+                  >
+                    {busy === `sug:${s.id}` ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
+                    Link to this seed
+                  </button>
+                  <a
+                    href="/settings/admin/directory/suggestions"
+                    className="text-[11px] text-violet-700 hover:underline"
+                  >
+                    Review in Suggestions queue
+                  </a>
+                </div>
+              )}
             </div>
           ))}
         </div>

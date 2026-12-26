@@ -5531,6 +5531,45 @@ class DirectoryPresenceSeedService {
   }
 
   /**
+   * Public suggestions tied to this seed — the directory's "suggest a
+   * business" intake is a second kind of inbound owner request: an owner
+   * who can't find their listing submits it publicly. Three link kinds:
+   *   'minted'   — the suggestion was approved into THIS seed
+   *   'linked'   — an operator chain-tag pointed it here (migration 441)
+   *   'possible' — pending suggestion naming the same business + city,
+   *                unlinked — the panel offers the link gesture
+   * `from_owner_contact` flags the submitter email matching the seed's
+   * bound owner contact — the strongest signal the request came from the
+   * owner themselves.
+   */
+  async listLinkedPublicSuggestions(seedId: string) {
+    return prisma.$queryRaw<any[]>`
+      SELECT s.id, s.business_name, s.city, s.state, s.submitter_email,
+             s.submitter_comment, s.source_page, s.status, s.created_at,
+             CASE
+               WHEN s.seed_id = ${seedId} THEN 'minted'
+               WHEN s.link_to_seed_id = ${seedId} THEN 'linked'
+               ELSE 'possible'
+             END AS link_kind,
+             (dps.owner_email IS NOT NULL
+               AND lower(s.submitter_email) = lower(dps.owner_email)) AS from_owner_contact
+      FROM directory_presence_suggestions s
+      JOIN directory_presence_seeds dps ON dps.id = ${seedId}
+      JOIN directory_listings_list dl ON dl.id = dps.listing_id
+      WHERE s.seed_id = ${seedId}
+         OR s.link_to_seed_id = ${seedId}
+         OR (
+           s.seed_id IS NULL AND s.link_to_seed_id IS NULL
+           AND s.status IN ('submitted', 'under_review')
+           AND lower(s.business_name) = lower(dl.business_name)
+           AND lower(s.city) = lower(dps.city)
+         )
+      ORDER BY s.created_at DESC
+      LIMIT 25
+    `;
+  }
+
+  /**
    * Owner-aware suggestions for the Owner Requests panel — the seed often
    * already knows the owner (enriched contact, verification state,
    * outreach window), so the panel surfaces the proactive asks the
