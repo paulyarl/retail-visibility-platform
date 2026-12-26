@@ -25,6 +25,7 @@
  *              12. Growth Opportunities    — audit findings
  *              13. Claiming Your Listing
  *              14. Recommended Next Steps
+ *              15. About This Report        — authority disclaimer readout
  *             plus the "Questions? Talk to us" contact + policy block.
  *
  * Input: seed_id + published report version (or latest published).
@@ -49,7 +50,7 @@ export interface SeedReportPdfInput {
   /** Specific version to render. Defaults to latest published. */
   version?: number;
   /** 'preview' renders the locked teaser the unclaimed recipient sees;
-   *  'full' (default) renders the complete 14-section report. */
+   *  'full' (default) renders the complete 15-section report. */
   mode?: 'preview' | 'full';
 }
 
@@ -361,6 +362,19 @@ export async function generateSeedReportPdf(
   );
   doc.text(pitchLines, margin, yPos);
   yPos += pitchLines.length * 3.5 + 2;
+
+  // Authority disclaimer — the grade is an internal read, never an external
+  // rating/certification. Renders in both preview and full modes.
+  doc.setFontSize(8);
+  doc.setFont('helvetica', 'italic');
+  doc.setTextColor(...palette.faint);
+  doc.text(
+    "VisibleShelf's own judgment — 'About This Report' at the end explains what this read does and doesn't mean.",
+    margin,
+    yPos,
+  );
+  doc.setFont('helvetica', 'normal');
+  yPos += 4;
 
   // Divider
   yPos += 4;
@@ -703,6 +717,18 @@ export async function generateSeedReportPdf(
         'when it lands, this grade sharpens.',
     );
   }
+  // Authority disclaimer — the compact line here; §15 'About This Report'
+  // carries the full readout (internal judgment + our-offerings bias).
+  doc.setFontSize(8);
+  doc.setFont('helvetica', 'italic');
+  doc.setTextColor(...palette.faint);
+  doc.text(
+    "VisibleShelf's own judgment — see 'About This Report' for what this read does and doesn't mean.",
+    margin,
+    yPos,
+  );
+  doc.setFont('helvetica', 'normal');
+  yPos += 4;
 
   // ════════════════════════════════════════════════════════════════════════
   // 4. WHERE YOU SHOW UP — Local Visibility (platform presence + DS/CP signals)
@@ -1115,6 +1141,32 @@ export async function generateSeedReportPdf(
     bodyText('Nothing to do right now.');
   }
   }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // 15. ABOUT THIS REPORT — the authority disclaimer as a real readout:
+  //     internal judgment, biased toward our own offerings, no external
+  //     authority. Stated plainly at the end, once the reader has seen what
+  //     the report claims and recommends.
+  // ════════════════════════════════════════════════════════════════════════
+
+  sectionHeading(15, 'About This Report');
+  bodyText(
+    'This report was assembled by VisibleShelf from public sources checked on the generation date. ' +
+      'Three honest things to know about it:',
+  );
+  yPos += 1;
+  bullet(
+    "It is our judgment — the visibility grade, the signal reads, and the recommendations weigh " +
+      "evidence on our platform's terms. They reflect no external standard.",
+  );
+  bullet(
+    'It favors what we sell — the recommendations point at VisibleShelf offerings: our products, ' +
+      'services, tiers, and capabilities. They are our pitch, not independent advice.',
+  );
+  bullet(
+    'It carries no external authority — nothing here is a rating, certification, accreditation, ' +
+      'or endorsement by Google, any directory, or any other authority.',
+  );
 
   // ════════════════════════════════════════════════════════════════════════
   // PLATFORM CONTACT — the artifact circulates as a shareable document;

@@ -510,6 +510,9 @@ export default function SeedReportClient() {
           <Text size="sm" c="dimmed">{visibilityGrade.improvement.pitch}</Text>
         </div>
       )}
+      <Text size="xs" c="dimmed" mt="md" fs="italic">
+        VisibleShelf's own judgment, weighted on our platform's terms — not a rating, certification, or endorsement by any external authority.
+      </Text>
     </Card>
   ) : null;
 
