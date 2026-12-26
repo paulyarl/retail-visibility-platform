@@ -78,7 +78,7 @@ export default function DepositsFeaturePage() {
                 </div>
               </dl>
               <div className="vs-feature-hero-cta mt-8 flex flex-wrap items-center gap-4">
-                <TrackedLink href="/auth/signup?package=deposits" eventParams={{ page: '/features/deposits', label: 'start_deposits_trial' }} className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-neutral-900 px-6 py-2.5 font-semibold text-white hover:bg-neutral-800">
+                <TrackedLink href="/auth/signup?package=deposits&utm_content=features_deposits" eventParams={{ page: '/features/deposits', label: 'start_deposits_trial' }} behavior={{ entityType: 'platform', entityId: 'features_deposits_signup', entityName: 'Start deposits trial (features/deposits)', pageType: 'feature_page' }} className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-neutral-900 px-6 py-2.5 font-semibold text-white hover:bg-neutral-800">
                   Start free trial
                 </TrackedLink>
                 <TrackedLink href="/features#pricing" event="pricing_anchor_click" eventParams={{ page: '/features/deposits' }} className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-white px-6 py-2.5 font-semibold text-neutral-900 hover:bg-neutral-50">

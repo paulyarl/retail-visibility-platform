@@ -18,6 +18,7 @@ import MerchantProofSection from '@/components/merchant/MerchantProofSection';
 import TrialTermsCard from '@/components/merchant/TrialTermsCard';
 import CapabilityMatrixModal from '@/components/merchant/CapabilityMatrixModal';
 import { trackPublicEvent } from '@/lib/analytics';
+import { trackBehaviorClient } from '@/utils/behaviorTracking';
 import { Network, Umbrella } from 'lucide-react';
 import { useState } from 'react';
 
@@ -41,7 +42,12 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
       <PublicChromeHeader actions={
         <div className="flex items-center gap-3">
           <a href="/auth/login" className={chromeActionGhost} style={chromeActionShadow}>Sign In</a>
-          <a href={withUTM('/auth/signup')} className={chromeActionPrimary} style={chromeActionShadow}>Get Started</a>
+          <a
+            href={withUTM('/auth/signup?utm_content=features_get_started')}
+            onClick={() => trackBehaviorClient({ entityType: 'platform', entityId: 'features_get_started_signup', entityName: 'Get Started (features header)', pageType: 'feature_page' })}
+            className={chromeActionPrimary}
+            style={chromeActionShadow}
+          >Get Started</a>
         </div>
       } />
 
@@ -97,7 +103,10 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
               <p className="text-sm text-neutral-700 mb-4">
                 Pick a package and start the 14-day trial directly. We seed your listing and run your free intel report.
               </p>
-              <a href={withUTM('/auth/signup')} onClick={() => trackPublicEvent('cta_click', { page: '/features', label: 'way_in_signup', destination: '/auth/signup' })} className="text-sm font-semibold text-teal-700 underline-offset-4 hover:underline">
+              <a href={withUTM('/auth/signup?utm_content=features_way_in')} onClick={() => {
+                trackPublicEvent('cta_click', { page: '/features', label: 'way_in_signup', destination: '/auth/signup' });
+                trackBehaviorClient({ entityType: 'platform', entityId: 'features_way_in_signup', entityName: 'Sign up directly (features ways-in)', pageType: 'feature_page' });
+              }} className="text-sm font-semibold text-teal-700 underline-offset-4 hover:underline">
                 Sign up directly →
               </a>
             </div>

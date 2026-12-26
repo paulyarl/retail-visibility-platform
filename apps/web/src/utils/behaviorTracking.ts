@@ -491,7 +491,7 @@ export interface TrackingData {
   entityId: string;
   entityName?: string;
   context?: any;
-  pageType: 'directory_detail' | 'product_page' | 'storefront' | 'directory_home' | 'directory_category' | 'directory_location' | 'directory_store_type' | 'search_results' | 'shop' | 'shop_directory' | 'shop_detail' | 'catalog' | 'platform_home' | 'platform_dashboard' | 'tenant_dashboard' | 'onboarding_flow' | 'admin_panel';
+  pageType: 'directory_detail' | 'product_page' | 'storefront' | 'directory_home' | 'directory_category' | 'directory_location' | 'directory_store_type' | 'search_results' | 'shop' | 'shop_directory' | 'shop_detail' | 'catalog' | 'platform_home' | 'platform_dashboard' | 'tenant_dashboard' | 'onboarding_flow' | 'admin_panel' | 'feature_page';
   durationSeconds?: number;
 }
 

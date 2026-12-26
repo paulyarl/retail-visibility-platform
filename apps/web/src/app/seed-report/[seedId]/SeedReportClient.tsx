@@ -42,6 +42,7 @@ import { AppContext, CacheIsolation } from '@/utils/contextCacheManager';
 import { clientLogger } from '@/lib/client-logger';
 import { generateQrDataUrl } from '@/lib/qr-engine';
 import { useUTM } from '@/hooks/useUTM';
+import { trackBehaviorClient } from '@/utils/behaviorTracking';
 import { useCustomerAuth } from '@/contexts/CustomerAuthContext';
 import prospectReportCustomerService, {
   ProspectReportOffer,
@@ -560,6 +561,7 @@ export default function SeedReportClient() {
             <Anchor
               component={Link}
               href={withUTM(`/auth/signup?ref=seed-report&utm_medium=report_page&utm_content=claimed_view&utm_campaign=${encodeURIComponent(seedId)}`)}
+              onClick={() => trackBehaviorClient({ entityType: 'platform', entityId: 'claimed_view_signup', entityName: 'Sign up for your own free report (claimed report)', pageType: 'feature_page' })}
               size="xs"
             >
               Sign up for your own free report
@@ -622,6 +624,7 @@ export default function SeedReportClient() {
             <Anchor
               component={Link}
               href={withUTM(`/auth/signup?ref=seed-report&utm_medium=report_page&utm_content=locked_preview&utm_campaign=${encodeURIComponent(seedId)}`)}
+              onClick={() => trackBehaviorClient({ entityType: 'platform', entityId: 'locked_preview_signup', entityName: 'Sign up for your own free report (locked preview)', pageType: 'feature_page' })}
               size="xs"
             >
               Sign up for your own free report

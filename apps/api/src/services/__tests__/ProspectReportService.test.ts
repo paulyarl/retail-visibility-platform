@@ -1785,6 +1785,17 @@ describe('resolveSeedOwnerReportOffer (§5.7)', () => {
     expect(offer!.painSummary.findingCount).toBeGreaterThan(0);
     expect(offer!.painSummary.lockedChapters[0].title).toBe('Your public profiles');
     expect(offer!.painSummary.lockedChapters[0].findingCount).toBeGreaterThan(0);
+    // Balanced public preview — one verified positive leads (the visible
+    // chapter's already_working + benefits), then every chapter as a
+    // category-level area: label + true count + lock state.
+    expect(offer!.painSummary.strengths).toEqual([
+      'A working owned storefront is present — this benchmark requirement is met',
+    ]);
+    expect(offer!.painSummary.areas).toEqual([
+      { title: 'Your website', findingCount: 5, locked: false },
+      { title: 'Your public profiles', findingCount: expect.any(Number), locked: true },
+    ]);
+    expect(offer!.painSummary.areas[1].findingCount).toBeGreaterThan(0);
     expect(mockLinkCreate).not.toHaveBeenCalled();
   });
 

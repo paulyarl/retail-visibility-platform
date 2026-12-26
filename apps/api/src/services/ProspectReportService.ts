@@ -2566,7 +2566,23 @@ class ProspectReportService extends BaseService {
      * headlines and locked-chapter counts, never marketing copy: the
      * promise is that the full report documents each pain and its fix. */
     painSummary: {
+      /** Verified positives first — the free report's own `already_working`
+       * + `benefits` lines (owner-speakable by the DTO contract). The
+       * public card leads with these: the strengths are what give the
+       * findings credibility. Capped at one fact — the anonymous preview
+       * is a signal, not the report. Empty when the audit verified
+       * nothing — never fabricated. */
+      strengths: string[];
+      /** Narrative pain lines — the free chapter's own content. The
+       * offer card does not render these to anonymous viewers; the
+       * detail stays inside the report page, where owner-directed
+       * framing is in context. */
       headlines: string[];
+      /** Category-level finding areas — every chapter's label + true
+       * finding count + lock state. These are the card's public-facing
+       * "negatives": honest about where the gaps sit without narrating
+       * a named business's specifics to strangers. */
+      areas: { title: string; findingCount: number; locked: boolean }[];
       findingCount: number;
       lockedChapters: { title: string; findingCount: number }[];
     };
@@ -2599,12 +2615,34 @@ class ProspectReportService extends BaseService {
     const free = await this.assembleReport(prospectId, chapters, 'free', {}, ctx);
     if (!free) return null;
     const painSummary = {
+      strengths: [
+        ...new Set(
+          [
+            ...free.chapters.flatMap((c) => c.already_working),
+            ...free.benefits,
+          ]
+            .map((s) => s.trim())
+            .filter(Boolean),
+        ),
+      ].slice(0, 1),
       headlines: [
         ...free.problems.map((p) => p.problem),
         ...free.chapters.flatMap((c) => c.costing_customers.map((i) => i.headline)),
       ]
         .filter((h): h is string => !!h)
-        .slice(0, 3),
+        .slice(0, 1),
+      areas: [
+        ...free.chapters.map((c) => ({
+          title: CHAPTER_BUILDERS[c.chapter_id]?.teaserTitle ?? c.title,
+          findingCount: this.chapterFindingCount(c),
+          locked: false,
+        })),
+        ...free.locked_chapters.map((l) => ({
+          title: l.title,
+          findingCount: l.finding_count,
+          locked: true,
+        })),
+      ],
       findingCount: free.chapters.reduce((n, c) => n + c.costing_customers.length, 0),
       lockedChapters: free.locked_chapters.map((l) => ({
         title: l.title,

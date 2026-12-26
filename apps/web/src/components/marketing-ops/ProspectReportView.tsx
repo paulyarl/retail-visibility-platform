@@ -458,7 +458,7 @@ export default function ProspectReportView({ report }: { report: ProspectReport 
           <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
             Or{' '}
             <a
-              href="/auth/signup"
+              href="/auth/signup?utm_content=prospect_report"
               className="font-medium text-sky-700 dark:text-sky-400 hover:underline"
             >
               sign up directly

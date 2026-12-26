@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useUTM } from '@/hooks/useUTM';
+import { trackBehaviorClient } from '@/utils/behaviorTracking';
 import { Check, ArrowRight } from 'lucide-react';
 
 export interface PinterestLandingPageProps {
@@ -52,6 +53,12 @@ export function PinterestLandingPage({
 }: PinterestLandingPageProps) {
   const { withUTM } = useUTM();
 
+  // Funnel join: the CTA's utm_content doubles as the click entityId
+  // (<param>_signup) so clicks and signups reconcile in the admin report.
+  const ctaEntityId = primaryCtaHref.match(/[?&]utm_content=([^&]+)/)?.[1]
+    ? `${primaryCtaHref.match(/[?&]utm_content=([^&]+)/)![1]}_signup`
+    : null;
+
   return (
     <div className="min-h-screen bg-white dark:bg-neutral-950">
       <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
@@ -80,6 +87,16 @@ export function PinterestLandingPage({
             <div className="mt-8">
               <Link
                 href={withUTM(primaryCtaHref)}
+                onClick={() => {
+                  if (ctaEntityId) {
+                    trackBehaviorClient({
+                      entityType: 'platform',
+                      entityId: ctaEntityId,
+                      entityName: `${primaryCtaLabel} (solutions page)`,
+                      pageType: 'feature_page',
+                    });
+                  }
+                }}
                 className="inline-flex items-center justify-center gap-2 w-full sm:w-auto rounded-full bg-red-600 px-8 py-4 text-base font-bold text-white hover:bg-red-700 transition-colors"
               >
                 {primaryCtaLabel}

@@ -27,7 +27,7 @@ export default function PartnerChrome({ children }: { children: ReactNode }) {
         actions={
           <div className="flex items-center gap-3">
             <a href="/auth/login" className={chromeActionGhost}>Sign In</a>
-            <a href={withUTM('/auth/signup?package=partner_certified')} className={chromeActionPrimary}>Start Free Certification</a>
+            <a href={withUTM('/auth/signup?package=partner_certified&utm_content=partner_chrome')} className={chromeActionPrimary}>Start Free Certification</a>
           </div>
         }
       />

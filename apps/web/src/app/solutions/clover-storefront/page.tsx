@@ -96,7 +96,7 @@ export default function CloverStorefrontPage() {
             Find your store — claim it free
           </Link>
           <Link
-            href="/auth/signup"
+            href="/auth/signup?utm_content=solutions_clover_storefront"
             className="px-6 py-3 rounded-xl border border-white/20 font-semibold text-center hover:border-white/40 transition-colors"
           >
             Start free trial

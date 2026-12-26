@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useUTM } from '@/hooks/useUTM';
 import { trackPublicEvent } from '@/lib/analytics';
+import { trackBehaviorClient } from '@/utils/behaviorTracking';
 
 export default function CommerceCta({ variant = 'dark' }: { variant?: 'dark' | 'light' }) {
   const { withUTM } = useUTM();
@@ -30,8 +31,11 @@ export default function CommerceCta({ variant = 'dark' }: { variant?: 'dark' | '
         See Get Sales pricing
       </Link>
       <a
-        href={withUTM('/auth/signup')}
-        onClick={() => trackPublicEvent('cta_click', { page: '/features/commerce', label: 'signup_directly', destination: '/auth/signup' })}
+        href={withUTM('/auth/signup?utm_content=features_commerce')}
+        onClick={() => {
+          trackPublicEvent('cta_click', { page: '/features/commerce', label: 'signup_directly', destination: '/auth/signup' });
+          trackBehaviorClient({ entityType: 'platform', entityId: 'features_commerce_signup', entityName: 'Sign up directly (features/commerce)', pageType: 'feature_page' });
+        }}
         className={`inline-flex min-h-11 items-center text-sm font-semibold underline-offset-4 hover:underline ${variant === 'dark' ? 'text-white/80' : 'text-teal-700'}`}
       >
         Or sign up directly →

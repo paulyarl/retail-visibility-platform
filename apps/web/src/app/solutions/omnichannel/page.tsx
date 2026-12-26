@@ -46,7 +46,7 @@ export default function OmnichannelPage() {
         'Get Sales package for growing retailers',
       ]}
       primaryCtaLabel="Start selling online and in-store"
-      primaryCtaHref="/auth/signup?ref=pinterest"
+      primaryCtaHref="/auth/signup?ref=pinterest&utm_content=solutions_omnichannel"
       secondaryCtaLabel="Compare solutions"
       secondaryCtaHref="/compare/clover-vs-shopify?ref=pinterest"
       heroImage={heroImage}

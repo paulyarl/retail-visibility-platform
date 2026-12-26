@@ -722,7 +722,7 @@ export class AnalyticsService extends BaseService {
                  COUNT(DISTINCT session_id)::int AS sessions
           FROM user_behavior_simple
           WHERE entity_type = 'platform'
-            AND starts_with(entity_id, 'home_')
+            AND (starts_with(entity_id, 'home_') OR ends_with(entity_id, '_signup'))
             AND "timestamp" >= ${start}
             AND "timestamp" <= ${end}
           GROUP BY entity_id
@@ -734,7 +734,7 @@ export class AnalyticsService extends BaseService {
                  COUNT(*)::int AS clicks
           FROM user_behavior_simple
           WHERE entity_type = 'platform'
-            AND starts_with(entity_id, 'home_')
+            AND (starts_with(entity_id, 'home_') OR ends_with(entity_id, '_signup'))
             AND "timestamp" >= ${start}
             AND "timestamp" <= ${end}
           GROUP BY entity_id, 2
@@ -765,9 +765,10 @@ export class AnalyticsService extends BaseService {
         `,
       ]);
 
-      // home_<param>_signup CTAs carry a utm_content param; claim/demo/signin
-      // CTAs have no signup counterpart and report clicks only.
-      const utmForCta = (cta: string) => cta.match(/^home_(.+)_signup$/)?.[1] ?? null;
+      // <surface>_<param>_signup entityIds carry a utm_content param (home_
+      // prefix is stripped: home_claim_band_signup → claim_band). Claim/demo/
+      // signin CTAs have no signup counterpart and report clicks only.
+      const utmForCta = (cta: string) => cta.match(/^(?:home_)?(.+)_signup$/)?.[1] ?? null;
       const signupsByParam = new Map(signupRows.map(r => [r.param, r.signups]));
       const matchedParams = new Set<string>();
 

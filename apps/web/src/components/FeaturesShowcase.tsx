@@ -126,7 +126,7 @@ const businessJourney = [
     badge: 'Get Established',
     priority: 3,
     price: `$${ADDON_PRICING.established_storefront} once`,
-    cta: { href: '/auth/signup?package=established', label: 'Get a website' },
+    cta: { href: '/auth/signup?package=established&utm_content=showcase', label: 'Get a website' },
     upgradeTrigger: 'My listing is claimed — now I want a website that looks like my shop, without a monthly bill.',
   },
   {
@@ -672,7 +672,7 @@ function PackageRungCard({ feature }: any) {
         )}
         <div className="mt-auto">
           <p className="text-sm font-semibold text-white mb-2">{feature.price}</p>
-          <Link href={feature.cta?.href ?? `/auth/signup?tier=${feature.id}`}>
+          <Link href={feature.cta?.href ?? `/auth/signup?tier=${feature.id}&utm_content=showcase`}>
             <Button size="md" variant="secondary" className="bg-white text-neutral-900 hover:bg-neutral-100 w-full">
               {feature.cta?.label ?? `Choose ${feature.badge}`}
             </Button>
@@ -743,7 +743,7 @@ function DetailedFeatureCard({ feature }: any) {
           </div>
         )}
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-          <Link href={feature.cta?.href ?? `/auth/signup?tier=${feature.id}`} className="w-full sm:w-auto">
+          <Link href={feature.cta?.href ?? `/auth/signup?tier=${feature.id}&utm_content=showcase`} className="w-full sm:w-auto">
             <Button size="lg" variant="secondary" className="bg-white text-neutral-900 hover:bg-neutral-100 w-full sm:w-auto">
               {feature.cta?.label ?? `Start with ${feature.badge}`}
             </Button>

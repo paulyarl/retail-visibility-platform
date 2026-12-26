@@ -46,7 +46,7 @@ export default function EcommercePage() {
         'Get Sales package with built-in payments',
       ]}
       primaryCtaLabel="Start selling online"
-      primaryCtaHref="/auth/signup?ref=pinterest"
+      primaryCtaHref="/auth/signup?ref=pinterest&utm_content=solutions_ecommerce"
       secondaryCtaLabel="See store examples"
       secondaryCtaHref="/examples?ref=pinterest"
       heroImage={heroImage}

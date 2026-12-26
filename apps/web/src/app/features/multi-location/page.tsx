@@ -89,7 +89,7 @@ export default async function MultiLocationFeaturePage() {
                     Add a location to your organization
                   </TrackedLink>
                 ) : (
-                  <TrackedLink href="/auth/signup?package=seen" eventParams={{ page: '/features/multi-location', label: 'start_seen_scale_later' }} className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-neutral-900 px-6 py-2.5 font-semibold text-white hover:bg-neutral-800">
+                  <TrackedLink href="/auth/signup?package=seen&utm_content=features_multi_location" eventParams={{ page: '/features/multi-location', label: 'start_seen_scale_later' }} behavior={{ entityType: 'platform', entityId: 'features_multi_location_signup', entityName: 'Start seen, scale later (features/multi-location)', pageType: 'feature_page' }} className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-neutral-900 px-6 py-2.5 font-semibold text-white hover:bg-neutral-800">
                     Start with Get Seen, scale later
                   </TrackedLink>
                 )}

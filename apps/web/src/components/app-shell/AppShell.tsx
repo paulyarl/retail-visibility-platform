@@ -64,7 +64,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       actions={(
         <>
           <a href="/auth/login" className="vs-public-chrome-action vs-public-chrome-action-secondary">Login</a>
-          <a href="/auth/signup" className="vs-public-chrome-action vs-public-chrome-action-primary">Sign Up</a>
+          <a href="/auth/signup?utm_content=chrome" className="vs-public-chrome-action vs-public-chrome-action-primary">Sign Up</a>
         </>
       )}
     />

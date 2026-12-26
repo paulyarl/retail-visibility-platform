@@ -19,10 +19,18 @@ export interface ProspectReportOffer {
   url?: string;
   prospectId?: string;
   chapters?: string[];
-  /** Honest preview — real pain headlines + true locked-chapter counts
-      from the assembled free report. */
+  /** Honest preview — verified positives, category-level finding areas,
+      and true locked-chapter counts from the assembled free report. */
   painSummary?: {
+    /** Verified positives — the report's already-working + benefits
+        lines. The card leads with these (never fabricated). */
+    strengths?: string[];
+    /** Narrative pain lines — free-chapter content. The public offer
+        card does not render these to anonymous viewers. */
     headlines: string[];
+    /** Category-level areas — chapter label + true count + lock state.
+        The card's public-facing negatives. */
+    areas?: { title: string; findingCount: number; locked: boolean }[];
     findingCount: number;
     lockedChapters: { title: string; findingCount: number }[];
   };

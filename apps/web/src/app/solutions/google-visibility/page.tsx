@@ -46,7 +46,7 @@ export default function GoogleVisibilityPage() {
         'Get Nearby package built for local retail',
       ]}
       primaryCtaLabel="Get found on Google"
-      primaryCtaHref="/auth/signup?ref=pinterest"
+      primaryCtaHref="/auth/signup?ref=pinterest&utm_content=solutions_google_visibility"
       secondaryCtaLabel="Explore the directory"
       secondaryCtaHref="/directory?ref=pinterest"
       heroImage={heroImage}

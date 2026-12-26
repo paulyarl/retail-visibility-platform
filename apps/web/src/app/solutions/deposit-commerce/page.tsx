@@ -46,7 +46,7 @@ export default function DepositCommercePage() {
         'See which deposits turn into pickups',
       ]}
       primaryCtaLabel="Start taking deposits"
-      primaryCtaHref="/auth/signup?ref=pinterest"
+      primaryCtaHref="/auth/signup?ref=pinterest&utm_content=solutions_deposit_commerce"
       secondaryCtaLabel="See how it works"
       secondaryCtaHref="/features?ref=pinterest"
       heroImage={heroImage}

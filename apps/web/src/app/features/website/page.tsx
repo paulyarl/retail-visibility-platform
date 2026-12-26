@@ -77,7 +77,7 @@ export default function WebsiteFeaturePage() {
                 </div>
               </dl>
               <div className="vs-feature-hero-cta mt-8 flex flex-wrap items-center gap-4">
-                <TrackedLink href="/auth/signup?package=established" eventParams={{ page: '/features/website', label: 'get_a_website' }} className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-neutral-900 px-6 py-2.5 font-semibold text-white hover:bg-neutral-800">
+                <TrackedLink href="/auth/signup?package=established&utm_content=features_website" eventParams={{ page: '/features/website', label: 'get_a_website' }} behavior={{ entityType: 'platform', entityId: 'features_website_signup', entityName: 'Get a website (features/website)', pageType: 'feature_page' }} className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-neutral-900 px-6 py-2.5 font-semibold text-white hover:bg-neutral-800">
                   Get a website
                 </TrackedLink>
                 <TrackedLink href="/features#pricing" event="pricing_anchor_click" eventParams={{ page: '/features/website' }} className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-white px-6 py-2.5 font-semibold text-neutral-900 hover:bg-neutral-50">
