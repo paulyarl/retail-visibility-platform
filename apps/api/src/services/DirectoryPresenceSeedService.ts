@@ -1131,6 +1131,24 @@ class DirectoryPresenceSeedService {
     }
     }, { timeout: 30000 });
 
+    // Shelf mint — the mv shelf endpoints resolve platform_categories only,
+    // so a label that exists solely in the campaign/enrichment supplement
+    // would leave the listing's category chip linking to a 404.
+    // ensurePlatformShelf is idempotent and never throws.
+    try {
+      const { default: categoryVocabularyService } = await import('./CategoryVocabularyService');
+      for (const shelfLabel of [input.primaryCategory, ...(input.secondaryCategories ?? [])]) {
+        if (shelfLabel?.trim()) {
+          await categoryVocabularyService.ensurePlatformShelf(shelfLabel, ctx as any);
+        }
+      }
+    } catch (err) {
+      logger.warn('DirectoryPresenceSeedService.createSeed — shelf mint failed', undefined, {
+        seedId,
+        error: (err as Error).message,
+      });
+    }
+
     audit({
       actor: ctx?.actorId,
       actorType: ctx?.actorType,
@@ -1238,7 +1256,10 @@ class DirectoryPresenceSeedService {
     opts?: { force?: boolean; deferOwnerInvite?: boolean },
   ): Promise<void> {
     const seed = await prisma.$queryRaw<any[]>`
-      SELECT tenant_id, listing_id, status FROM directory_presence_seeds WHERE id = ${seedId} LIMIT 1
+      SELECT dps.tenant_id, dps.listing_id, dps.status, dl.primary_category, dl.secondary_categories
+      FROM directory_presence_seeds dps
+      JOIN directory_listings_list dl ON dl.id = dps.listing_id
+      WHERE dps.id = ${seedId} LIMIT 1
     `;
     if (!seed[0]) throw new Error('seed_not_found');
     if (seed[0].status === 'claimed') throw new Error('seed_already_claimed');
@@ -1287,6 +1308,27 @@ class DirectoryPresenceSeedService {
         slug = EXCLUDED.slug,
         updated_at = now()
     `;
+
+    // Shelf mint (same rationale as createSeed) — covers seeds born before
+    // the create-time mint and categories applied via updateFields on a
+    // draft; a published listing's category chip must never 404.
+    try {
+      const { default: categoryVocabularyService } = await import('./CategoryVocabularyService');
+      const publishShelfLabels: string[] = [
+        seed[0].primary_category,
+        ...(Array.isArray(seed[0].secondary_categories) ? seed[0].secondary_categories : []),
+      ];
+      for (const shelfLabel of publishShelfLabels) {
+        if (shelfLabel?.trim()) {
+          await categoryVocabularyService.ensurePlatformShelf(shelfLabel, ctx as any);
+        }
+      }
+    } catch (err) {
+      logger.warn('DirectoryPresenceSeedService.publishSeed — shelf mint failed', undefined, {
+        seedId,
+        error: (err as Error).message,
+      });
+    }
 
     audit({
       actor: ctx?.actorId,
@@ -2713,6 +2755,28 @@ class DirectoryPresenceSeedService {
         UPDATE directory_presence_seeds SET category = ${fields.primaryCategory || null}, updated_at = now()
         WHERE id = ${seedId}
       `;
+    }
+
+    // Shelf mint for re-categorization — an operator-assigned label must
+    // resolve at the mv shelf endpoint (same rationale as createSeed).
+    const shelfMintLabels = [
+      ...(fields.primaryCategory !== undefined ? [fields.primaryCategory] : []),
+      ...(fields.secondaryCategories ?? []),
+    ];
+    if (shelfMintLabels.some((l) => l?.trim())) {
+      try {
+        const { default: categoryVocabularyService } = await import('./CategoryVocabularyService');
+        for (const shelfLabel of shelfMintLabels) {
+          if (shelfLabel?.trim()) {
+            await categoryVocabularyService.ensurePlatformShelf(shelfLabel, ctx as any);
+          }
+        }
+      } catch (err) {
+        logger.warn('DirectoryPresenceSeedService.updateFields — shelf mint failed', undefined, {
+          seedId,
+          error: (err as Error).message,
+        });
+      }
     }
 
     // Keep seed city/state in sync with the listing.

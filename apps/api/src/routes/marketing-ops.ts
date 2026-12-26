@@ -2973,10 +2973,16 @@ router.post('/:id/category-identification/act', async (req: any, res: Response) 
           label: categoryLabel,
           isActive: true,
         }, ctx);
-        await CategoryVocabularyService.ensurePlatformShelf(categoryLabel, ctx);
         categoryAdded = true;
       }
     }
+
+    // Shelf mint runs regardless of vocabulary membership — a label that is
+    // already "known" via the campaign/enrichment supplement can still lack
+    // a platform_categories row, and the mv shelf endpoints resolve
+    // platform_categories only. ensurePlatformShelf is idempotent and never
+    // throws.
+    await CategoryVocabularyService.ensurePlatformShelf(categoryLabel, ctx);
 
     // Step 2: Route to the chosen destination.
     if (parsed.destination === 'campaign') {
