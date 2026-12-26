@@ -180,9 +180,23 @@ export async function generateSeedReportPdf(
   };
 
   const bullet = (text: string, indent = 0) => {
-    ensureSpace(6);
-    doc.text(`• ${merchantVoice(text)}`, margin + indent, yPos);
-    yPos += 5;
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(...palette.body);
+    // Wrapped like bodyText — long values (URLs, platform slugs) used to
+    // run straight off the right margin. Continuation lines align under
+    // the text, not the bullet.
+    const lines = doc.splitTextToSize(
+      merchantVoice(text),
+      pageWidth - 2 * margin - indent - 4,
+    );
+    let first = true;
+    for (const line of lines) {
+      ensureSpace(6);
+      doc.text(first ? `• ${line}` : `  ${line}`, margin + indent, yPos);
+      yPos += 5;
+      first = false;
+    }
   };
 
   // Evidence-state marker — a small vector glyph after the fact's value
@@ -204,6 +218,23 @@ export async function generateSeedReportPdf(
       doc.line(x - 0.7, y, x + 0.7, y);
     } else {
       // observed / probable — found in public sources
+      doc.setDrawColor(...palette.faint);
+      doc.circle(x, y, 1.1, 'D');
+    }
+    doc.setTextColor(...palette.body);
+  };
+
+  // Confidence marker — same glyph grammar as the evidence states:
+  // filled = stronger read. high → filled green, medium → filled amber,
+  // low → hollow gray. Legend renders under section 9 when used.
+  const confidenceMarker = (x: number, y: number, confidence?: string | null) => {
+    if (confidence === 'high') {
+      doc.setFillColor(...palette.confirmed);
+      doc.circle(x, y, 1.1, 'F');
+    } else if (confidence === 'medium') {
+      doc.setFillColor(...palette.conflict);
+      doc.circle(x, y, 1.1, 'F');
+    } else {
       doc.setDrawColor(...palette.faint);
       doc.circle(x, y, 1.1, 'D');
     }
@@ -768,11 +799,45 @@ export async function generateSeedReportPdf(
         bullet(s);
       }
     }
-    if (mc.recommended_categories && mc.recommended_categories.length > 0) {
+    // Analyst candidates minus the shelves already filed (those render
+    // below as the claim-gated teaser — listing them twice reads redundant).
+    const pendingSet = new Set(pendingCategories.map((c) => c.toLowerCase()));
+    const suggestedCategories = (mc.recommended_categories ?? []).filter(
+      (c) => !pendingSet.has(c.category.toLowerCase()),
+    );
+    if (suggestedCategories.length > 0) {
       yPos += 2;
       bodyText('Other shelves this business could appear on:');
-      for (const c of mc.recommended_categories) {
-        bullet(`${c.category}${c.confidence ? ` (${c.confidence} confidence)` : ''}`);
+      // Confidence legend — same marker grammar as the evidence states in
+      // section 1: the dot after each shelf says how sure the analysis is.
+      {
+        doc.setFontSize(8);
+        doc.setTextColor(...palette.faint);
+        const legend: Array<[string, string]> = [
+          ['high', 'high confidence'],
+          ['medium', 'medium confidence'],
+          ['low', 'low confidence'],
+        ];
+        let lx = margin + 5;
+        for (const [level, label] of legend) {
+          confidenceMarker(lx + 1.1, yPos - 1.1, level);
+          doc.setFontSize(8);
+          doc.setTextColor(...palette.faint);
+          doc.text(label, lx + 3.5, yPos);
+          lx += 3.5 + doc.getTextWidth(label) + 6;
+        }
+        doc.setFontSize(10);
+        doc.setTextColor(...palette.body);
+        yPos += 6;
+      }
+      for (const c of suggestedCategories) {
+        const lineY = yPos;
+        bullet(c.category);
+        confidenceMarker(
+          margin + doc.getTextWidth(`• ${merchantVoice(c.category)}`) + 2.5,
+          lineY - 1.1,
+          c.confidence,
+        );
       }
     }
   } else {
@@ -1018,6 +1083,7 @@ export async function generateSeedReportPdf(
     branding.contactEmail ? `Email: ${branding.contactEmail}` : null,
     branding.contactPhone ? `Phone: ${branding.contactPhone}` : null,
     branding.contactWhatsapp ? `WhatsApp: ${branding.contactWhatsapp}` : null,
+    `Support: ${unifiedConfig.frontendUrl}/support`,
     branding.contactAddress ? branding.contactAddress : null,
   ].filter(Boolean) as string[];
   for (const line of contactLines) {
