@@ -192,7 +192,7 @@ router.get('/consolidated/:slug', async (req: Request, res: Response) => {
       // Separate settled query so a DB without the chain tables degrades to
       // [] instead of failing the whole consolidated payload.
       pool.query(
-        `SELECT sib.slug, sib.business_name, sib.city, sib.state, sib.listing_origin
+        `SELECT sib.slug, sib.business_name, sib.city, sib.state, sib.listing_origin, sibdps.status AS seed_status
          FROM directory_presence_seeds self_dps
          JOIN directory_listings_list self_dl ON self_dl.id = self_dps.listing_id AND self_dl.slug = $1
          JOIN directory_chain_group_members self ON self.seed_id = self_dps.id
@@ -292,6 +292,9 @@ router.get('/consolidated/:slug', async (req: Request, res: Response) => {
           city: row.city,
           state: row.state,
           listingOrigin: row.listing_origin,
+          // Claim state from the sibling's seed row — listing_origin is
+          // provenance and misses volunteered-origin unclaimed seeds.
+          seedStatus: row.seed_status,
         }))
       : [];
 
@@ -375,9 +378,15 @@ router.get('/consolidated/:slug', async (req: Request, res: Response) => {
     }
     
     // Secondary category chips are claim-gated: while the seed is unclaimed
-    // (listing_origin='directory_seed') the public surface projects the
-    // primary only; claiming unlocks the stored secondary filings.
-    const secondaryProjected = listing?.listing_origin !== 'directory_seed';
+    // the public surface projects the primary only; claiming unlocks the
+    // stored secondary filings. listing_origin is provenance, not claim
+    // state — volunteered-origin seeds (public_suggestion/owner_submitted/
+    // owner_request/chain_spawn) are unclaimed too until their seed status
+    // reaches 'claimed'.
+    const unclaimedSeed =
+      listing?.listing_origin === 'directory_seed' ||
+      (!!listing?.seed_id && listing?.seed_status !== 'claimed');
+    const secondaryProjected = !unclaimedSeed;
     if (secondaryProjected && listing?.secondary_categories) {
       try {
         let secondary;

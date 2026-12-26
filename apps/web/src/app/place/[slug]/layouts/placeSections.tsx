@@ -9,6 +9,7 @@ import ShelfSiblingsRail from '@/components/place/ShelfSiblingsRail';
 import ChainLocationsStrip from '@/components/directory/ChainLocationsStrip';
 import DirectoryPhotoGalleryDisplay from '@/components/directory/DirectoryPhotoGalleryDisplay';
 import { showsSeedAuthoredSurface } from '@/lib/place-photo-gallery';
+import { isUnclaimedSeedListing } from '@/lib/directory-seed';
 import GoogleMapEmbed from '@/components/shared/GoogleMapEmbed';
 import BusinessHoursCollapsible from '@/components/storefront/BusinessHoursCollapsible';
 import ContactInformationCollapsible from '@/components/directory/ContactInformationCollapsible';
@@ -200,7 +201,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
           address={c.fullAddress || c.listing.address}
           businessName={c.listing.businessName}
         />
-        {c.listing.listingOrigin === 'directory_seed' && (
+        {isUnclaimedSeedListing(c.listing) && (
           <p className="mt-3 text-xs text-neutral-600 leading-relaxed">
             Today this map pin only shows your store location. Claim your listing and connect Clover POS or your catalog to put your products on the map—on{' '}
             <Link href="/directory/products" className="text-blue-600 hover:underline font-medium">
@@ -226,7 +227,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
             // WHATSAPP_PUBLIC_CTA_SPEC: place surfaces emit the CTA only for
             // claimed/owner-controlled listings. /place redirects claimed
             // listings to /directory — latent by design.
-            c.listing.listingOrigin !== 'directory_seed' && c.dirEntryOpts?.whatsappEnabled
+            !isUnclaimedSeedListing(c.listing) && c.dirEntryOpts?.whatsappEnabled
               ? (c.dirEntryOpts?.whatsappCtaNumber ?? null)
               : null
           }
@@ -235,7 +236,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
     ),
 
   'market-intel-square': (c) =>
-    c.listing.listingOrigin === 'directory_seed' && (
+    isUnclaimedSeedListing(c.listing) && (
       <div className="flex justify-center">
         <MarketIntelBanner
           variant="square"
@@ -370,7 +371,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
   ),
 
   'market-intel': (c) =>
-    c.listing.listingOrigin === 'directory_seed' && !c.listing.isClaimed && (
+    isUnclaimedSeedListing(c.listing) && !c.listing.isClaimed && (
       <div className="max-w-6xl mx-auto px-6 mb-6">
         <MarketIntelSidebar
           slug={c.slug}
@@ -529,7 +530,7 @@ export function usePlacePageSetup(props: PlaceEntryEditorialLayoutProps, pageKey
   // surface is seed-only; this gate mirrors the client-side listingOrigin gate).
   const { trackClaimClick, trackCallClick } = useDirectoryPresenceTracking({
     slug,
-    active: listing.listingOrigin === 'directory_seed',
+    active: isUnclaimedSeedListing(listing),
   });
 
   const primaryColor = tenantInfo?.metadata?.primaryColor || tenantInfo?.metadata?.primary_color || null;

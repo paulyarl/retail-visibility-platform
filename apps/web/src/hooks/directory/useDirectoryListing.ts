@@ -32,6 +32,9 @@ export interface DirectoryListing {
   featureDefinitions?: Array<{ attributeKey: string; label: string; groupKey: string; sortOrder?: number }>;
   featureKeys?: string[];
   listingOrigin?: string | null;
+  /** Canonical unclaimed-seed marker (org_standing_mode) — covers every
+   *  seed-born listing_origin, not just 'directory_seed'. */
+  isUnclaimedSeed?: boolean;
   publicDisclaimer?: string | null;
   businessProfile?: {
     businessName: string;

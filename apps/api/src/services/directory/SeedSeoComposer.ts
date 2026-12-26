@@ -306,16 +306,19 @@ function subcategoryLabel(sub: string): string | null {
  *   "African grocery store [English]"
  *   "Habesha store [endonym — Amharic/Tigrinya]"
  *   "supermarché [endonym — Francophone West African]"
+ *   "smoke shoppe (English)"   ← paren form, same meaning
  *
  * The tag is provenance for the analyst and must never reach a shopper-facing
  * field. The TERM itself is kept verbatim — an endonym like "Habesha store" is
  * genuine diaspora search vocabulary, which is exactly why the profile carries
- * it — and only the trailing bracketed annotation is removed. (Observed
- * 2026-10-15: the tags shipped into `directory_listings_list.keywords` on the
- * Arsema seed, e.g. "african grocery store [english]".)
+ * it — and only the trailing bracketed/parenthesized annotation is removed.
+ * (Observed 2026-10-15: the tags shipped into `directory_listings_list.keywords`
+ * on the Arsema seed, e.g. "african grocery store [english]"; observed
+ * 2026-12-26: the paren form leaked the same way on the Kloudz smoke-shop
+ * seed — the smoke-shop profile annotates with "(English)".)
  */
 function stripLanguageTag(term: string): string {
-  return term.replace(/\s*\[[^\]]*\]\s*$/, '').trim();
+  return term.replace(/(\s*(\[[^\]]*\]|\([^)]*\))\s*)+$/, '').trim();
 }
 
 // ─── Field compositions ──────────────────────────────────────────────────
@@ -897,8 +900,10 @@ export function buildLocationSeoPacket(input: {
       keywordSource.push(kw);
     }
     for (const syn of enrichment.synonyms || []) {
-      categorySynonyms.push(syn);
-      keywordSource.push(syn);
+      const term = stripLanguageTag(syn);
+      if (!term) continue;
+      categorySynonyms.push(term);
+      keywordSource.push(term);
     }
   }
 

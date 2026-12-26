@@ -15,6 +15,7 @@ import {
   type ShelfSiblings,
 } from '@/lib/place-shelves';
 import { shelfRefToSurface } from '@/services/DirectoryPresencePublicService';
+import { isUnclaimedSeedListing } from '@/lib/directory-seed';
 import { clientLogger } from '@/lib/client-logger';
 
 /**
@@ -63,8 +64,10 @@ export async function getPlacePageData(slug: string, shelfParam?: string, suffix
     notFound();
   }
 
-  // Non-seed listings redirect server-side to the claimed directory surface.
-  if (listing.listingOrigin !== 'directory_seed') {
+  // Non-seed (claimed) listings redirect server-side to the claimed
+  // directory surface — claim state comes from the seed row, not
+  // listing_origin, so volunteered-origin unclaimed seeds stay on /place.
+  if (!isUnclaimedSeedListing(listing)) {
     permanentRedirect(`/directory/${listing.slug || slug}`);
   }
 

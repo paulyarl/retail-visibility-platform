@@ -209,9 +209,13 @@ export const intelligenceProfileSchema = z.object({
 //          corridor string itself (§6.3)
 //   SUB-3  corridor_zips values must be grid ZIPs — a corridor mapped to a
 //          ZIP outside zips means the grid is missing a sweep unit
+//   EMIT-1 shopper-facing emission contract: synonyms/subcategories feed the
+//          SEO composer verbatim — a trailing "(annotation)" is ambiguous
+//          (term vs tag); language/provenance tags belong in square brackets
+//          (the "(english)" keyword leak, 2026-12-26)
 
 export interface ProfileSubstrateViolation {
-  invariant: 'SUB-1' | 'SUB-2' | 'SUB-3';
+  invariant: 'SUB-1' | 'SUB-2' | 'SUB-3' | 'EMIT-1';
   path?: string;
   message: string;
 }
@@ -297,6 +301,26 @@ export function collectProfileSubstrateViolations(profile: any): ProfileSubstrat
     }
   }
 
+  // EMIT-1 — shopper-facing emission contract. synonyms and subcategories
+  // are composed into public listing keywords verbatim; a parenthesized
+  // suffix is ambiguous (part of the term vs analyst annotation). Language /
+  // provenance tags belong in square brackets, which the prompt contract
+  // requires and the composer treats as strip-only provenance.
+  for (const [path, terms] of [
+    ['synonyms', profile.synonyms],
+    ['subcategories', profile.subcategories],
+  ] as const) {
+    for (const term of asStrArray(terms)) {
+      if (/\([^)]*\)\s*$/.test(term)) {
+        violations.push({
+          invariant: 'EMIT-1',
+          path,
+          message: `"${term}" ends with a parenthesized annotation — annotations belong in square brackets ("term [annotation]"); a paren suffix is ambiguous and may ship verbatim into shopper-facing keywords`,
+        });
+      }
+    }
+  }
+
   return violations;
 }
 
@@ -312,7 +336,7 @@ Return a single JSON object with this structure (the Category Intelligence Profi
     "<term>": "<definition>",
     ...
   },
-  "synonyms": ["<alternative name>", ...],
+  "synonyms": ["<alternative name>", "<alternative name [language annotation]>", ...],
   "subcategories": ["<subcategory: description>", ...],
   "specialized_sources": [
     {
@@ -380,6 +404,7 @@ Return a single JSON object with this structure (the Category Intelligence Profi
 }
 
 Rules:
+- synonyms annotation contract: an entry MAY carry a language/provenance tag as a SQUARE-BRACKET suffix — "habesha store [endonym — Amharic/Tigrinya]", "smoke shoppe [English]". The bracketed tag is analyst provenance and is stripped before the term reaches shopper-facing fields (listing keywords, chips, meta). NEVER use parentheses — "(English)" is treated as part of the term and ships verbatim onto public listing pages.
 - specialized_sources MUST have at least one entry with capabilities AND limitations.
 - geography_grid, generic_label_set, and label_independent_sweeps are REQUIRED. They are the category-independent discovery substrate: geography_grid names the exhaustive sweep units (ZIPs + corridors), generic_label_set names the generic platform labels that swallow this category, and label_independent_sweeps names the address-indexed datasets that must be swept WITHOUT a category name token.
 - label_independent_sweeps entries MUST set "sweep_key": "geography". These datasets are enumerated by ZIP/address and filtered to category fit by assortment evidence AFTER enumeration. Do NOT key them on the category name — token-keying a label-independent dataset makes it label-dependent and hides every business whose legal name carries no category token.

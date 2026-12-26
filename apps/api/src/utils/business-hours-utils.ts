@@ -109,7 +109,7 @@ export async function getTenantBusinessHours(tenantId: string): Promise<{ timezo
 
   if (periods.length === 0) {
     const listing = await prisma.directory_listings_list.findFirst({
-      where: { tenant_id: tenantId, listing_origin: 'directory_seed' }
+      where: { tenant_id: tenantId, directory_presence_seeds: { isNot: null } }
     });
     listingState = listing?.state;
     const listingHours = listing?.business_hours as any;

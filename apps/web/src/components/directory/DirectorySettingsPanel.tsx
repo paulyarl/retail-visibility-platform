@@ -444,7 +444,7 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
       )}
 
       {/* Seed/Claim Awareness Banner */}
-      {listing.listingOrigin === 'directory_seed' && (
+      {listing.isUnclaimedSeed && (
         <div className="p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
           <h4 className="text-sm font-semibold text-blue-900 dark:text-blue-100">
             Listed from Public Information

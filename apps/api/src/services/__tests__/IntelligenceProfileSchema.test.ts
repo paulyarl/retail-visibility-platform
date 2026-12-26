@@ -398,4 +398,32 @@ describe('collectProfileSubstrateViolations (spec §6 substrate check)', () => {
   it('legacy profile without substrate fields → no violations', () => {
     expect(collectProfileSubstrateViolations(validProfile())).toEqual([]);
   });
+
+  it('EMIT-1 — parenthesized synonym annotation → violation', () => {
+    const profile = substrateProfile({
+      synonyms: ['smoke shop', 'smoke shoppe (English)', 'head shop [endonym]'],
+    });
+    const violations = collectProfileSubstrateViolations(profile);
+    expect(violations).toHaveLength(1);
+    expect(violations[0].invariant).toBe('EMIT-1');
+    expect(violations[0].path).toBe('synonyms');
+    expect(violations[0].message).toContain('smoke shoppe');
+  });
+
+  it('EMIT-1 — parenthesized subcategory annotation → violation', () => {
+    const profile = substrateProfile({
+      subcategories: ['Vape shops (format nickname)'],
+    });
+    const violations = collectProfileSubstrateViolations(profile);
+    expect(violations.map((v) => v.invariant)).toEqual(['EMIT-1']);
+    expect(violations[0].path).toBe('subcategories');
+  });
+
+  it('EMIT-1 — bracket annotations and mid-term parens are not flagged', () => {
+    const profile = substrateProfile({
+      synonyms: ['habesha store [endonym — Amharic]', 'vape (510-thread) pens [English]'],
+      subcategories: undefined,
+    });
+    expect(collectProfileSubstrateViolations(profile).map((v) => v.invariant)).not.toContain('EMIT-1');
+  });
 });

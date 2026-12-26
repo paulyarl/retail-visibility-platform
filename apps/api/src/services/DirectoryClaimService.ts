@@ -3215,8 +3215,11 @@ View the seed at Settings → Directory → Presence Seeds.`,
 
   /**
    * Move the public listing off /place onto /directory.
-   * Routing is origin-based: listing_origin = 'directory_seed' stays on
-   * /place/{slug}; anything else (default 'claimed') lives at /directory/{slug}.
+   * Routing is claim-based: an unclaimed seed stays on /place/{slug}; a
+   * claimed listing lives at /directory/{slug}. listing_origin is the
+   * routing stamp — every seed-born origin ('directory_seed' plus the
+   * volunteered origins suggestion/owner/chain paths write) flips to
+   * 'claimed' so origin-reader surfaces converge post-claim.
    */
   private async promoteListingToClaimed(tenantId: string): Promise<void> {
     await prisma.$executeRaw`
@@ -3225,7 +3228,7 @@ View the seed at Settings → Directory → Presence Seeds.`,
           public_disclaimer = NULL,
           updated_at = now()
       WHERE tenant_id = ${tenantId}
-        AND listing_origin = 'directory_seed'
+        AND listing_origin IN ('directory_seed', 'public_suggestion', 'owner_submitted', 'owner_request', 'chain_spawn')
     `;
   }
 

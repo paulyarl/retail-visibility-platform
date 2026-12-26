@@ -207,7 +207,7 @@ router.get('/:id/directory/listing', authenticateToken, checkTenantAccess, async
     // /place/{slug} (directory_presence) vs /directory/{slug} (subscribed).
     const tenantTier = await prisma.tenants.findUnique({
       where: { id: tenantId },
-      select: { subscription_tier: true },
+      select: { subscription_tier: true, org_standing_mode: true },
     });
 
     // Owner-authored description/keywords fall back to the seed's composed SEO
@@ -255,6 +255,9 @@ router.get('/:id/directory/listing', authenticateToken, checkTenantAccess, async
       listingOrigin,
       publicDisclaimer,
       subscriptionTier: tenantTier?.subscription_tier ?? null,
+      // Canonical unclaimed-seed marker — listingOrigin is provenance and
+      // misses volunteered seed origins (public_suggestion et al).
+      isUnclaimedSeed: tenantTier?.org_standing_mode === 'directory_seed',
       // About-section narrative control (migration 383). `automatedDescription`
       // is the audit/seed-composed narrative the public page shows in auto
       // mode — exposed here so the merchant can adopt it as an editable

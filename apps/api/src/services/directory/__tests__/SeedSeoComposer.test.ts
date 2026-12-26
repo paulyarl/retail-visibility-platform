@@ -1263,6 +1263,10 @@ describe('SeedSeoComposer', () => {
             'African grocery store [English]',
             'Habesha store [endonym — Amharic/Tigrinya]',
             'supermarché [endonym — Francophone West African]',
+            // Paren form — same analyst annotation, different bracket style
+            // (the smoke-shop profile writes "Smoke Shoppe (English)").
+            'Smoke Shoppe (English)',
+            'vape store (English synonyms)',
           ],
           subcategories: undefined,
           prohibitedKeywords: undefined,
@@ -1274,7 +1278,9 @@ describe('SeedSeoComposer', () => {
       expect(packet.keywords).toContain('african grocery store');
       expect(packet.keywords).toContain('habesha store');
       expect(packet.keywords).toContain('supermarché');
-      expect(packet.keywords.some((k) => k.includes('['))).toBe(false);
+      expect(packet.keywords).toContain('smoke shoppe');
+      expect(packet.keywords).toContain('vape store');
+      expect(packet.keywords.some((k) => k.includes('[') || k.includes('('))).toBe(false);
     });
   });
 });

@@ -127,8 +127,7 @@ const SURFACE_QUERIES: Record<SlugSurface, string> = {
        FROM directory_presence_seeds dps
        JOIN directory_listings_list dll ON dll.id = dps.listing_id
       WHERE dll.is_published = true
-        AND dll.listing_origin = 'directory_seed'
-        AND dps.status IN ('published', 'invited', 'claimed')
+        AND dps.status IN ('published', 'invited')
         AND dll.slug IS NOT NULL
         AND (
           dll.business_name ILIKE ANY($1::text[])

@@ -820,9 +820,13 @@ router.get('/tenant/:identifier', async (req, res) => {
       }
     // Unclaimed directory seeds: the /tenant page is a claim-preview, not an
     // indexable storefront (spec §13.4 — the storefronts.xml sitemap gate uses
-    // the same predicate). Claiming flips listing_origin → 'claimed'.
+    // the same predicate). The seed row's status is the claim marker — it
+    // covers volunteered origins listing_origin can't express.
     const unclaimedSeedListing = await prisma.directory_listings_list.findFirst({
-      where: { tenant_id: resolvedTenant.id, listing_origin: 'directory_seed' },
+      where: {
+        tenant_id: resolvedTenant.id,
+        directory_presence_seeds: { is: { status: { in: ['published', 'invited'] } } },
+      },
       select: { id: true },
     });
     // Return basic tenant information

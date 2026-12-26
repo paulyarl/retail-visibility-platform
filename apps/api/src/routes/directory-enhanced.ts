@@ -222,6 +222,8 @@ router.get('/:slug/related', async (req: Request, res: Response) => {
           dll.is_featured,
           dll.subscription_tier,
           dll.is_published,
+          dll.secondary_categories,
+          t.org_standing_mode,
           
           -- Get logo from directory_category_listings MV where it exists
           dcl.logo_url,
@@ -240,8 +242,8 @@ router.get('/:slug/related', async (req: Request, res: Response) => {
             CASE
               WHEN dll.primary_category = $1 THEN 3
               WHEN dll.primary_category = ANY($6) THEN 2
-              WHEN $1 = ANY(dll.secondary_categories) AND dll.listing_origin IS DISTINCT FROM 'directory_seed' THEN 2
-              WHEN $6 && dll.secondary_categories AND dll.listing_origin IS DISTINCT FROM 'directory_seed' THEN 1
+              WHEN $1 = ANY(dll.secondary_categories) AND t.org_standing_mode IS DISTINCT FROM 'directory_seed' THEN 2
+              WHEN $6 && dll.secondary_categories AND t.org_standing_mode IS DISTINCT FROM 'directory_seed' THEN 1
               ELSE 0
             END
           ) * 2 + -- Category score weighted 2x
@@ -341,7 +343,7 @@ router.get('/:slug/related', async (req: Request, res: Response) => {
           latitude: row.latitude,
           longitude: row.longitude,
           primaryCategory: row.primary_category,
-          secondaryCategories: row.listing_origin === 'directory_seed' ? [] : (row.secondary_categories || []),
+          secondaryCategories: row.org_standing_mode === 'directory_seed' ? [] : (row.secondary_categories || []),
           logoUrl: row.logo_url,
           description: row.description,
           ratingAvg: row.rating_avg || 0,
@@ -367,6 +369,7 @@ router.get('/:slug/related', async (req: Request, res: Response) => {
       // Fallback: Show featured stores in the same state (if any)
       const fallbackFeaturedQuery = `
         SELECT dll.*,
+          t.org_standing_mode,
           0.5 as relevance_score
         FROM directory_listings_list dll
         INNER JOIN tenants t ON dll.tenant_id = t.id
@@ -397,7 +400,7 @@ router.get('/:slug/related', async (req: Request, res: Response) => {
           latitude: row.latitude,
           longitude: row.longitude,
           primaryCategory: row.primary_category,
-          secondaryCategories: row.listing_origin === 'directory_seed' ? [] : (row.secondary_categories || []),
+          secondaryCategories: row.org_standing_mode === 'directory_seed' ? [] : (row.secondary_categories || []),
           logoUrl: row.logo_url,
           description: row.description,
           ratingAvg: row.rating_avg || 0,
@@ -418,6 +421,7 @@ router.get('/:slug/related', async (req: Request, res: Response) => {
       if (relatedListings.length === 0) {
         const finalFallbackQuery = `
           SELECT dll.*,
+            t.org_standing_mode,
             0.1 as relevance_score
           FROM directory_listings_list dll
           INNER JOIN tenants t ON dll.tenant_id = t.id
@@ -447,7 +451,7 @@ router.get('/:slug/related', async (req: Request, res: Response) => {
             latitude: row.latitude,
             longitude: row.longitude,
             primaryCategory: row.primary_category,
-            secondaryCategories: row.listing_origin === 'directory_seed' ? [] : (row.secondary_categories || []),
+            secondaryCategories: row.org_standing_mode === 'directory_seed' ? [] : (row.secondary_categories || []),
             logoUrl: row.logo_url,
             description: row.description,
             ratingAvg: row.rating_avg || 0,

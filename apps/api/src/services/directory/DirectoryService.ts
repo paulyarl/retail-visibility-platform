@@ -247,10 +247,10 @@ class DirectoryService {
     const pool = getDirectPool();
 
     const query = `
-      SELECT dll.*, dps.observed_assets AS seed_observed_assets
+      SELECT dll.*, dps.observed_assets AS seed_observed_assets, dps.status AS seed_status
       FROM directory_listings_list dll
       LEFT JOIN LATERAL (
-        SELECT observed_assets FROM directory_presence_seeds
+        SELECT observed_assets, status FROM directory_presence_seeds
         WHERE listing_id = dll.id
           AND status IN ('published', 'invited', 'claimed')
         ORDER BY created_at DESC
@@ -301,9 +301,11 @@ class DirectoryService {
       latitude: listing.latitude,
       longitude: listing.longitude,
       primaryCategory: listing.primary_category,
-      // Claim gate: unclaimed seeds (listing_origin='directory_seed') emit
-      // no secondary categories publicly; claiming unlocks them.
-      secondaryCategories: listing.listing_origin === 'directory_seed' ? [] : listing.secondary_categories,
+      // Claim gate: unclaimed seeds emit no secondary categories publicly;
+      // claiming unlocks them. seed_status is the claim marker — the seed
+      // row covers volunteered origins (public_suggestion et al) that
+      // listing_origin can't express.
+      secondaryCategories: (listing.seed_status && listing.seed_status !== 'claimed') ? [] : listing.secondary_categories,
       logoUrl: listing.logo_url,
       description: listing.description,
       businessHours: listing.business_hours,
@@ -360,7 +362,7 @@ class DirectoryService {
       }
     }
 
-    if (listing.listing_origin !== 'directory_seed' && listing.secondary_categories) {
+    if (!(listing.seed_status && listing.seed_status !== 'claimed') && listing.secondary_categories) {
       try {
         let secondary: any;
         if (typeof listing.secondary_categories === 'string') {

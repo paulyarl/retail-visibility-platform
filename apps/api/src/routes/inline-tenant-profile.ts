@@ -119,7 +119,7 @@ router.get("/api/tenant/profile", authenticateToken, checkTenantAccess, async (r
         select: { id: true, metadata: true },
       });
       const listing = await prisma.directory_listings_list.findFirst({
-        where: { tenant_id, listing_origin: 'directory_seed' },
+        where: { tenant_id, directory_presence_seeds: { isNot: null } },
       });
 
       if (!tenant || !listing) {

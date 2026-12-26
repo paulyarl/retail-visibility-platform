@@ -5,7 +5,9 @@
  *
  * Two sides are pinned:
  *   1. /directory surfaces (mixed claimed + unclaimed rows) gate every
- *      secondary arm on `listing_origin IS DISTINCT FROM 'directory_seed'`.
+ *      secondary arm on `org_standing_mode IS DISTINCT FROM 'directory_seed'`
+ *      (the canonical unclaimed-seed marker — covers volunteered listing
+ *      origins, not just 'directory_seed').
  *   2. /place surfaces (seed-only rows) never read dll.secondary_categories
  *      at all — the shelf index, category shelf, search, map, city shelf and
  *      the places sitemap all file seeds by primary only.
@@ -43,7 +45,7 @@ import {
   buildDirectoryProductsQuery,
 } from './directory-map';
 
-const SEED_ORIGIN_GATE = "IS DISTINCT FROM 'directory_seed'";
+const SEED_ORIGIN_GATE = "org_standing_mode IS DISTINCT FROM 'directory_seed'";
 
 function mvApp() {
   const app = express();
@@ -246,7 +248,7 @@ describe('GET /api/directory/:slug/related — seed secondaries never projected'
     is_published: true,
   };
 
-  it('gates the fallback relevance secondary arms on listing_origin', async () => {
+  it('gates the fallback relevance secondary arms on the unclaimed-seed marker', async () => {
     poolQuery.mockImplementation(async (sql: string) => {
       const s = String(sql);
       if (s.includes('WHERE slug = $1')) return { rows: [CURRENT] };
@@ -267,9 +269,9 @@ describe('GET /api/directory/:slug/related — seed secondaries never projected'
     )!;
     expect(fallbackSql).toBeDefined();
     const secondaryArms = fallbackSql
-      .split('dll.secondary_categories')
+      .split('WHEN')
       .slice(1)
-      .map((frag) => frag.split('THEN')[0]);
+      .filter((frag) => frag.includes('secondary_categories'));
     expect(secondaryArms.length).toBe(2);
     for (const arm of secondaryArms) {
       expect(arm).toContain(SEED_ORIGIN_GATE);
@@ -314,8 +316,8 @@ describe('GET /api/directory/:slug/related — seed secondaries never projected'
       if (s.includes('is_featured = true')) {
         return {
           rows: [
-            { ...base, tenant_id: 't-seed', listing_origin: 'directory_seed' },
-            { ...base, tenant_id: 't-claimed', listing_origin: 'claimed' },
+            { ...base, tenant_id: 't-seed', org_standing_mode: 'directory_seed' },
+            { ...base, tenant_id: 't-claimed', org_standing_mode: 'independent' },
           ],
         };
       }

@@ -29,6 +29,7 @@ import { useStoreStatus } from "@/hooks/useStoreStatus";
 import { usePublicStorefrontCapability } from '@/hooks/tenant-access/usePublicCapabilityAccess';
 import { useIsTenantHost } from '@/components/storefront/StorefrontUrlContext';
 import { clientLogger } from '@/lib/client-logger';
+import { isUnclaimedSeedListing } from '@/lib/directory-seed';
 
 import { filterFeaturedProductsByMerchantPreferences } from './lib/featuredFilter';
 
@@ -263,7 +264,7 @@ export default function StoreDetailClient({
   const baseUrl = process.env.NEXT_PUBLIC_WEB_URL || process.env.NEXT_PUBLIC_APP_ORIGIN || (typeof window !== 'undefined' ? window.location.origin : process.env.WEB_URL) || 'http://localhost:3000';
   const currentUrl = `${baseUrl}/directory/${identifier}`;
 
-  if (listing.listingOrigin === 'directory_seed' || !directoryEntryOptions?.enabled) {
+  if (isUnclaimedSeedListing(listing) || !directoryEntryOptions?.enabled) {
     return <DirectoryNotAvailable listing={listing} identifier={identifier} />;
   }
 
@@ -483,7 +484,7 @@ export default function StoreDetailClient({
 }
 
 function DirectoryNotAvailable({ listing, identifier }: { listing: any; identifier: string }) {
-  const isSeed = listing.listingOrigin === 'directory_seed';
+  const isSeed = isUnclaimedSeedListing(listing);
 
   return (
     <div className="min-h-[60vh] flex items-center justify-center px-4">

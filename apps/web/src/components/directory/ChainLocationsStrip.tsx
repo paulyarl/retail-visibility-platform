@@ -14,6 +14,9 @@ export interface ChainLocation {
   city: string | null;
   state: string | null;
   listingOrigin: string | null;
+  /** Claim state from the sibling's seed row — listingOrigin is provenance
+   *  and misses volunteered-origin unclaimed seeds. */
+  seedStatus?: string | null;
 }
 
 export default function ChainLocationsStrip({ locations }: { locations: ChainLocation[] }) {
@@ -29,7 +32,7 @@ export default function ChainLocationsStrip({ locations }: { locations: ChainLoc
         {locations.map((loc) => (
           <Link
             key={loc.slug}
-            href={loc.listingOrigin === 'directory_seed' ? `/place/${loc.slug}` : `/directory/${loc.slug}`}
+            href={(loc.seedStatus ? loc.seedStatus !== 'claimed' : loc.listingOrigin === 'directory_seed') ? `/place/${loc.slug}` : `/directory/${loc.slug}`}
             className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-100 bg-white px-3 py-1.5 text-sm text-emerald-900 hover:border-emerald-300 hover:text-emerald-700 dark:border-emerald-900/40 dark:bg-neutral-900 dark:text-emerald-200"
           >
             <span className="font-medium">{loc.businessName || 'Location'}</span>

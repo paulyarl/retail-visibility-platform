@@ -3,6 +3,7 @@ import React from 'react';
 import { permanentRedirect } from 'next/navigation';
 import { directoryService } from '@/services/DirectorySingletonService';
 import placesBrowsePublicService from '@/services/PlacesBrowsePublicService';
+import { isUnclaimedSeedListing } from '@/lib/directory-seed';
 
 interface LayoutProps {
   params: Promise<{ slug: string }>;
@@ -86,8 +87,10 @@ export default async function PlaceSlugLayout({ params, children }: LayoutProps)
   const { slug } = await params;
 
   // Redirect claimed listings to their canonical directory-entry path.
-  // /place/{slug} is reserved for directory presence seeds (unclaimed listings
-  // seeded from public information). Claimed tenants live at /directory/{slug}.
+  // /place/{slug} is reserved for unclaimed seeds — keyed on the seed row's
+  // claim state, not listing_origin (volunteered origins like
+  // 'public_suggestion' are unclaimed too). Claimed tenants live at
+  // /directory/{slug}.
   //
   // Dead slugs get one rescue attempt: when exactly one live seed explains
   // the requested slug (old spelling before a rename/republish), 308 to its
@@ -98,7 +101,7 @@ export default async function PlaceSlugLayout({ params, children }: LayoutProps)
     const data = await directoryService.getDirectoryConsolidated(slug);
     const listing = data?.listing;
 
-    if (listing && listing.listingOrigin !== 'directory_seed') {
+    if (listing && !isUnclaimedSeedListing(listing)) {
       redirectTo = `/directory/${listing.slug || slug}`;
     } else if (!listing) {
       redirectTo = await placesBrowsePublicService.resolveSeedSlugVariant(slug);

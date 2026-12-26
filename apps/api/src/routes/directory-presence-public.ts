@@ -92,8 +92,10 @@ const directoryPresenceEventBatchSchema = z.object({
 
 /**
  * Resolve a published directory entry by slug. Accepts BOTH entry surfaces:
- * unclaimed seeds (`listing_origin='directory_seed'`, served at /place/[slug])
- * and claimed tenants (`listing_origin='claimed'`, served at /directory/[slug]).
+ * unclaimed seeds (served at /place/[slug]) and claimed tenants (served at
+ * /directory/[slug]). listing_origin is provenance — a seed listing is
+ * identified by its seed row, which also covers the volunteered origins
+ * (public_suggestion / owner_submitted / owner_request / chain_spawn).
  * Returns null for unknown / unpublished slugs.
  */
 async function resolveEntryListingBySlug(slug: string) {
@@ -102,7 +104,10 @@ async function resolveEntryListingBySlug(slug: string) {
     where: {
       slug,
       is_published: true,
-      listing_origin: { in: ['directory_seed', 'claimed'] },
+      OR: [
+        { listing_origin: { in: ['directory_seed', 'claimed'] } },
+        { directory_presence_seeds: { isNot: null } },
+      ],
     },
     select: { id: true, tenant_id: true, slug: true, listing_origin: true },
   });
@@ -903,8 +908,8 @@ router.get('/places', async (req: Request, res: Response) => {
          SELECT dps.category AS category, dps.city, dps.state
          FROM directory_presence_seeds dps
          JOIN directory_listings_list dll ON dll.id = dps.listing_id
-         WHERE dps.status IN ('published', 'invited', 'claimed') AND dll.is_published = true
-           AND dll.listing_origin = 'directory_seed'
+         WHERE dps.status IN ('published', 'invited') AND dll.is_published = true
+          
        ) shelf
        LEFT JOIN platform_categories pc ON LOWER(pc.name) = LOWER(shelf.category)
        GROUP BY shelf.category, pc.slug, pc.id, pc.icon_emoji, pc.parent_id, pc.level, shelf.city, shelf.state
@@ -1004,7 +1009,7 @@ router.get('/places/search', async (req: Request, res: Response) => {
     const pool = getDirectPool();
 
     // Build query with optional full-text search
-    let whereClause = `WHERE dps.status IN ('published', 'invited', 'claimed') AND dll.is_published = true AND dll.listing_origin = 'directory_seed'`;
+    let whereClause = `WHERE dps.status IN ('published', 'invited') AND dll.is_published = true`;
     const params: any[] = [];
     let paramIdx = 1;
 
@@ -1200,9 +1205,9 @@ router.get('/places/:categorySlug', async (req: Request, res: Response) => {
        FROM directory_presence_seeds dps
        JOIN directory_listings_list dll ON dll.id = dps.listing_id
        LEFT JOIN platform_categories pc ON LOWER(pc.name) = LOWER(dps.category)
-       WHERE dps.status IN ('published', 'invited', 'claimed')
+       WHERE dps.status IN ('published', 'invited')
          AND dll.is_published = true
-         AND dll.listing_origin = 'directory_seed'
+        
          AND (
            pc.slug = $${paramIdx}
            OR LOWER(REGEXP_REPLACE(REGEXP_REPLACE(LOWER(dps.category), '[^a-z0-9 ]', '', 'g'), '\s+', '-', 'g')) = LOWER($${paramIdx})
@@ -1394,8 +1399,8 @@ router.get('/places/city/:citySlug', async (req: Request, res: Response) => {
       `SELECT COUNT(*) as total
        FROM directory_presence_seeds dps
        JOIN directory_listings_list dll ON dll.id = dps.listing_id
-       WHERE dps.status IN ('published', 'invited', 'claimed') AND dll.is_published = true
-         AND dll.listing_origin = 'directory_seed'
+       WHERE dps.status IN ('published', 'invited') AND dll.is_published = true
+        
          AND ${cityClause}${stateClause}`,
       marketParams,
     );
@@ -1412,8 +1417,8 @@ router.get('/places/city/:citySlug', async (req: Request, res: Response) => {
       `SELECT dps.city AS city, dps.state AS state, COUNT(*) AS cnt
        FROM directory_presence_seeds dps
        JOIN directory_listings_list dll ON dll.id = dps.listing_id
-       WHERE dps.status IN ('published', 'invited', 'claimed') AND dll.is_published = true
-         AND dll.listing_origin = 'directory_seed'
+       WHERE dps.status IN ('published', 'invited') AND dll.is_published = true
+        
          AND ${cityClause}${stateClause}
        GROUP BY dps.city, dps.state
        ORDER BY cnt DESC
@@ -1474,8 +1479,8 @@ router.get('/places/city/:citySlug', async (req: Request, res: Response) => {
        FROM directory_presence_seeds dps
        JOIN directory_listings_list dll ON dll.id = dps.listing_id
        LEFT JOIN platform_categories pc ON LOWER(pc.name) = LOWER(dps.category)
-       WHERE dps.status IN ('published', 'invited', 'claimed') AND dll.is_published = true
-         AND dll.listing_origin = 'directory_seed'
+       WHERE dps.status IN ('published', 'invited') AND dll.is_published = true
+        
          AND ${cityClause}${stateClause}
        ORDER BY ${orderBy}
        LIMIT $${marketParams.length + 1} OFFSET $${marketParams.length + 2}`,
@@ -1608,7 +1613,7 @@ router.get('/places-map', async (req: Request, res: Response) => {
     const city = req.query.city as string | undefined;
     const pool = getDirectPool();
 
-    let whereClause = `WHERE dps.status IN ('published', 'invited', 'claimed') AND dll.is_published = true AND dll.listing_origin = 'directory_seed' AND dll.latitude IS NOT NULL AND dll.longitude IS NOT NULL`;
+    let whereClause = `WHERE dps.status IN ('published', 'invited') AND dll.is_published = true AND dll.latitude IS NOT NULL AND dll.longitude IS NOT NULL`;
     const params: any[] = [];
     let paramIdx = 1;
 
@@ -1721,8 +1726,8 @@ async function loadPlacesEntries(pool: any, baseUrl: string) {
     `SELECT dll.slug, dll.updated_at
      FROM directory_presence_seeds dps
      JOIN directory_listings_list dll ON dll.id = dps.listing_id
-     WHERE dps.status IN ('published', 'invited', 'claimed') AND dll.is_published = true
-       AND dll.listing_origin = 'directory_seed'
+     WHERE dps.status IN ('published', 'invited') AND dll.is_published = true
+      
        AND ${publishable}
      ORDER BY dll.slug`,
   );
@@ -1737,8 +1742,8 @@ async function loadPlacesEntries(pool: any, baseUrl: string) {
        SELECT dps.category AS category
        FROM directory_presence_seeds dps
        JOIN directory_listings_list dll ON dll.id = dps.listing_id
-       WHERE dps.status IN ('published', 'invited', 'claimed') AND dll.is_published = true
-         AND dll.listing_origin = 'directory_seed'
+       WHERE dps.status IN ('published', 'invited') AND dll.is_published = true
+        
          AND ${publishable}
      ) shelf
      LEFT JOIN platform_categories pc ON LOWER(pc.name) = LOWER(shelf.category)
@@ -1754,8 +1759,8 @@ async function loadPlacesEntries(pool: any, baseUrl: string) {
     `SELECT LOWER(dps.city) AS city_slug, LOWER(dps.state) AS state_slug
      FROM directory_presence_seeds dps
      JOIN directory_listings_list dll ON dll.id = dps.listing_id
-     WHERE dps.status IN ('published', 'invited', 'claimed') AND dll.is_published = true
-       AND dll.listing_origin = 'directory_seed'
+     WHERE dps.status IN ('published', 'invited') AND dll.is_published = true
+      
      GROUP BY city_slug, state_slug
      HAVING COUNT(*) >= 3
      ORDER BY city_slug, state_slug`,
@@ -1771,8 +1776,8 @@ async function loadPlacesEntries(pool: any, baseUrl: string) {
        SELECT dps.category, dps.city, dps.state
        FROM directory_presence_seeds dps
        JOIN directory_listings_list dll ON dll.id = dps.listing_id
-       WHERE dps.status IN ('published', 'invited', 'claimed') AND dll.is_published = true
-         AND dll.listing_origin = 'directory_seed'
+       WHERE dps.status IN ('published', 'invited') AND dll.is_published = true
+        
          AND dps.city IS NOT NULL AND dps.city != ''
      ) shelf
      LEFT JOIN platform_categories pc ON LOWER(pc.name) = LOWER(shelf.category)
@@ -1812,14 +1817,20 @@ async function loadPlacesEntries(pool: any, baseUrl: string) {
 
 /** Claimed/tenant listings — the /directory/{slug} surface. */
 async function loadDirectoryEntries(pool: any, baseUrl: string) {
-  // Seeds 308 to /directory when their origin changes, so the two sets are
-  // disjoint. Demo tenants are sample storefronts, not inventory.
+  // Unclaimed seeds live on /place and only land in directory.xml once
+  // claimed, so the two sets are disjoint — keyed on the seed row's claim
+  // state, not listing_origin (volunteered origins carry their own stamps).
+  // Demo tenants are sample storefronts, not inventory.
   const result = await pool.query(
     `SELECT dll.slug, dll.updated_at
      FROM directory_listings_list dll
      LEFT JOIN tenants t ON t.id = dll.tenant_id
      WHERE dll.is_published = true
-       AND dll.listing_origin IS DISTINCT FROM 'directory_seed'
+       AND NOT EXISTS (
+         SELECT 1 FROM directory_presence_seeds dps
+         WHERE dps.listing_id = dll.id
+           AND dps.status IN ('published', 'invited')
+       )
        AND t.is_demo IS NOT TRUE
      ORDER BY dll.slug`,
   );
@@ -1838,11 +1849,11 @@ async function loadDirectoryEntries(pool: any, baseUrl: string) {
 async function loadStorefrontEntries(pool: any, baseUrl: string) {
   // Declared storefront predicate (spec §13.4): a storefront exists when the
   // tenant is real — not demo, active location — and not an UNCLAIMED seed
-  // (directory_presence tier + a listing that is still 'directory_seed').
-  // Claiming flips listing_origin → the storefront turns on. Inventory is
-  // deliberately absent from the gate: flyers-only and zero-item storefronts
-  // are legitimate visibility surfaces. google_only pages carry noindex, so
-  // they are never advertised.
+  // (org_standing_mode = 'directory_seed' is the unclaimed-seed marker; it
+  // flips on claim for every seed-born origin). Claiming flips the mode →
+  // the storefront turns on. Inventory is deliberately absent from the gate:
+  // flyers-only and zero-item storefronts are legitimate visibility
+  // surfaces. google_only pages carry noindex, so they are never advertised.
   const result = await pool.query(
     `SELECT t.id AS tenant_id, t.subdomain, cd.domain AS custom_domain
      FROM tenants t
@@ -1850,14 +1861,7 @@ async function loadStorefrontEntries(pool: any, baseUrl: string) {
      WHERE t.is_demo IS NOT TRUE
        AND (t.location_status IS NULL OR t.location_status = 'active')
        AND t.subscription_tier IS DISTINCT FROM 'google_only'
-       AND NOT (
-         t.subscription_tier = 'directory_presence'
-         AND EXISTS (
-           SELECT 1 FROM directory_listings_list sl
-           WHERE sl.tenant_id = t.id
-             AND sl.listing_origin = 'directory_seed'
-         )
-       )
+       AND t.org_standing_mode IS DISTINCT FROM 'directory_seed'
      ORDER BY t.id`,
   );
 

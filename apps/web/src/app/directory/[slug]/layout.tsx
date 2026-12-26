@@ -3,6 +3,7 @@ import React from 'react';
 import { permanentRedirect } from 'next/navigation';
 import { directoryService } from '@/services/DirectorySingletonService';
 import placesBrowsePublicService from '@/services/PlacesBrowsePublicService';
+import { isUnclaimedSeedListing } from '@/lib/directory-seed';
 
 interface LayoutProps {
   params: Promise<{ slug: string }>;
@@ -70,10 +71,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function DirectorySlugLayout({ params, children }: LayoutProps) {
   const { slug } = await params;
 
-  // Directory presence seeds (unclaimed listings seeded from public information)
-  // live at /place/{slug}. /directory/{slug} is the canonical path for claimed
-  // tenants (listing_origin != 'directory_seed'). Redirect seeds away so
-  // there is a single canonical URL per listing.
+  // Directory presence seeds (unclaimed listings seeded from public
+  // information) live at /place/{slug}. /directory/{slug} is the canonical
+  // path for claimed tenants. Claim state is keyed on the seed row —
+  // volunteered origins (public_suggestion et al) are unclaimed too — so
+  // every unclaimed seed redirects away, one canonical URL per listing.
   //
   // Dead slugs get one rescue attempt (same insurance as /place): a tenant
   // slug rename orphans the old URL, so when exactly one live claimed listing
@@ -84,7 +86,7 @@ export default async function DirectorySlugLayout({ params, children }: LayoutPr
     const data = await directoryService.getDirectoryConsolidated(slug);
     const listing = data?.listing;
 
-    if (listing && listing.listingOrigin === 'directory_seed') {
+    if (listing && isUnclaimedSeedListing(listing)) {
       redirectTo = `/place/${listing.slug || slug}`;
     } else if (!listing) {
       redirectTo = await placesBrowsePublicService.resolveSlugVariant(slug, 'directory');
