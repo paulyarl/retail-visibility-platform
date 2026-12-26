@@ -543,6 +543,22 @@ router.patch('/:id/directory/listing', authenticateToken, checkTenantAccess, asy
     );
     console.log('[PATCH /tenants/:id/directory/listing] Updated directory_listings_list');
 
+    // Shelf mint — the mv shelf endpoints resolve platform_categories only,
+    // so an owner-typed label with no platform row would 404 the listing's
+    // category chip (same mint createSeed/publishSeed run). Best-effort.
+    try {
+      const { default: categoryVocabularyService } = await import('../services/CategoryVocabularyService');
+      for (const shelfLabel of [parsed.data.primary_category, ...(parsed.data.secondary_categories ?? [])]) {
+        if (shelfLabel?.trim()) {
+          await categoryVocabularyService.ensurePlatformShelf(shelfLabel);
+        }
+      }
+    } catch (err) {
+      logger.warn('[PATCH /tenants/:id/directory/listing] shelf mint failed', undefined, {
+        error: (err as Error).message,
+      });
+    }
+
     // Owner edit provenance: stamp directory_listing_enrichment_log so market
     // enrichment never clobbers owner-authored content.
     if (descriptionEdited || keywordsEdited) {
