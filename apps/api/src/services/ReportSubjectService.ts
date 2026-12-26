@@ -69,6 +69,8 @@ export interface ResolvedSubject {
   campaignCreated: boolean;
   source: SubjectRef['kind'];
   queueEntryId?: string;
+  /** Family seed covering this subject (null → "Seed this business" shows). */
+  seedId?: string | null;
 }
 
 // ─── Service ─────────────────────────────────────────────────────────────
@@ -196,7 +198,8 @@ export class ReportSubjectService extends BaseService {
 
   private async finish(campaignId: string, source: SubjectRef['kind'], campaignCreated: boolean, ctx?: RequestCtx, queueEntryId?: string): Promise<ResolvedSubject> {
     const prospectId = await prospectReportService.resolveProspectIdForCampaign(campaignId, ctx);
-    return { campaignId, prospectId, campaignCreated, source, queueEntryId };
+    const seedId = await this.linkedSeedId(campaignId);
+    return { campaignId, prospectId, campaignCreated, source, queueEntryId, seedId };
   }
 
   private async resolveFromSeed(seedId: string, ctx?: RequestCtx): Promise<ResolvedSubject> {
@@ -315,6 +318,58 @@ export class ReportSubjectService extends BaseService {
     const { default: campaignService } = await import('./MarketingCampaignService.js');
     await campaignService.updateCampaign(campaignId, { campaignOrigin: 'upsell' }, ctx);
     logger.info('ReportSubject: tenant link stamped on minted campaign', ctx, { campaignId, tenantId });
+  }
+
+  /**
+   * The seed covering this subject's campaign family — siblings share the
+   * prospect's seed via link_role='sibling', so the lookup spans the whole
+   * business_prospect_id group, not just the resolved campaign.
+   */
+  async linkedSeedId(campaignId: string): Promise<string | null> {
+    const rows = ((await this.prisma.$queryRaw<{ seed_id: string }[]>`
+      SELECT dscl.seed_id
+      FROM directory_seed_campaign_links dscl
+      JOIN mkt_campaigns_list mc ON mc.id = dscl.campaign_id
+      WHERE dscl.campaign_id = ${campaignId}
+         OR (mc.business_prospect_id IS NOT NULL
+             AND mc.business_prospect_id = (
+               SELECT business_prospect_id FROM mkt_campaigns_list WHERE id = ${campaignId}
+             ))
+      ORDER BY dscl.created_at ASC
+      LIMIT 1
+    `) as { seed_id: string }[] | null) ?? [];
+    return rows[0]?.seed_id ?? null;
+  }
+
+  /**
+   * "Seed this business" — the M3 upsell (spec §5). Mints a directory seed
+   * from the resolved subject's campaign via the same createFromCampaign
+   * primitive as "Add to place listing" (manual lane, operator-decided
+   * publish). Idempotent: a family seed returns {created:false}. When the
+   * request row is passed, its seed_id gets stamped so future resolves go
+   * through the seed family.
+   */
+  async seedSubject(
+    input: { campaignId: string; queueEntryId?: string; publish?: boolean },
+    ctx?: RequestCtx,
+  ): Promise<{ created: boolean; seedId: string; slug?: string; publicUrl?: string }> {
+    const existing = await this.linkedSeedId(input.campaignId);
+    if (existing) return { created: false, seedId: existing };
+
+    const { default: seedService } = await import('./DirectoryPresenceSeedService.js');
+    const result = await seedService.createFromCampaign(
+      input.campaignId,
+      { publish: input.publish ?? false },
+      { actorType: 'user', actorId: ctx?.userId, ip: ctx?.ip, userAgent: ctx?.userAgent },
+    );
+    if (input.queueEntryId) {
+      await this.prisma.mkt_prospect_queue.update({
+        where: { id: input.queueEntryId },
+        data: { seed_id: result.seedId } as any,
+      });
+    }
+    logger.info('ReportSubject: subject seeded', ctx, { campaignId: input.campaignId, seedId: result.seedId });
+    return { created: result.created, seedId: result.seedId, slug: result.slug, publicUrl: result.publicUrl };
   }
 
   // ─── Request resolution → triad + readiness ────────────────────────────

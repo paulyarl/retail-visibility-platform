@@ -18,7 +18,7 @@ const {
   mockQueryRaw,
   mockAddToQueue, mockCreateCampaignFromQueue,
   mockResolveProspectId, mockListChapters,
-  mockCreateFromSeed, mockCampaignService,
+  mockCreateFromSeed, mockCreateFromCampaign, mockCampaignService,
 } = vi.hoisted(() => ({
   mockQueue: { findUnique: vi.fn(), update: vi.fn() },
   mockCampaigns: { findFirst: vi.fn(), findUnique: vi.fn(), update: vi.fn() },
@@ -32,6 +32,7 @@ const {
   mockResolveProspectId: vi.fn(),
   mockListChapters: vi.fn(),
   mockCreateFromSeed: vi.fn(),
+  mockCreateFromCampaign: vi.fn(),
   mockCampaignService: { createCampaign: vi.fn(), updateCampaign: vi.fn() },
 }));
 
@@ -66,7 +67,7 @@ vi.mock('../ProspectReportService', () => ({
 }));
 
 vi.mock('../DirectoryPresenceSeedService', () => ({
-  default: { createCampaignFromSeed: mockCreateFromSeed },
+  default: { createCampaignFromSeed: mockCreateFromSeed, createFromCampaign: mockCreateFromCampaign },
 }));
 
 vi.mock('../MarketingCampaignService', () => ({
@@ -86,6 +87,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mockResolveProspectId.mockResolvedValue('bp-resolved');
   mockListChapters.mockResolvedValue(['drift', 'reviews']);
+  mockQueryRaw.mockResolvedValue([]);
 });
 
 describe('recordRequest', () => {
@@ -257,5 +259,44 @@ describe('resolveRequest', () => {
     expect(mockCampaigns.update).toHaveBeenCalledWith({
       where: { id: 'c-seed' }, data: { tenant_id: 't-5' },
     });
+  });
+});
+
+describe('seedSubject — "Seed this business" (M3)', () => {
+  it('returns the existing family seed without minting', async () => {
+    mockQueryRaw.mockResolvedValue([{ seed_id: 'dps-existing' }]);
+    const result = await ReportSubjectService.seedSubject({ campaignId: 'c-1' });
+    expect(result).toEqual({ created: false, seedId: 'dps-existing' });
+    expect(mockCreateFromCampaign).not.toHaveBeenCalled();
+  });
+
+  it('mints via createFromCampaign and stamps seed_id on the request row', async () => {
+    mockCreateFromCampaign.mockResolvedValue({
+      seedId: 'dps-new', slug: 'homer-hills', publicUrl: '/place/homer-hills', created: true,
+    });
+    const result = await ReportSubjectService.seedSubject(
+      { campaignId: 'c-1', queueEntryId: 'mpq-1', publish: true },
+    );
+    expect(mockCreateFromCampaign).toHaveBeenCalledWith(
+      'c-1', { publish: true }, expect.objectContaining({ actorType: 'user' }),
+    );
+    expect(result).toMatchObject({ created: true, seedId: 'dps-new', slug: 'homer-hills' });
+    expect(mockQueue.update).toHaveBeenCalledWith({
+      where: { id: 'mpq-1' }, data: { seed_id: 'dps-new' },
+    });
+  });
+
+  it('reports seedId on resolved subjects so the action shows only when seedless', async () => {
+    mockQueue.findUnique.mockResolvedValue({ id: 'mpq-r', source_kind: 'intel_report_request', seed_id: null });
+    mockCreateCampaignFromQueue.mockResolvedValue({ campaign: { id: 'c-r' }, created: true, queueEntry: { business_snapshot: {} } });
+    mockQueryRaw.mockResolvedValue([]);
+    const seedless = await ReportSubjectService.resolveRequest('mpq-r');
+    expect(seedless.seedId).toBeNull();
+
+    mockQueryRaw.mockResolvedValue([{ seed_id: 'dps-9' }]);
+    mockQueue.findUnique.mockResolvedValue({ id: 'mpq-s', source_kind: 'intel_report_request', seed_id: 'dps-9', processed_campaign_id: null });
+    mockSeedLinks.findMany.mockResolvedValue([{ campaign_id: 'c-seed', link_role: 'primary' }]);
+    const seeded = await ReportSubjectService.resolveRequest('mpq-s');
+    expect(seeded.seedId).toBe('dps-9');
   });
 });

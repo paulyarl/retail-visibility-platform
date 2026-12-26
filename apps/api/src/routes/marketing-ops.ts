@@ -7085,6 +7085,42 @@ router.post('/report-subjects/resolve', async (req: any, res: Response) => {
   }
 });
 
+// POST /report-subjects/seed — "Seed this business" (spec §5). Mints a
+// directory seed from a resolved subject's campaign via createFromCampaign
+// (manual lane). Idempotent — a family seed returns {created:false}. The
+// next report version converges into the funnel lane: seed-linked requests
+// resolve through the seed's campaign family and the seed report's
+// claim-shaped sections can populate.
+const reportSubjectSeedSchema = z.object({
+  campaignId: z.string().min(1),
+  queueEntryId: z.string().min(1).optional(),
+  publish: z.boolean().optional(),
+});
+
+router.post('/report-subjects/seed', async (req: any, res: Response) => {
+  try {
+    const parsed = reportSubjectSeedSchema.parse(req.body ?? {});
+    const result = await reportSubjectService.seedSubject(parsed, getCtx(req));
+    res.status(result.created ? 201 : 200).json({ success: true, data: result });
+  } catch (error: any) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ success: false, error: 'validation_error', details: error.issues });
+    }
+    if (error?.message === 'non_primary_sibling') {
+      return res.status(409).json({
+        success: false,
+        error: 'non_primary_sibling',
+        primaryCampaignId: error.primaryCampaignId ?? null,
+        primaryCampaignDisplayId: error.primaryCampaignDisplayId ?? null,
+      });
+    }
+    if (error?.message === 'campaign_not_found') {
+      return res.status(404).json({ success: false, error: 'campaign_not_found' });
+    }
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
 // POST /:id/resolve-verification — record verification against an EXISTING
 // campaign (the campaign-scoped counterpart of the queue route above). Same
 // verified-record fields; the queue-only nextAction is absent because the

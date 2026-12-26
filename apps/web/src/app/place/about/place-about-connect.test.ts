@@ -12,7 +12,10 @@ import { AuthProvider } from '@/contexts/AuthContext';
 import { CONNECT_CONNECTIVE_LINE } from '@/lib/package-ladder';
 
 const html = renderToStaticMarkup(
-  createElement(AuthProvider, { initialUser: null }, createElement(PlaceAboutClient))
+  createElement(AuthProvider, {
+    initialUser: null,
+    children: createElement(PlaceAboutClient),
+  })
 );
 
 describe('/place/about connect ladder', () => {

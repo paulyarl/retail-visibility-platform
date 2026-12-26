@@ -268,37 +268,40 @@ const reportService = SeedReportPublicService.getInstance();
 
 // ─── Helpers ─────────────────────────────────────────────────────────────
 
+// Terrazzo chips — semantic color only where the state is the
+// information (success / attention / accent); everything else is a
+// hairline chip in ink-2.
 function confidenceBadge(confidence: string) {
-  const map: Record<string, { color: string; label: string }> = {
-    high: { color: 'green', label: 'High confidence' },
-    medium: { color: 'yellow', label: 'Medium confidence' },
-    low: { color: 'red', label: 'Low confidence' },
-    unknown: { color: 'gray', label: 'Unknown' },
+  const map: Record<string, { cls: string; label: string }> = {
+    high: { cls: 'vs-report-badge--success', label: 'High confidence' },
+    medium: { cls: 'vs-report-badge--warn', label: 'Medium confidence' },
+    low: { cls: 'vs-report-badge--warn', label: 'Low confidence' },
+    unknown: { cls: '', label: 'Unknown' },
   };
   const m = map[confidence] ?? map.unknown;
-  return <Badge color={m.color} size="sm">{m.label}</Badge>;
+  return <Badge variant="light" size="sm" className={m.cls || undefined}>{m.label}</Badge>;
 }
 
 function locationBadge(status: string) {
-  const map: Record<string, { color: string; label: string }> = {
-    in_market: { color: 'green', label: 'In market' },
-    adjacent: { color: 'yellow', label: 'Adjacent' },
-    outside_market: { color: 'gray', label: 'Outside market' },
-    unresolved: { color: 'orange', label: 'Unresolved' },
+  const map: Record<string, { cls: string; label: string }> = {
+    in_market: { cls: 'vs-report-badge--success', label: 'In market' },
+    adjacent: { cls: 'vs-report-badge--warn', label: 'Adjacent' },
+    outside_market: { cls: '', label: 'Outside market' },
+    unresolved: { cls: 'vs-report-badge--warn', label: 'Unresolved' },
   };
   const m = map[status] ?? map.unresolved;
-  return <Badge color={m.color} size="sm">{m.label}</Badge>;
+  return <Badge variant="light" size="sm" className={m.cls || undefined}>{m.label}</Badge>;
 }
 
 function claimStatusBadge(status: string) {
-  const map: Record<string, { color: string; label: string }> = {
-    unclaimed: { color: 'blue', label: 'Unclaimed' },
-    claim_invited: { color: 'violet', label: 'Claim invited' },
-    claim_pending: { color: 'orange', label: 'Claim pending' },
-    claimed: { color: 'green', label: 'Claimed' },
+  const map: Record<string, { cls: string; label: string }> = {
+    unclaimed: { cls: 'vs-report-badge--accent', label: 'Unclaimed' },
+    claim_invited: { cls: 'vs-report-badge--accent', label: 'Claim invited' },
+    claim_pending: { cls: 'vs-report-badge--warn', label: 'Claim pending' },
+    claimed: { cls: 'vs-report-badge--success', label: 'Claimed' },
   };
   const m = map[status] ?? map.unclaimed;
-  return <Badge color={m.color} size="sm">{m.label}</Badge>;
+  return <Badge variant="light" size="sm" className={m.cls}>{m.label}</Badge>;
 }
 
 // ─── Component ───────────────────────────────────────────────────────────
@@ -363,7 +366,7 @@ export default function SeedReportClient() {
 
   if (notFound || !report) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+      <div className="vs-seed-report flex items-center justify-center p-4">
         <Card withBorder radius="md" p="xl" className="max-w-md w-full text-center">
           <ThemeIcon color="gray" size="xl" variant="light" className="mx-auto mb-4">
             <IconSearch size={24} />
@@ -393,7 +396,7 @@ export default function SeedReportClient() {
     setAuditRequestState(ok ? 'sent' : 'idle');
   };
   const fullAuditCard = auditLane === 'partial' ? (
-    <Card withBorder radius="md" p="lg" className="bg-indigo-50 border-indigo-200">
+    <Card withBorder radius="md" p="lg" className="vs-report-card--accent">
       <Group gap="sm" mb="md">
         <ThemeIcon color="indigo" size="lg" variant="light">
           <IconTrendingUp size={18} />
@@ -414,8 +417,7 @@ export default function SeedReportClient() {
         <Button
           fullWidth
           size="md"
-          variant="light"
-          color="indigo"
+          className="vs-report-btn-outline"
           loading={auditRequestState === 'sending'}
           onClick={requestFullAudit}
         >
@@ -427,7 +429,7 @@ export default function SeedReportClient() {
 
   // Claim CTA + QR — shared between the locked teaser and the full report.
   const claimCtaCard = (
-    <Card withBorder radius="md" p="lg" className={isClaimed ? 'bg-green-50 border-green-200' : 'bg-blue-50 border-blue-200'}>
+    <Card withBorder radius="md" p="lg" className="vs-report-card--ink">
       <Group gap="sm" mb="md">
         <ThemeIcon color={isClaimed ? 'green' : 'blue'} size="lg" variant="light">
           <IconShieldCheck size={18} />
@@ -459,7 +461,7 @@ export default function SeedReportClient() {
 
           {/* Claim QR — scan to claim on another device */}
           {claimQrDataUrl && (
-            <div className="flex flex-col items-center gap-2 mb-4 p-4 bg-white rounded-lg border border-blue-200">
+            <div className="vs-report-qr">
               <img
                 src={claimQrDataUrl}
                 alt="Claim QR code"
@@ -478,7 +480,7 @@ export default function SeedReportClient() {
                 fullWidth
                 size="lg"
                 leftSection={<IconShieldCheck size={18} />}
-                className="bg-blue-600 hover:bg-blue-700"
+                className="vs-report-btn-primary"
               >
                 {report.next_actions.primary_cta}
               </Button>
@@ -500,13 +502,13 @@ export default function SeedReportClient() {
   if (report.access === 'preview') {
     const opp = report.teaser.opportunity;
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="vs-seed-report">
         {/* Header */}
-        <div className="bg-white border-b border-gray-200 px-4 py-6 sm:px-6">
-          <div className="max-w-2xl mx-auto">
-            <Text size="sm" c="dimmed" mb="xs">Free Report Preview</Text>
-            <Text fw={700} size="xl" className="text-2xl sm:text-3xl">{businessName}</Text>
-            <Text size="sm" c="dimmed" mt="xs">
+        <div className="vs-report-header">
+          <div className="vs-report-header-inner">
+            <Text className="vs-report-kicker" mb="xs">Free Report Preview</Text>
+            <Text className="vs-report-title">{businessName}</Text>
+            <Text className="vs-report-meta">
               {[report.business_identity.city.value, report.business_identity.state.value]
                 .filter(Boolean)
                 .join(', ')}
@@ -571,12 +573,12 @@ export default function SeedReportClient() {
                   </Text>
                   <div className="flex flex-wrap gap-1">
                     {report.teaser.category && (
-                      <Badge variant="light" size="sm" color="blue">
+                      <Badge variant="light" size="sm" className="vs-report-badge--shelf">
                         {report.teaser.category}
                       </Badge>
                     )}
                     {report.teaser.pending_shelves.map((shelf) => (
-                      <Badge key={shelf} variant="light" size="sm" color="violet">
+                      <Badge key={shelf} variant="light" size="sm" className="vs-report-badge--shelf-staged">
                         {shelf}
                       </Badge>
                     ))}
@@ -620,7 +622,7 @@ export default function SeedReportClient() {
                         <Badge
                           variant="light"
                           size="xs"
-                          color={opp.impact === 'HIGH' ? 'orange' : opp.impact === 'MEDIUM' ? 'yellow' : 'gray'}
+                          className={opp.impact === 'HIGH' ? 'vs-report-badge--warn' : undefined}
                         >
                           {opp.impact.toLowerCase()}
                         </Badge>
@@ -672,13 +674,13 @@ export default function SeedReportClient() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="vs-seed-report">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-4 py-6 sm:px-6">
-        <div className="max-w-2xl mx-auto">
-          <Text size="sm" c="dimmed" mb="xs">Free Business Report</Text>
-          <Text fw={700} size="xl" className="text-2xl sm:text-3xl">{businessName}</Text>
-          <Text size="sm" c="dimmed" mt="xs">
+      <div className="vs-report-header">
+        <div className="vs-report-header-inner">
+          <Text className="vs-report-kicker" mb="xs">Free Business Report</Text>
+          <Text className="vs-report-title">{businessName}</Text>
+          <Text className="vs-report-meta">
             Report v{report.version} — {new Date(report.generated_at).toLocaleDateString()}
           </Text>
         </div>
@@ -836,12 +838,12 @@ export default function SeedReportClient() {
           {/* Discovery attribution — why this business surfaced in our
               research (bronze-lane causal basis, §7.4) */}
           {(report.source_summary.discovery_attribution ?? []).length > 0 && (
-            <div className="mt-3 rounded-md bg-blue-50 border border-blue-100 p-3">
-              <Text size="xs" fw={600} className="text-blue-800" mb={4}>
+            <div className="vs-report-inset mt-3">
+              <Text size="xs" fw={600} className="vs-report-attr-title" mb={4}>
                 Why this business appeared in our research
               </Text>
               {(report.source_summary.discovery_attribution ?? []).map((attr, i) => (
-                <Text key={i} size="xs" className="text-blue-700">
+                <Text key={i} size="xs" className="vs-report-attr-line">
                   {attr.label ?? attr.basis ?? humanizeKey(attr.reason_key)}
                   {attr.label && attr.basis ? ` — ${attr.basis}` : ''}
                 </Text>
@@ -900,7 +902,7 @@ export default function SeedReportClient() {
                 </Text>
                 <div className="flex flex-wrap gap-2">
                   {(report.market_classification.recommended_categories ?? []).map((c, i) => (
-                    <Badge key={i} variant="light" size="sm" color="blue">
+                    <Badge key={i} variant="light" size="sm" className="vs-report-badge--shelf">
                       {c.category}
                     </Badge>
                   ))}
@@ -919,7 +921,7 @@ export default function SeedReportClient() {
                 </Text>
                 <div className="flex flex-wrap gap-2">
                   {(report.listing_preview?.secondary_categories ?? []).map((c, i) => (
-                    <Badge key={i} variant="light" size="sm" color="violet">
+                    <Badge key={i} variant="light" size="sm" className="vs-report-badge--shelf-staged">
                       {c}
                     </Badge>
                   ))}
@@ -944,10 +946,10 @@ export default function SeedReportClient() {
                   <Text size="sm" className="capitalize">{p.platform}</Text>
                   <Group gap="xs">
                     {p.claimed_status === 'claimed' && (
-                      <Badge variant="light" size="xs" color="green">claimed</Badge>
+                      <Badge variant="light" size="xs" className="vs-report-badge--success">claimed</Badge>
                     )}
                     {p.claimed_status === 'unclaimed' && (
-                      <Badge variant="light" size="xs" color="orange">unclaimed</Badge>
+                      <Badge variant="light" size="xs" className="vs-report-badge--warn">unclaimed</Badge>
                     )}
                     <Text size="xs" c="dimmed">
                       {p.presence === 'observed'
@@ -1011,7 +1013,7 @@ export default function SeedReportClient() {
                         <Badge
                           variant="light"
                           size="xs"
-                          color={opp.impact === 'HIGH' ? 'orange' : opp.impact === 'MEDIUM' ? 'yellow' : 'gray'}
+                          className={opp.impact === 'HIGH' ? 'vs-report-badge--warn' : undefined}
                         >
                           {opp.impact.toLowerCase()}
                         </Badge>

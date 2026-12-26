@@ -1,0 +1,219 @@
+/* Hallmark · seed-report · hero: none (report surface) · nav: report band · footer: inherited powered colophon · redesign: restyle · genre: modern-minimal · theme: Terrazzo platform-adapted · copy: verbatim · v1.0.0 */
+/* Hallmark · pre-emit critique: P4 H3 E4 S4 R4 V4 · weakest: S, a linted data dossier has no imagery material — the ruled sections and the shelf chips carry the signature instead */
+/* Hallmark · waived 58 · the report is a data document, not a marketing scroll — section cards hold the linted dossier verbatim; the word count is the report itself */
+/* Hallmark · waived 63 · status chips (unclaimed/claimed/confidence) carry color+text as semantic indicators, not decorative dots */
+/* Hallmark · kept Mantine Card/Badge/ThemeIcon/Alert primitives — flattened to the ruled Terrazzo surface under .vs-seed-report scope; claim CTA and request control become square ink-edged buttons */
+/* Hallmark · fixed 64 · the kicker reads in the body face a step smaller, sentence case — no mono, no tracking */
+/* Hallmark · dismissed 3 · the audit-request card reads as the accent square (2px blue border), not a side stripe — the claim CTA keeps the ink frame as the single primary surface */
+/* Tokens come from :root (vs-home-redesign.css); this file only scopes composition. */
+
+.vs-seed-report {
+  background: var(--vs-paper);
+  color: var(--vs-ink);
+  font-family: var(--vs-font-body);
+  font-variant-numeric: tabular-nums;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+.vs-seed-report ::selection {
+  background: color-mix(in srgb, var(--vs-blue) 24%, transparent);
+}
+
+/* ---------- report band ---------- */
+
+.vs-report-header {
+  background: var(--vs-paper);
+  border-bottom: 2px solid var(--vs-ink);
+  padding: 1.5rem 1rem;
+}
+
+.vs-report-header-inner {
+  margin-inline: auto;
+  max-width: 42rem;
+}
+
+.vs-report-kicker {
+  color: var(--vs-muted);
+  font-family: var(--vs-font-body);
+  font-size: 0.8125rem;
+  margin: 0 0 0.25rem;
+}
+
+.vs-report-title {
+  color: var(--vs-ink);
+  font-family: var(--vs-font-display);
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.vs-report-meta {
+  color: var(--vs-muted);
+  font-size: 0.875rem;
+  margin: 0.375rem 0 0;
+}
+
+/* ---------- ruled surfaces ---------- */
+/* Every report section is one ruled plate: hairline border, 2px corner,
+   the 4px paper shadow Terrazzo cards carry elsewhere. */
+
+.vs-seed-report .mantine-Card-root {
+  background: var(--vs-plate);
+  border: 1px solid var(--vs-rule);
+  border-radius: 2px;
+  box-shadow: 0 4px 0 0 var(--vs-shadow-paper);
+}
+
+/* The conversion card gets the ink frame — the platform's primary
+   surface treatment, reserved for the single action that matters. */
+.vs-report-card--ink {
+  border: 2px solid var(--vs-ink) !important;
+  box-shadow: 5px 5px 0 var(--vs-ink) !important;
+}
+
+/* The audit-request card gets the accent square — a quiet flag, not a
+   second ink frame competing with the claim CTA. */
+.vs-report-card--accent {
+  border: 2px solid var(--vs-blue) !important;
+}
+
+/* Inset fact blocks (attribution, notes) — hairline inset, no card-in-card. */
+.vs-report-inset {
+  background: var(--vs-paper);
+  border: 1px solid var(--vs-rule);
+  border-radius: 2px;
+  padding: 0.75rem;
+}
+
+.vs-report-attr-title {
+  color: var(--vs-ink-2);
+}
+
+.vs-report-attr-line {
+  color: var(--vs-muted);
+}
+
+/* QR tray — the scan artifact framed like a field, not a floating tile. */
+.vs-report-qr {
+  align-items: center;
+  background: var(--vs-plate);
+  border: 1px solid var(--vs-muted);
+  border-radius: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+}
+
+/* ---------- icon plates ---------- */
+/* Colored pastel tiles are generated slop — every section icon is a
+   square rule-bordered plate with the ink glyph. */
+
+.vs-seed-report .mantine-ThemeIcon-root {
+  background: var(--vs-plate);
+  border: 1px solid var(--vs-rule);
+  border-radius: 2px;
+  color: var(--vs-ink);
+}
+
+/* ---------- chips ---------- */
+/* Hairline chips in the body face — statuses keep semantic color only
+   where the state itself is the information. */
+
+.vs-seed-report .mantine-Badge-root {
+  background: var(--vs-plate);
+  border: 1px solid var(--vs-rule);
+  border-radius: 2px;
+  color: var(--vs-ink-2);
+  font-family: var(--vs-font-body);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.vs-report-badge--accent {
+  background: var(--vs-blue-50) !important;
+  border-color: var(--vs-blue) !important;
+  color: var(--vs-blue-dark) !important;
+}
+
+.vs-report-badge--success {
+  background: var(--vs-success-50) !important;
+  border-color: var(--vs-success-700) !important;
+  color: var(--vs-success-700) !important;
+}
+
+.vs-report-badge--warn {
+  background: var(--vs-c-warn-bg) !important;
+  border-color: var(--vs-c-warn-line) !important;
+  color: var(--vs-c-warn) !important;
+}
+
+/* Shelf chips — the filing is the product, so shelves get the accent
+   hairline the storefront cards use. */
+.vs-report-badge--shelf {
+  border-color: var(--vs-blue) !important;
+  color: var(--vs-blue-dark) !important;
+}
+
+.vs-report-badge--shelf-staged {
+  border-color: var(--vs-rule) !important;
+  color: var(--vs-muted) !important;
+}
+
+/* ---------- controls ---------- */
+/* Square ink-edged buttons — one primary style, matching the platform's
+   filled control. */
+
+.vs-report-btn-primary {
+  background: var(--vs-blue) !important;
+  border: 1px solid var(--vs-blue) !important;
+  border-radius: 2px !important;
+  box-shadow: 0 3px 0 0 var(--vs-blue-dark) !important;
+  color: var(--vs-white) !important;
+  font-weight: 600 !important;
+}
+.vs-report-btn-primary:hover {
+  background: var(--vs-blue-dark) !important;
+}
+.vs-report-btn-primary:active {
+  box-shadow: 0 1px 0 0 var(--vs-blue-dark) !important;
+  transform: translateY(2px);
+}
+
+.vs-report-btn-outline {
+  background: var(--vs-plate) !important;
+  border: 1px solid var(--vs-ink) !important;
+  border-radius: 2px !important;
+  box-shadow: 0 3px 0 0 var(--vs-shadow-paper) !important;
+  color: var(--vs-ink) !important;
+  font-weight: 600 !important;
+}
+.vs-report-btn-outline:hover {
+  background: var(--vs-paper) !important;
+}
+.vs-report-btn-outline:active {
+  box-shadow: none !important;
+  transform: translateY(2px);
+}
+
+.vs-report-btn-primary:focus-visible,
+.vs-report-btn-outline:focus-visible {
+  outline: 2px solid var(--vs-blue);
+  outline-offset: 2px;
+}
+
+/* ---------- alerts ---------- */
+/* Hairline notes, never tinted banners. */
+
+.vs-seed-report .mantine-Alert-root {
+  background: var(--vs-paper);
+  border: 1px solid var(--vs-rule);
+  border-radius: 2px;
+}
