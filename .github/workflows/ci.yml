@@ -63,6 +63,15 @@ jobs:
       API_PORT: 4000
       BATCH_JOBS_ENABLED: "false"
       NEXT_PUBLIC_API_BASE_URL: http://localhost:4000
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+      NEXT_PUBLIC_APP_ORIGIN: http://localhost:3000
+      NEXTAUTH_URL: http://localhost:3000
+      WEB_URL: http://localhost:3000
+      AUTH0_DOMAIN: ${{ secrets.E2E_AUTH0_DOMAIN }}
+      AUTH0_CLIENT_ID: ${{ secrets.E2E_AUTH0_CLIENT_ID }}
+      AUTH0_CLIENT_SECRET: ${{ secrets.E2E_AUTH0_CLIENT_SECRET }}
+      AUTH0_SECRET: ${{ secrets.E2E_AUTH0_SECRET }}
+      NEXTAUTH_SECRET: ${{ secrets.E2E_NEXTAUTH_SECRET }}
       DATABASE_URL: ${{ secrets.E2E_DATABASE_URL }}
       SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
       SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
