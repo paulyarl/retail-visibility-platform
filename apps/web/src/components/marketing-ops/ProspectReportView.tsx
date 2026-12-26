@@ -428,6 +428,23 @@ export default function ProspectReportView({ report }: { report: ProspectReport 
         ) : (
           <p className="text-sm text-gray-700 dark:text-gray-300">{report.cta.label}</p>
         )}
+        {/* Direct-path hint — the report is request-driven, not seed-driven:
+            non-tenant subjects can always enter via direct signup even when
+            claim isn't the resolved door (three ways in — same account). */}
+        {report.cta.kind !== 'upgrade' && (
+          <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+            Or{' '}
+            <a
+              href="/auth/signup"
+              className="font-medium text-sky-700 dark:text-sky-400 hover:underline"
+            >
+              sign up directly
+            </a>
+            {report.cta.kind === 'claim'
+              ? ' — if your listing is already seeded, the wizard still finds it inside'
+              : ''}
+          </p>
+        )}
         {/* Platform attribution — mirrors the PDF footer line */}
         <p className="mt-3 text-[11px] text-gray-400 dark:text-gray-500">
           {platform?.platformName || 'VisibleShelf'} — Business Visibility Report

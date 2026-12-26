@@ -345,6 +345,20 @@ export async function generateProspectReportPdf(
   if (report.cta.url) {
     bodyText(report.cta.url);
   }
+  // Direct-path hint — the report is request-driven, not seed-driven:
+  // non-tenant subjects can always enter via direct signup even when
+  // claim isn't the resolved door (three ways in — same account).
+  if (report.cta.kind !== 'upgrade') {
+    yPos += 2;
+    doc.setFontSize(9);
+    doc.setTextColor(120, 120, 120);
+    bodyText(
+      `Or sign up directly — ${unifiedConfig.frontendUrl}/auth/signup` +
+        (report.cta.kind === 'claim'
+          ? ' (if your listing is already seeded, the wizard still finds it inside)'
+          : ''),
+    );
+  }
 
   if (qrCode) {
     try {

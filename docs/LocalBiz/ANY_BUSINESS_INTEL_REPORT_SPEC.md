@@ -68,6 +68,8 @@ Seeds are directory inventory and the claim on-ramp; minting is clicks away via 
 
 Seed reports funnel toward *claim*; tenant reports funnel toward *upgrade*. Implemented as **CTA polarity**, not section gating: `resolveReportCta` (née `resolveClaimCta`) checks `tenant_id` on the sibling family first — a tenant-linked subject's report carries `cta.kind='upgrade'` → `/t/{tenantId}/settings/subscription/upgrade` ("See your upgrade options"); seeded unclaimed subjects keep `kind='claim'` → the live claim-token URL; else `contact`. The locked-chapter teasers + PDF render the matching verb ("Claim to unlock" / "Upgrade to unlock" / "Unlock"). zod enum extended `'claim'|'contact'|'upgrade'`. Full section-level gating remains future work if a second subject type exercises the same chapters with different content needs.
 
+**Direct-path hint.** The report is request-driven, not seed-driven — non-tenant subjects can always enter via direct signup even when claim isn't the resolved door ("three ways in — same account", mirroring `/features`). The footer renders a quiet "Or sign up directly → `/auth/signup`" sibling for `claim` + `contact` kinds (claim copy notes the wizard's `useSeedMatch` reconverges a seeded business into the claim card); `upgrade` gets none — tenants are already inside. Same line in the PDF footer. The seed report stays claim-pure: there claim *is* the direct path (creates the account + adopts the listing), and a signup escape would only bypass `claim_activity` attribution.
+
 ## 7. Milestones
 
 | # | Work |
