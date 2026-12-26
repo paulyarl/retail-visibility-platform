@@ -45,6 +45,10 @@ export interface DirectoryListing {
   /** `directory_seed` marks an unclaimed directory-presence seed — routed to
    *  /place/{slug} rather than /directory/{slug} by getDirectoryListingUrl. */
   listingOrigin?: string | null;
+  /** Canonical claim state (tenants.org_standing_mode !== 'directory_seed').
+   *  Prefer this over listingOrigin — public_suggestion/owner_submitted
+   *  seeds are unclaimed too. */
+  isClaimed?: boolean;
   directoryPublished?: boolean;
   businessHours?: any; // Business hours object for status indicator
   reason?: string; // Recommendation reason (e.g., "Same category in Indianapolis")
@@ -317,7 +321,7 @@ export function UnifiedStoreCard({
                         >
                           {formattedCategory}
                         </button>
-                        <ListingClaimBadge listingOrigin={listing.listingOrigin} />
+                        <ListingClaimBadge listingOrigin={listing.listingOrigin} isClaimed={listing.isClaimed} />
                         {isPromoted && (
                           <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-white text-xs font-bold rounded-full shadow-lg ${
                             promotionTier === 'featured' ? 'bg-blue-700' :
@@ -496,7 +500,7 @@ export function UnifiedStoreCard({
             </MantineBadge>
 
             {/* Claim state — "Claimed" (check) for tenants, "Unclaimed" for seeds */}
-            <ListingClaimBadge listingOrigin={listing.listingOrigin} />
+            <ListingClaimBadge listingOrigin={listing.listingOrigin} isClaimed={listing.isClaimed} />
 
             {/* Rating Badge - Highlight */}
             {ratingAvg >= 4.5 && (

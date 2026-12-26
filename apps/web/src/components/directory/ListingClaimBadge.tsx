@@ -13,18 +13,24 @@ export const UNCLAIMED_BADGE_FLAG = 'directory_show_unclaimed_badge';
 
 /**
  * ListingClaimBadge — claim-state chip for store cards, mirroring the
- * place-entry hero badge. `directory_seed` listings (unclaimed presence
- * seeds) read "Unclaimed" with an amber dot; every other listing is a
- * claimed tenant and reads "Claimed" with a check.
+ * place-entry hero badge. Unclaimed presence seeds read "Unclaimed" with an
+ * amber dot; claimed tenants read "Claimed" with a check. Claim state comes
+ * from `isClaimed` (tenants.org_standing_mode) when the API provides it,
+ * falling back to the listingOrigin heuristic (`directory_seed` = unclaimed).
  */
 export default function ListingClaimBadge({
   listingOrigin,
+  isClaimed,
   className = '',
 }: {
   listingOrigin?: string | null;
+  /** Canonical claim state from tenants.org_standing_mode — when the API
+   *  provides it, it wins over the listingOrigin heuristic (non-seed
+   *  origins like public_suggestion/owner_submitted are still unclaimed). */
+  isClaimed?: boolean;
   className?: string;
 }) {
-  const claimed = listingOrigin !== 'directory_seed';
+  const claimed = isClaimed ?? listingOrigin !== 'directory_seed';
   const [unclaimedVisible, setUnclaimedVisible] = useState(false);
 
   useEffect(() => {

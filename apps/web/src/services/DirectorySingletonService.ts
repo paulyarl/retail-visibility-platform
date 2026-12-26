@@ -62,6 +62,8 @@ export interface DirectoryStore {
   canUseExternalLink?: boolean;
   /** `directory_seed` marks an unclaimed seed — routed to /place/{slug}. */
   listingOrigin?: string | null;
+  /** Canonical claim state (tenants.org_standing_mode !== 'directory_seed'). */
+  isClaimed?: boolean;
   isDemo?: boolean;
   demoExpiresAt?: string | null;
 }

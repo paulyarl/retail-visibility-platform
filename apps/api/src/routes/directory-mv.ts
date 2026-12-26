@@ -292,6 +292,7 @@ router.get('/search', async (req: Request, res: Response) => {
             true as directory_published,
             t.is_demo,
             t.demo_expires_at,
+            t.org_standing_mode,
             ${distanceSelect},
             ROW_NUMBER() OVER (PARTITION BY dll.tenant_id ORDER BY dll.rating_avg DESC NULLS LAST) as rn
           FROM directory_listings_list dll
@@ -352,6 +353,7 @@ router.get('/search', async (req: Request, res: Response) => {
           true as directory_published,
           t.is_demo,
           t.demo_expires_at,
+          t.org_standing_mode,
           NULL as distance_km
         FROM directory_listings_list dll
         INNER JOIN tenants t ON dll.tenant_id = t.id
@@ -464,6 +466,11 @@ router.get('/search', async (req: Request, res: Response) => {
         isDemo: row.is_demo || false,
         demoExpiresAt: row.demo_expires_at || null,
         listingOrigin: row.listing_origin || null,
+        // Claim state — org_standing_mode is the canonical marker: 'directory_seed'
+        // until claim-accept/GBP-verification flips it 'independent'|'inherited'.
+        // listing_origin alone can't express it ('public_suggestion'/'owner_submitted'
+        // seeds are still unclaimed).
+        isClaimed: (row.org_standing_mode ?? 'independent') !== 'directory_seed',
         createdAt: row.created_at,
         updatedAt: row.updated_at,
         distance: row.distance_km ? Math.round(row.distance_km * 10) / 10 : null, // Distance in km, rounded to 1 decimal
@@ -727,7 +734,8 @@ router.get('/categories/:idOrSlug', async (req: Request, res: Response) => {
         -- Directory publish status (always true since we're filtering)
         true as directory_published,
         t.is_demo,
-        t.demo_expires_at
+        t.demo_expires_at,
+        t.org_standing_mode
       FROM directory_listings_list dll
       INNER JOIN tenants t ON dll.tenant_id = t.id
       LEFT JOIN mv_tenant_effective_capabilities mec ON mec.tenant_id = dll.tenant_id AND mec.feature_key = 'directory_entry_external_link'
@@ -802,6 +810,11 @@ router.get('/categories/:idOrSlug', async (req: Request, res: Response) => {
         isDemo: row.is_demo || false,
         demoExpiresAt: row.demo_expires_at || null,
         listingOrigin: row.listing_origin || null,
+        // Claim state — org_standing_mode is the canonical marker: 'directory_seed'
+        // until claim-accept/GBP-verification flips it 'independent'|'inherited'.
+        // listing_origin alone can't express it ('public_suggestion'/'owner_submitted'
+        // seeds are still unclaimed).
+        isClaimed: (row.org_standing_mode ?? 'independent') !== 'directory_seed',
         createdAt: row.created_at,
         updatedAt: row.updated_at,
       };

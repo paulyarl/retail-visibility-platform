@@ -121,6 +121,7 @@ router.get('/search', async (req, res) => {
         dll.subscription_tier as "subscriptionTier",
         dll.use_custom_website as "useCustomWebsite",
         dll.listing_origin as "listingOrigin",
+        (COALESCE(t.org_standing_mode, 'independent') <> 'directory_seed') as "isClaimed",
         COALESCE(mec.is_enabled, false) as "canUseExternalLink"
     `;
 

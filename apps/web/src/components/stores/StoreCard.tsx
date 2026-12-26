@@ -71,6 +71,8 @@ export interface StoreData {
   isDemo?: boolean;
   demoExpiresAt?: string | null;
   listingOrigin?: string | null;
+  /** Canonical claim state (tenants.org_standing_mode !== 'directory_seed'). */
+  isClaimed?: boolean;
 }
 
 export type ViewMode = 'grid' | 'list' | 'map';
@@ -279,7 +281,7 @@ export function StoreCard({
                     </span>
                   )
                 )}
-                <ListingClaimBadge listingOrigin={store.listingOrigin} />
+                <ListingClaimBadge listingOrigin={store.listingOrigin} isClaimed={store.isClaimed} />
               </div>
             )}
             
@@ -434,7 +436,7 @@ export function StoreCard({
                         {formattedCategory}
                       </span>
                     )}
-                    <ListingClaimBadge listingOrigin={store.listingOrigin} />
+                    <ListingClaimBadge listingOrigin={store.listingOrigin} isClaimed={store.isClaimed} />
                   </span>
 
                   <div className="flex items-center space-x-4 mt-2 text-sm text-gray-600 dark:text-gray-400">
