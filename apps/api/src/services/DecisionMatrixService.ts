@@ -438,8 +438,8 @@ export async function getPublicMatrix(): Promise<MatrixSnapshot> {
  * Offers come from shared/tier-contract.json pricing/display_names plus the
  * §6.0 operational-mode audit; it exposes the full published package ladder
  * (pivot D1/D5, spec §1.2): Get Found free, Get Established one-time, the
- * Get Nearby/Seen/Sales/Scale subscriptions, and Get Chain assisted —
- * never inventing cells beyond those.
+ * Get Nearby/Seen/Sales/Scale subscriptions, and the Get Chain + Get
+ * Franchised assisted offers — never inventing cells beyond those.
  */
 export function buildContractFallback(): MatrixSnapshot {
   const pricing = (contract as any).pricing ?? {};
@@ -488,6 +488,10 @@ export function buildContractFallback(): MatrixSnapshot {
     // rung is picked by headcount in the sales conversation, pricing is
     // sales-assisted.
     { surface_key: 'scale', mode_key: 'assisted', compatibility: 'compatible', tier_key: null, feature_key: null, cta_label: 'Talk to us', cta_href: '/contact?topic=sales', evidence: [], notes: null, sort_order: 60, offer: { kind: 'feature', ref: 'get_chain', name: 'Get Chain', price_cents: null, billing: null } },
+    // Get Franchised — the franchise umbrella above the chain rungs (spec
+    // §2.4): same surface and assisted mode, stacked under Get Chain in the
+    // shared cell. Org-scope, tier-null, sales-assisted pricing.
+    { surface_key: 'scale', mode_key: 'assisted', compatibility: 'compatible', tier_key: null, feature_key: null, cta_label: 'Talk to us', cta_href: '/contact?topic=sales', evidence: [], notes: null, sort_order: 61, offer: { kind: 'feature', ref: 'get_franchised', name: 'Get Franchised', price_cents: null, billing: null } },
   ];
   return { version: 0, published_at: null, source: 'contract_fallback', surfaces, modes, cells };
 }

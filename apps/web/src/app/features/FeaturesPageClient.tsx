@@ -18,7 +18,7 @@ import MerchantProofSection from '@/components/merchant/MerchantProofSection';
 import TrialTermsCard from '@/components/merchant/TrialTermsCard';
 import CapabilityMatrixModal from '@/components/merchant/CapabilityMatrixModal';
 import { trackPublicEvent } from '@/lib/analytics';
-import { Network } from 'lucide-react';
+import { Network, Umbrella } from 'lucide-react';
 import { useState } from 'react';
 
 function CheckMark({ className = '' }: { className?: string }) {
@@ -462,13 +462,20 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
               </div>
             </div>
             <p className="mt-10 text-xs font-semibold uppercase tracking-widest text-neutral-400">Beyond the packages</p>
-            <div className="mt-4 flex items-center justify-center">
+            <div className="mt-4 flex flex-col items-center justify-center gap-8">
               <div className="text-center">
                 <div className="w-16 h-16 border-2 border-dashed border-slate-400 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-600">
                   <Network className="h-6 w-6" aria-label="Talk to us" />
                 </div>
                 <h4 className="font-semibold text-slate-700 mb-1">Get Chain</h4>
                 <p className="text-sm text-neutral-600">Every location, one business — talk to us</p>
+              </div>
+              <div className="text-center">
+                <div className="w-16 h-16 border-2 border-dashed border-slate-400 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-600">
+                  <Umbrella className="h-6 w-6" aria-label="Talk to us" />
+                </div>
+                <h4 className="font-semibold text-slate-700 mb-1">Get Franchised</h4>
+                <p className="text-sm text-neutral-600">Your brand, licensed locations — talk to us</p>
               </div>
             </div>
           </div>

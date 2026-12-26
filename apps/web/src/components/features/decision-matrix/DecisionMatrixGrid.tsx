@@ -51,9 +51,14 @@ export default function DecisionMatrixGrid({ matrix }: { matrix: PublicMatrix })
   const [selSurface, setSelSurface] = useState<string | null>(null);
   const [selMode, setSelMode] = useState<string | null>(null);
 
-  const cellFor = useMemo(() => {
-    const map = new Map<string, PublicMatrixCell>();
-    for (const c of matrix.cells) map.set(`${c.surface_key}×${c.mode_key}`, c);
+  const cellsFor = useMemo(() => {
+    const map = new Map<string, PublicMatrixCell[]>();
+    for (const c of matrix.cells) {
+      const key = `${c.surface_key}×${c.mode_key}`;
+      const group = map.get(key) ?? [];
+      group.push(c);
+      map.set(key, group);
+    }
     return map;
   }, [matrix.cells]);
 
@@ -100,37 +105,38 @@ export default function DecisionMatrixGrid({ matrix }: { matrix: PublicMatrix })
                   {s.description && <div className="mt-0.5 text-xs font-normal text-neutral-500">{s.description}</div>}
                 </td>
                 {matrix.modes.map((m) => {
-                  const cell = cellFor.get(`${s.key}×${m.key}`);
+                  const group = (cellsFor.get(`${s.key}×${m.key}`) ?? []).filter((c) => c.compatibility !== 'hidden');
                   const lit = isHighlighted(s.key, m.key);
-                  if (!cell || cell.compatibility === 'hidden') {
+                  if (group.length === 0) {
                     return <td key={m.key} className={`px-3 py-2 ${lit ? '' : 'opacity-40'}`}><span className="text-neutral-300">—</span></td>;
                   }
-                  if (cell.compatibility === 'unsupported') {
-                    return (
-                      <td key={m.key} className={`px-3 py-2 ${lit ? '' : 'opacity-40'}`}>
-                        <span className="text-xs text-neutral-400">Not offered</span>
-                      </td>
-                    );
-                  }
-                  const offer = cell.offer;
                   return (
                     <td key={m.key} className={`px-3 py-2 ${lit ? '' : 'opacity-40'}`}>
-                      {cell.cta_href ? (
-                        <Link
-                          href={cell.cta_href}
-                          onClick={() => trackPublicEvent('cta_click', { page: '/features', label: cell.cta_label ?? 'matrix_cell', destination: cell.cta_href ?? '', surface: s.key, mode: m.key })}
-                          className="block rounded border border-neutral-300 bg-white px-2 py-1.5 hover:border-neutral-900"
-                        >
-                          <div className="font-semibold text-neutral-900">{offer?.name ?? cell.cta_label}</div>
-                          {offer && <div className="text-xs text-neutral-500">{formatPrice(offer.price_cents, offer.billing)}</div>}
-                          {cell.cta_label && <div className="mt-0.5 text-xs font-medium text-blue-700">{cell.cta_label} →</div>}
-                        </Link>
-                      ) : (
-                        <div className="rounded border border-neutral-300 bg-white px-2 py-1.5">
-                          <div className="font-semibold text-neutral-900">{offer?.name ?? '—'}</div>
-                          {offer && <div className="text-xs text-neutral-500">{formatPrice(offer.price_cents, offer.billing)}</div>}
-                        </div>
-                      )}
+                      <div className="flex flex-col gap-1.5">
+                        {group.map((cell, i) => {
+                          if (cell.compatibility === 'unsupported') {
+                            return <span key={i} className="text-xs text-neutral-400">Not offered</span>;
+                          }
+                          const offer = cell.offer;
+                          return cell.cta_href ? (
+                            <Link
+                              key={i}
+                              href={cell.cta_href}
+                              onClick={() => trackPublicEvent('cta_click', { page: '/features', label: cell.cta_label ?? 'matrix_cell', destination: cell.cta_href ?? '', surface: s.key, mode: m.key })}
+                              className="block rounded border border-neutral-300 bg-white px-2 py-1.5 hover:border-neutral-900"
+                            >
+                              <div className="font-semibold text-neutral-900">{offer?.name ?? cell.cta_label}</div>
+                              {offer && <div className="text-xs text-neutral-500">{formatPrice(offer.price_cents, offer.billing)}</div>}
+                              {cell.cta_label && <div className="mt-0.5 text-xs font-medium text-blue-700">{cell.cta_label} →</div>}
+                            </Link>
+                          ) : (
+                            <div key={i} className="rounded border border-neutral-300 bg-white px-2 py-1.5">
+                              <div className="font-semibold text-neutral-900">{offer?.name ?? '—'}</div>
+                              {offer && <div className="text-xs text-neutral-500">{formatPrice(offer.price_cents, offer.billing)}</div>}
+                            </div>
+                          );
+                        })}
+                      </div>
                     </td>
                   );
                 })}

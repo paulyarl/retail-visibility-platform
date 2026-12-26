@@ -1143,30 +1143,37 @@ export async function generateSeedReportPdf(
   }
 
   // ════════════════════════════════════════════════════════════════════════
-  // 15. ABOUT THIS REPORT — the authority disclaimer as a real readout:
+  // ABOUT THIS REPORT — the authority disclaimer as a real readout:
   //     internal judgment, biased toward our own offerings, no external
-  //     authority. Stated plainly at the end, once the reader has seen what
-  //     the report claims and recommends.
+  //     authority. Shared tail — renders on BOTH artifacts (the preview
+  //     asserts the same grade + recommendations, so it carries the same
+  //     disclaimer); numbered §15 on the full report, unnumbered heading on
+  //     the preview (which has no numbered sections).
   // ════════════════════════════════════════════════════════════════════════
 
-  sectionHeading(15, 'About This Report');
-  bodyText(
-    'This report was assembled by VisibleShelf from public sources checked on the generation date. ' +
-      'Three honest things to know about it:',
-  );
+  if (mode === 'preview') {
+    ensureSpace(26);
+    yPos += 9;
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(...palette.ink);
+    doc.text('About this report', margin, yPos);
+    yPos += 3;
+    doc.setDrawColor(...palette.hair);
+    doc.setLineWidth(0.2);
+    doc.line(margin, yPos, pageWidth - margin, yPos);
+    yPos += 6;
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(...palette.body);
+  } else {
+    sectionHeading(15, 'About This Report');
+  }
+  bodyText(ABOUT_THIS_REPORT_INTRO);
   yPos += 1;
-  bullet(
-    "It is our judgment — the visibility grade, the signal reads, and the recommendations weigh " +
-      "evidence on our platform's terms. They reflect no external standard.",
-  );
-  bullet(
-    'It favors what we sell — the recommendations point at VisibleShelf offerings: our products, ' +
-      'services, tiers, and capabilities. They are our pitch, not independent advice.',
-  );
-  bullet(
-    'It carries no external authority — nothing here is a rating, certification, accreditation, ' +
-      'or endorsement by Google, any directory, or any other authority.',
-  );
+  for (const point of ABOUT_THIS_REPORT_POINTS) {
+    bullet(point);
+  }
 
   // ════════════════════════════════════════════════════════════════════════
   // PLATFORM CONTACT — the artifact circulates as a shareable document;
@@ -1242,6 +1249,21 @@ export async function generateSeedReportPdf(
 }
 
 // ─── Internal helpers ────────────────────────────────────────────────────
+
+/** Authority disclaimer readout — shared by §15 of the full report and the
+ *  end of the preview artifact (and mirrored on the report web page). */
+const ABOUT_THIS_REPORT_INTRO =
+  'This report was assembled by VisibleShelf from public sources checked on the generation date. ' +
+  'Three honest things to know about it:';
+
+const ABOUT_THIS_REPORT_POINTS: string[] = [
+  "It is our judgment — the visibility grade, the signal reads, and the recommendations weigh " +
+    "evidence on our platform's terms. They reflect no external standard.",
+  'It favors what we sell — the recommendations point at VisibleShelf offerings: our products, ' +
+    'services, tiers, and capabilities. They are our pitch, not independent advice.',
+  'It carries no external authority — nothing here is a rating, certification, accreditation, ' +
+    'or endorsement by Google, any directory, or any other authority.',
+];
 
 /**
  * Contact-outcome vocabulary — the touches ledger records real contact

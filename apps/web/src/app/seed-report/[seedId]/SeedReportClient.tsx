@@ -511,7 +511,7 @@ export default function SeedReportClient() {
         </div>
       )}
       <Text size="xs" c="dimmed" mt="md" fs="italic">
-        VisibleShelf's own judgment, weighted on our platform's terms — not a rating, certification, or endorsement by any external authority.
+        VisibleShelf's own judgment — 'About this report' below explains what this read does and doesn't mean.
       </Text>
     </Card>
   ) : null;
@@ -608,6 +608,30 @@ export default function SeedReportClient() {
           </Text>
         </>
       )}
+    </Card>
+  );
+
+  // About this report — the authority disclaimer (mirrors PDF §15), rendered
+  // at the end of both views: internal judgment, our-offerings bias, no
+  // external authority.
+  const aboutReportCard = (
+    <Card withBorder radius="md" p="lg">
+      <Text className="vs-report-kicker" mb={4}>About this report</Text>
+      <Text size="xs" c="dimmed" mb={8}>
+        This report was assembled by VisibleShelf from public sources checked on
+        the generation date. Three honest things to know about it:
+      </Text>
+      <div className="space-y-1.5">
+        {[
+          "It is our judgment — the visibility grade, the signal reads, and the recommendations weigh evidence on our platform's terms. They reflect no external standard.",
+          'It favors what we sell — the recommendations point at VisibleShelf offerings: our products, services, tiers, and capabilities. They are our pitch, not independent advice.',
+          'It carries no external authority — nothing here is a rating, certification, accreditation, or endorsement by Google, any directory, or any other authority.',
+        ].map((point) => (
+          <Text key={point} size="xs" c="dimmed">
+            • {point}
+          </Text>
+        ))}
+      </div>
     </Card>
   );
 
@@ -818,6 +842,8 @@ export default function SeedReportClient() {
           {fullAuditCard}
 
           {claimCtaCard}
+
+          {aboutReportCard}
         </div>
       </div>
     );
@@ -1241,6 +1267,8 @@ export default function SeedReportClient() {
 
         {/* Claim CTA + QR */}
         {claimCtaCard}
+
+        {aboutReportCard}
       </div>
     </div>
   );

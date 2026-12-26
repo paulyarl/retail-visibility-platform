@@ -59,7 +59,7 @@ describe('buildContractFallback', () => {
     ]);
     expect(m.modes.map((x) => x.key)).toEqual(['free', 'one_time', 'subscription', 'assisted']);
     const offered = m.cells.filter((c) => c.compatibility === 'compatible');
-    expect(offered).toHaveLength(8);
+    expect(offered).toHaveLength(9);
     // Tier-backed packages — the pivot 'Get X' ladder, never the demoted
     // legacy tiers (presence/commitment/ecommerce).
     const tierCells = offered.filter((c) => c.tier_key);
@@ -76,6 +76,13 @@ describe('buildContractFallback', () => {
     expect(chain?.mode_key).toBe('assisted');
     expect(chain?.surface_key).toBe('scale');
     expect(chain?.offer?.name).toBe('Get Chain');
+    // Get Franchised — the franchise umbrella, stacked under Get Chain in
+    // the same scale × assisted cell.
+    const franchised = m.cells.find((c) => c.offer?.ref === 'get_franchised');
+    expect(franchised?.mode_key).toBe('assisted');
+    expect(franchised?.surface_key).toBe('scale');
+    expect(franchised?.offer?.name).toBe('Get Franchised');
+    expect(franchised?.sort_order).toBeGreaterThan(chain?.sort_order ?? 0);
   });
 
   it('resolves display names and cents prices from the contract fixture', () => {
