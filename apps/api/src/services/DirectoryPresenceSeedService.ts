@@ -1957,7 +1957,7 @@ class DirectoryPresenceSeedService {
     const rows = await prisma.$queryRaw<any[]>`
       SELECT dcg.id AS group_id, dcg.display_name AS group_name,
              dps.id AS seed_id, dps.status, dps.claimed_at,
-             dps.owner_email, dps.category, dps.listing_origin,
+             dps.owner_email, dps.category, dl.listing_origin,
              COALESCE(dl.business_name, 'your business') AS business_name,
              dps.city, dps.state
       FROM directory_chain_group_members dcgm
@@ -2233,7 +2233,7 @@ class DirectoryPresenceSeedService {
         dps.city,
         dps.state,
         dps.seed_fidelity,
-        dps.listing_origin,
+        dl.listing_origin,
         dl.business_name,
         dl.slug
       FROM directory_presence_seeds dps

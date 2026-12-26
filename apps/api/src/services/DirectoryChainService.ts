@@ -139,7 +139,14 @@ export function computeChainSignals(members: ChainMemberSignals[]): ChainSignalR
     (ownerPhones.size === 1 && members.every((m) => digits(m.owner_phone).length >= 7)) ||
     (ownerEmails.size === 1 && members.every((m) => !!m.owner_email?.trim()));
 
-  const sameCategory = members.every((m) => m.category && m.category === members[0].category);
+  // Category compare is formatting-insensitive — "Smoke shop" and
+  // "Smoke Shop" are the same category; a case-historical mismatch here
+  // silently killed real chains (chain_signals_absent).
+  const normCat = (v: string | null | undefined) =>
+    (v ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const sameCategory = members.every(
+    (m) => normCat(m.category) && normCat(m.category) === normCat(members[0].category),
+  );
 
   const signals: string[] = [];
   if (samePhone) signals.push('same_phone');
@@ -151,7 +158,10 @@ export function computeChainSignals(members: ChainMemberSignals[]): ChainSignalR
   let confidence: ChainConfidence | null = null;
   if (samePhone && (nameTokenOverlap.length > 0 || sameAsOverlap > 0 || ownerContactMatch)) {
     confidence = 'chain_confirmed';
-  } else if (samePhone || (nameTokenOverlap.length > 0 && sameCategory)) {
+  } else if (samePhone || ownerContactMatch || (nameTokenOverlap.length > 0 && sameCategory)) {
+    // ownerContactMatch alone is chain-probable: storefronts sharing one
+    // bound owner email/phone are the §7.2 volunteered-group criterion —
+    // the same-owner signal, not an inferred cluster.
     confidence = 'chain_probable';
   }
   if (!confidence) return null;

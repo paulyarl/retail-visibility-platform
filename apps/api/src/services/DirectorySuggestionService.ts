@@ -593,9 +593,41 @@ Review at Settings → Directory → Suggestions.`,
   async approve(
     id: string,
     actorId: string,
-  ): Promise<{ suggestion: SuggestionRecord; seed: any; token: string; expiresAt: Date; claimUrl: string } | null> {
+  ): Promise<{
+    suggestion: SuggestionRecord;
+    seed: any;
+    token: string | null;
+    expiresAt: Date | null;
+    claimUrl: string | null;
+    alreadyApproved?: boolean;
+  } | null> {
     const suggestion = await this.getSuggestion(id);
     if (!suggestion) return null;
+
+    // Idempotent re-approve — a converted suggestion keeps its seed; hand
+    // back the live claim link instead of minting a second listing for the
+    // same storefront (a retried approve used to create a duplicate).
+    if (suggestion.status === 'approved' && suggestion.seedId) {
+      const live = await prisma.$queryRaw<any[]>`
+        SELECT token, short_code, expires_at FROM directory_claim_tokens
+        WHERE seed_id = ${suggestion.seedId} AND consumed_at IS NULL AND expires_at > now()
+        ORDER BY created_at DESC LIMIT 1
+      `;
+      const t = live[0];
+      const baseUrl = process.env.WEB_URL || process.env.NEXT_PUBLIC_WEB_URL || 'http://localhost:3000';
+      return {
+        suggestion,
+        seed: { id: suggestion.seedId },
+        token: t?.token ?? null,
+        expiresAt: t?.expires_at ?? null,
+        claimUrl: t
+          ? t.short_code
+            ? `${baseUrl}/c/${t.short_code}`
+            : `${baseUrl}/place/claim/${t.token}`
+          : null,
+        alreadyApproved: true,
+      };
+    }
 
     const seed = await this.createSeedForSuggestion(suggestion, actorId);
 
