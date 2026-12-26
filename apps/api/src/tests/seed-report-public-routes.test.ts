@@ -7,11 +7,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import express from 'express';
 import request from 'supertest';
 
-const { mockReportService, mockQueryRaw } = vi.hoisted(() => ({
+const { mockReportService, mockQueryRaw, mockGetSeedAuditHighlights } = vi.hoisted(() => ({
   mockReportService: {
     getLatestPublishedReport: vi.fn(),
   },
   mockQueryRaw: vi.fn(),
+  mockGetSeedAuditHighlights: vi.fn(),
 }));
 
 vi.mock('../services/intelligence/SeedIntelligenceReportService', () => ({
@@ -22,7 +23,10 @@ vi.mock('../services/intelligence/SeedIntelligenceReportService', () => ({
 
 vi.mock('../services/intelligence/SeedReportEvidenceService', () => ({
   SeedReportEvidenceService: {
-    getInstance: () => ({ resolveSeedAuditLane: vi.fn().mockResolvedValue('full') }),
+    getInstance: () => ({
+      resolveSeedAuditLane: vi.fn().mockResolvedValue('full'),
+      getSeedAuditHighlights: mockGetSeedAuditHighlights,
+    }),
   },
 }));
 
@@ -92,10 +96,40 @@ const report = (overrides: Record<string, any> = {}) => ({
 const app = express();
 app.use('/api/public', seedReportPublicRouter);
 
+const auditHighlightsFixture = {
+  growth_opportunities: {
+    total: 4,
+    items: [{ title: 'Add product photos to Google', description: null, impact: 'HIGH' }],
+    locked_count: 3,
+  },
+  signal_checklist: {
+    met: 3,
+    total: 6,
+    signals: [{ signal: 'Answers reviews', met: true, evidence: 'Owner replies observed' }],
+  },
+};
+
+/** Prisma mock that resolves the seed as claimed (claimed_at present). */
+const claimedSeed = () => {
+  mockQueryRaw.mockImplementation(async (sql: unknown) => {
+    const text = Array.isArray(sql) ? sql.join(' ') : String(sql);
+    if (text.includes('claimed_at')) {
+      return [{ claimed_at: '2026-09-20T12:00:00.000Z', status: 'claimed' }];
+    }
+    if (text.includes('secondary_categories')) {
+      return [{ secondary_categories: ['Halal Grocery', 'African Goods', 'Grocery Store', 'Halal Grocery'] }];
+    }
+    return [{ token: 'claim-token', short_code: 'abc123' }];
+  });
+};
+
 describe('Public seed intelligence report routes', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // Default: unclaimed seed — the claim-token query returns a row, the
+    // claimed_at query returns a row without claimed_at/status.
     mockQueryRaw.mockResolvedValue([{ token: 'claim-token', short_code: 'abc123' }]);
+    mockGetSeedAuditHighlights.mockResolvedValue(null);
   });
 
   it('does not expose an internal-only report', async () => {
@@ -109,30 +143,60 @@ describe('Public seed intelligence report routes', () => {
     expect(mockQueryRaw).not.toHaveBeenCalled();
   });
 
+  // ─── Locked preview (unclaimed) ───────────────────────────────────────
+
+  it('serves the locked teaser preview for an unclaimed seed', async () => {
+    mockReportService.getLatestPublishedReport.mockResolvedValueOnce(
+      report({
+        intelligence_signals: {
+          signals: [
+            { code: 'A', label: 'Signal A', basis: 'basis a' },
+            { code: 'B', label: 'Signal B', basis: 'basis b' },
+          ],
+        },
+      }),
+    );
+    mockGetSeedAuditHighlights.mockResolvedValueOnce(auditHighlightsFixture);
+
+    const response = await request(app).get('/api/public/marketing/seed/seed-1/report/preview');
+
+    expect(response.status).toBe(200);
+    const data = response.body.data;
+    expect(data.access).toBe('preview');
+    expect(data.claim_token).toBe('claim-token');
+    expect(data.teaser.signal_count).toBe(2);
+    expect(data.teaser.opportunity.title).toBe('Add product photos to Google');
+    const keys = data.locked_sections.map((s: any) => s.key);
+    expect(keys).toEqual(
+      expect.arrayContaining(['identity', 'sources', 'category', 'signals', 'opportunities', 'checklist']),
+    );
+    // The locked sections stay locked — no section payload ships.
+    expect(data.intelligence_signals).toBeUndefined();
+    expect(data.platform_presence).toBeUndefined();
+    expect(data.market_classification).toBeUndefined();
+    expect(data.listing_preview).toBeUndefined();
+    expect(data.audit_highlights).toBeUndefined();
+    expect(data.narrative).toBeUndefined();
+  });
+
   it('suppresses the claim token when the report CTA is ineligible', async () => {
     mockReportService.getLatestPublishedReport.mockResolvedValueOnce(
       report({ next_actions: { primary_cta: null, cta_eligible: false, cta_disabled_reason: 'owner review required', suggested_actions: [] } }),
     );
+    mockGetSeedAuditHighlights.mockResolvedValueOnce(auditHighlightsFixture);
 
     const response = await request(app).get('/api/public/marketing/seed/seed-1/report/preview');
 
     expect(response.status).toBe(200);
+    expect(response.body.data.access).toBe('preview');
     expect(response.body.data.claim_token).toBeNull();
     expect(response.body.data.claim_short_code).toBeNull();
-    expect(mockQueryRaw).not.toHaveBeenCalled();
+    // The opportunity teaser is a claim teaser — nothing to tease when
+    // the CTA gate is closed.
+    expect(response.body.data.teaser.opportunity).toBeNull();
   });
 
-  it('exposes the active claim token for an eligible report', async () => {
-    mockReportService.getLatestPublishedReport.mockResolvedValueOnce(report());
-
-    const response = await request(app).get('/api/public/marketing/seed/seed-1/report/preview');
-
-    expect(response.status).toBe(200);
-    expect(response.body.data.claim_token).toBe('claim-token');
-    expect(response.body.data.claim_short_code).toBe('abc123');
-  });
-
-  it('lists the seed’s stored secondary categories as a claim preview', async () => {
+  it('lists pending shelves only as a locked-section teaser while unclaimed', async () => {
     mockReportService.getLatestPublishedReport.mockResolvedValueOnce(report());
     mockQueryRaw.mockImplementation(async (sql: unknown) => {
       const text = Array.isArray(sql) ? sql.join(' ') : String(sql);
@@ -145,22 +209,78 @@ describe('Public seed intelligence report routes', () => {
     const response = await request(app).get('/api/public/marketing/seed/seed-1/report/preview');
 
     expect(response.status).toBe(200);
-    // Deduped, and the resolved primary shelf ('Grocery Store') excluded —
-    // it is already the listing's canonical shelf.
-    expect(response.body.data.listing_preview.secondary_categories).toEqual([
-      'Halal Grocery',
-      'African Goods',
-    ]);
+    const category = response.body.data.locked_sections.find((s: any) => s.key === 'category');
+    // Deduped + primary excluded → 2 pending shelves named in the blurb,
+    // but the shelf labels themselves stay locked.
+    expect(category.blurb).toContain('2 more shelves');
+    expect(response.body.data.listing_preview).toBeUndefined();
   });
 
-  it('suppresses pending categories when the report CTA is ineligible', async () => {
+  // ─── Full access (claimed) ────────────────────────────────────────────
+
+  it('serves the full report shape once the seed is claimed', async () => {
+    claimedSeed();
+    mockReportService.getLatestPublishedReport.mockResolvedValueOnce(report());
+    mockGetSeedAuditHighlights.mockResolvedValueOnce(auditHighlightsFixture);
+
+    const response = await request(app).get('/api/public/marketing/seed/seed-1/report/preview');
+
+    expect(response.status).toBe(200);
+    const data = response.body.data;
+    expect(data.access).toBe('full');
+    // Deduped, and the resolved primary shelf ('Grocery Store') excluded —
+    // it is already the listing's canonical shelf.
+    expect(data.listing_preview.secondary_categories).toEqual(['Halal Grocery', 'African Goods']);
+    expect(data.audit_highlights.growth_opportunities.items).toHaveLength(1);
+    expect(data.audit_highlights.signal_checklist.met).toBe(3);
+    // Live claim state wins over the stale baked DTO claim_status.
+    expect(data.claim_summary.claim_status).toBe('claimed');
+  });
+
+  it('merchant-voices the legacy divergence signal basis once claimed', async () => {
+    claimedSeed();
     mockReportService.getLatestPublishedReport.mockResolvedValueOnce(
-      report({ next_actions: { primary_cta: null, cta_eligible: false, cta_disabled_reason: 'owner review required', suggested_actions: [] } }),
+      report({
+        intelligence_signals: {
+          signals: [
+            {
+              code: 'INT_PLATFORM_SIGNAL_DIVERGENCE',
+              label: 'Platform signal divergence',
+              basis: 'yelp: local signal weight 0.18 diverges from the national estimate (Δ -0.02) — local market diverges from the category norm',
+            },
+          ],
+        },
+      }),
     );
 
     const response = await request(app).get('/api/public/marketing/seed/seed-1/report/preview');
 
     expect(response.status).toBe(200);
-    expect(response.body.data.listing_preview.secondary_categories).toEqual([]);
+    const signal = response.body.data.intelligence_signals.signals[0];
+    expect(signal.label).toBe('How this market differs');
+    expect(signal.basis).toContain('Yelp carries less weight');
+    expect(signal.basis).not.toContain('signal weight 0.18');
+  });
+
+  // ─── Endpoint gates ───────────────────────────────────────────────────
+
+  it('gates the full report endpoint on claim', async () => {
+    mockReportService.getLatestPublishedReport.mockResolvedValue(report());
+
+    const locked = await request(app).get('/api/public/marketing/seed/seed-1/report');
+    expect(locked.status).toBe(403);
+    expect(locked.body.error).toBe('claim_required');
+
+    claimedSeed();
+    const open = await request(app).get('/api/public/marketing/seed/seed-1/report');
+    expect(open.status).toBe(200);
+    expect(open.body.data.claim_summary.claim_status).toBe('claimed');
+  });
+
+  it('gates the PDF download on claim', async () => {
+    const response = await request(app).get('/api/public/marketing/seed/seed-1/report/pdf');
+
+    expect(response.status).toBe(403);
+    expect(response.body.error).toBe('claim_required');
   });
 });

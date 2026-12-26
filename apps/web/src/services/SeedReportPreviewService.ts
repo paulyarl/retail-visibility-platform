@@ -13,7 +13,10 @@ import { PublicApiSingleton } from '../providers/base/PublicApiSingleton';
 import { AppContext, CacheIsolation } from '../utils/contextCacheManager';
 import { clientLogger } from '../lib/client-logger';
 
-export interface ReportPreviewData {
+/** Claimed — the complete section payload. `access` is absent on responses
+ *  cached before the claim gate shipped; those are full-shape too. */
+export interface FullReportPreview {
+  access?: 'full';
   report_id: string;
   seed_id: string;
   version: number;
@@ -80,6 +83,21 @@ export interface ReportPreviewData {
   listing_preview?: {
     secondary_categories: string[];
   };
+  /** Merchant-facing audit highlights — live from the priority BA audit
+   *  (growth opportunities teaser + signal checklist). Null/absent without
+   *  a real audit or when the CTA gate is closed. */
+  audit_highlights?: {
+    growth_opportunities: {
+      total: number;
+      items: Array<{ title: string; description: string | null; impact: string | null }>;
+      locked_count: number;
+    };
+    signal_checklist: {
+      met: number;
+      total: number;
+      signals: Array<{ signal: string; met: boolean | null; evidence: string | null }>;
+    } | null;
+  } | null;
   platform_presence?: {
     platforms: Array<{
       platform: string;
@@ -101,6 +119,43 @@ export interface ReportPreviewData {
     cta_disabled_reason: string | null;
   };
 }
+
+/** Unclaimed — the free teaser: name/locale to confirm the business is
+ *  theirs, the signal count, one unlocked opportunity, and the
+ *  locked_sections manifest naming what claiming unlocks. The full
+ *  report read is the claim incentive. */
+export interface LockedReportPreview {
+  access: 'preview';
+  report_id: string;
+  seed_id: string;
+  version: number;
+  status: string;
+  generated_at: string;
+  audit_lane?: 'full' | 'partial';
+  claim_token: string | null;
+  claim_short_code: string | null;
+  business_identity: {
+    business_name: { value: string };
+    city: { value: string };
+    state: { value: string };
+  };
+  teaser: {
+    signal_count: number;
+    opportunity: { title: string; description: string | null; impact: string | null } | null;
+  };
+  locked_sections: Array<{ key: string; title: string; blurb: string }>;
+  claim_summary: {
+    claim_status: string;
+    claim_benefits: string[];
+  };
+  next_actions: {
+    primary_cta: string | null;
+    cta_eligible: boolean;
+    cta_disabled_reason: string | null;
+  };
+}
+
+export type ReportPreviewData = FullReportPreview | LockedReportPreview;
 
 /**
  * The free-report banner gate — the promotion is reserved for the full

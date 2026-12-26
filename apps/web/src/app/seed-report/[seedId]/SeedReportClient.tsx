@@ -29,6 +29,11 @@ import {
   IconQrcode,
   IconWorld,
   IconTag,
+  IconTrendingUp,
+  IconClipboardCheck,
+  IconX,
+  IconMinus,
+  IconLock,
 } from '@tabler/icons-react';
 import { Badge, Button, Card, Group, Text, ThemeIcon, Alert, Loader, Center } from '@mantine/core';
 import { PublicApiSingleton } from '@/providers/base/PublicApiSingleton';
@@ -38,7 +43,10 @@ import { generateQrDataUrl } from '@/lib/qr-engine';
 
 // ─── Types ────────────────────────────────────────────────────────────────
 
-interface ReportPreviewData {
+/** Claimed — the complete section payload. `access` is absent on responses
+ *  cached before the claim gate shipped; those are full-shape too. */
+interface FullReportPreview {
+  access?: 'full';
   report_id: string;
   seed_id: string;
   version: number;
@@ -99,6 +107,22 @@ interface ReportPreviewData {
   listing_preview?: {
     secondary_categories: string[];
   };
+  /** Merchant-facing audit highlights — live from the priority BA audit,
+   *  not the immutable DTO. The first opportunities ship unlocked; the rest
+   *  promise the full analysis on claim. Null/absent without a real audit
+   *  or when the CTA gate is closed. */
+  audit_highlights?: {
+    growth_opportunities: {
+      total: number;
+      items: Array<{ title: string; description: string | null; impact: string | null }>;
+      locked_count: number;
+    };
+    signal_checklist: {
+      met: number;
+      total: number;
+      signals: Array<{ signal: string; met: boolean | null; evidence: string | null }>;
+    } | null;
+  } | null;
   platform_presence?: {
     platforms: Array<{
       platform: string;
@@ -120,6 +144,42 @@ interface ReportPreviewData {
     cta_disabled_reason: string | null;
   };
 }
+
+/** Unclaimed — the free teaser. The full report read is the claim
+ *  incentive: enough to confirm the business is theirs (name + locale),
+ *  the signal count, one unlocked opportunity, and locked_sections —
+ *  the manifest of what claiming unlocks. */
+interface LockedReportPreview {
+  access: 'preview';
+  report_id: string;
+  seed_id: string;
+  version: number;
+  status: string;
+  generated_at: string;
+  claim_token: string | null;
+  claim_short_code: string | null;
+  business_identity: {
+    business_name: { value: string };
+    city: { value: string };
+    state: { value: string };
+  };
+  teaser: {
+    signal_count: number;
+    opportunity: { title: string; description: string | null; impact: string | null } | null;
+  };
+  locked_sections: Array<{ key: string; title: string; blurb: string }>;
+  claim_summary: {
+    claim_status: string;
+    claim_benefits: string[];
+  };
+  next_actions: {
+    primary_cta: string | null;
+    cta_eligible: boolean;
+    cta_disabled_reason: string | null;
+  };
+}
+
+type ReportPreviewData = FullReportPreview | LockedReportPreview;
 
 /** Last-resort display for an internal snake_case key (e.g. a bronze
     reason_key with no catalog label and no basis). */
@@ -280,6 +340,188 @@ export default function SeedReportClient() {
   const businessName = report.business_identity.business_name.value || 'This business';
   const claimHref = report.claim_token ? `/place/claim/${report.claim_token}` : '#claim-inquiry';
   const isClaimed = report.claim_summary.claim_status === 'claimed';
+
+  // Claim CTA + QR — shared between the locked teaser and the full report.
+  const claimCtaCard = (
+    <Card withBorder radius="md" p="lg" className={isClaimed ? 'bg-green-50 border-green-200' : 'bg-blue-50 border-blue-200'}>
+      <Group gap="sm" mb="md">
+        <ThemeIcon color={isClaimed ? 'green' : 'blue'} size="lg" variant="light">
+          <IconShieldCheck size={18} />
+        </ThemeIcon>
+        <Text fw={600} size="lg">
+          {isClaimed ? 'This business is claimed' : 'Claim this listing'}
+        </Text>
+      </Group>
+
+      {isClaimed ? (
+        <Text size="sm" c="dimmed">
+          This business has been claimed by its owner. The information above reflects
+          the verified listing.
+        </Text>
+      ) : (
+        <>
+          <Text size="sm" c="dimmed" mb="md">
+            This listing is yours — claim it free. Fix what&apos;s wrong, add what&apos;s
+            missing, and put your top sellers in front of nearby shoppers.
+          </Text>
+          <ul className="mb-4 space-y-1">
+            {report.claim_summary.claim_benefits.map((benefit, i) => (
+              <li key={i} className="flex items-center gap-2 text-sm text-gray-700">
+                <IconCheck size={14} className="text-green-600 flex-shrink-0" />
+                {benefit}
+              </li>
+            ))}
+          </ul>
+
+          {/* Claim QR — scan to claim on another device */}
+          {claimQrDataUrl && (
+            <div className="flex flex-col items-center gap-2 mb-4 p-4 bg-white rounded-lg border border-blue-200">
+              <img
+                src={claimQrDataUrl}
+                alt="Claim QR code"
+                className="w-40 h-40 rounded"
+              />
+              <Text size="xs" c="dimmed" className="flex items-center gap-1">
+                <IconQrcode size={14} />
+                Scan to claim on your phone
+              </Text>
+            </div>
+          )}
+
+          {report.next_actions.cta_eligible && report.next_actions.primary_cta ? (
+            <Link href={claimHref}>
+              <Button
+                fullWidth
+                size="lg"
+                leftSection={<IconShieldCheck size={18} />}
+                className="bg-blue-600 hover:bg-blue-700"
+              >
+                {report.next_actions.primary_cta}
+              </Button>
+            </Link>
+          ) : (
+            <Alert color="gray" title="Claim unavailable">
+              {report.next_actions.cta_disabled_reason || 'This report is not yet ready for claiming.'}
+            </Alert>
+          )}
+        </>
+      )}
+    </Card>
+  );
+
+  // Locked teaser — the full report read is the claim incentive. The
+  // unclaimed view keeps the name/locale to confirm the business is
+  // theirs, shows the signal count + one unlocked opportunity, and lists
+  // the sections claiming unlocks.
+  if (report.access === 'preview') {
+    const opp = report.teaser.opportunity;
+    return (
+      <div className="min-h-screen bg-gray-50">
+        {/* Header */}
+        <div className="bg-white border-b border-gray-200 px-4 py-6 sm:px-6">
+          <div className="max-w-2xl mx-auto">
+            <Text size="sm" c="dimmed" mb="xs">Free Report Preview</Text>
+            <Text fw={700} size="xl" className="text-2xl sm:text-3xl">{businessName}</Text>
+            <Text size="sm" c="dimmed" mt="xs">
+              {[report.business_identity.city.value, report.business_identity.state.value]
+                .filter(Boolean)
+                .join(', ')}
+              {' — '}Report v{report.version} — {new Date(report.generated_at).toLocaleDateString()}
+            </Text>
+          </div>
+        </div>
+
+        <div className="max-w-2xl mx-auto px-4 py-6 space-y-4">
+          <Group gap="xs">
+            {claimStatusBadge(report.claim_summary.claim_status)}
+            <Badge color="gray" size="sm">Preview</Badge>
+          </Group>
+
+          {/* Framing */}
+          <Card withBorder radius="md" p="lg">
+            <Text size="sm" c="dimmed">
+              We researched the public signals associated with your business and
+              assembled a report. Here&apos;s a taste of what we found — claim your
+              free listing to read the full report.
+            </Text>
+          </Card>
+
+          {/* Teaser — the signal count + one unlocked opportunity */}
+          {(report.teaser.signal_count > 0 || opp) && (
+            <Card withBorder radius="md" p="lg">
+              <Group gap="sm" mb="md">
+                <ThemeIcon color="teal" size="lg" variant="light">
+                  <IconTrendingUp size={18} />
+                </ThemeIcon>
+                <Text fw={600} size="lg">A taste of what we found</Text>
+              </Group>
+              {report.teaser.signal_count > 0 && (
+                <Text size="sm" c="dimmed" mb={opp ? 'md' : 0}>
+                  We found {report.teaser.signal_count}{' '}
+                  {report.teaser.signal_count === 1 ? 'signal' : 'signals'} about how
+                  your market works.
+                </Text>
+              )}
+              {opp && (
+                <div className="flex items-start gap-3">
+                  <ThemeIcon color="teal" size="sm" variant="light" mt={2}>
+                    <IconTrendingUp size={14} />
+                  </ThemeIcon>
+                  <div>
+                    <Group gap="xs">
+                      <Text size="sm" fw={500}>{opp.title}</Text>
+                      {opp.impact && (
+                        <Badge
+                          variant="light"
+                          size="xs"
+                          color={opp.impact === 'HIGH' ? 'orange' : opp.impact === 'MEDIUM' ? 'yellow' : 'gray'}
+                        >
+                          {opp.impact.toLowerCase()}
+                        </Badge>
+                      )}
+                    </Group>
+                    {opp.description && (
+                      <Text size="xs" c="dimmed">{opp.description}</Text>
+                    )}
+                  </div>
+                </div>
+              )}
+            </Card>
+          )}
+
+          {/* Locked manifest — what claiming unlocks */}
+          {report.locked_sections.length > 0 && (
+            <Card withBorder radius="md" p="lg">
+              <Group gap="sm" mb="md">
+                <ThemeIcon color="violet" size="lg" variant="light">
+                  <IconLock size={18} />
+                </ThemeIcon>
+                <Text fw={600} size="lg">In the full report</Text>
+              </Group>
+              <Text size="sm" c="dimmed" mb="md">
+                Claim your free listing to unlock:
+              </Text>
+              <div className="space-y-3">
+                {report.locked_sections.map((section) => (
+                  <div key={section.key} className="flex items-start gap-3">
+                    <ThemeIcon color="gray" size="sm" variant="light" mt={2}>
+                      <IconLock size={13} />
+                    </ThemeIcon>
+                    <div>
+                      <Text size="sm" fw={500}>{section.title}</Text>
+                      <Text size="xs" c="dimmed">{section.blurb}</Text>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          )}
+
+          {claimCtaCard}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -456,6 +698,9 @@ export default function SeedReportClient() {
               </ThemeIcon>
               <Text fw={600} size="lg">Category & market</Text>
             </Group>
+            <Text size="xs" fw={600} c="dimmed" mb={4}>
+              Your listing is filed under
+            </Text>
             <Text size="sm" fw={500}>
               {report.market_classification.category}
               {report.market_classification.subcategory && ` → ${report.market_classification.subcategory}`}
@@ -575,71 +820,88 @@ export default function SeedReportClient() {
           </Card>
         )}
 
-        {/* Claim CTA + QR */}
-        <Card withBorder radius="md" p="lg" className={isClaimed ? 'bg-green-50 border-green-200' : 'bg-blue-50 border-blue-200'}>
-          <Group gap="sm" mb="md">
-            <ThemeIcon color={isClaimed ? 'green' : 'blue'} size="lg" variant="light">
-              <IconShieldCheck size={18} />
-            </ThemeIcon>
-            <Text fw={600} size="lg">
-              {isClaimed ? 'This business is claimed' : 'Claim this listing'}
-            </Text>
-          </Group>
-
-          {isClaimed ? (
-            <Text size="sm" c="dimmed">
-              This business has been claimed by its owner. The information above reflects
-              the verified listing.
-            </Text>
-          ) : (
-            <>
-              <Text size="sm" c="dimmed" mb="md">
-                This listing is yours — claim it free. Fix what&apos;s wrong, add what&apos;s
-                missing, and put your top sellers in front of nearby shoppers.
-              </Text>
-              <ul className="mb-4 space-y-1">
-                {report.claim_summary.claim_benefits.map((benefit, i) => (
-                  <li key={i} className="flex items-center gap-2 text-sm text-gray-700">
-                    <IconCheck size={14} className="text-green-600 flex-shrink-0" />
-                    {benefit}
-                  </li>
-                ))}
-              </ul>
-
-              {/* Claim QR — scan to claim on another device */}
-              {claimQrDataUrl && (
-                <div className="flex flex-col items-center gap-2 mb-4 p-4 bg-white rounded-lg border border-blue-200">
-                  <img
-                    src={claimQrDataUrl}
-                    alt="Claim QR code"
-                    className="w-40 h-40 rounded"
-                  />
-                  <Text size="xs" c="dimmed" className="flex items-center gap-1">
-                    <IconQrcode size={14} />
-                    Scan to claim on your phone
-                  </Text>
+        {/* Growth opportunities — audit highlights teaser: the first items
+            ship unlocked, the rest promise the full analysis on claim */}
+        {(report.audit_highlights?.growth_opportunities.items.length ?? 0) > 0 && (
+          <Card withBorder radius="md" p="lg">
+            <Group gap="sm" mb="md">
+              <ThemeIcon color="teal" size="lg" variant="light">
+                <IconTrendingUp size={18} />
+              </ThemeIcon>
+              <Text fw={600} size="lg">Opportunities we spotted</Text>
+            </Group>
+            <div className="space-y-3">
+              {report.audit_highlights!.growth_opportunities.items.map((opp, i) => (
+                <div key={i} className="flex items-start gap-3">
+                  <ThemeIcon color="teal" size="sm" variant="light" mt={2}>
+                    <IconTrendingUp size={14} />
+                  </ThemeIcon>
+                  <div>
+                    <Group gap="xs">
+                      <Text size="sm" fw={500}>{opp.title}</Text>
+                      {opp.impact && (
+                        <Badge
+                          variant="light"
+                          size="xs"
+                          color={opp.impact === 'HIGH' ? 'orange' : opp.impact === 'MEDIUM' ? 'yellow' : 'gray'}
+                        >
+                          {opp.impact.toLowerCase()}
+                        </Badge>
+                      )}
+                    </Group>
+                    {opp.description && (
+                      <Text size="xs" c="dimmed">{opp.description}</Text>
+                    )}
+                  </div>
                 </div>
-              )}
+              ))}
+            </div>
+            {report.audit_highlights!.growth_opportunities.locked_count > 0 && !isClaimed && (
+              <Text size="xs" c="dimmed" mt="md" className="rounded-md bg-gray-50 border border-gray-100 p-2">
+                {report.audit_highlights!.growth_opportunities.locked_count} more in the full
+                analysis — unlocks when you claim your listing
+              </Text>
+            )}
+          </Card>
+        )}
 
-              {report.next_actions.cta_eligible && report.next_actions.primary_cta ? (
-                <Link href={claimHref}>
-                  <Button
-                    fullWidth
-                    size="lg"
-                    leftSection={<IconShieldCheck size={18} />}
-                    className="bg-blue-600 hover:bg-blue-700"
-                  >
-                    {report.next_actions.primary_cta}
-                  </Button>
-                </Link>
-              ) : (
-                <Alert color="gray" title="Claim unavailable">
-                  {report.next_actions.cta_disabled_reason || 'This report is not yet ready for claiming.'}
-                </Alert>
-              )}
-            </>
-          )}
-        </Card>
+        {/* How you stack up — the category signal checklist */}
+        {(report.audit_highlights?.signal_checklist?.total ?? 0) > 0 && (
+          <Card withBorder radius="md" p="lg">
+            <Group gap="sm" mb="md">
+              <ThemeIcon color="teal" size="lg" variant="light">
+                <IconClipboardCheck size={18} />
+              </ThemeIcon>
+              <Text fw={600} size="lg">How you stack up</Text>
+            </Group>
+            <Text size="sm" c="dimmed" mb="md">
+              Meets {report.audit_highlights!.signal_checklist!.met} of{' '}
+              {report.audit_highlights!.signal_checklist!.total} signals we look for in this category.
+            </Text>
+            <div className="space-y-2">
+              {report.audit_highlights!.signal_checklist!.signals.map((s, i) => (
+                <div key={i} className="flex items-start gap-2">
+                  {s.met === true ? (
+                    <IconCheck size={14} className="text-green-600 flex-shrink-0 mt-0.5" />
+                  ) : s.met === false ? (
+                    <IconX size={14} className="text-orange-500 flex-shrink-0 mt-0.5" />
+                  ) : (
+                    <IconMinus size={14} className="text-gray-400 flex-shrink-0 mt-0.5" />
+                  )}
+                  <div>
+                    <Text size="sm">{s.signal}</Text>
+                    {s.evidence && (
+                      <Text size="xs" c="dimmed">{s.evidence}</Text>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Card>
+        )}
+
+        {/* Claim CTA + QR */}
+        {claimCtaCard}
       </div>
     </div>
   );

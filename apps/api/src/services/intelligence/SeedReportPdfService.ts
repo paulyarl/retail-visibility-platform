@@ -21,6 +21,8 @@
 import { prisma } from '../../prisma';
 import { brandingLogoDataUri, loadPlatformBranding } from '../marketing/MarketingReceiptPdfService';
 import { unifiedConfig } from '../../config/unifiedConfig';
+import { SeedReportEvidenceService } from './SeedReportEvidenceService';
+import type { SeedAuditHighlights } from './SeedReportEvidenceService';
 import type { SeedIntelligenceReport, ReportFact } from '../../validators/seed-report-dto.schema';
 
 export interface SeedReportPdfInput {
@@ -59,18 +61,21 @@ export async function generateSeedReportPdf(
 
   // Resolve claim token for the embedded claim QR only when the report's
   // eligibility gate allows a public claim CTA. The stored secondary shelf
-  // filings ride the same gate — they are a claim teaser (claim-gated on
-  // /directory until listing_origin flips).
+  // filings and merchant-facing audit highlights ride the same gate — they
+  // are claim teasers (shelves are claim-gated on /directory until
+  // listing_origin flips).
   const ctaEligible = report.next_actions?.cta_eligible === true;
-  const [claimToken, pendingCategories]: [
+  const [claimToken, pendingCategories, auditHighlights]: [
     { token: string; shortCode: string | null } | null,
     string[],
+    SeedAuditHighlights | null,
   ] = ctaEligible
     ? await Promise.all([
         resolveClaimToken(seedId),
         resolvePendingCategories(seedId, report.market_classification?.category),
+        SeedReportEvidenceService.getInstance().getSeedAuditHighlights(seedId),
       ])
-    : [null, []];
+    : [null, [], null];
   const isClaimed = report.claim_summary?.claim_status === 'claimed';
 
   const branding = await loadPlatformBranding();
@@ -441,6 +446,38 @@ export async function generateSeedReportPdf(
     }
   }
 
+  // Audit highlights — merchant-facing growth opportunities + the category
+  // signal checklist from the priority business_analysis audit (live read;
+  // the first opportunities ship unlocked, the rest promise the full
+  // analysis on claim).
+  if (auditHighlights) {
+    const go = auditHighlights.growth_opportunities;
+    if (go.total > 0) {
+      ensureSpace(14);
+      yPos += 2;
+      bodyText(
+        `Growth opportunities spotted: ${go.total}` +
+          (go.locked_count > 0
+            ? ` — the rest unlock when you claim your listing`
+            : ''),
+      );
+      for (const o of go.items) {
+        bullet(`${o.title}${o.description ? ` — ${o.description}` : ''}`);
+      }
+    }
+    const sc = auditHighlights.signal_checklist;
+    if (sc && sc.total > 0) {
+      ensureSpace(14);
+      yPos += 2;
+      bodyText(`Category signals we check — this business meets ${sc.met} of ${sc.total}:`);
+      for (const s of sc.signals) {
+        bullet(
+          `${s.signal} — ${s.met === true ? 'met' : s.met === false ? 'not met yet' : 'not verified'}`,
+        );
+      }
+    }
+  }
+
   // ════════════════════════════════════════════════════════════════════════
   // 5. CATEGORY FIT
   // ════════════════════════════════════════════════════════════════════════
@@ -493,9 +530,12 @@ export async function generateSeedReportPdf(
   const is = report.intelligence_signals;
   if (is && is.signals.length > 0) {
     for (const s of is.signals) {
-      bullet(`${s.code}: ${s.label}`);
-      if (s.basis) {
-        bodyText(s.basis, 5);
+      // Merchant-voice the generated copy — DTOs published before the
+      // divergence signal was merchant-voiced carry the analyst basis.
+      const display = merchantSignalDisplay(s.code, s.label, s.basis);
+      bullet(`${s.code}: ${display.label}`);
+      if (display.basis) {
+        bodyText(display.basis, 5);
       }
     }
   } else {
@@ -682,6 +722,59 @@ async function loadReportVersion(
   `;
   if (!row[0]) return null;
   return row[0].report_data as SeedIntelligenceReport;
+}
+
+/**
+ * Merchant voice for generated signal copy — mirrors
+ * merchantSignalDisplay in routes/seed-report-public.ts. Reports published
+ * before the divergence signal was merchant-voiced carry the analyst-grade
+ * basis in their immutable DTO; translate it here so every published
+ * report reads cleanly without regeneration.
+ */
+const LEGACY_DIVERGENCE_BASIS =
+  /^\s*([a-z_ ]+?)\s*:\s*\w+ signal weight [\d.]+ diverges from the national estimate \(Δ\s*([+-]?[\d.]+)\)/i;
+
+const SIGNAL_PLATFORM_LABELS: Record<string, string> = {
+  google: 'Google',
+  yelp: 'Yelp',
+  facebook: 'Facebook',
+  instagram: 'Instagram',
+  apple: 'Apple Maps',
+  apple_maps: 'Apple Maps',
+  bbb: 'BBB',
+  bing: 'Bing',
+  nextdoor: 'Nextdoor',
+  tripadvisor: 'Tripadvisor',
+  tiktok: 'TikTok',
+  foursquare: 'Foursquare',
+};
+
+const MERCHANT_SIGNAL_LABELS: Record<string, string> = {
+  INT_PLATFORM_SIGNAL_DIVERGENCE: 'How this market differs',
+};
+
+function merchantSignalDisplay(
+  code: string,
+  label: string,
+  basis: string,
+): { label: string; basis: string } {
+  const merchantLabel = MERCHANT_SIGNAL_LABELS[code] ?? label;
+  if (code !== 'INT_PLATFORM_SIGNAL_DIVERGENCE') {
+    return { label: merchantLabel, basis };
+  }
+  const m = LEGACY_DIVERGENCE_BASIS.exec(basis ?? '');
+  if (!m) return { label: merchantLabel, basis }; // already merchant-voiced
+  const key = m[1].trim().toLowerCase();
+  const platform =
+    SIGNAL_PLATFORM_LABELS[key] ?? key.charAt(0).toUpperCase() + key.slice(1);
+  const delta = Number(m[2]);
+  return {
+    label: merchantLabel,
+    basis:
+      delta < 0
+        ? `${platform} carries less weight for businesses in this market than it does nationally — shoppers here lean more on other sources`
+        : `${platform} carries more weight for businesses in this market than it does nationally — it reaches further here than usual`,
+  };
 }
 
 /**

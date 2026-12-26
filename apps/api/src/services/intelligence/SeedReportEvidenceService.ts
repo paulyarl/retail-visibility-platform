@@ -41,6 +41,7 @@ import {
 } from '../../validators/seed-report-evidence.schema';
 import { MarketContextLoader } from './MarketContextLoader';
 import { isStubBusinessAnalysisAudit } from '../../lib/marketing-audits';
+import { lintNarrativeText } from '../../validators/seed-report-lint';
 import { resolveSeedAuditChain } from '../../lib/seed-audit-chain';
 import {
   getSignalRegistryCache,
@@ -236,6 +237,31 @@ export interface SeedReportContext {
     notable_areas: string[];
   };
 }
+
+/**
+ * Merchant-facing audit highlights for the free report — see
+ * getSeedAuditHighlights. Live-computed at serve time (not persisted in
+ * the immutable report DTO).
+ */
+export interface SeedAuditHighlights {
+  growth_opportunities: {
+    /** Every grounded opportunity the audit recorded (shown + locked). */
+    total: number;
+    /** The unlocked slice — mirrors the MarketIntel partial-view limit. */
+    items: Array<{ title: string; description: string | null; impact: string | null }>;
+    /** total − shown; the "claim to see the rest" count. */
+    locked_count: number;
+  };
+  signal_checklist: {
+    met: number;
+    total: number;
+    signals: Array<{ signal: string; met: boolean | null; evidence: string | null }>;
+  } | null;
+}
+
+/** Unlocked opportunity items on the free report — mirrors
+ *  MarketIntelService.PARTIAL_OPPORTUNITY_LIMIT. */
+const FREE_REPORT_OPPORTUNITY_LIMIT = 2;
 
 // ─── Service ─────────────────────────────────────────────────────────────
 
@@ -473,9 +499,11 @@ export class SeedReportEvidenceService extends BaseService {
           divergenceSignals.push({
             code: 'INT_PLATFORM_SIGNAL_DIVERGENCE',
             family: 'INT',
-            basis: `${w.platform}: ${w.scope} signal weight ${w.weight} diverges from the national estimate (Δ ${
-              (w.divergence ?? 0) > 0 ? '+' : ''
-            }${w.divergence}) — local market diverges from the category norm`,
+            // Merchant-voiced basis — this basis renders verbatim on the
+            // free business report, so it reads as a market fact, not an
+            // estimator readout. Reports published before this copy are
+            // translated at the public render layer (seed-report-public).
+            basis: merchantDivergenceBasis(w, seedState),
             source_observation_ids: [obsId],
           });
         });
@@ -613,23 +641,10 @@ export class SeedReportEvidenceService extends BaseService {
             ? campaignRows[0].discovery_context
             : null;
 
-        // BA pick — two passes over the desc-ordered rows: the newest
-        // real audit on a business-scope linked campaign wins; absent
-        // one, the newest real audit on the fallback tier (scan/parents)
-        // serves. Partial-lane stubs carry detected_signals, not analyst
-        // facts — never eligible, so a newer stub can't shadow an older
-        // real BA's narrative + platform evidence.
-        const realBaRows = (auditRows ?? []).filter(
-          (row) =>
-            row.platform === 'business_analysis' &&
-            row.audit_data &&
-            typeof row.audit_data === 'object' &&
-            !isStubBusinessAnalysisAudit(row),
-        );
-        const baRow =
-          realBaRows.find((row) => priorityCampaignIds.has(row.campaign_id)) ??
-          realBaRows[0] ??
-          null;
+        // BA pick — the priority-audit policy (business-scope linked
+        // campaigns first, fallback tier second), shared with
+        // getSeedAuditHighlights via pickPriorityBaRow.
+        const baRow = this.pickPriorityBaRow(auditRows, priorityCampaignIds);
         if (baRow) {
           context.business_analysis_audit_id = baRow.id;
           baData = baRow.audit_data;
@@ -760,6 +775,154 @@ export class SeedReportEvidenceService extends BaseService {
     }
 
     return context;
+  }
+
+  /**
+   * Two-pass pick over desc-ordered audit rows: the newest real audit on a
+   * business-scope linked campaign wins; absent one, the newest real audit
+   * on the fallback tier (scan/parents) serves. Partial-lane stubs carry
+   * detected_signals, not analyst facts — never eligible, so a newer stub
+   * can't shadow an older real BA's narrative + platform evidence.
+   */
+  private pickPriorityBaRow(
+    auditRows: any[] | null | undefined,
+    priorityCampaignIds: Set<string>,
+  ): any | null {
+    const realBaRows = (auditRows ?? []).filter(
+      (row) =>
+        row.platform === 'business_analysis' &&
+        row.audit_data &&
+        typeof row.audit_data === 'object' &&
+        !isStubBusinessAnalysisAudit(row),
+    );
+    return (
+      realBaRows.find((row) => priorityCampaignIds.has(row.campaign_id)) ??
+      realBaRows[0] ??
+      null
+    );
+  }
+
+  /**
+   * Merchant-facing audit highlights served live on the free report
+   * (preview + full + PDF). Pulled from the same priority business_analysis
+   * audit the report builder consumes — kept OUT of the immutable DTO so
+   * already-published reports pick them up without regeneration (same
+   * convention as audit_lane and listing_preview).
+   *
+   * Only the audit's merchant-voiced fields ship: market_opportunities
+   * (the same content the MarketIntel teaser/partial surfaces render) with
+   * the §8.5.4 gap_analysis.gaps fallback, and signal_checklist (How It
+   * Stacks Up). Operator ammunition — outreach_problems, alignment_scoring,
+   * digital_opportunity_score, competitive_benchmark, render_controls —
+   * never ships on a public surface.
+   */
+  async getSeedAuditHighlights(
+    seedId: string,
+    ctx?: RequestCtx,
+  ): Promise<SeedAuditHighlights | null> {
+    try {
+      const auditChain = await resolveSeedAuditChain(seedId, this.prisma);
+      if (auditChain.campaignChainIds.length === 0) return null;
+
+      const auditRows = await this.prisma.$queryRaw<any[]>`
+        SELECT id, platform, campaign_id, audit_data
+        FROM mkt_audits_list
+        WHERE campaign_id = ANY(${auditChain.campaignChainIds})
+          AND platform = 'business_analysis'
+          AND audit_data IS NOT NULL
+        ORDER BY created_at DESC
+      `;
+
+      const baRow = this.pickPriorityBaRow(auditRows, new Set(auditChain.priorityCampaignIds));
+      const data = baRow?.audit_data;
+      if (!data || typeof data !== 'object') return null;
+
+      // Growth opportunities — structured market_opportunities first, the
+      // §8.5.4 gap_analysis.gaps fallback second (same rule
+      // MarketIntelService.deriveOpportunityCount applies). Strings are
+      // lint-vetted before they leave — the fields are merchant-facing by
+      // contract but a report surface never skips the banned-phrase pass.
+      const rawOpps: any[] = Array.isArray(data.market_opportunities)
+        ? data.market_opportunities
+        : [];
+      let items: Array<{ title: string; description: string | null; impact: string | null }> =
+        rawOpps
+          .map((o: any) => ({
+            title: merchantSafeText(o?.title, 'audit_highlights.growth_opportunities.title'),
+            description: merchantSafeText(
+              o?.description,
+              'audit_highlights.growth_opportunities.description',
+            ),
+            impact: normalizeImpact(o?.impact),
+          }))
+          .filter(
+            (o): o is { title: string; description: string | null; impact: string | null } =>
+              Boolean(o.title),
+          );
+      if (items.length === 0) {
+        const gaps: any[] = Array.isArray((data.gap_analysis as any)?.gaps)
+          ? (data.gap_analysis as any).gaps
+          : [];
+        items = gaps
+          .map(
+            (g: any): { title: string | null; description: string | null; impact: string | null } => ({
+              title: merchantSafeText(g?.field, 'audit_highlights.growth_opportunities.field'),
+              description: null,
+              impact: g?.severity === 'non_negotiable' ? 'HIGH' : 'MEDIUM',
+            }),
+          )
+          .filter(
+            (o): o is { title: string; description: string | null; impact: string | null } =>
+              Boolean(o.title),
+          );
+      }
+      const total = items.length;
+      const shown = items.slice(0, FREE_REPORT_OPPORTUNITY_LIMIT);
+
+      // Signal checklist — How It Stacks Up. met/total summarize the full
+      // array even though only the first signals ship.
+      const checklistRaw: any[] | null = Array.isArray(data.signal_checklist)
+        ? data.signal_checklist
+        : null;
+      const signalChecklist =
+        checklistRaw && checklistRaw.length > 0
+          ? {
+              met: checklistRaw.filter((s: any) => s?.met === true).length,
+              total: checklistRaw.length,
+              signals: checklistRaw
+                .map((s: any) => ({
+                  signal: merchantSafeText(s?.signal, 'audit_highlights.signal_checklist.signal'),
+                  met: s?.met === true ? true : s?.met === false ? false : null,
+                  evidence: merchantSafeText(
+                    s?.evidence,
+                    'audit_highlights.signal_checklist.evidence',
+                  ),
+                }))
+                .filter(
+                  (s): s is { signal: string; met: boolean | null; evidence: string | null } =>
+                    Boolean(s.signal),
+                )
+                .slice(0, 8),
+            }
+          : null;
+
+      if (total === 0 && !signalChecklist) return null;
+
+      return {
+        growth_opportunities: {
+          total,
+          items: shown,
+          locked_count: Math.max(0, total - shown.length),
+        },
+        signal_checklist: signalChecklist,
+      };
+    } catch (err: any) {
+      logger.warn('SeedReportEvidenceService: audit highlights resolution failed (non-fatal)', ctx, {
+        error: err?.message,
+        seedId,
+      });
+      return null;
+    }
   }
 
   /**
@@ -1250,6 +1413,61 @@ function emptyEvidence(): ReportEvidenceOutput {
 
 function readTrimmedString(value: unknown): string | null {
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : null;
+}
+
+/** Audit platform key → display label for merchant-facing report copy. */
+const PLATFORM_DISPLAY_LABELS: Record<string, string> = {
+  google: 'Google',
+  yelp: 'Yelp',
+  facebook: 'Facebook',
+  instagram: 'Instagram',
+  apple: 'Apple Maps',
+  apple_maps: 'Apple Maps',
+  bbb: 'BBB',
+  bing: 'Bing',
+  nextdoor: 'Nextdoor',
+  tripadvisor: 'Tripadvisor',
+  tiktok: 'TikTok',
+  foursquare: 'Foursquare',
+  yahoo: 'Yahoo',
+};
+
+function platformDisplayLabel(platform: string): string {
+  const key = platform.trim().toLowerCase();
+  return PLATFORM_DISPLAY_LABELS[key] ?? key.charAt(0).toUpperCase() + key.slice(1);
+}
+
+/**
+ * Merchant-voiced basis for the generated INT_PLATFORM_SIGNAL_DIVERGENCE
+ * signal. divergence = local weight − national weight: negative means the
+ * platform carries less influence in this market than it does nationally.
+ */
+function merchantDivergenceBasis(
+  w: { platform: string; divergence?: number | null },
+  seedState: { category: string | null; city: string | null },
+): string {
+  const platform = platformDisplayLabel(w.platform);
+  const audience = seedState.category ? `${seedState.category} businesses` : 'businesses like yours';
+  const place = seedState.city ? ` in ${seedState.city}` : ' in this market';
+  return (w.divergence ?? 0) < 0
+    ? `${platform} carries less weight for ${audience}${place} than it does nationally — shoppers here lean more on other sources`
+    : `${platform} carries more weight for ${audience}${place} than it does nationally — it reaches further here than usual`;
+}
+
+/**
+ * Lint-vet a merchant-bound string: returns the trimmed text, or null when
+ * a banned phrase carries error severity (same gate the report builder's
+ * vetReportText applies to DTO-bound audit text).
+ */
+function merchantSafeText(value: unknown, path: string): string | null {
+  const trimmed = readTrimmedString(value);
+  if (!trimmed) return null;
+  return lintNarrativeText(trimmed, path).some((f) => f.severity === 'error') ? null : trimmed;
+}
+
+function normalizeImpact(value: unknown): string | null {
+  const v = readTrimmedString(value)?.toUpperCase() ?? null;
+  return v === 'HIGH' || v === 'MEDIUM' || v === 'LOW' ? v : null;
 }
 
 /** business_analysis profile_status values that mean a profile exists. */

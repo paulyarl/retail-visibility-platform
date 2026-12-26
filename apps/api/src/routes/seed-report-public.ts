@@ -9,10 +9,15 @@
  * preview-friendly shape. Only published (lint-passed) reports are
  * served — unpublished versions remain operator-internal.
  *
- * The preview endpoint returns a subset of the full report DTO:
- * business identity, source summary, identity reconciliation,
- * intelligence signals, and claim summary — enough to show the
- * "how we found you" story without exposing the full evidence trail.
+ * Claim gate: the full report read is the claim incentive (spec primary
+ * conversion — the report is the claim hook). While the seed is
+ * unclaimed, /report and /report/pdf answer 403 claim_required and
+ * /report/preview returns access:'preview' — a teaser shape (signal
+ * count, one opportunity, and a locked_sections manifest naming what
+ * claiming unlocks). Once the seed is claimed, /report/preview returns
+ * access:'full' with the complete section payload. Claim state is read
+ * live from directory_presence_seeds (the report DTO is immutable per
+ * version), same convention as claim_token/audit_lane.
  *
  * Spec: docs/LocalBiz/AUTOMATED_SEED_INTELLIGENCE_REPORT_SPEC.md §13.1
  */
@@ -34,6 +39,63 @@ function isPubliclyEligibleReport(report: { status: string }): boolean {
 
 function canExposeClaimCta(report: { next_actions?: { cta_eligible?: boolean } }): boolean {
   return report.next_actions?.cta_eligible === true;
+}
+
+/**
+ * Merchant voice for generated signal copy on the public surfaces.
+ *
+ * Reports published before the divergence signal was merchant-voiced carry
+ * the analyst-grade basis ("yelp: local signal weight 0.18 diverges from
+ * the national estimate (Δ -0.02)") in their immutable DTO — translate it
+ * here so every published report reads cleanly without regeneration. New
+ * reports emit the merchant basis at build time and pass through
+ * untouched. Mirrored in SeedReportPdfService for the PDF surface.
+ */
+const LEGACY_DIVERGENCE_BASIS =
+  /^\s*([a-z_ ]+?)\s*:\s*\w+ signal weight [\d.]+ diverges from the national estimate \(Δ\s*([+-]?[\d.]+)\)/i;
+
+const SIGNAL_PLATFORM_LABELS: Record<string, string> = {
+  google: 'Google',
+  yelp: 'Yelp',
+  facebook: 'Facebook',
+  instagram: 'Instagram',
+  apple: 'Apple Maps',
+  apple_maps: 'Apple Maps',
+  bbb: 'BBB',
+  bing: 'Bing',
+  nextdoor: 'Nextdoor',
+  tripadvisor: 'Tripadvisor',
+  tiktok: 'TikTok',
+  foursquare: 'Foursquare',
+};
+
+/** Registry labels that are analyst vocabulary — renamed for the merchant. */
+const MERCHANT_SIGNAL_LABELS: Record<string, string> = {
+  INT_PLATFORM_SIGNAL_DIVERGENCE: 'How this market differs',
+};
+
+function merchantSignalDisplay(
+  code: string,
+  label: string,
+  basis: string,
+): { label: string; basis: string } {
+  const merchantLabel = MERCHANT_SIGNAL_LABELS[code] ?? label;
+  if (code !== 'INT_PLATFORM_SIGNAL_DIVERGENCE') {
+    return { label: merchantLabel, basis };
+  }
+  const m = LEGACY_DIVERGENCE_BASIS.exec(basis ?? '');
+  if (!m) return { label: merchantLabel, basis }; // already merchant-voiced
+  const key = m[1].trim().toLowerCase();
+  const platform =
+    SIGNAL_PLATFORM_LABELS[key] ?? key.charAt(0).toUpperCase() + key.slice(1);
+  const delta = Number(m[2]);
+  return {
+    label: merchantLabel,
+    basis:
+      delta < 0
+        ? `${platform} carries less weight for businesses in this market than it does nationally — shoppers here lean more on other sources`
+        : `${platform} carries more weight for businesses in this market than it does nationally — it reaches further here than usual`,
+  };
 }
 
 /**
@@ -93,12 +155,114 @@ async function resolveClaimToken(seedId: string): Promise<{ token: string | null
 }
 
 /**
+ * Resolve the seed's live claim state.
+ *
+ * The report DTO's claim_summary is baked at build time — a version
+ * published pre-claim keeps claim_status 'unclaimed' forever. Read
+ * claimed_at/status live (same convention as SeedIntelligenceReportService)
+ * so the full report unlocks the moment the claim completes.
+ */
+async function resolveSeedClaimed(seedId: string): Promise<boolean> {
+  const rows = await prisma.$queryRaw<any[]>`
+    SELECT claimed_at, status FROM directory_presence_seeds WHERE id = ${seedId} LIMIT 1
+  `;
+  return !!rows?.[0]?.claimed_at || rows?.[0]?.status === 'claimed';
+}
+
+interface LockedSection {
+  key: string;
+  title: string;
+  blurb: string;
+}
+
+/**
+ * The "what claiming unlocks" manifest for the locked preview — one entry
+ * per section the full report carries, built from actual data presence so
+ * the list is honest (a section with no content is never promised).
+ */
+function buildLockedSections(
+  report: any,
+  pendingCategories: string[],
+  auditHighlights: any,
+): LockedSection[] {
+  const sections: LockedSection[] = [];
+  const narrative = report.narrative;
+  if (narrative?.public_narrative || narrative?.market_summary || narrative?.metro_context) {
+    sections.push({
+      key: 'about',
+      title: 'About this business',
+      blurb: 'A written summary of your business and the market around it',
+    });
+  }
+  sections.push({
+    key: 'identity',
+    title: 'Your details on file',
+    blurb: "The address, phone and website we found — check they're right",
+  });
+  const checked = report.source_summary?.sources_checked_count ?? 0;
+  if (checked > 0) {
+    sections.push({
+      key: 'sources',
+      title: 'How we found this business',
+      blurb: `The ${checked} public sources we checked and what each one showed`,
+    });
+  }
+  const shelves = pendingCategories.length;
+  sections.push({
+    key: 'category',
+    title: 'Category & market',
+    blurb:
+      shelves > 0
+        ? `Your market classification — including ${shelves} more ${shelves === 1 ? 'shelf' : 'shelves'} your listing is filed under`
+        : 'Your market classification and where your listing is filed',
+  });
+  const platforms = report.platform_presence?.platforms?.length ?? 0;
+  if (platforms > 0) {
+    sections.push({
+      key: 'platforms',
+      title: 'Platform presence',
+      blurb: `Where your business appears across ${platforms} platforms — and what's already claimed`,
+    });
+  }
+  const signals = report.intelligence_signals?.signals?.length ?? 0;
+  if (signals > 0) {
+    sections.push({
+      key: 'signals',
+      title: 'What we noticed',
+      blurb: `${signals} ${signals === 1 ? 'signal' : 'signals'} we found about how your market works`,
+    });
+  }
+  const opps = auditHighlights?.growth_opportunities;
+  // The first opportunity ships unlocked as the teaser — the rest are the
+  // locked remainder of the full analysis.
+  if (opps && opps.total > 1) {
+    sections.push({
+      key: 'opportunities',
+      title: 'More opportunities',
+      blurb: `${opps.total - 1} more growth ${opps.total - 1 === 1 ? 'opportunity' : 'opportunities'} from the full analysis`,
+    });
+  }
+  const checklist = auditHighlights?.signal_checklist;
+  if (checklist?.total) {
+    sections.push({
+      key: 'checklist',
+      title: 'How you stack up',
+      blurb: `How you measure against the ${checklist.total} signals we look for in this category`,
+    });
+  }
+  return sections;
+}
+
+/**
  * GET /api/public/marketing/seed/:seedId/report
  *
  * Returns the latest published report DTO in full (§13.1). The report was
  * linted before publication, so the DTO itself is public-safe; we attach
  * the active claim token so the caller can render the claim CTA/QR.
  * 404 if no published report exists.
+ *
+ * The full read is the claim incentive — unclaimed seeds get
+ * 403 claim_required; the free teaser lives on /report/preview.
  */
 router.get('/marketing/seed/:seedId/report', async (req: Request, res: Response) => {
   const { seedId } = req.params;
@@ -109,21 +273,39 @@ router.get('/marketing/seed/:seedId/report', async (req: Request, res: Response)
       return res.status(404).json({ error: 'no_published_report' });
     }
 
+    if (!(await resolveSeedClaimed(seedId))) {
+      return res.status(403).json({ error: 'claim_required' });
+    }
+
     const ctaEligible = canExposeClaimCta(report);
-    const [claim, pendingCategories] = ctaEligible
+    const [claim, pendingCategories, auditHighlights] = ctaEligible
       ? await Promise.all([
           resolveClaimToken(seedId),
           resolvePendingCategories(seedId, report.market_classification?.category),
+          evidenceService.getSeedAuditHighlights(seedId),
         ])
-      : [{ token: null, shortCode: null }, []];
+      : [{ token: null, shortCode: null }, [], null];
 
     res.json({
       success: true,
       data: {
         ...report,
+        // The DTO's claim_summary is baked at build time — normalize to
+        // the live claim state so stale pre-claim versions read correctly.
+        claim_summary: { ...report.claim_summary, claim_status: 'claimed' },
+        // Merchant-voice the generated signal copy — DTOs published before
+        // the divergence signal was merchant-voiced carry the analyst basis.
+        intelligence_signals: {
+          ...report.intelligence_signals,
+          signals: (report.intelligence_signals?.signals ?? []).map((s: any) => ({
+            ...s,
+            ...merchantSignalDisplay(s.code, s.label, s.basis),
+          })),
+        },
         claim_token: claim.token,
         claim_short_code: claim.shortCode,
         listing_preview: { secondary_categories: pendingCategories },
+        audit_highlights: auditHighlights,
       },
     });
   } catch (error: any) {
@@ -137,13 +319,18 @@ router.get('/marketing/seed/:seedId/report', async (req: Request, res: Response)
 /**
  * GET /api/public/marketing/seed/:seedId/report/pdf
  *
- * Renders the latest published report as a PDF download. Pre-claim reports
- * embed the claim QR; post-claim reports omit it.
+ * Renders the latest published report as a PDF download — claim-gated like
+ * the full read (403 claim_required while unclaimed). Operator kits build
+ * the PDF through SeedReportPdfService directly, not this route.
  */
 router.get('/marketing/seed/:seedId/report/pdf', async (req: Request, res: Response) => {
   const { seedId } = req.params;
 
   try {
+    if (!(await resolveSeedClaimed(seedId))) {
+      return res.status(403).json({ error: 'claim_required' });
+    }
+
     const { generateSeedReportPdf } = await import(
       '../services/intelligence/SeedReportPdfService.js'
     );
@@ -165,8 +352,13 @@ router.get('/marketing/seed/:seedId/report/pdf', async (req: Request, res: Respo
 /**
  * GET /api/public/marketing/seed/:seedId/report/preview
  *
- * Returns the latest published report for a seed in a preview-friendly
- * shape. 404 if no published report exists.
+ * Returns the latest published report for a seed. 404 if no published
+ * report exists.
+ *
+ * access:'preview' (unclaimed) — the free teaser: business name/locale,
+ * the signal count, one unlocked opportunity, and a locked_sections
+ * manifest naming what claiming unlocks. access:'full' (claimed) — the
+ * complete section payload.
  */
 router.get('/marketing/seed/:seedId/report/preview', async (req: Request, res: Response) => {
   const { seedId } = req.params;
@@ -177,34 +369,72 @@ router.get('/marketing/seed/:seedId/report/preview', async (req: Request, res: R
       return res.status(404).json({ error: 'no_published_report' });
     }
 
-    // Resolve the active claim token + stored secondary shelf filings only
-    // when the report's eligibility gate allows a public claim CTA — both
-    // are claim-path work, and the pending shelves are a claim teaser.
+    // Resolve the active claim token, stored secondary shelf filings, and
+    // merchant-facing audit highlights only when the report's eligibility
+    // gate allows a public claim CTA — all three are claim teasers.
     const ctaEligible = canExposeClaimCta(report);
-    const [{ token: claimToken, shortCode: claimShortCode }, pendingCategories] = ctaEligible
-      ? await Promise.all([
-          resolveClaimToken(seedId),
-          resolvePendingCategories(seedId, report.market_classification?.category),
-        ])
-      : [{ token: null, shortCode: null }, []];
+    const [claimed, auditLane, [claim, pendingCategories, auditHighlights]] = await Promise.all([
+      resolveSeedClaimed(seedId),
+      evidenceService.resolveSeedAuditLane(seedId),
+      ctaEligible
+        ? Promise.all([
+            resolveClaimToken(seedId),
+            resolvePendingCategories(seedId, report.market_classification?.category),
+            evidenceService.getSeedAuditHighlights(seedId),
+          ] as const)
+        : Promise.resolve([{ token: null, shortCode: null }, [] as string[], null] as const),
+    ]);
 
-    // Audit lane — computed live (not persisted) so the banner boundary
-    // flips the moment a full business_analysis audit lands; 'partial'
-    // (stub audits / cat-id only / unlinked) suppresses the free-report
-    // banner. Report promotion is reserved for the full BA lane.
-    const auditLane = await evidenceService.resolveSeedAuditLane(seedId);
+    if (!claimed) {
+      // Locked preview — enough to confirm the business is theirs and
+      // want the rest: identity basics, the signal count, one unlocked
+      // opportunity, and the manifest of what claiming unlocks.
+      const signals = report.intelligence_signals?.signals ?? [];
+      const preview = {
+        access: 'preview' as const,
+        report_id: report.report_id,
+        seed_id: report.seed_id,
+        version: report.version,
+        status: report.status,
+        generated_at: report.generated_at,
+        claim_token: claim.token,
+        claim_short_code: claim.shortCode,
+        audit_lane: auditLane,
+        business_identity: {
+          business_name: report.business_identity.business_name,
+          city: report.business_identity.city,
+          state: report.business_identity.state,
+        },
+        teaser: {
+          signal_count: signals.length,
+          opportunity: auditHighlights?.growth_opportunities?.items?.[0] ?? null,
+        },
+        locked_sections: buildLockedSections(report, pendingCategories, auditHighlights),
+        claim_summary: {
+          claim_status: 'unclaimed',
+          claim_benefits: report.claim_summary.claim_benefits,
+        },
+        next_actions: {
+          primary_cta: report.next_actions.primary_cta,
+          cta_eligible: report.next_actions.cta_eligible,
+          cta_disabled_reason: report.next_actions.cta_disabled_reason,
+        },
+      };
+      return res.json({ success: true, data: preview });
+    }
 
-    // Preview shape — subset of the full DTO for public consumption.
+    // Full shape — subset of the full DTO for public consumption.
     // Strips internal fields (source observation IDs, lint findings,
     // unresolved details) that are operator-only.
     const preview = {
+      access: 'full' as const,
       report_id: report.report_id,
       seed_id: report.seed_id,
       version: report.version,
       status: report.status,
       generated_at: report.generated_at,
-      claim_token: claimToken,
-      claim_short_code: claimShortCode,
+      claim_token: claim.token,
+      claim_short_code: claim.shortCode,
       audit_lane: auditLane,
       business_identity: {
         business_name: report.business_identity.business_name,
@@ -245,6 +475,10 @@ router.get('/marketing/seed/:seedId/report/preview', async (req: Request, res: R
       listing_preview: {
         secondary_categories: pendingCategories,
       },
+      // Merchant-facing audit highlights (growth opportunities + signal
+      // checklist) — live from the priority BA audit, not the DTO, so
+      // already-published reports pick them up without regeneration.
+      audit_highlights: auditHighlights,
       platform_presence: {
         platforms: (report.platform_presence?.platforms ?? []).map((p) => ({
           platform: p.platform,
@@ -256,12 +490,15 @@ router.get('/marketing/seed/:seedId/report/preview', async (req: Request, res: R
       intelligence_signals: {
         signals: report.intelligence_signals.signals.map((s) => ({
           code: s.code,
-          label: s.label,
-          basis: s.basis,
+          // Merchant-voice the generated copy — DTOs published before the
+          // divergence signal was merchant-voiced carry the analyst basis.
+          ...merchantSignalDisplay(s.code, s.label, s.basis),
         })),
       },
       claim_summary: {
-        claim_status: report.claim_summary.claim_status,
+        // The DTO bakes claim_status at build time — this branch only runs
+        // claimed, so normalize to the live state.
+        claim_status: 'claimed',
         claim_benefits: report.claim_summary.claim_benefits,
       },
       next_actions: {
