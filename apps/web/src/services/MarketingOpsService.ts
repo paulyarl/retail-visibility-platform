@@ -1542,7 +1542,7 @@ export interface DeriveAllUnmatchedResult {
 
 // ─── Prospect Queue types (Add to Queue sprint) ──────────────────────────
 
-export type ProspectSourceKind = 'category_analysis' | 'city_category_audit' | 'scan_unmatched' | 'manual' | 'intelligence_seek' | 'category_identification' | 'directory_lead_gen' | 'public_suggestion' | 'owner_submission' | 'gold_standard_candidate' | 'search_batch' | 'partner_referral';
+export type ProspectSourceKind = 'category_analysis' | 'city_category_audit' | 'scan_unmatched' | 'manual' | 'intelligence_seek' | 'category_identification' | 'directory_lead_gen' | 'public_suggestion' | 'owner_submission' | 'gold_standard_candidate' | 'search_batch' | 'partner_referral' | 'intel_report_request';
 export type ProspectStatus = 'intake' | 'queued' | 'verify_then_outreach' | 'campaign_created' | 'dismissed'
   // Migration 262 — proving-ground cadence states
   | 'hold' | 'in_thread';
@@ -7181,6 +7181,52 @@ class MarketingOpsService extends AdminApiSingleton {
       created: result.data?.created ?? true,
       queueEntry: result.data?.queueEntry ?? (result.data?.data?.queueEntry ?? null),
     };
+  }
+
+  // ─── Any-business intel report (ANY_BUSINESS_INTEL_REPORT_SPEC) ───────
+
+  async resolveReportRequest(id: string): Promise<{
+    campaignId: string;
+    prospectId: string;
+    campaignCreated: boolean;
+    source: string;
+    queueEntryId?: string;
+    seedId?: string | null;
+    availableChapters: string[];
+    latestAuditAt: string | null;
+    reportReady: boolean;
+  }> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/report-requests/${id}/resolve`,
+      { method: 'POST', body: JSON.stringify({}) },
+      `mkt-ops-report-request-resolve-${id}`,
+      0,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : 'Failed to resolve report request');
+    }
+    await this.invalidateCachePattern('mkt-ops-prospect-queue');
+    await this.invalidateCachePattern('mkt-ops-campaigns-list');
+    return result.data?.data ?? result.data;
+  }
+
+  async seedReportSubject(input: { campaignId: string; queueEntryId?: string; publish?: boolean }): Promise<{
+    created: boolean;
+    seedId: string;
+    slug?: string;
+    publicUrl?: string;
+  }> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/report-subjects/seed`,
+      { method: 'POST', body: JSON.stringify(input) },
+      'mkt-ops-report-subject-seed',
+      0,
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : 'Failed to seed subject');
+    }
+    await this.invalidateCachePattern('mkt-ops-prospect-queue');
+    return result.data?.data ?? result.data;
   }
 
   async dismissProspectQueue(id: string, reason?: ProspectDismissReason): Promise<ProspectQueueEntry> {

@@ -1404,6 +1404,38 @@ class MarketingProspectQueueServiceClass extends BaseService {
         );
       }
 
+      // Intel-report requests (ANY_BUSINESS_INTEL_REPORT_SPEC §4) linked to a
+      // seed resolve through the seed's existing campaign family — minting
+      // here would double the subject's business campaign. Same reuse-first
+      // rule as ReportSubjectService.resolveRequest; stamps the row
+      // processed so the worklist closes.
+      if (entry.source_kind === 'intel_report_request' && entry.seed_id) {
+        const seedLinked = await this.prisma.directory_seed_campaign_links.findFirst({
+          where: { seed_id: entry.seed_id },
+          orderBy: { created_at: 'asc' },
+          select: { campaign_id: true },
+        });
+        if (seedLinked) {
+          const seedCampaign = await this.prisma.mkt_campaigns_list.findUnique({
+            where: { id: seedLinked.campaign_id },
+          });
+          if (seedCampaign) {
+            await this.prisma.mkt_prospect_queue.update({
+              where: { id: entry.id },
+              data: {
+                processed_campaign_id: seedCampaign.id,
+                status: 'campaign_created',
+                processed_at: new Date(),
+              } as any,
+            });
+            logger.info('createCampaignFromQueue: intel-report request resolved via seed family', ctx, {
+              queueEntryId: input.queueEntryId, campaignId: seedCampaign.id,
+            });
+            return { campaign: seedCampaign, created: false, queueEntry: entry };
+          }
+        }
+      }
+
       const assignee = entry.assigned_to ?? input.actingUserId ?? null;
       const snapshot = (entry.business_snapshot as any) ?? {};
       // Verified NAP/enrichment (written by resolveVerification) takes

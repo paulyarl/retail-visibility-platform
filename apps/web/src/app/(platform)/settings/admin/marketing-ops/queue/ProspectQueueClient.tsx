@@ -1346,6 +1346,7 @@ export default function ProspectQueueClient({
           onRequestVerification={handleRequestVerification}
           onOpenResolve={openResolveModal}
           onOpenLog={openLogModal}
+          onChanged={fetchQueue}
         />
       )}
 

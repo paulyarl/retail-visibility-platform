@@ -125,6 +125,15 @@ export interface FullReportPreview {
     lane: 'full' | 'partial' | null;
     requested_at: string | null;
   } | null;
+  /** Gold-standard-ladder visibility read, computed live — the grade
+   *  doubles as the signal for which package rung applies. */
+  visibility_grade?: {
+    key: 'strong' | 'established' | 'emerging' | 'hidden';
+    label: string;
+    caption: string;
+    provisional: boolean;
+    improvement?: { offering: string; pitch: string } | null;
+  } | null;
 }
 
 /** Unclaimed — the free teaser: name/locale to confirm the business is
@@ -168,6 +177,14 @@ export interface LockedReportPreview {
   full_audit?: {
     lane: 'full' | 'partial' | null;
     requested_at: string | null;
+  } | null;
+  /** Same live visibility-grade read as the full shape. */
+  visibility_grade?: {
+    key: 'strong' | 'established' | 'emerging' | 'hidden';
+    label: string;
+    caption: string;
+    provisional: boolean;
+    improvement?: { offering: string; pitch: string } | null;
   } | null;
 }
 

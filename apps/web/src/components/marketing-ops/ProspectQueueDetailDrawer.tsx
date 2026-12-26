@@ -15,10 +15,11 @@ import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import {
   X, Loader2, Flag, Star, MapPin, Flame, ExternalLink,
-  UserPlus, UserX, Phone, FlaskConical, Plus,
+  UserPlus, UserX, Phone, FlaskConical, Plus, Radar, Sprout,
 } from 'lucide-react';
 import {
   ProspectQueueEntry, ProspectDismissReason, verificationClearsCampaign,
+  marketingOpsService,
 } from '@/services/MarketingOpsService';
 import { staffDisplayName } from '@/components/marketing-ops/PlatformUserSelect';
 import type { StaffUser } from '@/components/marketing-ops/PlatformUserSelect';
@@ -56,6 +57,9 @@ interface Props {
   onRequestVerification: (id: string) => void;
   onOpenResolve: (entry: ProspectQueueEntry) => void;
   onOpenLog: (entry: ProspectQueueEntry, direction?: 'outbound' | 'inbound') => void;
+  /** Fires after the drawer's own actions mutate the row (report-request
+   *  resolve/seed) — parent refreshes the list. */
+  onChanged?: () => void;
 }
 
 function SectionLabel({ children }: { children: ReactNode }) {
@@ -69,7 +73,7 @@ function SectionLabel({ children }: { children: ReactNode }) {
 export default function ProspectQueueDetailDrawer({
   entry, staffUsers, busy, onClose,
   onCreateCampaign, onDismiss, onTogglePriority, onAssignToMe, onUnassign,
-  onSaveNote, onSetFamily, onGraduate, onRequestVerification, onOpenResolve, onOpenLog,
+  onSaveNote, onSetFamily, onGraduate, onRequestVerification, onOpenResolve, onOpenLog, onChanged,
 }: Props) {
   const [reasonOpen, setReasonOpen] = useState(false);
   const [noteDraft, setNoteDraft] = useState(entry.note ?? '');
@@ -362,6 +366,12 @@ export default function ProspectQueueDetailDrawer({
             </section>
           )}
 
+          {/* Any-business intel report request — resolve to the triad, then
+              the optional "Seed this business" upsell (spec §4/§5). */}
+          {entry.source_kind === 'intel_report_request' && (
+            <IntelReportRequestSection entry={entry} onChanged={onChanged} />
+          )}
+
           {/* Assignment + priority */}
           <section>
             <SectionLabel>Triage</SectionLabel>
@@ -605,5 +615,137 @@ export default function ProspectQueueDetailDrawer({
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * IntelReportRequestSection — per-row panel for source_kind='intel_report_request'
+ * rows (ANY_BUSINESS_INTEL_REPORT_SPEC §4). The operator flow:
+ *   resolve → campaign + prospect + readiness (chapters, audit freshness)
+ *   seed    → "Seed this business" (§5) on seedless subjects
+ * Self-contained: calls the marketing-ops report routes directly and asks the
+ * parent to refresh via onChanged.
+ */
+function IntelReportRequestSection({
+  entry,
+  onChanged,
+}: {
+  entry: ProspectQueueEntry;
+  onChanged?: () => void;
+}) {
+  const [working, setWorking] = useState<'resolve' | 'seed' | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [resolved, setResolved] = useState<{
+    campaignId: string;
+    prospectId: string;
+    seedId?: string | null;
+    availableChapters: string[];
+    latestAuditAt: string | null;
+    reportReady: boolean;
+  } | null>(null);
+  const [seeded, setSeeded] = useState<{ seedId: string; slug?: string } | null>(null);
+
+  const campaignId = resolved?.campaignId ?? entry.processed_campaign_id ?? null;
+  const seedId = seeded?.seedId ?? resolved?.seedId ?? entry.seed_id ?? null;
+  const tenantId = (entry.business_snapshot as any)?.tenant_id as string | undefined;
+
+  const runResolve = async () => {
+    setWorking('resolve');
+    setError(null);
+    try {
+      const result = await marketingOpsService.resolveReportRequest(entry.id);
+      setResolved(result);
+      onChanged?.();
+    } catch (e: any) {
+      setError(e?.message ?? 'Resolve failed');
+    } finally {
+      setWorking(null);
+    }
+  };
+
+  const runSeed = async () => {
+    if (!campaignId) return;
+    setWorking('seed');
+    setError(null);
+    try {
+      const result = await marketingOpsService.seedReportSubject({
+        campaignId,
+        queueEntryId: entry.id,
+      });
+      setSeeded({ seedId: result.seedId, slug: result.slug });
+      onChanged?.();
+    } catch (e: any) {
+      setError(e?.message ?? 'Seed failed');
+    } finally {
+      setWorking(null);
+    }
+  };
+
+  return (
+    <section>
+      <SectionLabel>Intel report request</SectionLabel>
+      <div className="space-y-1.5">
+        <p className="text-xs text-gray-600 dark:text-gray-400">
+          {tenantId ? 'A tenant asked' : 'Someone asked'} for this business&apos;s
+          free intel report — resolve it to a campaign, run the audit, then
+          serve the report link.
+        </p>
+
+        {resolved && (
+          <p className="text-xs text-gray-600 dark:text-gray-400">
+            {resolved.reportReady
+              ? `Report-ready — ${resolved.availableChapters.length} chapter${resolved.availableChapters.length === 1 ? '' : 's'} buildable`
+              : 'No reportable audit yet — run business_analysis on the campaign'}
+            {resolved.latestAuditAt ? ` · audit ${relativeTime(resolved.latestAuditAt)}` : ''}
+          </p>
+        )}
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          {!resolved && entry.status !== 'campaign_created' && (
+            <button
+              onClick={runResolve}
+              disabled={working !== null}
+              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50"
+              title="Resolve to campaign + prospect — reuse-first, then readiness"
+            >
+              {working === 'resolve' ? <Loader2 className="w-3 h-3 animate-spin" /> : <Radar className="w-3 h-3" />}
+              Resolve request
+            </button>
+          )}
+
+          {campaignId && (
+            <Link
+              href={`/settings/admin/marketing-ops/campaigns/${campaignId}`}
+              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 hover:bg-blue-200 dark:hover:bg-blue-900/50"
+            >
+              <ExternalLink className="w-2.5 h-2.5" />
+              Campaign
+            </Link>
+          )}
+
+          {seedId ? (
+            <Link
+              href={`/settings/admin/directory/presence-seeds/${seedId}`}
+              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-300 hover:bg-teal-200 dark:hover:bg-teal-900/50"
+            >
+              <ExternalLink className="w-2.5 h-2.5" />
+              Seed
+            </Link>
+          ) : campaignId && (
+            <button
+              onClick={runSeed}
+              disabled={working !== null}
+              className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-teal-700 bg-teal-50 border border-teal-200 rounded-lg hover:bg-teal-100 disabled:opacity-50 dark:bg-teal-900/20 dark:text-teal-300 dark:border-teal-700 dark:hover:bg-teal-900/40"
+              title="Seed this business — mints a directory listing from the resolved campaign and links it into the family"
+            >
+              {working === 'seed' ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sprout className="w-3 h-3" />}
+              Seed this business
+            </button>
+          )}
+        </div>
+
+        {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
+      </div>
+    </section>
   );
 }

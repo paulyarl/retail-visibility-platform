@@ -172,6 +172,113 @@ async function resolveSeedClaimed(seedId: string): Promise<boolean> {
   return !!rows?.[0]?.claimed_at || rows?.[0]?.status === 'claimed';
 }
 
+/**
+ * Visibility grade — a merchant-facing quality read computed live from
+ * what the report already carries, on the gold-standard quality ladder
+ * (strong → established → emerging → hidden). The inputs are the same
+ * observable fields the gold-standard benchmark measures: checklist
+ * coverage (BA-fed, when present), platform coverage, identity
+ * confidence, and evidence yield.
+ *
+ * Computed live, never baked into the DTO — same convention as
+ * audit_lane/full_audit, so report regeneration isn't required and the
+ * grade tracks the latest evidence. On the 'partial' audit lane the
+ * read is provisional — no category checklist exists yet — and the
+ * preview says so (it feeds the request-full-audit pitch).
+ */
+interface VisibilityGrade {
+  key: 'strong' | 'established' | 'emerging' | 'hidden';
+  label: string;
+  caption: string;
+  /** Partial-lane read — no business_audit checklist yet. */
+  provisional: boolean;
+  /** The platform offering that lifts this grade — the grade doubles as
+   *  the signal for which rung of the public package ladder applies. */
+  improvement: {
+    offering: string;
+    pitch: string;
+  };
+}
+
+const VISIBILITY_GRADES: Record<VisibilityGrade['key'], { label: string; caption: string; offering: string; pitch: string }> = {
+  strong: {
+    label: 'Strong',
+    caption: 'Your online presence is close to the gold standard for your category.',
+    offering: 'Get Scale',
+    pitch: 'Hold the standard while you grow — every tool, all included.',
+  },
+  established: {
+    label: 'Established',
+    caption: 'You show up reliably — a few gaps worth closing.',
+    offering: 'Get Sales',
+    pitch: 'Turn reliable visibility into orders — checkout, deposits, and pickup.',
+  },
+  emerging: {
+    label: 'Emerging',
+    caption: 'Customers can find you, but key signals are thin or missing.',
+    offering: 'Get Seen',
+    pitch: 'A designed storefront shows your work and thickens the signals customers check.',
+  },
+  hidden: {
+    label: 'Hidden',
+    caption: 'Customers looking for a business like yours mostly can\u2019t find you online.',
+    offering: 'Get Nearby',
+    pitch: 'The way out of hidden — get your products on Google Search, Shopping, and Maps.',
+  },
+};
+
+function resolveVisibilityGrade(
+  report: any,
+  auditHighlights: any,
+  auditLane: 'full' | 'partial',
+): VisibilityGrade {
+  const parts: Array<[number, number]> = []; // [ratio, weight]
+
+  // Category checklist coverage — the gold-standard-shaped signal set
+  // (BA-fed; absent on the partial lane).
+  const checklist = auditHighlights?.signal_checklist;
+  if (checklist?.total > 0) {
+    parts.push([checklist.met / checklist.total, 0.5]);
+  }
+
+  // Platform coverage — where the business was observed vs checked.
+  const platforms = report.platform_presence?.platforms ?? [];
+  if (platforms.length > 0) {
+    const observed = platforms.filter((p: any) => p.presence === 'observed').length;
+    parts.push([observed / platforms.length, 0.3]);
+  }
+
+  // Identity confidence — how sure we are the footprint is theirs.
+  const confidence = report.identity_reconciliation?.identity_confidence;
+  parts.push([confidence === 'high' ? 1 : confidence === 'medium' ? 0.55 : 0.2, 0.2]);
+
+  // Evidence yield — sources that actually showed something.
+  const checked = report.source_summary?.sources_checked_count ?? 0;
+  if (checked > 0) {
+    parts.push([
+      (report.source_summary.sources_with_evidence_count ?? 0) / checked,
+      0.2,
+    ]);
+  }
+
+  const weight = parts.reduce((s, p) => s + p[1], 0);
+  const score = parts.reduce((s, p) => s + p[0] * p[1], 0) / (weight || 1);
+
+  const key: VisibilityGrade['key'] =
+    score >= 0.75 ? 'strong' : score >= 0.5 ? 'established' : score >= 0.25 ? 'emerging' : 'hidden';
+  const g = VISIBILITY_GRADES[key];
+  const provisional = auditLane === 'partial';
+  return {
+    key,
+    label: g.label,
+    caption: provisional
+      ? `${g.caption} Early read — the full audit sharpens this.`
+      : g.caption,
+    provisional,
+    improvement: { offering: g.offering, pitch: g.pitch },
+  };
+}
+
 interface LockedSection {
   key: string;
   title: string;
@@ -393,6 +500,11 @@ router.get('/marketing/seed/:seedId/report/preview', async (req: Request, res: R
         : Promise.resolve([{ token: null, shortCode: null }, [] as string[], null] as const),
     ]);
 
+    // The visibility grade is the page's headline read — computed from
+    // the same inputs on both shapes so the locked teaser and the full
+    // report never disagree.
+    const visibilityGrade = resolveVisibilityGrade(report, auditHighlights, auditLane);
+
     if (!claimed) {
       // Locked preview — enough to confirm the business is theirs and
       // want the rest: identity basics, a real taste (sources checked,
@@ -420,6 +532,7 @@ router.get('/marketing/seed/:seedId/report/preview', async (req: Request, res: R
           lane: auditLane,
           requested_at: fullAuditRequest?.requested_at ?? null,
         },
+        visibility_grade: visibilityGrade,
         business_identity: {
           business_name: report.business_identity.business_name,
           city: report.business_identity.city,
@@ -468,6 +581,7 @@ router.get('/marketing/seed/:seedId/report/preview', async (req: Request, res: R
         lane: auditLane,
         requested_at: fullAuditRequest?.requested_at ?? null,
       },
+      visibility_grade: visibilityGrade,
       business_identity: {
         business_name: report.business_identity.business_name,
         address: report.business_identity.address,

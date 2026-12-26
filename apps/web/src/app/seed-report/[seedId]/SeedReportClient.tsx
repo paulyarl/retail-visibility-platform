@@ -34,6 +34,7 @@ import {
   IconX,
   IconMinus,
   IconLock,
+  IconGauge,
 } from '@tabler/icons-react';
 import { Badge, Button, Card, Group, Text, ThemeIcon, Alert, Loader, Center } from '@mantine/core';
 import { PublicApiSingleton } from '@/providers/base/PublicApiSingleton';
@@ -150,6 +151,15 @@ interface FullReportPreview {
     lane: 'full' | 'partial' | null;
     requested_at: string | null;
   } | null;
+  /** Gold-standard-ladder visibility read, computed live. */
+  visibility_grade?: {
+    key: 'strong' | 'established' | 'emerging' | 'hidden';
+    label: string;
+    caption: string;
+    provisional: boolean;
+    /** The platform offering that lifts this grade. */
+    improvement?: { offering: string; pitch: string } | null;
+  } | null;
 }
 
 /** Unclaimed — the free teaser. The full report read is the claim
@@ -197,9 +207,27 @@ interface LockedReportPreview {
     lane: 'full' | 'partial' | null;
     requested_at: string | null;
   } | null;
+  /** Same live visibility-grade read as the full shape. */
+  visibility_grade?: {
+    key: 'strong' | 'established' | 'emerging' | 'hidden';
+    label: string;
+    caption: string;
+    provisional: boolean;
+    /** Same grade→offering pointer as the full shape. */
+    improvement?: { offering: string; pitch: string } | null;
+  } | null;
 }
 
 type ReportPreviewData = FullReportPreview | LockedReportPreview;
+
+/** The grade ladder, worst → best — the active step shows how far along
+    the business's visibility sits on the gold-standard quality run. */
+const GRADE_STEPS: Array<{ key: 'hidden' | 'emerging' | 'established' | 'strong'; label: string }> = [
+  { key: 'hidden', label: 'Hidden' },
+  { key: 'emerging', label: 'Emerging' },
+  { key: 'established', label: 'Established' },
+  { key: 'strong', label: 'Strong' },
+];
 
 /** Last-resort display for an internal snake_case key (e.g. a bronze
     reason_key with no catalog label and no basis). */
@@ -427,6 +455,47 @@ export default function SeedReportClient() {
     </Card>
   ) : null;
 
+  // Visibility grade — the gold-standard ladder read (hidden → strong),
+  // shared between the locked teaser and the full report. The active
+  // step shows where the business sits; the improvement block names the
+  // platform offering that lifts the grade.
+  const visibilityGrade = report.visibility_grade;
+  const gradeCard = visibilityGrade ? (
+    <Card withBorder radius="md" p="lg">
+      <Group gap="sm" mb="md">
+        <ThemeIcon color="gray" size="lg" variant="light">
+          <IconGauge size={18} />
+        </ThemeIcon>
+        <Text fw={600} size="lg">Your visibility grade</Text>
+        {visibilityGrade.provisional && (
+          <Badge variant="light" size="sm" className="vs-report-badge--warn">
+            early read
+          </Badge>
+        )}
+      </Group>
+      <div className="vs-report-grade">
+        {GRADE_STEPS.map((step) => (
+          <div
+            key={step.key}
+            className={`vs-report-grade-step${step.key === visibilityGrade.key ? ' is-active' : ''}`}
+          >
+            {step.label}
+          </div>
+        ))}
+      </div>
+      <Text size="sm" c="dimmed" mt="sm">
+        {visibilityGrade.caption}
+      </Text>
+      {visibilityGrade.improvement && (
+        <div className="vs-report-grade-up">
+          <Text className="vs-report-kicker" mb={4}>What lifts your grade</Text>
+          <Text size="sm" fw={600}>{visibilityGrade.improvement.offering}</Text>
+          <Text size="sm" c="dimmed">{visibilityGrade.improvement.pitch}</Text>
+        </div>
+      )}
+    </Card>
+  ) : null;
+
   // Claim CTA + QR — shared between the locked teaser and the full report.
   const claimCtaCard = (
     <Card withBorder radius="md" p="lg" className="vs-report-card--ink">
@@ -532,6 +601,8 @@ export default function SeedReportClient() {
             </Text>
           </Card>
 
+          {gradeCard}
+
           {/* Teaser — a real taste: sources checked, the shelves the
               listing is filed under, one unlocked signal + opportunity */}
           {(report.teaser.signal_count > 0 ||
@@ -548,13 +619,19 @@ export default function SeedReportClient() {
 
               {(report.teaser.sources_checked > 0 || report.teaser.signal_count > 0) && (
                 <Text size="sm" c="dimmed" mb="md">
-                  We checked {report.teaser.sources_checked} public{' '}
-                  {report.teaser.sources_checked === 1 ? 'source' : 'sources'}
-                  {report.teaser.signal_count > 0 && (
+                  {report.teaser.sources_checked > 0 && (
                     <>
-                      {' '}and found {report.teaser.signal_count}{' '}
-                      {report.teaser.signal_count === 1 ? 'signal' : 'signals'} about
-                      how your market works
+                      We checked {report.teaser.sources_checked} public{' '}
+                      {report.teaser.sources_checked === 1 ? 'source' : 'sources'}
+                    </>
+                  )}
+                  {/* Only claim a count when it's worth claiming — a lone
+                      signal reads as thin next to the source count, so the
+                      signal item below carries it instead. */}
+                  {report.teaser.signal_count > 1 && (
+                    <>
+                      {report.teaser.sources_checked > 0 ? ' and found ' : 'We found '}
+                      {report.teaser.signal_count} signals about how your market works
                     </>
                   )}
                   .
@@ -586,10 +663,9 @@ export default function SeedReportClient() {
                   {report.teaser.pending_shelves.length > 0 && (
                     <Text size="xs" c="dimmed" mt={4}>
                       {report.teaser.pending_shelves.length === 1
-                        ? 'The extra shelf goes'
-                        : `The ${report.teaser.pending_shelves.length} extra shelves go`}{' '}
-                      live on the directory when you claim — shelf filing decides
-                      which searches you show up in.
+                        ? 'That extra shelf goes'
+                        : `Those ${report.teaser.pending_shelves.length} extra shelves go`}{' '}
+                      live when you claim — filing picks which searches you appear in.
                     </Text>
                   )}
                 </div>
@@ -693,6 +769,8 @@ export default function SeedReportClient() {
           {locationBadge(report.market_classification.location_status)}
           {claimStatusBadge(report.claim_summary.claim_status)}
         </Group>
+
+        {gradeCard}
 
         {/* Introduction (spec §10.1) */}
         <Card withBorder radius="md" p="lg">

@@ -397,4 +397,100 @@ describe('Public seed intelligence report routes', () => {
     expect(response.body.error).toBe('no_published_report');
     expect(mockRecordFullAuditRequest).not.toHaveBeenCalled();
   });
+
+  // ─── Visibility grade ────────────────────────────────────────────────
+
+  it('carries the visibility grade on the locked preview', async () => {
+    mockReportService.getLatestPublishedReport.mockResolvedValueOnce(report());
+
+    const response = await request(app).get('/api/public/marketing/seed/seed-1/report/preview');
+
+    expect(response.status).toBe(200);
+    // Default fixture: high confidence, 2/2 evidence yield, no platform
+    // or checklist parts — a perfect read → strong.
+    expect(response.body.data.visibility_grade).toEqual({
+      key: 'strong',
+      label: 'Strong',
+      caption: 'Your online presence is close to the gold standard for your category.',
+      provisional: false,
+      improvement: {
+        offering: 'Get Scale',
+        pitch: 'Hold the standard while you grow — every tool, all included.',
+      },
+    });
+  });
+
+  it('weighs the BA checklist and platform coverage into the grade', async () => {
+    claimedSeed();
+    mockGetSeedAuditHighlights.mockResolvedValueOnce(auditHighlightsFixture);
+    mockReportService.getLatestPublishedReport.mockResolvedValueOnce(
+      report({
+        platform_presence: {
+          platforms: [
+            { platform: 'Google Maps', presence: 'observed' },
+            { platform: 'Yelp', presence: 'not_found' },
+            { platform: 'Facebook', presence: 'observed' },
+          ],
+        },
+      }),
+    );
+
+    const response = await request(app).get('/api/public/marketing/seed/seed-1/report/preview');
+
+    expect(response.status).toBe(200);
+    // checklist 3/6 ×0.5 + platforms 2/3 ×0.3 + confidence 1 ×0.2 +
+    // evidence 1 ×0.2 → (0.25+0.2+0.2+0.2)/1.2 ≈ 0.71 → established
+    const grade = response.body.data.visibility_grade;
+    expect(grade.key).toBe('established');
+    expect(grade.provisional).toBe(false);
+    expect(grade.improvement.offering).toBe('Get Sales');
+  });
+
+  it('grades a thin footprint as hidden with the Get Nearby pointer', async () => {
+    mockGetSeedAuditHighlights.mockResolvedValueOnce({
+      signal_checklist: { met: 0, total: 6, signals: [] },
+    });
+    mockReportService.getLatestPublishedReport.mockResolvedValueOnce(
+      report({
+        source_summary: {
+          ...report().source_summary,
+          sources_checked_count: 4,
+          sources_with_evidence_count: 0,
+        },
+        identity_reconciliation: {
+          ...report().identity_reconciliation,
+          identity_confidence: 'low',
+        },
+        platform_presence: {
+          platforms: [
+            { platform: 'Google Maps', presence: 'not_found' },
+            { platform: 'Yelp', presence: 'not_found' },
+            { platform: 'Facebook', presence: 'not_found' },
+          ],
+        },
+      }),
+    );
+
+    const response = await request(app).get('/api/public/marketing/seed/seed-1/report/preview');
+
+    expect(response.status).toBe(200);
+    // checklist 0 ×0.5 + platforms 0 ×0.3 + confidence 0.2 ×0.2 +
+    // evidence 0 ×0.2 → 0.037 → hidden
+    const grade = response.body.data.visibility_grade;
+    expect(grade.key).toBe('hidden');
+    expect(grade.label).toBe('Hidden');
+    expect(grade.improvement.offering).toBe('Get Nearby');
+  });
+
+  it('marks the grade provisional on the partial lane', async () => {
+    mockAuditLane.mockResolvedValueOnce('partial');
+    mockReportService.getLatestPublishedReport.mockResolvedValueOnce(report());
+
+    const response = await request(app).get('/api/public/marketing/seed/seed-1/report/preview');
+
+    expect(response.status).toBe(200);
+    const grade = response.body.data.visibility_grade;
+    expect(grade.provisional).toBe(true);
+    expect(grade.caption).toContain('Early read — the full audit sharpens this.');
+  });
 });

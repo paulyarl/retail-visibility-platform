@@ -217,3 +217,35 @@
   border: 1px solid var(--vs-rule);
   border-radius: 2px;
 }
+
+/* ---------- visibility grade ---------- */
+/* The gold-standard ladder: four hairline steps, the active one inked.
+   The improvement block is a ruled inset — the offering that lifts the
+   grade, voiced quietly so it never competes with the claim CTA. */
+
+.vs-report-grade {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.375rem;
+}
+.vs-report-grade-step {
+  background: var(--vs-plate);
+  border: 1px solid var(--vs-rule);
+  border-radius: 2px;
+  padding: 0.375rem 0.25rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--vs-muted);
+}
+.vs-report-grade-step.is-active {
+  background: var(--vs-ink);
+  border-color: var(--vs-ink);
+  color: var(--vs-paper);
+  font-weight: 600;
+}
+
+.vs-report-grade-up {
+  margin-top: 0.875rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--vs-rule);
+}

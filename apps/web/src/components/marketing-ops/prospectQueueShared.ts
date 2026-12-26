@@ -31,6 +31,7 @@ export const SOURCE_KIND_LABELS: Record<string, string> = {
   gold_standard_candidate: 'Gold Standard Discovery',
   search_batch: 'Search Demand',
   partner_referral: 'Partner Referral',
+  intel_report_request: 'Intel Report Request',
 };
 
 export const DISMISS_REASONS: ProspectDismissReason[] = ['already_customer', 'bad_fit', 'duplicate', 'unverified_closed', 'other'];
