@@ -206,14 +206,14 @@ export function MarketIntelSidebar({ slug, initialTeaser, activeClaimToken, seed
             </div>
           ) : (
             <>
-              {/* Growth Opportunities */}
+              {/* Growth Opportunities — teaser only: the report promise is
+                  carried by the banner + How-We-Found card; a per-card dead
+                  "Coming soon" repeats a promise already fulfilled. */}
               <MarketIntelCard
                 icon="📈"
                 title="Growth Opportunities"
                 teaser={teaser.cards.growthOpportunities.teaser}
                 available={teaser.cards.growthOpportunities.available}
-                ctaLabel={hasFull ? undefined : 'Unlock Full Report →'}
-                ctaHref={hasFull ? undefined : undefined}
               >
                 {/* Full content (paid/owner) */}
                 {hasFull && full!.growthOpportunities.available && (
@@ -268,7 +268,6 @@ export function MarketIntelSidebar({ slug, initialTeaser, activeClaimToken, seed
                 title="How It Stacks Up"
                 teaser={teaser.cards.howItStacksUp.teaser}
                 available={teaser.cards.howItStacksUp.available}
-                ctaLabel={hasFull ? undefined : 'Unlock Full Report →'}
               >
                 {/* Full content (paid/owner) */}
                 {hasFull && full!.howItStacksUp.available && (
@@ -317,7 +316,6 @@ export function MarketIntelSidebar({ slug, initialTeaser, activeClaimToken, seed
                 title="Full Audit Report"
                 teaser={teaser.cards.fullReport.teaser}
                 available={teaser.cards.fullReport.available}
-                ctaLabel={hasFull ? undefined : 'Unlock →'}
               >
                 {hasFull && (
                   <button

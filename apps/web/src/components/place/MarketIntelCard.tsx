@@ -33,7 +33,7 @@ export function MarketIntelCard({
   title,
   teaser,
   available,
-  ctaLabel = 'Unlock →',
+  ctaLabel,
   ctaHref,
   children,
 }: MarketIntelCardProps) {
@@ -49,19 +49,23 @@ export function MarketIntelCard({
 
       {children}
 
-      {/* CTA: real link when wired, "Coming soon" affordance in Phase 1. */}
-      {available && ctaHref ? (
-        <a
-          href={ctaHref}
-          className="inline-flex items-center text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
-        >
-          {ctaLabel}
-        </a>
-      ) : (
-        <span className="inline-flex items-center text-sm text-gray-400 dark:text-gray-500">
-          {ctaLabel} <span className="ml-1 italic">(Coming soon)</span>
-        </span>
-      )}
+      {/* CTA: real link when wired; "Coming soon" only when the card asks for
+          the affordance. No label → no promise (unavailable rows and rows
+          whose promise is fulfilled elsewhere render quiet). */}
+      {available && ctaLabel ? (
+        ctaHref ? (
+          <a
+            href={ctaHref}
+            className="inline-flex items-center text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
+          >
+            {ctaLabel}
+          </a>
+        ) : (
+          <span className="inline-flex items-center text-sm text-gray-400 dark:text-gray-500">
+            {ctaLabel} <span className="ml-1 italic">(Coming soon)</span>
+          </span>
+        )
+      ) : null}
     </div>
   );
 }
