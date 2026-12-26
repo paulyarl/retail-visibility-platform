@@ -1,0 +1,545 @@
+{
+  "category_key": "smoke_shop",
+  "category_name": "Smoke Shop",
+  "terminology": {
+    "smoke_shop": "Retail storefront selling tobacco, vaporizers, e-liquid, glass pipes, hookah supplies, papers, and smoking accessories to adults 21+. The umbrella term; in Michigan directories it appears as 'smoke shop', 'tobacco shop', 'vape shop', or 'head shop' depending on assortment emphasis.",
+    "vape_shop": "Subset format weighted toward devices, pods, disposables, and e-liquid; often the growth driver for hybrid shops.",
+    "head_shop": "Counterculture-format shop emphasizing glass pipes, bubblers, papers, incense, and accessories; sometimes includes head-shop paraphernalia beyond nicotine.",
+    "tobacco_store": "Traditional format: cigarettes, cigars, pipe tobacco, humidors; East Lansing's Campbell's is the archetype and explicitly excludes vapes.",
+    "hookah_lounge": "Shop with hookah/shisha service or lounge seating; common accessory line in hybrid shops.",
+    "disposable_vape": "Single-use pod devices (Geek Bar, Lost Mary, Raz, etc.) — the highest-velocity SKU in this category and a frequent differentiator in reviews.",
+    "e_liquid": "Vape juice; shops distinguish freebase vs. nicotine salts ('nic salts') and may house-mix their own (e.g., Mister-E's).",
+    "glass": "Industry shorthand for glass pipes, bubblers, rigs, and accessories — a distinct margin category from tobacco.",
+    "humidor": "Cigar storage cabinet; a premium signal for tobacco-specialist shops.",
+    "age_gate": "Category-wide legal requirement: 'Must be 21+ with a valid photo ID' — posted on sites, Yelp pages, and GBP descriptions; a standard field for this category.",
+    "smoke_ship": "Community slang for smoke shop; appears in review text and social handles.",
+    "tobacco_tax_license": "Michigan requires cigarette/tobacco tax licensure for retailers; license records are a registry trace class for discovery."
+  },
+  "synonyms": [
+    "smoke shop",
+    "vape shop",
+    "vapor shop",
+    "vape store",
+    "tobacco shop",
+    "tobacco store",
+    "head shop",
+    "smoke and vape",
+    "smoke store",
+    "glass shop",
+    "hookah shop",
+    "hookah lounge",
+    "smoke ship",
+    "smokers lounge",
+    "shisha shop",
+    "argileh shop",
+    "arghileh",
+    "vapor lounge",
+    "tobacco and vape"
+  ],
+  "subcategories": [
+    "Vape-focused: devices, disposables, e-liquid, coils — often the revenue core (Legit Vape, Mister-E's, Vapor City)",
+    "Traditional tobacco/cigar: cigarettes, cigars, pipe tobacco, humidors, no-vape positioning (Campbell's Smoke Shop)",
+    "Hybrid smoke-and-vape: full counter — vape + glass + tobacco + hookah + papers + CBD/kratom (Wild Side, Rise, Puff Puff)",
+    "Hookah/shisha specialist: hookah setups, shisha flavors, coal, foil (Kloudz/Smoky Supplies leans this way)",
+    "Head shop / counterculture: glass-forward, papers, incense, accessories (Westland Exotic Snacks & Smoke pattern)",
+    "Tobacco-plus-convenience hybrid: smoke shop inside or beside a mini-mart/gas station (Vapor City Mini Mart, Legit categorized 'Convenience store')",
+    "Wholesale + retail: storefront plus distribution arm supplying other shops (Smoky Supplies Dearborn Heights DC)"
+  ],
+  "specialized_sources": [
+    {
+      "name": "shisha.com",
+      "type": "vertical_directory",
+      "url": "https://www.shisha.com/",
+      "priority": 1,
+      "capabilities": [
+        "Curated per-city listings for smoke/vape/hookah shops with community reviews, hours, and address",
+        "Surfaces shops with thin or absent mainstream presence (e.g., 'US GAPS SMOKERS', 'Sky Breeze SmokeShop' precedents)",
+        "Carries accessibility and payment attributes plus named-staff review evidence"
+      ],
+      "limitations": [
+        "Not all shops are listed — coverage is community-driven, not exhaustive",
+        "Review aggregates are directory-native and do not sync with Google/Yelp counts",
+        "Hours and categories can be stale; directory category is not assortment proof",
+        "No claim/ownership status — cannot distinguish owner-managed from auto-listed"
+      ]
+    },
+    {
+      "name": "Google Business Profile category taxonomy",
+      "type": "mainstream_directory",
+      "url": "https://business.google.com/",
+      "priority": 1,
+      "capabilities": [
+        "Primary/additional category labels (Smoke shop, Vape store, Tobacco store, Hookah store, Head shop, Convenience store)",
+        "Attribute chips: payments, accessibility, identity attributes, delivery",
+        "Review volume/rating and photo library depth"
+      ],
+      "limitations": [
+        "Mislabeled primary categories are common in this category ('Convenience store' for Legit Vape) — category-filtered search misses real shops",
+        "Unclaimed profiles carry auto-generated fields only",
+        "GBP data does not prove assortment — verify via photos/reviews"
+      ]
+    },
+    {
+      "name": "Yelp business categories",
+      "type": "mainstream_directory",
+      "url": "https://www.yelp.com/",
+      "priority": 2,
+      "capabilities": [
+        "Category tags (Tobacco Shops, Vape Shops, Head Shops, Hookah Stores) plus amenity chips (Accepts credit cards, Accepts Apple Pay, Wheelchair accessible)",
+        "Claimed-page status and review threads with staff names"
+      ],
+      "limitations": [
+        "Yelp adoption is inconsistent — several strong local shops have no Yelp page at all",
+        "Rating divergence from Google is common (Wild Side: Google 4.4 vs Yelp 1.8) — do not average",
+        "Unclaimed pages still render directory data; absence of claim is not absence of business"
+      ]
+    },
+    {
+      "name": "USDA SNAP Retailer Locator",
+      "type": "other",
+      "url": "https://www.fns.usda.gov/snap/retailer-locator",
+      "priority": 2,
+      "capabilities": [
+        "Address-indexed authorization list of SNAP-authorized retailers — surfaces smoke shops that also sell eligible groceries and may have no consumer-platform presence",
+        "Geography-keyed sweep unit independent of business name or category label"
+      ],
+      "limitations": [
+        "SNAP authorization is NOT evidence the business is primarily a smoke shop — many entries are convenience stores",
+        "Record carries store name/address/type only; no assortment detail, no quality signal",
+        "Authorization can be stale or under a different trading name than the storefront uses"
+      ]
+    },
+    {
+      "name": "Michigan LARA business entity search (Department of Licensing and Regulatory Affairs)",
+      "type": "other",
+      "url": "https://cofs.lara.state.mi.us/SearchApi/Search/Index",
+      "priority": 2,
+      "capabilities": [
+        "Statewide business-entity registry: legal names, formation dates, registered addresses for every Michigan LLC/corp",
+        "Catches shops whose trade name differs from legal name and businesses with zero platform footprint"
+      ],
+      "limitations": [
+        "Registry address is often a registered agent or owner's home, not the storefront",
+        "Entity existence is not evidence of trading — dissolved/inactive entities persist",
+        "No category or assortment field; requires post-filtering by address/assortment"
+      ]
+    },
+    {
+      "name": "findsmokeshop.com",
+      "type": "vertical_directory",
+      "url": "https://findsmokeshop.com/",
+      "priority": 2,
+      "capabilities": [
+        "National smoke-shop directory with per-state/city browse (Michigan: 322 listings, Lansing 12, East Lansing present)",
+        "Surfaces shops that carry 'smoke shop' identity even with weak mainstream indexing"
+      ],
+      "limitations": [
+        "Listing depth per market is thin; many entries are stubs with name/address/phone only",
+        "No review or claim data; currency varies by listing"
+      ]
+    },
+    {
+      "name": "findvapeshop.com / vapeshopsearch.com",
+      "type": "vertical_directory",
+      "url": "https://findvapeshop.com/",
+      "priority": 3,
+      "capabilities": [
+        "Vape-shop-specific directories with per-shop pages carrying ratings, hours, and contact",
+        "Catches vape-specialist shops filed under generic retail labels on mainstream platforms"
+      ],
+      "limitations": [
+        "Vape-only lens misses traditional tobacco/cigar shops (Campbell's-type)",
+        "Aggregated review scores blend sources opaquely; hours can conflict with Google"
+      ]
+    },
+    {
+      "name": "cannapages.com / mindcbd.com",
+      "type": "vertical_directory",
+      "url": "https://cannapages.com/",
+      "priority": 4,
+      "capabilities": [
+        "Cannabis-adjacent directories that also index smoke/vape shops (Tobacco Shack, Smokers Alley precedents)",
+        "Occasionally the only structured surface for tiny-market shops"
+      ],
+      "limitations": [
+        "Cannabis bias — nicotine-only shops are underrepresented and categories blur",
+        "Directory records are text-thin; no photos, no claim status, hours often require phone verification"
+      ]
+    },
+    {
+      "name": "loc8nearme.com / chamberofcommerce.com / bizarchive.com",
+      "type": "mainstream_directory",
+      "url": "https://www.loc8nearme.com/",
+      "priority": 4,
+      "capabilities": [
+        "Aggregator mirrors that republish Google-sourced fields with city browse pages",
+        "Useful for corroborating NAP and detecting name/address variants across mirrors"
+      ],
+      "limitations": [
+        "Auto-generated mirrors carry stale or wrong fields (hours, categories, even wrong business type — e.g., Campbell's once mirrored as 'Balloons & Novelties')",
+        "Mirror data must never be treated as authoritative; mirrors disagree with each other"
+      ]
+    },
+    {
+      "name": "City of East Lansing business directory (CivicEngage)",
+      "type": "other",
+      "url": "https://www.cityofeastlansing.com/BusinessDirectoryii.aspx",
+      "priority": 3,
+      "capabilities": [
+        "City-published business directory with category browse (smoke shops appear under retail categories)",
+        "Lists official phone and website link as registered with the city"
+      ],
+      "limitations": [
+        "Covers East Lansing only — no suburban coverage",
+        "Self-reported registration data; unrenewed or closed businesses persist",
+        "Category taxonomy is coarse; smoke shops may sit under generic retail"
+      ]
+    },
+    {
+      "name": "Hosted storefront platforms (Shopify, Square Online/Saucey, GoDaddy, Wix)",
+      "type": "other",
+      "url": null,
+      "priority": 3,
+      "capabilities": [
+        "Site-scoped sweeps (site:myshopify.com, site:square.site, site:godaddysites.com) enumerate small retailers that adopted low-cost storefront tools",
+        "Live examples in this market: Kloudz/Smoky Supplies runs a Shopify catalog (abe-shukeir.myshopify.com) plus a Saucey delivery storefront; Smokers Only precedent ran a Saucey page",
+        "Hosted catalogs expose real assortment (disposables, e-liquid, glass) even when platform categories are wrong"
+      ],
+      "limitations": [
+        "Presence proves the operator adopted a storefront tool — NOT that the business is trading, licensed, or accepting orders",
+        "Selection bias toward more digitized operators; absence means nothing",
+        "Hosted pages are often client-side rendered — an index hit proves the URL exists, not that it renders",
+        "Some hosts are rebranded/discontinued (Saucey delivery subdomains churn); verify the host is live before sweeping"
+      ]
+    },
+    {
+      "name": "smokeguideusa.com / niche smoke-shop guides",
+      "type": "vertical_directory",
+      "url": "https://www.smokeguideusa.com/",
+      "priority": 4,
+      "capabilities": [
+        "Smoke-shop-specific guides and shop pages with editorial context",
+        "Surfaces shops mentioned in local roundups (e.g., Bayrock Livonia precedent)"
+      ],
+      "limitations": [
+        "Thin coverage in smaller markets; editorial selection bias toward photogenic shops",
+        "Pages may lag openings/closings by months"
+      ]
+    },
+    {
+      "name": "State News 'Best of East Lansing' + MSU-area word of mouth",
+      "type": "other",
+      "url": "https://statenews.com/",
+      "priority": 4,
+      "capabilities": [
+        "Student-voted local awards name the category's community-validated leaders (Puff Puff Tobacco won 'Best vape/smoke shop' 2026)",
+        "Reveals which shops own the campus-adjacent demand node"
+      ],
+      "limitations": [
+        "Student-vote skew toward campus-area shops; misses suburban and industry-corridor stores",
+        "Award lists name winners only — losers are invisible"
+      ]
+    },
+    {
+      "name": "Instagram / TikTok shop accounts",
+      "type": "social_platform",
+      "url": "https://www.instagram.com/",
+      "priority": 4,
+      "capabilities": [
+        "New-drop and flavor announcements reveal active assortment and restock cadence",
+        "Handles like @kloudzsmoke exist even when Facebook/Yelp are absent"
+      ],
+      "limitations": [
+        "No structured hours/address/NAP; requires cross-referencing to a storefront",
+        "Private or dormant accounts are unverifiable"
+      ]
+    }
+  ],
+  "geography_grid": {
+    "city": "East Lansing",
+    "state": "MI",
+    "zips": [
+      "48823", "48824", "48825",
+      "48864", "48840", "48842", "48854", "48895", "48879", "48813", "48820",
+      "48906", "48910", "48911", "48912", "48915", "48917"
+    ],
+    "corridors": [
+      "E Grand River Ave / M.A.C. Ave — East Lansing downtown-west retail spine (campus-adjacent)",
+      "E Saginaw St — East Lansing north commercial strip continuing into Lansing",
+      "Albert Ave — small East Lansing side-street retail node",
+      "E Michigan Ave — East Lansing east-side corridor",
+      "S Cedar St — south Lansing big-box/strip corridor",
+      "S Pennsylvania Ave — south Lansing neighborhood retail",
+      "W Jolly Rd — west Lansing retail corridor",
+      "W Saginaw Hwy — far-west Lansing corridor",
+      "N Grand River Ave — north Lansing corridor",
+      "MLK Blvd — south Lansing corridor"
+    ],
+    "adjacent_municipalities": [
+      "Lansing",
+      "Okemos",
+      "Meridian",
+      "Haslett",
+      "Holt",
+      "Mason",
+      "Williamston",
+      "St. Johns",
+      "Charlotte",
+      "DeWitt",
+      "Bath"
+    ],
+    "uncovered_municipalities": [],
+    "corridor_zips": {
+      "E Grand River Ave / M.A.C. Ave — East Lansing downtown-west retail spine (campus-adjacent)": ["48823"],
+      "E Saginaw St — East Lansing north commercial strip continuing into Lansing": ["48823", "48912"],
+      "Albert Ave — small East Lansing side-street retail node": ["48823"],
+      "E Michigan Ave — East Lansing east-side corridor": ["48823", "48912"],
+      "S Cedar St — south Lansing big-box/strip corridor": ["48910", "48911"],
+      "S Pennsylvania Ave — south Lansing neighborhood retail": ["48911"],
+      "W Jolly Rd — west Lansing retail corridor": ["48910", "48911"],
+      "W Saginaw Hwy — far-west Lansing corridor": ["48917"],
+      "N Grand River Ave — north Lansing corridor": ["48906"],
+      "MLK Blvd — south Lansing corridor": ["48910"]
+    },
+    "radius_miles": 10
+  },
+  "generic_label_set": [
+    {
+      "platform": "google",
+      "labels": [
+        "Convenience store",
+        "Gas station",
+        "Grocery store",
+        "Liquor store",
+        "Variety store",
+        "Retail store",
+        "Tobacco store",
+        "Smoke shop",
+        "Vape store",
+        "Hookah store",
+        "Head shop"
+      ],
+      "reveal_labels": [
+        "Smoke shop",
+        "Vape store",
+        "Tobacco store",
+        "Hookah store",
+        "Head shop",
+        "Convenience store"
+      ]
+    },
+    {
+      "platform": "yelp",
+      "labels": [
+        "Convenience Stores",
+        "Grocery",
+        "Liquor Stores",
+        "Tobacco Shops",
+        "Vape Shops",
+        "Head Shops",
+        "Hookah Stores"
+      ],
+      "reveal_labels": [
+        "Tobacco Shops",
+        "Vape Shops",
+        "Head Shops",
+        "Hookah Stores"
+      ]
+    },
+    {
+      "platform": "facebook",
+      "labels": [
+        "Retail",
+        "Local business",
+        "Convenience Store",
+        "Tobacco Store",
+        "Smoke Shop",
+        "Vape Shop",
+        "Head Shop"
+      ],
+      "reveal_labels": [
+        "Smoke Shop",
+        "Vape Shop",
+        "Tobacco Store",
+        "Head Shop"
+      ]
+    },
+    {
+      "platform": "apple_maps",
+      "labels": [
+        "Convenience Store",
+        "Gas Station",
+        "Grocery Store",
+        "Liquor Store",
+        "Retail"
+      ],
+      "reveal_labels": [
+        "Smoke Shop",
+        "Tobacco Store",
+        "Vape Store",
+        "Hookah Store",
+        "Head Shop"
+      ]
+    },
+    {
+      "platform": "bing",
+      "labels": [
+        "Convenience Store",
+        "Gas Station",
+        "Grocery Store",
+        "Liquor Store",
+        "Retail"
+      ],
+      "reveal_labels": [
+        "Smoke Shop",
+        "Tobacco Shop",
+        "Vape Shop",
+        "Hookah Store",
+        "Head Shop"
+      ]
+    }
+  ],
+  "label_independent_sweeps": [
+    {
+      "dataset": "Michigan LARA business entity search",
+      "url": "https://cofs.lara.state.mi.us/SearchApi/Search/Index",
+      "sweep_key": "geography",
+      "covers_municipalities": ["*"],
+      "filter": "none",
+      "post_filter": "assortment",
+      "note": "Enumerate entities by address/ZIP across the whole catchment; filter to category fit by storefront address + assortment evidence afterward. Catches 'Kloudz'-style legal names that differ from trade names."
+    },
+    {
+      "dataset": "USDA SNAP Retailer Locator",
+      "url": "https://www.fns.usda.gov/snap/retailer-locator",
+      "sweep_key": "geography",
+      "covers_municipalities": ["*"],
+      "filter": "none",
+      "post_filter": "assortment",
+      "note": "Sweep by ZIP for the catchment; many smoke shops hold SNAP authorization as hybrid convenience retailers. Cross-join names against platform profiles to find registry-only traces."
+    },
+    {
+      "dataset": "City of East Lansing business directory (CivicEngage)",
+      "url": "https://www.cityofeastlansing.com/BusinessDirectoryii.aspx",
+      "sweep_key": "geography",
+      "covers_municipalities": ["East Lansing"],
+      "filter": "none",
+      "post_filter": "assortment",
+      "note": "Municipal self-registration directory; only East Lansing is covered — suburban municipalities have no equivalent public roster, which is an honest coverage asymmetry."
+    },
+    {
+      "dataset": "Michigan Department of Treasury tobacco/cigarette tax licensee records",
+      "url": null,
+      "sweep_key": "geography",
+      "covers_municipalities": ["*"],
+      "filter": "none",
+      "post_filter": "assortment",
+      "note": "Tobacco retail licensure is the closest thing to a permit registry for this category; public accessibility of retailer-level lists varies — treat hits as leads requiring storefront verification."
+    }
+  ],
+  "platform_signal_weights": [
+    {
+      "platform": "google",
+      "weight": 0.85,
+      "basis": "All ~10 category businesses observed in the catchment carry Google Business Profiles; review depth ranges 19-648 and Google is where the category's reputation activity concentrates (Campbell's 122, Wild Side 225, Legit 138, Rise 305).",
+      "confidence": 0.9,
+      "observations": 10
+    },
+    {
+      "platform": "yelp",
+      "weight": 0.35,
+      "basis": "Only ~3/10 observed businesses have Yelp pages (Sweet Fire, Wild Side, Mister-E's); adoption is inconsistent and ratings diverge sharply from Google.",
+      "confidence": 0.75,
+      "observations": 10
+    },
+    {
+      "platform": "facebook",
+      "weight": 0.35,
+      "basis": "Roughly half of observed shops have Facebook pages (Campbell's, Sweet Fire, Wild Side, Kloudz, Vapor City, Mister-E's, Smoke City) but most function as NAP anchors with unverified posting activity.",
+      "confidence": 0.7,
+      "observations": 10
+    },
+    {
+      "platform": "instagram",
+      "weight": 0.2,
+      "basis": "At least one shop (@kloudzsmoke) plus YouTube/Pinterest presence under the Smoky Supplies brand; Instagram is a real but secondary channel for new-drop announcements.",
+      "confidence": 0.55,
+      "observations": 10
+    },
+    {
+      "platform": "apple_maps",
+      "weight": 0.3,
+      "basis": "All businesses are indexed in Apple Maps via aggregation; none show Apple Business Connect management — passive mirror listings only.",
+      "confidence": 0.6,
+      "observations": 10
+    },
+    {
+      "platform": "bing",
+      "weight": 0.15,
+      "basis": "Bing Maps listings exist via aggregation only; no Bing Places management observed and minimal category-specific Bing activity.",
+      "confidence": 0.6,
+      "observations": 10
+    },
+    {
+      "platform": "bbb",
+      "weight": 0.08,
+      "basis": "No observed candidate has a verifiable BBB profile or accreditation — BBB is effectively unused in this category/market.",
+      "confidence": 0.8,
+      "observations": 10
+    }
+  ],
+  "platform_signal_divergence": {},
+  "discovery_patterns": {
+    "category_taxonomy_sweep": "(a) CATEGORY-TAXONOMY — sweep Google/Yelp/Apple/Bing for BOTH the reveal labels and the hide labels. Reveal: 'smoke shop', 'vape shop', 'tobacco store', 'head shop', 'hookah store' near East Lansing/Lansing. Hide-label sweeps that surface miscategorized real shops: 'convenience store 48823', 'gas station smoke', 'liquor store vape' — Legit Vape & Tobacco Co. sits under GBP 'Convenience store' and would be missed by a smoke-shop-only sweep; Mikho's hybrid tire+smoke shop shows how assortment, not label, defines the category.",
+    "name_token_sweep": "(b) NAME-TOKEN — most shop names DO carry tokens (Smoke/Vape/Tobacco/Smokers), but watch for opaque or product-derived names: 'Kloudz' (trades publicly as 'Smoky Supplies'/'Smokerz Supplies' — the legal name carries no token), 'Mikho', 'The Haven', 'A Clean Cigarette' (product token, not category token). Sweep name variants per address: the same storefront appears as 'Puffers Tobacco' on Google/exa and 'US GAPS SMOKERS' on shisha.com at 4929 S Cedar St Ste 3.",
+    "product_longtail_sweep": "(c) PRODUCT LONG-TAIL — queries customers actually type: 'disposable vapes near me', 'elf bar/geek bar/raz near me', 'hookah East Lansing', 'bongs near me', 'nicotine salts Lansing', 'kratom smoke shop', 'zippo lighter East Lansing' (Kloudz's name-brand Zippo niche surfaced in reviews), 'cigar humidor East Lansing' (Campbell's), 'pipe tobacco Lansing'. Product queries surface shops whose names are opaque.",
+    "site_scoped_sweep": "(d) SITE-SCOPED — verified-live hosts for this market: site:myshopify.com + 'smoke' or 'vape' + Michigan (Kloudz's abe-shukeir.myshopify.com is live), site:direct.saucey.com/shop/ (Kloudz delivery storefront), site:square.site smoke, site:godaddysites.com (Rise's marketing site lives on godaddysites), site:business.site, site:wixsite.com. Run per-ZIP or per-city to enumerate hosted catalogs that never touch mainstream categories.",
+    "geographic_cluster_sweep": "(e) GEOGRAPHIC CLUSTER — derive corridors from found addresses, not assumptions: the category concentrates on E Grand River Ave/M.A.C. Ave (East Lansing: Campbell's 207, Puff Puff 221, Wild Side 1101, Rise 919, Exscape 225), E Saginaw St (Sweet Fire 248, Wild Bill's 3020), S Cedar St south Lansing (Puffers/US GAPS 4929, Haven 5525, AB 6250, Wild Side #2 6527, Puff Puff 5912), W Jolly Rd (Vapor City 2515/2546), S Pennsylvania Ave (Mikho's 5101, Every Day 1824), Albert Ave (Kloudz 420 — a minor side street no retail guide names). Assumption check: one would guess downtown East Lansing / M.A.C. is the whole corridor — evidence shows the category is split between the campus spine AND the south-Lansing S Cedar corridor, with Albert Ave as a hidden single-store node.",
+    "community_referral_sweep": "(f) COMMUNITY/REFERRAL — shisha.com city pages are the highest-yield community source (reviews name staff: 'Chelsey', 'Zach', 'Nick', 'Mo', 'Kenny and Sully'); MSU student word-of-mouth flows through State News awards and Reddit/local Facebook groups; chamberofcommerce.com directory (The Haven Smoke Shop); vapersmap.com city lists ('Vaping in East Lansing', 'Vaping in Lansing'); findsmokeshop.com state browse.",
+    "coverage_self_test": {
+      "1_generic_or_wrong_platform_category": "Covered by category_taxonomy_sweep hide-labels ('convenience store', 'gas station') + generic_label_set; exemplar: Legit Vape filed as 'Convenience store' on Google.",
+      "2_name_with_no_english_category_word": "Covered by name_token_sweep variant matching + product_longtail_sweep; exemplars: 'Kloudz'/'Smoky Supplies', 'The Haven Smoke Shop', 'A Clean Cigarette'.",
+      "3_no_website_and_no_claimed_profile": "Covered by label_independent_sweeps (LARA entity search, SNAP locator) + niche-directory sweep; registry/address traces surface shops with zero owned web surface.",
+      "4_storefront_off_any_listed_corridor": "Covered by geographic_cluster_sweep executed per-ZIP across all 17 grid ZIPs, not just named corridors; Albert Ave proves side-street nodes exist.",
+      "5_community_known_no_reviews": "Covered by community_referral_sweep (shisha.com, chamber directories, word-of-mouth); community_only_no_reviews is a cataloged blind-spot reason.",
+      "6_generic_name_no_category_token_no_endonym": "Covered by label_independent_sweeps + ZIP x generic-label matrix — 'A Clean Cigarette' and 'The Haven' surface via assortment/address evidence, not name; LARA/SNAP sweeps are geography-keyed with no name filter.",
+      "7_only_via_zip_x_label_or_address_dataset": "Covered by label_independent_sweeps — LARA entity search, SNAP Retailer Locator, and city directory are all swept by geography then post-filtered on assortment; no category token required.",
+      "8_adjacent_municipality_dataset_only_trace": "Covered — all 11 adjacent_municipalities are reached by the '*' covers of LARA + SNAP sweeps; East Lansing additionally by the CivicEngage directory; no municipality is left uncovered (uncovered_municipalities is empty because statewide datasets span the whole catchment)."
+    }
+  },
+  "category_evidence_rules": {
+    "assortment_is_the_qualifier": "Category fit is proven by observable assortment evidence — vape disposables/e-liquid, glass pipes/bubblers, hookah/shisha, cigars/humidor, cigarettes, papers, kratom/CBD — in reviews, photos, directory descriptions, or hosted catalogs. A platform category label alone never qualifies; a 'Convenience store' with a vape wall qualifies.",
+    "name_variant_reconciliation": "The same storefront trades under multiple names (Puffers Tobacco = 'US GAPS SMOKERS'; Kloudz = 'Smoky Supplies'/'Smokerz Supplies'; Vapor City Mini Mart vs Vapor City Smoke Shop). Reconcile by address+phone before scoring presence/absence.",
+    "hours_conflicts_are_common": "Hours frequently conflict across sources (Kloudz: 11am-3am vs 9-6 M-F vs '24 hours'; Wild Side: till 10pm vs 11pm). Record the conflict as a field-quality observation, never as evidence of closure.",
+    "review_text_names_staff": "High-yield evidence: reviews name individual staff ('Zach', 'Chelsey', 'Nick', 'Mo', 'Kenny and Sully', 'Claudia', 'Slim & Tina') — owner-persona signals for audit benchmarking.",
+    "age_gate_is_standard": "A visible '21+ valid photo ID' statement is table stakes for this category — its absence is a field gap, its presence is baseline not a differentiator.",
+    "delivery_and_hosted_catalogs_count": "Same-day delivery, Saucey/Shopify catalogs, and 'we deliver' claims are real operating evidence for this category (Rise, Kloudz) even when the storefront is the only walk-in asset.",
+    "chain_boundary": "Watch the ~10-location line: Puff Puff (16 MI stores) and A Clean Cigarette (~17 stores) are chains for gold-standard purposes; Mister-E's (~8), Rise (~6), Kloudz/Smoky Supplies (3), Wild Bill's (~4), Sweet Fire (2) qualify as small_group.",
+    "dispensary_exclusion": "Cannabis dispensaries (Flora, High Society) are NOT smoke shops — THC retail is a different licensed category; exclude from candidacy even when they sell 'vapes' on menu."
+  },
+  "prohibited_inferences": [
+    "Absence from Yelp, Facebook, BBB, Apple Maps, or Bing does NOT mean the business is inactive or absent — several strong shops (Legit, AB SmokeShop, Exscape) have no verified page on those platforms.",
+    "A thin review count does NOT mean few customers — new shops (Vapor City Mini Mart, US GAPS SMOKERS, Sky Breeze precedent) accumulate reviews slowly while trading steadily.",
+    "A generic platform category ('Convenience store', 'Gas station') does NOT mean the business is not a smoke shop — assortment evidence overrides the label.",
+    "SNAP/EBT authorization is NOT evidence of smoke-shop assortment — it marks hybrid convenience retailers and must be post-filtered.",
+    "A business-registry filing is NOT evidence the storefront is trading — LARA entities persist after closure; verify walk-in operation separately.",
+    "An unclaimed profile does NOT mean abandoned — unclaimed GBPs/Yelp pages are the category norm.",
+    "Conflicting hours across platforms do NOT prove the business is closed or unreliable — it proves NAP hygiene is weak.",
+    "A hosted storefront (Shopify/Saucey/Square) does NOT prove the business is open or licensed — it proves only that someone adopted a storefront tool.",
+    "Low digital quality describes observable online fields only — never infer low revenue, low foot traffic, or poor products from a thin footprint.",
+    "Absence from shisha.com or findsmokeshop.com does NOT mean the shop doesn't exist — every niche directory has partial coverage."
+  ],
+  "category_signals": [
+    "INT_LOW_VISIBILITY",
+    "INT_WEAK_MAINSTREAM_INDEXING",
+    "INT_SINGLE_SOURCE",
+    "INT_HIDDEN_TRUST",
+    "INT_RECENT_BUSINESS_EVIDENCE",
+    "INT_POSSIBLE_CATEGORY_MISALIGNMENT",
+    "INT_VERTICAL_SOURCE_DISCOVERY",
+    "INT_MULTISOURCE_IDENTITY",
+    "INT_ACTIVE_OPERATIONAL_EVIDENCE",
+    "INT_CATEGORY_SPECIALIZATION",
+    "INT_UNDEREXPOSED_CREDENTIAL"
+  ]
+}

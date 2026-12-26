@@ -149,6 +149,52 @@ export class SeedOwnerInviteService extends BaseService {
       const category = seed.category || 'local';
       const cityLine = seed.city ? ` in ${seed.city}` : '';
 
+      // Market snapshot — real pipeline depth as claim pressure. Counts the
+      // seed's own market (category, state-scoped when known): mapped =
+      // every non-suppressed seed minted, live = on the public shelf,
+      // claimed = owners who already claimed. Rendered only when the
+      // pipeline outruns the shelf — a market of one reads as thin, not
+      // urgent.
+      let market: { mapped: number; live: number; claimed: number; scope: string | null; shelfUrl: string | null } | null = null;
+      try {
+        const cat = String(seed.category || '').trim();
+        if (cat) {
+          const statsRows = seed.state
+            ? await prisma.$queryRaw<any[]>`
+                SELECT
+                  COUNT(*) FILTER (WHERE dps.status IS DISTINCT FROM 'suppressed') AS mapped,
+                  COUNT(*) FILTER (WHERE dps.status IN ('published','invited','claimed')) AS live,
+                  COUNT(*) FILTER (WHERE dps.claimed_at IS NOT NULL) AS claimed
+                FROM directory_presence_seeds dps
+                WHERE LOWER(dps.category) = LOWER(${cat}) AND dps.state = ${seed.state}
+              `
+            : await prisma.$queryRaw<any[]>`
+                SELECT
+                  COUNT(*) FILTER (WHERE dps.status IS DISTINCT FROM 'suppressed') AS mapped,
+                  COUNT(*) FILTER (WHERE dps.status IN ('published','invited','claimed')) AS live,
+                  COUNT(*) FILTER (WHERE dps.claimed_at IS NOT NULL) AS claimed
+                FROM directory_presence_seeds dps
+                WHERE LOWER(dps.category) = LOWER(${cat})
+              `;
+          const r = statsRows[0];
+          const mapped = Number(r?.mapped ?? 0);
+          const live = Number(r?.live ?? 0);
+          const claimed = Number(r?.claimed ?? 0);
+          if (mapped > live) {
+            const catSlug = cat.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+            market = {
+              mapped,
+              live,
+              claimed,
+              scope: seed.state || null,
+              shelfUrl: catSlug ? `${baseUrl}/directory/categories/${catSlug}` : null,
+            };
+          }
+        }
+      } catch {
+        market = null;
+      }
+
       // Traffic-as-collateral — real measured shopper views strengthen the
       // hook. Only cited when there's traffic to cite; demand is never
       // invented.
@@ -209,6 +255,17 @@ export class SeedOwnerInviteService extends BaseService {
     </ul>
     <p>It goes from a page <em>about</em> you to a page that works <em>for</em> you.</p>
     ${reportUrl ? `<p>We also wrote up what we found — sources checked, market signals, and where your business could be filed. The free preview is at <a href="${reportUrl}" style="color:${primaryColor};">${reportUrl}</a> — claiming unlocks the full report.</p>` : ''}
+    ${market ? `<p>Where your market stands${market.scope ? ` in ${market.scope}` : ''}:</p>
+    <ul>
+      <li><strong>${market.mapped}</strong> ${category} shops mapped in our pipeline</li>
+      <li><strong>${market.live}</strong> live on the shelf${market.shelfUrl ? ` — <a href="${market.shelfUrl}" style="color:${primaryColor};">see the whole market</a>` : ''}${market.live === 1 ? ' (yours)' : ' — yours included'}</li>
+      <li><strong>${market.claimed}</strong> claimed by ${market.claimed === 1 ? 'an owner' : 'owners'} so far</li>
+    </ul>
+    <p>${market.claimed === 0
+      ? "Nobody in this market has claimed theirs yet — whoever claims first sets the listing everyone else gets compared against."
+      : market.claimed < market.live
+        ? "Some owners have already claimed theirs."
+        : 'Every other live listing in this market is already claimed.'}</p>` : ''}
     <div class="cta"><a href="${claimUrl}">Take a look at your listing</a></div>
     ${attachments ? `<div class="qr">Or scan with your phone:<br><img src="cid:claim-qr" alt="Claim QR code"></div>` : ''}
     <p class="plain">Or paste this link: ${claimUrl}</p>
@@ -219,7 +276,7 @@ export class SeedOwnerInviteService extends BaseService {
   <div class="footer">${platformName} · <a href="${supportUrl}">Support</a></div>
 </div></body></html>`;
 
-      const text = `${salutation} — we were mapping out ${category} shops${cityLine} and ${seed.business_name} kept coming up. We pulled together what's publicly out there and published it as a live listing.${trafficLine ? ` ${trafficLine}` : ''} Some of it may be wrong or out of date — you're the only one who can say what's actually right. Claiming is free and takes a few minutes: ${claimUrl}${reportUrl ? `\n\nWe also wrote up a free report on what we found — take a look: ${reportUrl} (claiming unlocks the full report).` : ''}\n\nQuestions? Just reply — a real person reads these. If this isn't your business, no follow-ups — this is the only email we'll send.\n\n— The ${platformName} team`;
+      const text = `${salutation} — we were mapping out ${category} shops${cityLine} and ${seed.business_name} kept coming up. We pulled together what's publicly out there and published it as a live listing.${trafficLine ? ` ${trafficLine}` : ''} Some of it may be wrong or out of date — you're the only one who can say what's actually right. Claiming is free and takes a few minutes: ${claimUrl}${reportUrl ? `\n\nWe also wrote up a free report on what we found — take a look: ${reportUrl} (claiming unlocks the full report).` : ''}${market ? `\n\nWhere your market stands${market.scope ? ` in ${market.scope}` : ''}:\n- ${market.mapped} ${category} shops mapped in our pipeline\n- ${market.live} live on the shelf — yours included\n- ${market.claimed} claimed by ${market.claimed === 1 ? 'an owner' : 'owners'} so far${market.shelfUrl ? `\n\nSee the whole market: ${market.shelfUrl}` : ''}\n\n${market.claimed === 0 ? 'Nobody in this market has claimed theirs yet — whoever claims first sets the listing everyone else gets compared against.' : market.claimed < market.live ? 'Some owners have already claimed theirs.' : 'Every other live listing in this market is already claimed.'}` : ''}\n\nQuestions? Just reply — a real person reads these. If this isn't your business, no follow-ups — this is the only email we'll send.\n\n— The ${platformName} team`;
 
       const result = await emailService.sendEmail({
         to: email,
