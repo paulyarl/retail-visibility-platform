@@ -3702,6 +3702,45 @@ router.patch('/suggestions/:id/chain-tag', requirePlatformStaff, async (req: Req
   }
 });
 
+/** POST /api/admin/directory-presence/suggestions/:id/respond — §7.4.
+ *  The seed-base reply: acknowledges the suggestion to a consenting
+ *  submitter and delivers the live listing + claim + report links for the
+ *  seed it maps to. Optional seedId override; otherwise resolves stored
+ *  links or an exact name+city match. Pending suggestions get linked +
+ *  resolved 'duplicate' by the same gesture. */
+const respondSchema = z.object({
+  seedId: z.string().min(1).optional(),
+});
+
+router.post('/suggestions/:id/respond', requirePlatformStaff, async (req: Request, res: Response) => {
+  try {
+    const parse = respondSchema.safeParse(req.body || {});
+    if (!parse.success) {
+      return res.status(400).json({ error: 'invalid_input', issues: parse.error.flatten().fieldErrors });
+    }
+    const actorId = (req as any).user?.id || 'system';
+    const result = await DirectorySuggestionService.respondToSuggestion(req.params.id, { seedId: parse.data.seedId }, actorId);
+    if (!result.emailed) {
+      const statusMap: Record<string, number> = {
+        suggestion_not_found: 404,
+        seed_not_found: 404,
+        no_matching_seed: 404,
+        no_consenting_email: 409,
+        seed_claimed: 409,
+        seed_not_live: 409,
+        send_failed: 502,
+      };
+      return res.status(statusMap[result.error || ''] || 400).json({ success: false, error: result.error, seedId: result.seedId });
+    }
+    res.json({ success: true, ...result });
+  } catch (error) {
+    logger.error('[POST /api/admin/directory-presence/suggestions/:id/respond] Error:', undefined, {
+      error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) },
+    });
+    res.status(500).json({ error: 'internal_error' });
+  }
+});
+
 /** POST /api/admin/directory-presence/suggestions/approve-as-chain — §7.3
  *  same-submitter cluster gesture: create+publish all seeds, record the
  *  distinct_chain verdict + linkFromVerdict, then the grouped invite send.

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ShieldAlert, CheckCircle, XCircle, Flag, Eye, Loader2, Lightbulb } from 'lucide-react';
+import { ShieldAlert, CheckCircle, XCircle, Flag, Eye, Loader2, Lightbulb, Mail, MailCheck } from 'lucide-react';
 
 import directoryPresenceAdminService, {
   type SeedOwnerRequest,
@@ -131,6 +131,32 @@ export default function OwnerRequestsPanel({ seedId }: OwnerRequestsPanelProps) 
     }
   }
 
+  const [replied, setReplied] = useState<Record<string, string>>({});
+
+  async function replyToSuggestion(suggestionId: string) {
+    setError(null);
+    setBusy(`sugreply:${suggestionId}`);
+    try {
+      const res = await directoryPresenceAdminService.respondToSuggestion(suggestionId, seedId);
+      if (!res.success) {
+        setError(
+          res.error === 'no_consenting_email'
+            ? 'No consenting email on file for this submitter.'
+            : res.error === 'seed_claimed'
+              ? 'This seed is already claimed.'
+              : res.error === 'send_failed'
+                ? 'The email send failed.'
+                : res.error || 'Reply failed.',
+        );
+        return;
+      }
+      setReplied((m) => ({ ...m, [suggestionId]: res.emailedTo || 'the submitter' }));
+      await load();
+    } finally {
+      setBusy(null);
+    }
+  }
+
   return (
     <section className="bg-white border border-gray-200 rounded-xl p-6 space-y-4">
       <div>
@@ -204,6 +230,30 @@ export default function OwnerRequestsPanel({ seedId }: OwnerRequestsPanelProps) 
               </p>
               {s.submitter_comment && (
                 <p className="text-[11px] text-gray-600 italic">&ldquo;{s.submitter_comment}&rdquo;</p>
+              )}
+              {s.submitter_email && (
+                <div className="flex items-center gap-2 pt-0.5">
+                  {replied[s.id] ? (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-green-700">
+                      <MailCheck className="w-3 h-3" />
+                      Reply sent to {replied[s.id]}
+                    </span>
+                  ) : (
+                    <button
+                      onClick={() => replyToSuggestion(s.id)}
+                      disabled={busy !== null}
+                      title="Email the submitter — acknowledges their suggestion is listed and sends the claim link"
+                      className="inline-flex items-center gap-1 rounded-lg border border-violet-200 px-2.5 py-1 text-xs font-semibold text-violet-700 hover:bg-violet-100 disabled:opacity-50"
+                    >
+                      {busy === `sugreply:${s.id}` ? (
+                        <Loader2 className="w-3 h-3 animate-spin" />
+                      ) : (
+                        <Mail className="w-3 h-3" />
+                      )}
+                      Reply — send claim link
+                    </button>
+                  )}
+                </div>
               )}
               {s.link_kind === 'possible' && (
                 <div className="flex items-center gap-2 pt-0.5">

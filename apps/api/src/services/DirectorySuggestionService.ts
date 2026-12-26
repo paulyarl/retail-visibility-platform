@@ -798,6 +798,235 @@ Review at Settings → Directory → Suggestions.`,
   }
 
   /**
+   * §7.4 — suggestion reply. Answers a consenting submitter whose suggestion
+   * already maps to a live seed: acknowledges the submission, shows the live
+   * listing, and hands them the claim + report links in one send. Seed-base —
+   * fires per ready seed rather than waiting for the whole suggested cluster;
+   * pending sibling suggestions from the same submitter are named "in review".
+   * The target resolves from an explicit seedId, the suggestion's stored links
+   * (seed_id / link_to_seed_id), or an exact name+city match. When the
+   * suggestion is still pending the same gesture records the link (chain-tag
+   * equivalent) and resolves it 'duplicate' — already-listed resolution.
+   */
+  async respondToSuggestion(
+    suggestionId: string,
+    input: { seedId?: string } = {},
+    actorId?: string,
+  ): Promise<{
+    emailed: boolean;
+    emailedTo?: string;
+    seedId?: string;
+    claimUrl?: string;
+    reportUrl?: string | null;
+    listingUrl?: string;
+    pendingSiblings?: Array<{ id: string; businessName: string; city: string | null }>;
+    error?: string;
+  }> {
+    const ctx = { actorType: 'user', actorId } as any;
+    const rows = await prisma.$queryRaw<any[]>`
+      SELECT s.id, s.business_name, s.city, s.status, s.submitter_email, s.contact_consent,
+             s.seed_id, s.link_to_seed_id
+      FROM directory_presence_suggestions s
+      WHERE s.id = ${suggestionId} LIMIT 1
+    `;
+    const suggestion = rows[0];
+    if (!suggestion) return { emailed: false, error: 'suggestion_not_found' };
+    if (!suggestion.submitter_email || suggestion.contact_consent !== true) {
+      return { emailed: false, error: 'no_consenting_email' };
+    }
+
+    // Resolve the target seed: explicit → stored links → name+city match
+    // (unclaimed + publicly live only — the reply hands them a claim link).
+    let seedId = input.seedId || suggestion.seed_id || suggestion.link_to_seed_id || null;
+    if (!seedId) {
+      const match = await prisma.$queryRaw<any[]>`
+        SELECT dps.id
+        FROM directory_presence_seeds dps
+        JOIN directory_listings_list dl ON dl.id = dps.listing_id
+        WHERE lower(dl.business_name) = lower(${suggestion.business_name})
+          AND lower(dps.city) = lower(${suggestion.city})
+          AND dps.claimed_at IS NULL
+          AND dps.status IN ('published', 'invited')
+        ORDER BY CASE WHEN dps.status = 'published' THEN 0 ELSE 1 END, dps.created_at DESC
+        LIMIT 1
+      `;
+      seedId = match[0]?.id || null;
+    }
+    if (!seedId) return { emailed: false, error: 'no_matching_seed' };
+
+    const seedRows = await prisma.$queryRaw<any[]>`
+      SELECT dps.id, dps.status, dps.claimed_at,
+             dl.business_name, dl.slug, dl.city, dl.state,
+             COALESCE(dl.primary_category, dps.category) AS category
+      FROM directory_presence_seeds dps
+      JOIN directory_listings_list dl ON dl.id = dps.listing_id
+      WHERE dps.id = ${seedId} LIMIT 1
+    `;
+    const seed = seedRows[0];
+    if (!seed) return { emailed: false, error: 'seed_not_found' };
+    if (seed.claimed_at) return { emailed: false, seedId, error: 'seed_claimed' };
+    if (!['published', 'invited'].includes(seed.status)) {
+      return { emailed: false, seedId, error: 'seed_not_live' };
+    }
+
+    const baseUrl = process.env.WEB_URL || process.env.NEXT_PUBLIC_WEB_URL || 'http://localhost:3000';
+    const expiresInDays = 90;
+
+    // Claim link — reuse a live token when one exists (grouped-invite reuse
+    // idiom), else mint (inviteSeed flips published → invited).
+    const live = await prisma.$queryRaw<any[]>`
+      SELECT short_code, token FROM directory_claim_tokens
+      WHERE seed_id = ${seedId} AND consumed_at IS NULL AND expires_at > now()
+      ORDER BY created_at DESC LIMIT 1
+    `;
+    const claimShortCode = live[0]?.short_code
+      || (await DirectoryPresenceSeedService.inviteSeed(seedId, expiresInDays, ctx)).shortCode;
+    const claimToken = live[0]?.token;
+    const claimUrl = claimShortCode ? `${baseUrl}/qe/${claimShortCode}` : `${baseUrl}/place/claim/${claimToken}`;
+
+    // Report hook — tracked /re/ short URL keyed on the claim code when a
+    // published report exists (grouped-invite idiom); seed-report fallback.
+    let reportUrl: string | null = null;
+    try {
+      const { SeedIntelligenceReportService } = await import('./intelligence/SeedIntelligenceReportService');
+      const published = await SeedIntelligenceReportService.getInstance().getLatestPublishedReport(seedId);
+      if (published) reportUrl = claimShortCode ? `${baseUrl}/re/${claimShortCode}` : `${baseUrl}/seed-report/${seedId}`;
+    } catch {
+      reportUrl = null;
+    }
+
+    const listingUrl = seed.slug ? `${baseUrl}/place/${seed.slug}` : `${baseUrl}/directory`;
+
+    // Pending siblings — other suggestions from the same submitter still in
+    // the queue. Named in the reply so the owner knows the rest is coming.
+    const siblings = await prisma.$queryRaw<any[]>`
+      SELECT id, business_name, city
+      FROM directory_presence_suggestions
+      WHERE id <> ${suggestionId}
+        AND lower(submitter_email) = lower(${suggestion.submitter_email})
+        AND status IN ('submitted', 'under_review')
+      ORDER BY created_at ASC
+    `;
+    const pendingSiblings = siblings.map((s: any) => ({ id: s.id, businessName: s.business_name, city: s.city }));
+
+    // §7.1 covering copy — volunteered=true: the reply IS to their submission,
+    // so the "you asked, we built" credit applies whenever a policy tag fires.
+    const covering = await DirectoryPresenceSeedService.regulatedCoveringCopy([seed.category], true);
+
+    const location = [seed.city, seed.state].filter(Boolean).join(', ');
+    const siblingNames = pendingSiblings
+      .map((s) => `${s.businessName}${s.city ? ` in ${s.city}` : ''}`)
+      .join(' and ');
+    const siblingHtml = pendingSiblings.length
+      ? `<p>You also suggested <strong>${siblingNames}</strong> — ${pendingSiblings.length === 1 ? "it's" : "they're"} in review, and we'll reply with the link as soon as ${pendingSiblings.length === 1 ? "it's" : "they're"} live.</p>`
+      : '';
+    const siblingText = pendingSiblings.length
+      ? `\n\nYou also suggested ${siblingNames} — in review; we'll reply with the link as soon as it's live.`
+      : '';
+
+    const html = `
+      <h1>Your suggestion is listed</h1>
+      <p>Thanks for suggesting <strong>${seed.business_name}</strong>${location ? ` in ${location}` : ''} — it's already listed on VisibleShelf:</p>
+      <p><a href="${listingUrl}">${listingUrl}</a></p>
+      <p>Is this your business? Claim the listing to manage it and see everything we found:</p>
+      <p><a href="${claimUrl}" style="padding: 12px 24px; background: #2563eb; color: white; text-decoration: none; border-radius: 6px; display: inline-block;">Claim my listing</a></p>
+      ${reportUrl ? `<p>We also put together a free visibility report on what we found — preview it here: <a href="${reportUrl}">${reportUrl}</a> (claiming unlocks the full report).</p>` : ''}
+      ${siblingHtml}
+      ${covering?.noteHtml ?? ''}
+      ${covering?.creditHtml ?? ''}
+      <p>Claiming is free and takes a few minutes. Your claim link expires in ${expiresInDays} days.</p>
+      <p>If you didn't submit this suggestion, please ignore this email.</p>
+    `;
+    const text =
+      `Thanks for suggesting ${seed.business_name}${location ? ` in ${location}` : ''} — it's already listed on VisibleShelf:\n\n` +
+      `Your listing: ${listingUrl}\n` +
+      `Is this your business? Claim it to manage the listing and see everything we found:\n${claimUrl}\n` +
+      (reportUrl ? `\nFree visibility report preview: ${reportUrl} (claiming unlocks the full report).\n` : '') +
+      siblingText +
+      `\n\n${covering ? `${covering.noteText}\n\n` : ''}${covering?.creditText ? `${covering.creditText}\n\n` : ''}` +
+      `Claiming is free and takes a few minutes. Your claim link expires in ${expiresInDays} days.\n` +
+      `If you didn't submit this suggestion, please ignore this email.`;
+
+    try {
+      const { unifiedConfig } = await import('../config/unifiedConfig');
+      const { emailService } = await import('./email-service');
+      await emailService.sendEmail({
+        to: suggestion.submitter_email,
+        from: unifiedConfig.emailReplyTo,
+        fromName: 'Claims',
+        replyTo: unifiedConfig.emailReplyTo,
+        subject: `Your ${seed.business_name} suggestion is live on VisibleShelf`,
+        html,
+        text,
+      });
+    } catch (err) {
+      logger.error('[DirectorySuggestionService] respondToSuggestion send failed', undefined, {
+        suggestionId,
+        seedId,
+        error: { name: (err as any)?.name || 'Error', message: (err as any)?.message || String(err) },
+      });
+      return { emailed: false, seedId, error: 'send_failed' };
+    }
+
+    // Bookkeeping — record the link when pending, stamp the seed's one-shot
+    // invite pair (the reply IS the invite), log the touch for the thread,
+    // and resolve the suggestion 'duplicate' (already-listed).
+    if (['submitted', 'under_review'].includes(suggestion.status)) {
+      await prisma.$executeRaw`
+        UPDATE directory_presence_suggestions
+        SET link_to_seed_id = ${seedId}, updated_at = now()
+        WHERE id = ${suggestionId} AND link_to_seed_id IS NULL
+      `;
+      await this.updateStatus(suggestionId, 'duplicate', actorId || 'system');
+    }
+    await prisma.$executeRaw`
+      UPDATE directory_presence_seeds
+      SET invite_email_sent_at = COALESCE(invite_email_sent_at, now()),
+          invite_email_sent_to = COALESCE(invite_email_sent_to, ${suggestion.submitter_email}),
+          updated_at = now()
+      WHERE id = ${seedId}
+    `;
+    try {
+      await DirectoryPresenceSeedService.addOutreachTouch(seedId, {
+        channel: 'email',
+        outcome: 'connected',
+        notes:
+          `Suggestion reply sent — acknowledged the suggestion is listed; delivered claim link` +
+          `${reportUrl ? ' + report preview' : ''}` +
+          `${pendingSiblings.length ? `; named ${pendingSiblings.length} pending sibling suggestion${pendingSiblings.length > 1 ? 's' : ''} in review` : ''}.`,
+        metadata: { trigger: 'suggestion_respond', suggestionId, claimUrl, reportUrl, listingUrl },
+      }, ctx);
+    } catch (err) {
+      logger.warn('[DirectorySuggestionService] respondToSuggestion touch log failed (non-fatal)', undefined, {
+        seedId,
+        error: { name: (err as any)?.name || 'Error', message: (err as any)?.message || String(err) },
+      });
+    }
+
+    audit({
+      actor: actorId,
+      actorType: 'user',
+      action: 'directory_presence_suggestion.response_sent',
+      payload: { suggestionId, seedId, emailedTo: suggestion.submitter_email, pendingSiblings: pendingSiblings.length },
+    });
+    logger.info('[DirectorySuggestionService] suggestion reply sent', undefined, {
+      suggestionId,
+      seedId,
+      emailedTo: suggestion.submitter_email,
+    });
+
+    return {
+      emailed: true,
+      emailedTo: suggestion.submitter_email,
+      seedId,
+      claimUrl,
+      reportUrl,
+      listingUrl,
+      pendingSiblings,
+    };
+  }
+
+  /**
    * Update the status of a suggestion (operator review action).
    * Allowed status values: submitted, under_review, approved, rejected, duplicate.
    * Note: use approve() to convert an approved suggestion into a seed.

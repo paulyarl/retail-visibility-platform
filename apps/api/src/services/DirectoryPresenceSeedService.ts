@@ -1994,7 +1994,7 @@ class DirectoryPresenceSeedService {
    * submission) adds the "you asked, we built" credit — the submitter
    * surfaced the gap, never "we were watching".
    */
-  private async regulatedCoveringCopy(
+  async regulatedCoveringCopy(
     categories: Array<string | null>,
     volunteered: boolean,
   ): Promise<{ noteHtml: string; noteText: string; creditHtml: string; creditText: string } | null> {

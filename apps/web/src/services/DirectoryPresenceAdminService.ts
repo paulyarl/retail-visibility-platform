@@ -2294,6 +2294,31 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
     return !!result.success;
   }
 
+  /** POST /api/admin/directory-presence/suggestions/:id/respond — §7.4.
+   *  The seed-base reply: emails the consenting submitter that their
+   *  suggestion is listed, with the listing + claim + report links. */
+  async respondToSuggestion(suggestionId: string, seedId?: string): Promise<{
+    success: boolean;
+    emailedTo?: string;
+    seedId?: string;
+    claimUrl?: string;
+    reportUrl?: string | null;
+    listingUrl?: string;
+    error?: string;
+  }> {
+    const result = await this.makeDefaultRequest<any>(
+      `/api/admin/directory-presence/suggestions/${encodeURIComponent(suggestionId)}/respond`,
+      { method: 'POST', body: JSON.stringify(seedId ? { seedId } : {}) },
+      undefined,
+      0,
+    );
+    const data = result.data ?? result;
+    if (!result.success && !data?.success) {
+      return { success: false, error: data?.error || 'respond_failed' };
+    }
+    return { success: true, emailedTo: data?.emailedTo, seedId: data?.seedId, claimUrl: data?.claimUrl, reportUrl: data?.reportUrl ?? null, listingUrl: data?.listingUrl };
+  }
+
   /** POST /api/admin/directory-presence/presence-seeds/:id/owner-requests/:requestId/triage */
   async triageOwnerRequest(
     seedId: string,
