@@ -16,6 +16,8 @@ import { useEffect, useRef, useState } from 'react';
 export interface SeedMatch {
   /** directory_listings_list.id — stored on phase1.seedRef */
   id: string;
+  /** directory_presence_seeds.id — the seed-report/request-full-audit key. */
+  seedId?: string;
   slug: string;
   businessName: string;
   address: string;
@@ -113,6 +115,7 @@ function pickMatch(
   if (!best || bestScore < 0.75) return null;
   return {
     id: best.id,
+    seedId: (best as any).seedId ?? undefined,
     slug: best.slug,
     businessName: best.businessName,
     address: best.address,

@@ -8,9 +8,12 @@ import { describe, it, expect } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import PlaceAboutClient from './PlaceAboutClient';
+import { AuthProvider } from '@/contexts/AuthContext';
 import { CONNECT_CONNECTIVE_LINE } from '@/lib/package-ladder';
 
-const html = renderToStaticMarkup(createElement(PlaceAboutClient));
+const html = renderToStaticMarkup(
+  createElement(AuthProvider, { initialUser: null }, createElement(PlaceAboutClient))
+);
 
 describe('/place/about connect ladder', () => {
   it('names the ladder as a sequence', () => {

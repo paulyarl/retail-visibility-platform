@@ -12,6 +12,7 @@ import { usePlatformSettings } from '@/contexts/PlatformSettingsContext';
 import Image from 'next/image';
 import { clientLogger } from '@/lib/client-logger';
 import { laneFromPhase1, laneExit } from '@/lib/onboarding/lanes';
+import { api } from '@/lib/api';
 import { BUSINESS_TYPES, PARTNER_BUSINESS_TYPES } from '@/lib/onboarding/business-types';
 import { PUBLIC_PACKAGES } from '@/lib/tiers/public-pricing';
 
@@ -128,6 +129,14 @@ function OnboardingContent() {
         setSavedProfile({ ...(tenant ? { ...result.user, tenant } : result.user), organization: result.organization });
         if (tenant) {
           onboardingStateService.completePhase1(tenant.id);
+          // Free intel report opt-in from the signup wizard — the tenant now
+          // exists, so the request can land on the ops queue (best-effort).
+          const phase1 = onboardingStateService.getPhase1();
+          if (phase1?.requestIntelReport) {
+            api.post(`/api/tenants/${tenant.id}/intel-report/request`, {
+              seedId: phase1.seedRef?.seedId,
+            }, { skipAuthRedirect: true }).catch(() => {});
+          }
         }
         setCurrentStep(ONBOARDING_STEPS.length - 1); // Show complete step
       } else {

@@ -341,6 +341,18 @@ export class ReportSubjectService extends BaseService {
     const resolved = entry.seed_id
       ? await this.resolveFromSeed(entry.seed_id, ctx)
       : await this.resolveFromQueueEntry(queueEntryId, ctx);
+    // Tenant requests resolved through the seed family still need tenant_id
+    // on the resolved campaign — without it the tenant delivery surface
+    // (GET /tenants/:id/intel-report) never sees the minted link. The queue
+    // path stamps it via resolveFromQueueEntry; the origin stays 'prospect'
+    // here because the seed-family campaign predates the request.
+    const snapshotTenantId = (entry.business_snapshot as any)?.tenant_id as string | undefined;
+    if (entry.seed_id && snapshotTenantId) {
+      await this.prisma.mkt_campaigns_list.update({
+        where: { id: resolved.campaignId },
+        data: { tenant_id: snapshotTenantId } as any,
+      });
+    }
     if (entry.seed_id && entry.processed_campaign_id !== resolved.campaignId) {
       await this.prisma.mkt_prospect_queue.update({
         where: { id: queueEntryId },

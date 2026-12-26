@@ -1073,6 +1073,7 @@ router.get('/places/search', async (req: Request, res: Response) => {
 
     // Fetch page
     const dataQuery = `SELECT
+        dps.id AS seed_id,
         dll.id, dll.tenant_id, dll.business_name, dll.slug, dll.address,
         dll.city, dll.state, dll.zip_code, dll.phone, dll.latitude, dll.longitude,
         dll.logo_url, dll.description, dll.snap_ebt_reported, dll.snap_ebt_source,
@@ -1117,6 +1118,10 @@ router.get('/places/search', async (req: Request, res: Response) => {
       /** Seed lifecycle status — lets callers (e.g. the signup wizard's seed
        *  match) distinguish claimable listings from already-claimed ones. */
       seedStatus: row.seed_status,
+      /** directory_presence_seeds.id — the entity the seed-report surfaces
+       *  (report CTA, full-audit request) key on; `id` above is the LISTING
+       *  id and resolves a different object. */
+      seedId: row.seed_id,
       categorySlug: row.category_slug || (row.category || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-'),
       iconEmoji: row.icon_emoji || null,
     }));

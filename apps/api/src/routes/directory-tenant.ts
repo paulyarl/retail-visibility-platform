@@ -866,4 +866,78 @@ router.get('/:id/directory/quality-check', authenticateToken, checkTenantAccess,
   }
 });
 
+/**
+ * Any-business intel report — tenant request + status surface
+ * (ANY_BUSINESS_INTEL_REPORT_SPEC §4/M2). The authenticated tenant's
+ * "request my free intel report" lands on the prospect queue as an
+ * intel_report_request row (business_snapshot.tenant_id = tenant) — the
+ * operator resolves it to a campaign + prospect there. GET reports
+ * requested/ready so the dashboard card can render state.
+ */
+router.post('/:id/intel-report/request', authenticateToken, checkTenantAccess, async (req: Request, res: Response) => {
+  try {
+    const tenantId = req.params.id;
+    const seedId = typeof req.body?.seedId === 'string' ? req.body.seedId : undefined;
+    const { default: reportSubjectService } = await import('../services/ReportSubjectService.js');
+    const result = await reportSubjectService.recordRequest(
+      { tenantId, seedId, note: typeof req.body?.note === 'string' ? req.body.note.slice(0, 2000) : undefined },
+      {
+        region: 'us-east-1',
+        userId: (req as any).user?.id ?? (req as any).user?.userId,
+        ip: req.ip,
+        userAgent: req.get('User-Agent'),
+      },
+    );
+    if (result.kind === 'campaign_exists') {
+      return res.json({ success: true, data: { kind: 'campaign_exists', campaignId: result.campaignId } });
+    }
+    return res.status(result.created ? 201 : 200).json({ success: true, data: { kind: result.kind, queueEntryId: result.entry?.id } });
+  } catch (error: any) {
+    logger.error('[POST /tenants/:id/intel-report/request] Error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    return res.status(500).json({ error: 'failed_to_record_request' });
+  }
+});
+
+router.get('/:id/intel-report', authenticateToken, checkTenantAccess, async (req: Request, res: Response) => {
+  try {
+    const tenantId = req.params.id;
+    // Tenant's business campaigns → prospect → latest minted report link.
+    const links = await prisma.$queryRaw<any[]>`
+      SELECT prl.code, prl.created_at
+      FROM mkt_prospect_report_links prl
+      JOIN mkt_campaigns_list mc ON mc.id = prl.campaign_id
+      WHERE mc.tenant_id = ${tenantId}
+         OR prl.business_prospect_id IN (
+           SELECT business_prospect_id FROM mkt_campaigns_list
+           WHERE tenant_id = ${tenantId} AND business_prospect_id IS NOT NULL
+         )
+      ORDER BY prl.created_at DESC LIMIT 1
+    `;
+    const latest = links[0];
+    if (latest) {
+      const { unifiedConfig } = await import('../config/unifiedConfig.js');
+      const baseUrl = unifiedConfig.frontendUrl || unifiedConfig.webUrl;
+      return res.json({
+        state: 'ready',
+        url: `${baseUrl}/r/pr/${latest.code}`,
+        deliveredAt: latest.created_at,
+      });
+    }
+    const pending = await prisma.$queryRaw<any[]>`
+      SELECT id, created_at FROM mkt_prospect_queue
+      WHERE source_kind = 'intel_report_request'
+        AND status NOT IN ('dismissed')
+        AND business_snapshot->>'tenant_id' = ${tenantId}
+      ORDER BY created_at DESC LIMIT 1
+    `;
+    if (pending[0]) {
+      return res.json({ state: 'requested', requestedAt: pending[0].created_at, queueEntryId: pending[0].id });
+    }
+    return res.json({ state: 'none' });
+  } catch (error: any) {
+    logger.error('[GET /tenants/:id/intel-report] Error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) } });
+    return res.status(500).json({ error: 'failed_to_load' });
+  }
+});
+
 export default router;

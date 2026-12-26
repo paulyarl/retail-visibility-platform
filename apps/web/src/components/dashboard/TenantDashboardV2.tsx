@@ -51,6 +51,7 @@ import CrmTenantWidget from '@/components/crm/CrmTenantWidget';
 import PlanSummaryWidget from '@/components/dashboard/PlanSummaryWidget';
 import VisibilityStateStrip from '@/components/dashboard/VisibilityStateStrip';
 import VisibilityPlanCard from '@/components/dashboard/VisibilityPlanCard';
+import IntelReportCard from '@/components/dashboard/IntelReportCard';
 import { useMerchantGates } from '@/hooks/tenant-access/useCapabilityAccess';
 import { botService } from '@/services/BotService';
 import PublicBotWidget from '@/components/bot/PublicBotWidget';
@@ -556,6 +557,11 @@ export default function TenantDashboardV2({ tenantId }: TenantDashboardV2Props) 
                 canUpgrade={tier?.canUpgrade ?? false}
                 readOnly={!canEdit}
               />
+            </motion.div>
+
+            {/* Business intel report — request → delivery surface */}
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.36 }}>
+              <IntelReportCard tenantId={tenantId} />
             </motion.div>
 
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.38 }}>

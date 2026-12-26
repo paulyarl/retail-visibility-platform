@@ -1301,4 +1301,87 @@ router.post('/public/marketing/confirm/:token', async (req, res) => {
   }
 });
 
+
+/**
+ * POST /api/public/marketing/intel-report-request
+ *
+ * The any-business "free business intel report on request" hand-raise
+ * (ANY_BUSINESS_INTEL_REPORT_SPEC §4/M2). Public callers (signup wizard,
+ * directory visitors) land here; the request becomes an
+ * intel_report_request row on the prospect queue — the unified operator
+ * worklist (spec G1). Seed subjects pre-link seed_id; when the seed also
+ * has a published report, the established full-audit-request event chain
+ * (claim_activity + CRM alert) fires too.
+ */
+const intelReportRequestSchema = z.object({
+  seedId: z.string().min(1).optional(),
+  business: z.object({
+    business_name: z.string().min(1).max(255),
+    category: z.string().max(255).optional(),
+    city: z.string().max(255).optional(),
+    state: z.string().max(255).optional(),
+    phone: z.string().max(50).optional(),
+    email: z.string().max(255).optional(),
+    website_url: z.string().max(500).optional(),
+  }).optional(),
+  note: z.string().max(2000).optional(),
+});
+
+router.post('/public/marketing/intel-report-request', async (req, res) => {
+  try {
+    const ip = req.ip || 'unknown';
+    if (!checkRateLimit(ip)) {
+      return res.status(429).json({ success: false, error: 'rate_limited' });
+    }
+    const parsed = intelReportRequestSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      return res.status(400).json({ success: false, error: 'validation_error', details: parsed.error.issues });
+    }
+    const { seedId, business, note } = parsed.data;
+    if (!seedId && !business?.business_name) {
+      return res.status(400).json({ success: false, error: 'validation_error', message: 'seedId or business.business_name required' });
+    }
+    const reqCtx = { region: 'us-east-1', ip: req.ip, userAgent: req.get('User-Agent') };
+
+    const { default: reportSubjectService } = await import('../services/ReportSubjectService.js');
+    const queued = await reportSubjectService.recordRequest({ seedId, business, note }, reqCtx);
+
+    // Seed + published report → the established event chain too
+    // (claim_activity ledger + CRM alert). No published report → the queue
+    // row alone carries the request.
+    let seedEventRecorded = false;
+    if (seedId) {
+      try {
+        const { SeedIntelligenceReportService } = await import('../services/intelligence/SeedIntelligenceReportService.js');
+        const { SeedReportEvidenceService } = await import('../services/intelligence/SeedReportEvidenceService.js');
+        const reportService = SeedIntelligenceReportService.getInstance();
+        const evidenceService = SeedReportEvidenceService.getInstance();
+        const report = await reportService.getLatestPublishedReport(seedId);
+        if (report && ['provisional', 'complete', 'claimed'].includes(report.status)) {
+          const auditLane = await evidenceService.resolveSeedAuditLane(seedId);
+          await evidenceService.recordFullAuditRequest(
+            seedId, { report_id: report.report_id, version: report.version }, auditLane, reqCtx,
+          );
+          seedEventRecorded = true;
+        }
+      } catch (seedErr: any) {
+        logger.warn('[public intel-report-request] seed event skipped', undefined, { seedId, error: seedErr?.message });
+      }
+    }
+
+    return res.json({
+      success: true,
+      data: {
+        kind: queued.kind,
+        queueEntryId: queued.kind === 'campaign_exists' ? undefined : queued.entry?.id,
+        campaignId: queued.kind === 'campaign_exists' ? queued.campaignId : undefined,
+        seed_event_recorded: seedEventRecorded,
+      },
+    });
+  } catch (error: any) {
+    logger.error('[public intel-report-request] error', undefined, { error: error?.message });
+    return res.status(500).json({ success: false, error: 'internal_error' });
+  }
+});
+
 export default router;

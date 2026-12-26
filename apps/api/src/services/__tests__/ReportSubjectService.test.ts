@@ -244,4 +244,18 @@ describe('resolveRequest', () => {
       data: expect.objectContaining({ processed_campaign_id: 'c-seed', status: 'campaign_created' }),
     });
   });
+
+  it('stamps tenant_id on the seed-family campaign for tenant-originated requests', async () => {
+    mockQueue.findUnique.mockResolvedValue({
+      id: 'mpq-ts', source_kind: 'intel_report_request', seed_id: 'dps-9',
+      processed_campaign_id: null, business_snapshot: { tenant_id: 't-5' },
+    });
+    mockSeedLinks.findMany.mockResolvedValue([{ campaign_id: 'c-seed', link_role: 'primary' }]);
+    mockAudits.findFirst.mockResolvedValue(null);
+
+    await ReportSubjectService.resolveRequest('mpq-ts');
+    expect(mockCampaigns.update).toHaveBeenCalledWith({
+      where: { id: 'c-seed' }, data: { tenant_id: 't-5' },
+    });
+  });
 });

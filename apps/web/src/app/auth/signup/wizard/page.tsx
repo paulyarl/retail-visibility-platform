@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { onboardingStateService } from '@/services/OnboardingStateService';
 import { getUTMParamsFromUrl, storeUTMParams } from '@/lib/utm';
 import { tenantManagementService } from '@/services/TenantManagementService';
+import { api } from '@/lib/api';
 import { clientLogger } from '@/lib/client-logger';
 import { BUSINESS_TYPES, PARTNER_BUSINESS_TYPES } from '@/lib/onboarding/business-types';
 import { ONBOARDING_LANES, parseLaneFromSearch, laneFromPhase1, laneExit, LaneState } from '@/lib/onboarding/lanes';
@@ -46,6 +47,7 @@ export default function SignupWizardPage() {
     preferredTier: '',
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [wantIntelReport, setWantIntelReport] = useState(false);
   const [checkingExistingUser, setCheckingExistingUser] = useState(false);
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [existingUserData, setExistingUserData] = useState<any>(null);
@@ -113,6 +115,7 @@ export default function SignupWizardPage() {
     onboardingStateService.savePhase1(attribution);
 
     const resolvedTier = urlTier || existingState?.preferredTier || '';
+    if (existingState?.requestIntelReport) setWantIntelReport(true);
     if (existingState) {
       setFormData(prev => ({
         ...prev,
@@ -233,10 +236,12 @@ export default function SignupWizardPage() {
       phone: formData.phone,
       email: formData.email,
       preferredTier: formData.preferredTier,
+      requestIntelReport: wantIntelReport,
       seedRef: {
         slug: seed.match.slug,
         listingId: seed.match.id,
         businessName: seed.match.businessName,
+        seedId: seed.match.seedId,
       },
       lane: { id: 'directory_claim', params: { slug: seed.match.slug } },
     });
@@ -272,7 +277,15 @@ export default function SignupWizardPage() {
               phone: formData.phone,
               email: formData.email,
               preferredTier: formData.preferredTier,
+              requestIntelReport: wantIntelReport,
             });
+
+            // The tenant already exists — the report request can fire now
+            // (new signups fire post-tenant-creation in /onboarding).
+            if (wantIntelReport) {
+              api.post(`/api/tenants/${existingUserData.id}/intel-report/request`, undefined, { skipAuthRedirect: true })
+                .catch(() => {});
+            }
 
             // Lane arrivals (e.g. Clover App Market) continue to the lane's exit
             const lane = laneFromPhase1(onboardingStateService.getPhase1());
@@ -296,6 +309,15 @@ export default function SignupWizardPage() {
           phone: formData.phone,
           email: formData.email,
           preferredTier: formData.preferredTier,
+          requestIntelReport: wantIntelReport,
+          ...(seed.match ? {
+            seedRef: {
+              slug: seed.match.slug,
+              listingId: seed.match.id,
+              businessName: seed.match.businessName,
+              seedId: seed.match.seedId,
+            },
+          } : {}),
         });
 
         // Redirect to Auth0 signup
@@ -524,6 +546,23 @@ export default function SignupWizardPage() {
               placeholder="(555) 123-4567"
             />
           </div>
+
+          {!partnerPackage && (
+            <label htmlFor="wantIntelReport" className="flex items-start gap-3 cursor-pointer">
+              <input
+                id="wantIntelReport"
+                name="wantIntelReport"
+                type="checkbox"
+                checked={wantIntelReport}
+                onChange={(e) => setWantIntelReport(e.target.checked)}
+                className="mt-1"
+              />
+              <span className="text-sm text-neutral-700">
+                <span className="font-medium">Send me my free business intel report</span>
+                {' '}— how your business shows up across public directories, search and AI answers.
+              </span>
+            </label>
+          )}
 
           {!reviewMode && !partnerPackage && (
             <div className="vs-note vs-note-accent">

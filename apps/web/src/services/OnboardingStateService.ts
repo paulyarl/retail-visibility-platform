@@ -27,7 +27,11 @@ export interface Phase1Data {
   /** Matched directory seed the owner may claim (set when the wizard's seed
    *  match routes them to the claim path). Onboarding re-surfaces the
    *  unclaimed listing if they never finish the claim. */
-  seedRef?: { slug: string; listingId: string; businessName: string };
+  seedRef?: { slug: string; listingId: string; businessName: string; seedId?: string };
+
+  /** Free business intel report opt-in (signup wizard checkbox) — fired
+   *  once a tenant exists after phase-1 completion (spec §4 request channel). */
+  requestIntelReport?: boolean;
   
   // Created tenant (after phase 1 completion)
   tenantId?: string;
