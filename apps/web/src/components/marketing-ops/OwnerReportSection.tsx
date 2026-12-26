@@ -24,6 +24,8 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Copy,
   Download,
+  EyeOff,
+  Flame,
   Loader2,
   Mail,
   MessageSquare,
@@ -33,6 +35,7 @@ import {
   Smartphone,
 } from 'lucide-react';
 import marketingOpsService, {
+  Audit,
   CampaignDetail,
   ProspectReportChannel,
   ProspectReportShare,
@@ -121,7 +124,7 @@ export default function OwnerReportSection({ campaign }: OwnerReportSectionProps
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [chapters, setChapters] = useState<string[]>(['website']);
-  const [tier, setTier] = useState<'free' | 'full'>('free');
+  const [tier, setTier] = useState<'free' | 'full' | 'internal'>('free');
   const [includePagePlan, setIncludePagePlan] = useState(false);
   const [shares, setShares] = useState<Partial<Record<ProspectReportChannel, ProspectReportShare>>>({});
   const [sharingChannel, setSharingChannel] = useState<ProspectReportChannel | null>(null);
@@ -129,12 +132,32 @@ export default function OwnerReportSection({ campaign }: OwnerReportSectionProps
 
   const available = preview?.available ?? ['website'];
 
+  // The latest real business_analysis audit on the visible surface —
+  // controlling pin first, then newest (resolveProspectSignals' ordering).
+  // Source of the internal score strip; 'internal' preview mode only.
+  const scoredAudit = [...(campaign.audits ?? [])]
+    .filter(
+      (a) =>
+        a.platform === 'business_analysis' &&
+        a.audit_data != null &&
+        typeof a.audit_data === 'object' &&
+        !STUB_AUDIT_SOURCES.has(a.audit_data?.audit_metadata?.source),
+    )
+    .sort((a, b) =>
+      (b.is_controlling ? 1 : 0) - (a.is_controlling ? 1 : 0) ||
+      b.created_at.localeCompare(a.created_at),
+    )[0];
+
+  // 'internal' requests the full report — the score strip is appended
+  // around the recipient frame, never inside the sent payload.
+  const apiTier = tier === 'free' ? 'free' : 'full';
+
   const loadPreview = async (sel = chapters, t = tier, pp = includePagePlan) => {
     setLoading(true);
     setError(null);
     const res = await marketingOpsService.getProspectReport(campaign.id, {
       chapters: sel,
-      tier: t,
+      tier: t === 'free' ? 'free' : 'full',
       includePagePlan: pp,
     });
     if (!res) {
@@ -157,7 +180,9 @@ export default function OwnerReportSection({ campaign }: OwnerReportSectionProps
         return;
       }
       setLoading(true);
-      const res = await marketingOpsService.getProspectReport(campaign.id, { tier });
+      const res = await marketingOpsService.getProspectReport(campaign.id, {
+        tier: tier === 'free' ? 'free' : 'full',
+      });
       if (res) {
         setPreview({ report: res.report, available: res.available_chapters });
         // Default = THIS campaign's own chapter(s) — the audit rows it
@@ -196,7 +221,9 @@ export default function OwnerReportSection({ campaign }: OwnerReportSectionProps
     try {
       const res = await marketingOpsService.getProspectReportShare(campaign.id, {
         chapters,
-        tier,
+        // 'internal' is a preview-only lens — a share minted while viewing
+        // it sends the full diagnostic, never the scores.
+        tier: tier === 'free' ? 'free' : 'full',
         channel,
         includePagePlan,
       });
@@ -282,6 +309,7 @@ export default function OwnerReportSection({ campaign }: OwnerReportSectionProps
         >
           <option value="free">Free tier (chapter 1 + teasers)</option>
           <option value="full">Full diagnostic</option>
+          <option value="internal">Internal view (scores)</option>
         </select>
       </div>
 
@@ -358,10 +386,131 @@ export default function OwnerReportSection({ campaign }: OwnerReportSectionProps
       )}
       {preview && (
         <div className="rounded-lg border border-gray-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 overflow-hidden">
+          {tier === 'internal' && <InternalScoreStrip audit={scoredAudit} />}
           <ProspectReportView report={preview.report} />
         </div>
       )}
       </div>
     </CollapsiblePanel>
+  );
+}
+
+// ─── Internal score strip ────────────────────────────────────────────────
+
+function intScoreColor(score: number): string {
+  if (score <= 3) return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300';
+  if (score <= 6) return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300';
+  if (score <= 8) return 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300';
+  return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300';
+}
+
+function intTierColor(tier: string): string {
+  if (tier === 'tier_1') return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300';
+  if (tier === 'tier_2') return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300';
+  return 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300';
+}
+
+function intFormatFee(fee: { minimum?: number | null; maximum?: number | null; currency?: string }): string {
+  if (fee.minimum == null && fee.maximum == null) return '—';
+  const cur = fee.currency || '$';
+  if (fee.minimum != null && fee.maximum != null) return `${cur}${fee.minimum}–${cur}${fee.maximum}`;
+  return `${cur}${fee.minimum ?? fee.maximum}`;
+}
+
+/**
+ * InternalScoreStrip — the operator-only scoring read prepended to the
+ * report preview in "Internal view" mode. Everything here is what
+ * assembleReport deliberately strips from the owner-facing DTO
+ * (digital_opportunity_score, recommended_tier, fee, high_attention) —
+ * framed in a dashed block so it can never be mistaken for report content.
+ */
+function InternalScoreStrip({ audit }: { audit?: Audit }) {
+  const d = audit?.audit_data ?? {};
+  const dos = d.digital_opportunity_score;
+  const components = dos?.components ?? {};
+  const highAttention = d.high_attention === true;
+  const reasons: string[] = d.high_attention_reasons ?? [];
+  const tierLabel: string = d.recommended_tier ?? '';
+  const fee = d.estimated_monthly_service_fee ?? {};
+  const signals: string[] = Array.isArray(d.detected_signals) ? d.detected_signals : [];
+
+  return (
+    <div className="m-4 mb-0 rounded-lg border border-dashed border-amber-300 dark:border-amber-700 bg-amber-50/60 dark:bg-amber-900/10 p-4 space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
+          <EyeOff className="w-3.5 h-3.5" />
+          Operator view — not in the sent report
+        </span>
+        {audit && (
+          <span className="text-[10px] text-amber-600 dark:text-amber-500">
+            business_analysis · {new Date(audit.created_at).toLocaleDateString()}
+            {audit.is_controlling ? ' · controlling' : ''}
+          </span>
+        )}
+      </div>
+
+      {!audit ? (
+        <p className="text-xs text-amber-700 dark:text-amber-400">
+          No business_analysis audit on file — nothing scored yet.
+        </p>
+      ) : (
+        <>
+          <div className="flex items-center gap-3 flex-wrap">
+            <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold ${intScoreColor(dos?.score ?? 0)}`}>
+              Opportunity {dos?.score ?? '—'}/10
+            </span>
+            {dos?.classification && (
+              <span className="text-xs text-gray-600 dark:text-gray-400">{dos.classification}</span>
+            )}
+            {tierLabel && (
+              <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium ${intTierColor(tierLabel)}`}>
+                {tierLabel.replace(/_/g, ' ')}
+              </span>
+            )}
+            {(fee.minimum != null || fee.maximum != null) && (
+              <span className="text-[11px] text-gray-600 dark:text-gray-400">Fee {intFormatFee(fee)}/mo</span>
+            )}
+            {highAttention && (
+              <span
+                title={reasons.join('\n')}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
+              >
+                <Flame className="w-3 h-3" /> High attention
+              </span>
+            )}
+          </div>
+
+          {Object.keys(components).length > 0 && (
+            <div className="space-y-1">
+              {Object.entries(components).map(([key, val]) => (
+                <div key={key} className="flex items-center gap-2 text-[11px]">
+                  <span className="text-gray-500 dark:text-gray-400 capitalize w-44 truncate">
+                    {key.replace(/_/g, ' ')}:
+                  </span>
+                  <div className="flex-1 h-1.5 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
+                    <div className="h-full bg-blue-500" style={{ width: `${Math.min(100, (val as number) * 10)}%` }} />
+                  </div>
+                  <span className="text-gray-600 dark:text-gray-400 w-6 text-right">{String(val)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {dos?.rationale && (
+            <p className="text-[11px] text-gray-500 dark:text-gray-400">{dos.rationale}</p>
+          )}
+          {reasons.length > 0 && (
+            <ul className="text-[11px] text-gray-500 dark:text-gray-400 list-disc list-inside">
+              {reasons.map((r, i) => <li key={i}>{r}</li>)}
+            </ul>
+          )}
+          {signals.length > 0 && (
+            <p className="text-[11px] text-gray-400 dark:text-gray-500">
+              Signals: {signals.join(' · ')}
+            </p>
+          )}
+        </>
+      )}
+    </div>
   );
 }
