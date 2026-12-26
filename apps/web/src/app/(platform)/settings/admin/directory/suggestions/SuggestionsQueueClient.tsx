@@ -62,6 +62,7 @@ export default function SuggestionsQueueClient() {
     emailedTo?: string;
     failed: number;
     linked: number;
+    guidance: string[];
   } | null>(null);
 
   const limit = 25;
@@ -339,6 +340,7 @@ export default function SuggestionsQueueClient() {
         emailedTo: result.groupedInvite?.emailedTo,
         failed: result.failed?.length ?? 0,
         linked: result.linked?.length ?? 0,
+        guidance: result.guidance ?? [],
       });
     } catch (err: any) {
       setError(err?.message || 'Approve-as-chain failed');
@@ -753,9 +755,16 @@ export default function SuggestionsQueueClient() {
             </p>
             {chainResult.linked > 0 && (
               <p className="text-gray-700 dark:text-gray-300">
-                {chainResult.linked} suggestion(s) matched an already-listed seed under the same owner
-                email — resolved as duplicates of it (that listing's claim link is in the email).
+                {chainResult.linked} suggestion(s) resolved as duplicates of already-listed seeds —
+                no second listing was created.
               </p>
+            )}
+            {chainResult.guidance.length > 0 && (
+              <ul className="list-disc pl-5 space-y-1 text-gray-600 dark:text-gray-400">
+                {chainResult.guidance.map((g, i) => (
+                  <li key={i}>{g}</li>
+                ))}
+              </ul>
             )}
             {chainResult.failed > 0 && (
               <p className="text-amber-700 dark:text-amber-400">

@@ -157,10 +157,11 @@ export class DirectorySuggestionAdminService extends AdminApiSingleton {
     success: boolean;
     error?: string;
     approved?: Array<{ suggestionId: string; seedId: string }>;
-    linked?: Array<{ suggestionId: string; seedId: string }>;
+    linked?: Array<{ suggestionId: string; seedId: string; folded: boolean }>;
     failed?: Array<{ suggestionId: string; error: string }>;
     chainGroup?: { chainGroupId: string; memberCount: number; confidence: string } | null;
     groupedInvite?: { sent: boolean; emailedTo?: string; memberCount?: number };
+    guidance?: string[];
   }> {
     const result = await this.makeDefaultRequest<any>(
       '/api/admin/directory-presence/suggestions/approve-as-chain',
@@ -178,6 +179,7 @@ export class DirectorySuggestionAdminService extends AdminApiSingleton {
       failed: data?.failed,
       chainGroup: data?.chainGroup,
       groupedInvite: data?.groupedInvite,
+      guidance: data?.guidance,
     };
   }
 
