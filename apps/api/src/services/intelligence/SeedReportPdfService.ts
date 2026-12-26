@@ -100,6 +100,17 @@ export async function generateSeedReportPdf(
     evidenceService.resolveSeedAuditLane(seedId),
   ]);
   const isClaimed = report.claim_summary?.claim_status === 'claimed';
+  // Shelf-expansion claim benefit — live-resolved like the pending-category
+  // teaser (stored filings go live on claim). Appended to the DTO's frozen
+  // claim_benefits so every published version promises it.
+  const shelfBenefit =
+    !isClaimed && pendingCategories.length > 0
+      ? `Go live on ${pendingCategories.length} more director${
+          pendingCategories.length === 1 ? 'y shelf' : 'y shelves'
+        } — ${pendingCategories.slice(0, 3).join(', ')}${
+          pendingCategories.length > 3 ? ` and ${pendingCategories.length - 3} more` : ''
+        }`
+      : null;
   // Same inputs as the public report page — the PDF's grade read can
   // never disagree with what the recipient saw online.
   const visibilityGrade = resolveVisibilityGrade(report, auditHighlights, auditLane);
@@ -408,11 +419,12 @@ export async function generateSeedReportPdf(
 
     // ── Claim ─────────────────────────────────────────────────────────────
     const benefits = report.claim_summary?.claim_benefits ?? [];
-    if (benefits.length > 0) {
+    if (benefits.length > 0 || shelfBenefit) {
       teaserHeading('Claiming is free');
       for (const b of benefits) {
         bullet(b);
       }
+      if (shelfBenefit) bullet(shelfBenefit);
     }
     if (ctaEligible && claimToken) {
       ensureSpace(55);
@@ -898,12 +910,13 @@ export async function generateSeedReportPdf(
     if (cs.claim_url) {
       bullet(`Claim link: ${cs.claim_url}`);
     }
-    if (cs.claim_benefits.length > 0) {
+    if (cs.claim_benefits.length > 0 || shelfBenefit) {
       yPos += 2;
       bodyText('Benefits of claiming:');
       for (const b of cs.claim_benefits) {
         bullet(b);
       }
+      if (shelfBenefit) bullet(shelfBenefit);
     }
     if (cs.owner_confirmation_count > 0) {
       bullet(`${cs.owner_confirmation_count} detail${cs.owner_confirmation_count !== 1 ? 's' : ''} confirmed by the owner`);
