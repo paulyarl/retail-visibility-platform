@@ -353,7 +353,7 @@ export async function generateProspectReportPdf(
     doc.setFontSize(9);
     doc.setTextColor(120, 120, 120);
     bodyText(
-      `Or sign up directly — ${unifiedConfig.frontendUrl}/auth/signup` +
+      `Or sign up directly — ${unifiedConfig.frontendUrl}/j/prospect-report/${report.business_prospect_id}` +
         (report.cta.kind === 'claim'
           ? ' (if your listing is already seeded, the wizard still finds it inside)'
           : ''),

@@ -41,6 +41,7 @@ import { PublicApiSingleton } from '@/providers/base/PublicApiSingleton';
 import { AppContext, CacheIsolation } from '@/utils/contextCacheManager';
 import { clientLogger } from '@/lib/client-logger';
 import { generateQrDataUrl } from '@/lib/qr-engine';
+import { useUTM } from '@/hooks/useUTM';
 
 // ─── Types ────────────────────────────────────────────────────────────────
 
@@ -344,6 +345,7 @@ function claimStatusBadge(status: string) {
 
 export default function SeedReportClient() {
   const params = useParams();
+  const { withUTM } = useUTM();
   const seedId = (params?.seedId as string) || '';
 
   const [report, setReport] = useState<ReportPreviewData | null>(null);
@@ -524,7 +526,11 @@ export default function SeedReportClient() {
           </Text>
           <Text size="xs" c="dimmed" mt="md" ta="center">
             Not your business?{' '}
-            <Anchor component={Link} href="/auth/signup" size="xs">
+            <Anchor
+              component={Link}
+              href={withUTM(`/auth/signup?ref=seed-report&utm_medium=report_page&utm_content=claimed_view&utm_campaign=${encodeURIComponent(seedId)}`)}
+              size="xs"
+            >
               Sign up for your own free report
             </Anchor>
           </Text>
@@ -582,7 +588,11 @@ export default function SeedReportClient() {
               business into the claim card either way. */}
           <Text size="xs" c="dimmed" mt="md" ta="center">
             Not your business — or prefer a fresh start?{' '}
-            <Anchor component={Link} href="/auth/signup" size="xs">
+            <Anchor
+              component={Link}
+              href={withUTM(`/auth/signup?ref=seed-report&utm_medium=report_page&utm_content=locked_preview&utm_campaign=${encodeURIComponent(seedId)}`)}
+              size="xs"
+            >
               Sign up for your own free report
             </Anchor>
           </Text>

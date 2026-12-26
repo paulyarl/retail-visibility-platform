@@ -514,7 +514,7 @@ export async function generateSeedReportPdf(
     doc.setTextColor(...palette.faint);
     const hint =
       'Not your business — or prefer a fresh start? ' +
-      `Sign up for your own free report: ${unifiedConfig.frontendUrl}/auth/signup`;
+      `Sign up for your own free report: ${unifiedConfig.frontendUrl}/j/seed-report/${seedId}`;
     const hintLines = doc.splitTextToSize(hint, pageWidth - 2 * margin);
     doc.text(hintLines, margin, yPos);
     yPos += hintLines.length * 3.5 + 4;
