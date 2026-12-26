@@ -1755,7 +1755,41 @@ router.get('/presence-seeds/:id', requirePlatformStaff, async (req: Request, res
     await refreshSeedFidelityQuietly(id, 'GET /api/admin/directory/presence-seeds/:id');
     const detail = await DirectoryPresenceSeedService.getSeed(id);
     if (!detail) return res.status(404).json({ error: 'seed_not_found' });
-    res.json({ success: true, ...detail });
+
+    // Report readiness — operator confidence for the free intel report.
+    // auditLane 'full' ⇔ a real business_analysis audit is reachable via
+    // the link family (the only input a robust report needs — the
+    // resharpen fires a report refresh automatically); 'partial' = scan
+    // audits only. fullAuditRequestedAt carries the prospect's
+    // "request the full audit" hand-raise — claim-pitch ammunition.
+    const { SeedReportEvidenceService } = await import(
+      '../services/intelligence/SeedReportEvidenceService.js'
+    );
+    const { SeedIntelligenceReportService } = await import(
+      '../services/intelligence/SeedIntelligenceReportService.js'
+    );
+    const evidenceService = SeedReportEvidenceService.getInstance();
+    const [auditLane, fullAuditRequest, versions] = await Promise.all([
+      evidenceService.resolveSeedAuditLane(id),
+      evidenceService.getLatestFullAuditRequest(id),
+      SeedIntelligenceReportService.getInstance().listReportVersions(id).catch(() => []),
+    ]);
+    const latestReport = versions[0] ?? null;
+
+    res.json({
+      success: true,
+      ...detail,
+      auditLane,
+      latestReport: latestReport
+        ? {
+            version: latestReport.version,
+            status: latestReport.status,
+            generatedAt: latestReport.generated_at,
+            publishedAt: latestReport.published_at,
+          }
+        : null,
+      fullAuditRequestedAt: fullAuditRequest?.requested_at ?? null,
+    });
   } catch (error) {
     logger.error('[GET /api/admin/directory/presence-seeds/:id] Error:', undefined, {
       error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) },

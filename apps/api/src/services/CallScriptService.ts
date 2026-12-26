@@ -241,6 +241,9 @@ export interface AssembledSeedCallScript {
     /** Measured 30-day shopper views on this seed's live listing — the
      *  collateral fact cited in the report hook. Null when no traffic. */
     listing_views_30d: number | null;
+    /** Prospect clicked "request the full audit" on the free report —
+     *  the warmest claim signal; lead the pitch with their own request. */
+    full_audit_requested: boolean;
   };
   /**
    * Verbatim outreach ammunition resolved through the seed's primary-linked
@@ -439,7 +442,9 @@ export class CallScriptService extends BaseService {
       city,
       operator_name: operatorName,
       claim_url: linkVars.claim_url ?? null,
-      report_url: linkVars.report_url ?? null,
+      // Phone follow-up links record on the phone surface, not the generic
+      // email-channel report_url default.
+      report_url: linkVars.qr_url_report_phone ?? linkVars.report_url ?? null,
       claim_short_url: linkVars.claim_short_url ?? null,
       qr_url_mail: linkVars.qr_url_mail ?? null,
       qr_url_walkin: linkVars.qr_url_walkin ?? null,
@@ -452,6 +457,7 @@ export class CallScriptService extends BaseService {
       qr_url_report_text: linkVars.qr_url_report_text ?? null,
       seed_views_30d: linkVars.seed_views_30d ?? null,
       seed_traffic_line: linkVars.seed_traffic_line ?? null,
+      full_audit_request_line: linkVars.full_audit_request_line ?? null,
       lead_platform: null,
     };
 
@@ -698,7 +704,9 @@ export class CallScriptService extends BaseService {
         claimUrl = `${baseUrl}/place/claim/${tokens[0].token}`;
       }
       if (tokens[0]?.short_code) {
-        claimShortUrl = `${baseUrl}/q/${tokens[0].short_code}`;
+        // Channel-neutral compact claim link — a phone-context handoff is
+        // neither the mail (/q/) nor email (/qe/) surface.
+        claimShortUrl = `${baseUrl}/c/${tokens[0].short_code}`;
       }
     } catch {
       // Claim URL is best-effort — the script still works without it
@@ -729,7 +737,9 @@ export class CallScriptService extends BaseService {
       category,
       city,
       operator_name: operatorName,
-      report_url: reportUrl,
+      // Phone follow-up links record on the phone surface; falls back to
+      // the canonical preview URL when the report kit can't resolve.
+      report_url: linkVars.qr_url_report_phone ?? reportUrl,
       claim_url: claimShortUrl ?? claimUrl,
     };
     const mergeText = (t: string) =>
@@ -877,6 +887,9 @@ export class CallScriptService extends BaseService {
         qr_url_report_in_person: linkVars.qr_url_report_in_person ?? null,
         listing_views_30d: listingViews30d,
         qr_url_report_text: linkVars.qr_url_report_text ?? null,
+        // Prospect hand-raise: they clicked "request the full audit" on
+        // the free report — the pitch leads with the request they made.
+        full_audit_requested: linkVars.full_audit_requested === 'true',
       },
       ammunition,
       benefits,
@@ -1911,6 +1924,12 @@ interface PhoneMergeContext {
    */
   seed_views_30d: string | null;
   seed_traffic_line: string | null;
+  /**
+   * The prospect's own "request the full audit" hand-raise on the free
+   * report — a ready-made claim-pitch clause. Absent when no request is
+   * pending; the placeholder stays visible, never fabricated.
+   */
+  full_audit_request_line: string | null;
   /**
    * Display name of the lead platform (signal_weight × gap_severity argmax,
    * spec §2) — "Google", "Yelp", … for spoken lines like "your customers

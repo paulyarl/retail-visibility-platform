@@ -957,7 +957,7 @@ describe('assembleReport (§5.0, §5.1a)', () => {
     expect(report!.locked_chapters).toHaveLength(0);
     expect(report!.business_name).toBe('Raja Bazaar');
     expect(report!.cta.kind).toBe('claim');
-    expect(report!.cta.url).toContain('/q/ABC123');
+    expect(report!.cta.url).toContain('/c/ABC123');
     expect(report!.tier).toBe('free');
     expect(report!.short_version.lead).toContain('Raja Bazaar runs a working');
     expect(prospectReportSchema.safeParse(report).success).toBe(true);

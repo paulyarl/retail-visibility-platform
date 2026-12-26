@@ -309,6 +309,7 @@ describe('createClaimInvite', () => {
     mockQueryRaw
       .mockResolvedValueOnce([seed()])                 // seed lookup
       .mockResolvedValueOnce([])                       // pending agency token check
+      .mockResolvedValueOnce([])                       // published report check (none)
       .mockResolvedValueOnce([{ id: 'seed-1' }]);      // mirror seed lookup
 
     const res = await svc.createClaimInvite({
@@ -316,7 +317,7 @@ describe('createClaimInvite', () => {
     });
 
     expect(res).toMatchObject({ ok: true, businessName: 'Corner Shop', emailSent: true, operatorApprovalRequired: false });
-    expect(res.claimUrl).toBe('https://app.test/place/claim/ctok-1');
+    expect(res.claimUrl).toBe('https://app.test/c/abc123');
     expect(mockInviteSeed).toHaveBeenCalledWith('seed-1', 90, { actorId: 'agency-user-1', actorType: 'user' });
 
     const stamp = mockExecuteRaw.mock.calls.find((c) => sqlText(c).includes('agency_org_id'));
@@ -370,6 +371,7 @@ describe('createClaimInvite', () => {
     mockQueryRaw
       .mockResolvedValueOnce([seed({ owner_email: null, owner_phone: null })])
       .mockResolvedValueOnce([])                        // pending check
+      .mockResolvedValueOnce([])                        // published report check (none)
       .mockResolvedValueOnce([{ id: 'seed-1' }]);       // mirror lookup
 
     const res = await svc.createClaimInvite({

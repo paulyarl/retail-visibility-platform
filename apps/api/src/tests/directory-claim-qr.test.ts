@@ -28,6 +28,7 @@ vi.mock('../prisma', () => ({
 
 vi.mock('../services/QrAnalyticsService', () => ({
   trackQrScanEvent: mockTrackQrScanEvent,
+  scanGeoFromRequest: vi.fn(() => ({})),
 }));
 
 vi.mock('../logger', () => ({ logger: mockLogger }));

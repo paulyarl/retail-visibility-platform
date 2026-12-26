@@ -66,6 +66,7 @@ vi.mock('../../lib/id-generator', () => ({
 
 vi.mock('../directory/SeedSeoComposer', () => ({
   buildSeedSeoPacket: vi.fn(() => ({})),
+  discoveryProvenanceSameAsUrls: vi.fn(() => []),
   buildSeoEnrichmentJson: vi.fn(() => ({})),
 }));
 

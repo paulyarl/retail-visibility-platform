@@ -157,6 +157,7 @@ describe('createFromCampaign — shelf-aware idempotency + successor seeds', () 
       'camp-1',
       'primary',
       expect.anything(),
+      { allowMultiSeedPrimary: true },
     );
   });
 

@@ -18,15 +18,17 @@ const { mockQueryRaw, mockQueryRawUnsafe, mockExecuteRaw, mockExecuteRawUnsafe, 
   mockAudit: vi.fn(),
 }));
 
-vi.mock('../../prisma', () => ({
-  prisma: {
+vi.mock('../../prisma', () => {
+  const prismaMock: any = {
     $queryRaw: mockQueryRaw,
     $queryRawUnsafe: mockQueryRawUnsafe,
     $executeRaw: mockExecuteRaw,
     $executeRawUnsafe: mockExecuteRawUnsafe,
     business_hours_list: { upsert: vi.fn() },
-  },
-}));
+  };
+  prismaMock.$transaction = vi.fn((fn: any) => fn(prismaMock));
+  return { prisma: prismaMock };
+});
 
 vi.mock('../../logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
@@ -65,6 +67,7 @@ vi.mock('../../lib/id-generator', () => ({
 
 vi.mock('../directory/SeedSeoComposer', () => ({
   buildSeedSeoPacket: vi.fn(() => ({})),
+  discoveryProvenanceSameAsUrls: vi.fn(() => []),
   buildSeoEnrichmentJson: vi.fn(() => ({})),
 }));
 

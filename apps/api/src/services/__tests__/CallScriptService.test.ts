@@ -1095,8 +1095,8 @@ describe('CallScriptService.assembleForSeed', () => {
     expect(result.stages.verify).toContain('Acme Auto');
     expect(result.stages.report_hook).toContain('Indianapolis');
     expect(result.stages.claim_ask).toContain('/seed-report/seed-1');
-    // Short claim URL preferred for verbal handoff
-    expect(result.stages.claim_ask).toContain('/q/abc123');
+    // Short claim URL preferred for verbal handoff — channel-neutral /c/
+    expect(result.stages.claim_ask).toContain('/c/abc123');
     expect(result.callContext.phone).toBe('317-555-0100');
     expect(result.callContext.claim_url).toContain('/place/claim/tok-1');
     expect(result.anchor).toBeNull();

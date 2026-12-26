@@ -143,6 +143,13 @@ interface FullReportPreview {
     cta_eligible: boolean;
     cta_disabled_reason: string | null;
   };
+  /** Report lane — 'partial' means only the initial scan fed the report;
+   *  the deeper business audit hasn't run. requested_at carries the
+   *  prospect's "request the full audit" hand-raise. */
+  full_audit?: {
+    lane: 'full' | 'partial' | null;
+    requested_at: string | null;
+  } | null;
 }
 
 /** Unclaimed — the free teaser. The full report read is the claim
@@ -177,6 +184,11 @@ interface LockedReportPreview {
     cta_eligible: boolean;
     cta_disabled_reason: string | null;
   };
+  /** Same lane/hand-raise payload as the full shape. */
+  full_audit?: {
+    lane: 'full' | 'partial' | null;
+    requested_at: string | null;
+  } | null;
 }
 
 type ReportPreviewData = FullReportPreview | LockedReportPreview;
@@ -221,6 +233,24 @@ class SeedReportPublicService extends PublicApiSingleton {
     } catch (error) {
       clientLogger.error('[SeedReportPublicService] Failed to load report:', { detail: error });
       return null;
+    }
+  }
+
+  /** Prospect hand-raise — "request the full audit" on a partial-lane
+   *  report. Idempotent server-side; resolves false on failure. */
+  async requestFullAudit(seedId: string): Promise<boolean> {
+    try {
+      const result = await this.makeDefaultRequest<any>(
+        `/api/public/marketing/seed/${encodeURIComponent(seedId)}/report/request-full-audit`,
+        { method: 'POST' },
+        `request-full-audit-${seedId}`,
+        0,
+        { context: AppContext.SHOP, isolation: CacheIsolation.SHOP },
+      );
+      return !!result.success;
+    } catch (error) {
+      clientLogger.error('[SeedReportPublicService] Full-audit request failed:', { detail: error });
+      return false;
     }
   }
 
@@ -273,6 +303,8 @@ export default function SeedReportClient() {
   const [claimQrDataUrl, setClaimQrDataUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  // Prospect hand-raise — "request the full audit" (partial lane only).
+  const [auditRequestState, setAuditRequestState] = useState<'idle' | 'sending' | 'sent'>('idle');
 
   useEffect(() => {
     if (!seedId) {
@@ -340,6 +372,50 @@ export default function SeedReportClient() {
   const businessName = report.business_identity.business_name.value || 'This business';
   const claimHref = report.claim_token ? `/place/claim/${report.claim_token}` : '#claim-inquiry';
   const isClaimed = report.claim_summary.claim_status === 'claimed';
+
+  // Partial lane — the report was built from the initial scan only; the
+  // deeper business audit hasn't run. Offer the one-click request; it
+  // lands on the operator's radar and becomes part of the claim pitch.
+  const auditLane = report.full_audit?.lane ?? null;
+  const auditRequested = auditRequestState === 'sent' || !!report.full_audit?.requested_at;
+  const requestFullAudit = async () => {
+    if (auditRequestState !== 'idle' || auditRequested) return;
+    setAuditRequestState('sending');
+    const ok = await reportService.requestFullAudit(seedId);
+    setAuditRequestState(ok ? 'sent' : 'idle');
+  };
+  const fullAuditCard = auditLane === 'partial' ? (
+    <Card withBorder radius="md" p="lg" className="bg-indigo-50 border-indigo-200">
+      <Group gap="sm" mb="md">
+        <ThemeIcon color="indigo" size="lg" variant="light">
+          <IconTrendingUp size={18} />
+        </ThemeIcon>
+        <Text fw={600} size="lg">Want the deeper audit?</Text>
+      </Group>
+      <Text size="sm" c="dimmed" mb="md">
+        This report was built from our initial scan. A full business audit digs
+        deeper — how you compare, where the gaps are, and what to do first.
+      </Text>
+      {auditRequested ? (
+        <Alert color="green" icon={<IconCheck size={16} />}>
+          Request received{isClaimed
+            ? ' — our team will get the full audit moving and follow up.'
+            : ' — claim your free listing and we\u2019ll get it moving.'}
+        </Alert>
+      ) : (
+        <Button
+          fullWidth
+          size="md"
+          variant="light"
+          color="indigo"
+          loading={auditRequestState === 'sending'}
+          onClick={requestFullAudit}
+        >
+          Request the full audit — it&apos;s free
+        </Button>
+      )}
+    </Card>
+  ) : null;
 
   // Claim CTA + QR — shared between the locked teaser and the full report.
   const claimCtaCard = (
@@ -516,6 +592,8 @@ export default function SeedReportClient() {
               </div>
             </Card>
           )}
+
+          {fullAuditCard}
 
           {claimCtaCard}
         </div>
@@ -899,6 +977,9 @@ export default function SeedReportClient() {
             </div>
           </Card>
         )}
+
+        {/* Full-audit request — partial lane only */}
+        {fullAuditCard}
 
         {/* Claim CTA + QR */}
         {claimCtaCard}

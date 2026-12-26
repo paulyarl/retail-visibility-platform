@@ -2432,7 +2432,7 @@ class ProspectReportService extends BaseService {
       const frontendUrl = unifiedConfig.frontendUrl;
       if (rows[0]) {
         const url = rows[0].short_code
-          ? `${frontendUrl}/q/${rows[0].short_code}`
+          ? `${frontendUrl}/c/${rows[0].short_code}`
           : `${frontendUrl}/place/claim/${rows[0].token}`;
         return {
           kind: 'claim',

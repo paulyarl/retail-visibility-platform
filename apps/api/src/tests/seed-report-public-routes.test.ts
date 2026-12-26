@@ -7,12 +7,15 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import express from 'express';
 import request from 'supertest';
 
-const { mockReportService, mockQueryRaw, mockGetSeedAuditHighlights } = vi.hoisted(() => ({
+const { mockReportService, mockQueryRaw, mockGetSeedAuditHighlights, mockGetFullAuditRequest, mockRecordFullAuditRequest, mockAuditLane } = vi.hoisted(() => ({
   mockReportService: {
     getLatestPublishedReport: vi.fn(),
   },
   mockQueryRaw: vi.fn(),
   mockGetSeedAuditHighlights: vi.fn(),
+  mockGetFullAuditRequest: vi.fn(),
+  mockRecordFullAuditRequest: vi.fn(),
+  mockAuditLane: vi.fn(),
 }));
 
 vi.mock('../services/intelligence/SeedIntelligenceReportService', () => ({
@@ -24,8 +27,10 @@ vi.mock('../services/intelligence/SeedIntelligenceReportService', () => ({
 vi.mock('../services/intelligence/SeedReportEvidenceService', () => ({
   SeedReportEvidenceService: {
     getInstance: () => ({
-      resolveSeedAuditLane: vi.fn().mockResolvedValue('full'),
+      resolveSeedAuditLane: mockAuditLane,
       getSeedAuditHighlights: mockGetSeedAuditHighlights,
+      getLatestFullAuditRequest: mockGetFullAuditRequest,
+      recordFullAuditRequest: mockRecordFullAuditRequest,
     }),
   },
 }));
@@ -130,6 +135,12 @@ describe('Public seed intelligence report routes', () => {
     // claimed_at query returns a row without claimed_at/status.
     mockQueryRaw.mockResolvedValue([{ token: 'claim-token', short_code: 'abc123' }]);
     mockGetSeedAuditHighlights.mockResolvedValue(null);
+    mockAuditLane.mockResolvedValue('full');
+    mockGetFullAuditRequest.mockResolvedValue(null);
+    mockRecordFullAuditRequest.mockResolvedValue({
+      requested_at: '2026-10-01T12:00:00.000Z',
+      already_requested: false,
+    });
   });
 
   it('does not expose an internal-only report', async () => {
@@ -282,5 +293,80 @@ describe('Public seed intelligence report routes', () => {
 
     expect(response.status).toBe(403);
     expect(response.body.error).toBe('claim_required');
+  });
+
+  // ─── Full-audit lane + request hand-raise ─────────────────────────────
+
+  it('carries the audit lane + request state on the locked preview', async () => {
+    mockAuditLane.mockResolvedValueOnce('partial');
+    mockGetFullAuditRequest.mockResolvedValueOnce({ requested_at: '2026-10-01T12:00:00.000Z' });
+    mockReportService.getLatestPublishedReport.mockResolvedValueOnce(report());
+
+    const response = await request(app).get('/api/public/marketing/seed/seed-1/report/preview');
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.full_audit).toEqual({
+      lane: 'partial',
+      requested_at: '2026-10-01T12:00:00.000Z',
+    });
+  });
+
+  it('carries the audit lane + request state on the claimed full shape', async () => {
+    claimedSeed();
+    mockAuditLane.mockResolvedValueOnce('partial');
+    mockReportService.getLatestPublishedReport.mockResolvedValueOnce(report());
+
+    const response = await request(app).get('/api/public/marketing/seed/seed-1/report/preview');
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.full_audit).toEqual({ lane: 'partial', requested_at: null });
+  });
+
+  it('records the full-audit request hand-raise', async () => {
+    mockAuditLane.mockResolvedValueOnce('partial');
+    mockReportService.getLatestPublishedReport.mockResolvedValueOnce(report());
+
+    const response = await request(app)
+      .post('/api/public/marketing/seed/seed-1/report/request-full-audit');
+
+    expect(response.status).toBe(200);
+    expect(response.body.data).toEqual({
+      requested: true,
+      already_requested: false,
+      requested_at: '2026-10-01T12:00:00.000Z',
+    });
+    // Lane resolved for pitch context; request recorded against the
+    // served report version.
+    expect(mockRecordFullAuditRequest).toHaveBeenCalledWith(
+      'seed-1',
+      { report_id: 'sir-1', version: 1 },
+      'partial',
+      expect.objectContaining({ region: 'us-east-1' }),
+    );
+  });
+
+  it('reports already_requested on a repeat click inside the window', async () => {
+    mockReportService.getLatestPublishedReport.mockResolvedValueOnce(report());
+    mockRecordFullAuditRequest.mockResolvedValueOnce({
+      requested_at: '2026-10-01T11:00:00.000Z',
+      already_requested: true,
+    });
+
+    const response = await request(app)
+      .post('/api/public/marketing/seed/seed-1/report/request-full-audit');
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.already_requested).toBe(true);
+  });
+
+  it('refuses the request when no report is public', async () => {
+    mockReportService.getLatestPublishedReport.mockResolvedValueOnce(null);
+
+    const response = await request(app)
+      .post('/api/public/marketing/seed/seed-1/report/request-full-audit');
+
+    expect(response.status).toBe(404);
+    expect(response.body.error).toBe('no_published_report');
+    expect(mockRecordFullAuditRequest).not.toHaveBeenCalled();
   });
 });

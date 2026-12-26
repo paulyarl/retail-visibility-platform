@@ -71,13 +71,16 @@ async function claimUrlFromToken(seedId: string): Promise<string | null> {
 }
 
 /**
- * Canonical claim URL for a seed. Prefers the claim kit (which resolves
- * /place/claim and back-fills a short code); falls back to the token lookup.
+ * Canonical claim URL for a seed. Prefers the claim kit's compact
+ * /c/{shortCode} link — message surfaces should emit the short URL; the
+ * code→token mapping is permanent so it outlives the token itself.
+ * Falls back to the long /place/claim path via the kit or token lookup.
  */
 export async function resolveClaimUrlForSeed(seedId: string): Promise<string | null> {
   try {
     const { getClaimInviteKitMeta } = await import('../ClaimInviteQrKitService');
     const kit = await getClaimInviteKitMeta(seedId);
+    if (kit?.shortClaimUrl) return kit.shortClaimUrl;
     if (kit?.claimUrl) return kit.claimUrl;
   } catch {
     // Fall through to the direct token lookup
@@ -142,6 +145,11 @@ export async function resolveIntakeLinkVarsForCampaign(campaignId: string): Prom
  * report_url is always available for a seed (the preview page handles the
  * no-report case); the claim/report keys appear only when the corresponding
  * kit resolves.
+ *
+ * Message surfaces emit short URLs: claim_url is the channel-neutral
+ * compact /c/{code} when a short code exists, and report_url is the
+ * tracked email-channel /re/{code} — the dominant message channel; a
+ * channel-aware sender merges qr_url_report_text/social/phone instead.
  */
 export async function buildOutreachLinkVars(seedId: string | null): Promise<OutreachLinkVars> {
   const vars: OutreachLinkVars = {};
@@ -159,7 +167,7 @@ export async function buildOutreachLinkVars(seedId: string | null): Promise<Outr
   }
 
   if (claimKit?.claimUrl) {
-    vars.claim_url = claimKit.claimUrl;
+    vars.claim_url = claimKit.shortClaimUrl ?? claimKit.claimUrl;
     if (claimKit.shortClaimUrl) vars.claim_short_url = claimKit.shortClaimUrl;
     vars.qr_url_mail = claimKit.qrUrl;
     vars.qr_url_walkin = claimKit.qrUrlWalkin;
@@ -174,6 +182,8 @@ export async function buildOutreachLinkVars(seedId: string | null): Promise<Outr
     const { default: reportDelivery } = await import('../intelligence/SeedReportDeliveryService');
     const reportKit = await reportDelivery.getReportKitMeta(seedId);
     if (reportKit) {
+      vars.report_url = reportKit.qrUrlEmail;
+      vars.report_short_url = reportKit.qrUrlEmail;
       vars.qr_url_report_phone = reportKit.qrUrlPhone;
       vars.qr_url_report_email = reportKit.qrUrlEmail;
       vars.qr_url_report_social = reportKit.qrUrlSocial;
@@ -203,6 +213,22 @@ export async function buildOutreachLinkVars(seedId: string | null): Promise<Outr
   if (views30d > 0) {
     vars.seed_views_30d = String(views30d);
     vars.seed_traffic_line = `your free listing has already had ${views30d} shopper views in the last 30 days`;
+  }
+
+  // Full-audit hand-raise — a prospect who clicked "Request the full
+  // audit" on the free report is warm: the pitch leads with the request
+  // they already made. Absent when no request is pending — the
+  // {{placeholder}} stays visible rather than fabricating intent.
+  try {
+    const { SeedReportEvidenceService } = await import('../intelligence/SeedReportEvidenceService');
+    const request = await SeedReportEvidenceService.getInstance().getLatestFullAuditRequest(seedId);
+    if (request) {
+      vars.full_audit_requested = 'true';
+      vars.full_audit_request_line =
+        'you already asked for the full audit — claiming is free and gets it moving';
+    }
+  } catch {
+    // Lookup failure — leave the keys absent
   }
 
   return vars;

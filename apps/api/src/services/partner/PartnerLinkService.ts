@@ -615,7 +615,7 @@ export class PartnerLinkService {
     });
     const orgName = org?.name || 'An agency partner';
     const emailSent = boundEmail
-      ? await this.sendClaimInviteEmail(boundEmail, orgName, seed.business_name, minted.token)
+      ? await this.sendClaimInviteEmail(boundEmail, orgName, seed.business_name, minted.token, minted.shortCode, input.seedId)
       : false;
 
     await this.mirror(seed.tenant_id, 'agency_authorization.claim_invited', {
@@ -627,9 +627,12 @@ export class PartnerLinkService {
     });
 
     const { unifiedConfig } = await import('../../config/unifiedConfig');
+    const frontendBase = unifiedConfig.frontendUrl.replace(/\/$/, '');
     return {
       ok: true,
-      claimUrl: `${unifiedConfig.frontendUrl.replace(/\/$/, '')}/place/claim/${minted.token}`,
+      // Messages emit the compact /c/ claim link when a short code exists;
+      // the code→token mapping is permanent, so it outlives the token.
+      claimUrl: minted.shortCode ? `${frontendBase}/c/${minted.shortCode}` : `${frontendBase}/place/claim/${minted.token}`,
       expiresAt: minted.expiresAt.toISOString(),
       emailSent,
       businessName: seed.business_name ?? null,
@@ -848,11 +851,26 @@ export class PartnerLinkService {
     }
   }
 
-  private async sendClaimInviteEmail(email: string, orgName: string, businessName: string | null, token: string): Promise<boolean> {
+  private async sendClaimInviteEmail(email: string, orgName: string, businessName: string | null, token: string, shortCode: string | null, seedId: string): Promise<boolean> {
     try {
       const { emailService } = await import('../email-service.js');
       const { unifiedConfig } = await import('../../config/unifiedConfig');
-      const url = `${unifiedConfig.frontendUrl.replace(/\/$/, '')}/place/claim/${token}`;
+      const frontendBase = unifiedConfig.frontendUrl.replace(/\/$/, '');
+      // The tracked /qe/ short claim link (email surface → claim_invite_email
+      // scan); falls back to the long path for legacy tokens with no code.
+      const url = shortCode ? `${frontendBase}/qe/${shortCode}` : `${frontendBase}/place/claim/${token}`;
+      // Report hook — hint at the free preview with the tracked /re/ short
+      // link when a published report exists.
+      let reportUrl: string | null = null;
+      try {
+        const { SeedIntelligenceReportService } = await import('../intelligence/SeedIntelligenceReportService');
+        const published = await SeedIntelligenceReportService.getInstance().getLatestPublishedReport(seedId);
+        if (published) {
+          reportUrl = shortCode ? `${frontendBase}/re/${shortCode}` : `${frontendBase}/seed-report/${seedId}`;
+        }
+      } catch {
+        reportUrl = null;
+      }
       const biz = businessName || 'your business';
       await emailService.sendEmail({
         to: email,
@@ -860,8 +878,8 @@ export class PartnerLinkService {
         fromName: 'Partners',
         replyTo: unifiedConfig.emailReplyTo,
         subject: `${orgName} has set up your VisibleShelf listing — claim ${biz}`,
-        text: `${orgName} has prepared a VisibleShelf listing for ${biz} and invited you to claim it.\n\nClaim your listing: ${url}\n\nClaiming verifies you own the business and authorizes ${orgName} to manage the listing on your behalf. If you did not expect this, you can ignore this email.`,
-        html: `<p><strong>${orgName}</strong> has prepared a VisibleShelf listing for <strong>${biz}</strong> and invited you to claim it.</p><p><a href="${url}">Claim your listing</a></p><p>Claiming verifies you own the business and authorizes ${orgName} to manage the listing on your behalf. If you did not expect this, you can ignore this email.</p>`,
+        text: `${orgName} has prepared a VisibleShelf listing for ${biz} and invited you to claim it.\n\nClaim your listing: ${url}${reportUrl ? `\n\nWe also put together a free report on what we found — see the preview: ${reportUrl} (claiming unlocks the full report).` : ''}\n\nClaiming verifies you own the business and authorizes ${orgName} to manage the listing on your behalf. If you did not expect this, you can ignore this email.`,
+        html: `<p><strong>${orgName}</strong> has prepared a VisibleShelf listing for <strong>${biz}</strong> and invited you to claim it.</p><p><a href="${url}">Claim your listing</a></p>${reportUrl ? `<p>We also put together a free report on what we found — <a href="${reportUrl}">see the preview</a> (claiming unlocks the full report).</p>` : ''}<p>Claiming verifies you own the business and authorizes ${orgName} to manage the listing on your behalf. If you did not expect this, you can ignore this email.</p>`,
       } as any);
       return true;
     } catch (err) {

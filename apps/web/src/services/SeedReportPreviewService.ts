@@ -118,6 +118,13 @@ export interface FullReportPreview {
     cta_eligible: boolean;
     cta_disabled_reason: string | null;
   };
+  /** Report lane — 'partial' means the deeper business audit hasn't run.
+   *  requested_at carries the prospect's "request the full audit"
+   *  hand-raise (part of the claim pitch). */
+  full_audit?: {
+    lane: 'full' | 'partial' | null;
+    requested_at: string | null;
+  } | null;
 }
 
 /** Unclaimed — the free teaser: name/locale to confirm the business is
@@ -153,6 +160,11 @@ export interface LockedReportPreview {
     cta_eligible: boolean;
     cta_disabled_reason: string | null;
   };
+  /** Same lane/hand-raise payload as the full shape. */
+  full_audit?: {
+    lane: 'full' | 'partial' | null;
+    requested_at: string | null;
+  } | null;
 }
 
 export type ReportPreviewData = FullReportPreview | LockedReportPreview;

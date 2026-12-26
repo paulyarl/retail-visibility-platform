@@ -2052,7 +2052,7 @@ class DirectoryPresenceSeedService {
     | {
         grouped: true;
         emailedTo: string;
-        minted: Array<{ seedId: string; businessName: string; city: string | null; state: string | null; claimUrl: string }>;
+        minted: Array<{ seedId: string; businessName: string; city: string | null; state: string | null; claimUrl: string; reportUrl: string | null }>;
         seedToken: { token: string; expiresAt: Date; shortCode: string | null } | null;
       }
   > {
@@ -2069,7 +2069,7 @@ class DirectoryPresenceSeedService {
     if (!group) return { grouped: false };
 
     const baseUrl = process.env.WEB_URL || process.env.NEXT_PUBLIC_WEB_URL || 'http://localhost:3000';
-    const minted: Array<{ seedId: string; businessName: string; city: string | null; state: string | null; claimUrl: string }> = [];
+    const minted: Array<{ seedId: string; businessName: string; city: string | null; state: string | null; claimUrl: string; reportUrl: string | null }> = [];
     let seedToken: { token: string; expiresAt: Date; shortCode: string | null } | null = null;
 
     // Mint/refresh for every unclaimed member; claimed members are skipped,
@@ -2092,7 +2092,19 @@ class DirectoryPresenceSeedService {
           mint = await this.inviteSeed(member.seedId, expiresInDays, ctx);
           claimUrl = mint.shortCode ? `${baseUrl}/qe/${mint.shortCode}` : `${baseUrl}/place/claim/${mint.token}`;
         }
-        minted.push({ seedId: member.seedId, businessName: member.businessName, city: member.city, state: member.state, claimUrl });
+        // Report hook — per-member free-report link with the tracked /re/
+        // short URL; omitted when the member has no published report.
+        let reportUrl: string | null = null;
+        try {
+          const { SeedIntelligenceReportService } = await import('./intelligence/SeedIntelligenceReportService');
+          const published = await SeedIntelligenceReportService.getInstance().getLatestPublishedReport(member.seedId);
+          if (published) {
+            reportUrl = mint.shortCode ? `${baseUrl}/re/${mint.shortCode}` : `${baseUrl}/seed-report/${member.seedId}`;
+          }
+        } catch {
+          reportUrl = null;
+        }
+        minted.push({ seedId: member.seedId, businessName: member.businessName, city: member.city, state: member.state, claimUrl, reportUrl });
         if (member.seedId === seedId) seedToken = mint;
       } catch (err) {
         logger.warn('inviteSeedGroupAware: member mint failed (continuing)', undefined, {
@@ -2106,10 +2118,10 @@ class DirectoryPresenceSeedService {
 
     // One grouped email naming every location + its claim link.
     const memberList = minted
-      .map((m) => `<li><strong>${m.businessName}</strong>${m.city ? ` — ${m.city}${m.state ? `, ${m.state}` : ''}` : ''}<br><a href="${m.claimUrl}">${m.claimUrl}</a></li>`)
+      .map((m) => `<li><strong>${m.businessName}</strong>${m.city ? ` — ${m.city}${m.state ? `, ${m.state}` : ''}` : ''}<br><a href="${m.claimUrl}">${m.claimUrl}</a>${m.reportUrl ? `<br>Free report preview: <a href="${m.reportUrl}">${m.reportUrl}</a> (claiming unlocks the full report)` : ''}</li>`)
       .join('');
     const memberText = minted
-      .map((m) => `- ${m.businessName}${m.city ? ` — ${m.city}${m.state ? `, ${m.state}` : ''}` : ''}: ${m.claimUrl}`)
+      .map((m) => `- ${m.businessName}${m.city ? ` — ${m.city}${m.state ? `, ${m.state}` : ''}` : ''}: ${m.claimUrl}${m.reportUrl ? `\n  free report preview: ${m.reportUrl} (claiming unlocks the full report)` : ''}`)
       .join('\n');
 
     // §7.1 — regulated covering copy: the honest Google note lands once, in
@@ -2193,15 +2205,19 @@ class DirectoryPresenceSeedService {
         token: grouped.seedToken.token,
         expiresAt: grouped.seedToken.expiresAt,
         claimUrl: grouped.seedToken.shortCode
-          ? `${baseUrl}/qe/${grouped.seedToken.shortCode}`
+          ? `${baseUrl}/c/${grouped.seedToken.shortCode}`
           : `${baseUrl}/place/claim/${grouped.seedToken.token}`,
       };
     }
 
-    const { token, expiresAt } = await this.inviteSeed(seedId, 90, ctx);
+    const { token, expiresAt, shortCode } = await this.inviteSeed(seedId, 90, ctx);
 
     const baseUrl = process.env.WEB_URL || process.env.NEXT_PUBLIC_WEB_URL || 'http://localhost:3000';
-    const claimUrl = `${baseUrl}/place/claim/${token}`;
+    // Messages emit the short URL: /qe/ is the tracked email-surface claim
+    // link (it lands on /place/claim/{token}); the returned claimUrl is the
+    // channel-neutral /c/ compact link for operator reuse.
+    const claimUrl = shortCode ? `${baseUrl}/c/${shortCode}` : `${baseUrl}/place/claim/${token}`;
+    const emailClaimUrl = shortCode ? `${baseUrl}/qe/${shortCode}` : claimUrl;
 
     const seed = await prisma.$queryRaw<any[]>`
       SELECT
@@ -2231,19 +2247,33 @@ class DirectoryPresenceSeedService {
         [seed[0].category],
         ['public_suggestion', 'owner_request'].includes(seed[0].listing_origin || ''),
       );
+      // Report hook — hint at the free report preview with the tracked
+      // /re/ short link when a published report exists (the full report
+      // read is itself claim-gated). Omit when there's nothing to read.
+      let reportUrl: string | null = null;
+      try {
+        const { SeedIntelligenceReportService } = await import('./intelligence/SeedIntelligenceReportService');
+        const published = await SeedIntelligenceReportService.getInstance().getLatestPublishedReport(seedId);
+        if (published) {
+          reportUrl = shortCode ? `${baseUrl}/re/${shortCode}` : `${baseUrl}/seed-report/${seedId}`;
+        }
+      } catch {
+        reportUrl = null;
+      }
       const html = `
         <h1>Your business listing is ready to claim</h1>
         <p><strong>${seed[0].business_name}</strong> in ${seed[0].city}, ${seed[0].state} has been added to the directory.</p>
         <p>Click the link below to claim and manage your listing:</p>
-        <p><a href="${claimUrl}" style="padding: 12px 24px; background: #2563eb; color: white; text-decoration: none; border-radius: 6px; display: inline-block;">Claim my listing</a></p>
+        <p><a href="${emailClaimUrl}" style="padding: 12px 24px; background: #2563eb; color: white; text-decoration: none; border-radius: 6px; display: inline-block;">Claim my listing</a></p>
         <p>Or copy and paste this URL into your browser:</p>
-        <p><code>${claimUrl}</code></p>
+        <p><code>${emailClaimUrl}</code></p>
+        ${reportUrl ? `<p>We also put together a free report on what we found — sources checked, market signals, and where your listing could be filed. The preview is at <a href="${reportUrl}">${reportUrl}</a>; claiming unlocks the full report.</p>` : ''}
         ${covering?.noteHtml ?? ''}
         ${covering?.creditHtml ?? ''}
         <p>This link expires in 90 days.</p>
         <p>If you did not request this, please ignore this email.</p>
       `;
-      const text = `Claim your listing for ${seed[0].business_name}: ${claimUrl} (expires in 90 days)${covering ? `\n\n${covering.noteText}` : ''}${covering?.creditText ? `\n\n${covering.creditText}` : ''}`;
+      const text = `Claim your listing for ${seed[0].business_name}: ${emailClaimUrl} (expires in 90 days)${reportUrl ? `\n\nWe also put together a free report on what we found — take a look: ${reportUrl} (claiming unlocks the full report).` : ''}${covering ? `\n\n${covering.noteText}` : ''}${covering?.creditText ? `\n\n${covering.creditText}` : ''}`;
 
       try {
         const { unifiedConfig } = await import('../config/unifiedConfig');
@@ -6739,6 +6769,36 @@ class DirectoryPresenceSeedService {
       }
 
       (seoOverridden ? skipped : sharpened).push(s.seed_id);
+    }
+
+    // Report refresh — a sharpened seed just received report-visible copy
+    // (narrative provenance, description, same_as, attributes), and a real
+    // business_analysis audit flips the seed to the 'full' audit lane. The
+    // business audit is the only input the robust report requires; firing
+    // the refresh here closes the BA→report loop so operators can trust the
+    // report lands as soon as the audit does — no manual refresh needed.
+    // Idempotent (§22.3 snapshot hash) and best-effort per seed.
+    if (sharpened.length > 0) {
+      try {
+        const { SeedIntelligenceReportService } = await import(
+          './intelligence/SeedIntelligenceReportService.js'
+        );
+        const reportService = SeedIntelligenceReportService.getInstance();
+        for (const seedId of sharpened) {
+          try {
+            await reportService.refreshReport(seedId);
+          } catch (refreshErr) {
+            logger.warn('resharpenSeedsForCampaign: post-resharpen report refresh failed (non-fatal)', undefined, {
+              seedId,
+              error: (refreshErr as Error).message,
+            });
+          }
+        }
+      } catch (importErr) {
+        logger.warn('resharpenSeedsForCampaign: report service import failed (non-fatal)', undefined, {
+          error: (importErr as Error).message,
+        });
+      }
     }
 
     logger.info('DirectoryPresenceSeedService.resharpenSeedsForCampaign', undefined, {

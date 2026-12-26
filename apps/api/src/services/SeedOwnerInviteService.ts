@@ -125,6 +125,20 @@ export class SeedOwnerInviteService extends BaseService {
       const baseUrl = unifiedConfig.frontendUrl || unifiedConfig.webUrl;
       const claimUrl = shortCode ? `${baseUrl}/qe/${shortCode}` : `${baseUrl}/place/claim/${live[0]?.token ?? ''}`;
 
+      // Report hook — the free report preview is the claim incentive. Link
+      // it with the tracked /re/{shortCode} report URL when a published
+      // report exists; omit the hint entirely when there's nothing to read.
+      let reportUrl: string | null = null;
+      try {
+        const { SeedIntelligenceReportService } = await import('./intelligence/SeedIntelligenceReportService');
+        const published = await SeedIntelligenceReportService.getInstance().getLatestPublishedReport(seedId);
+        if (published) {
+          reportUrl = shortCode ? `${baseUrl}/re/${shortCode}` : `${baseUrl}/seed-report/${seedId}`;
+        }
+      } catch {
+        reportUrl = null;
+      }
+
       const { loadPlatformBranding } = await import('./marketing/MarketingReceiptPdfService');
       const branding = await loadPlatformBranding();
       const platformName = (branding as any).platformName || 'VisibleShelf';
@@ -194,6 +208,7 @@ export class SeedOwnerInviteService extends BaseService {
       <li>See what customers see first when they find you</li>
     </ul>
     <p>It goes from a page <em>about</em> you to a page that works <em>for</em> you.</p>
+    ${reportUrl ? `<p>We also wrote up what we found — sources checked, market signals, and where your business could be filed. The free preview is at <a href="${reportUrl}" style="color:${primaryColor};">${reportUrl}</a> — claiming unlocks the full report.</p>` : ''}
     <div class="cta"><a href="${claimUrl}">Take a look at your listing</a></div>
     ${attachments ? `<div class="qr">Or scan with your phone:<br><img src="cid:claim-qr" alt="Claim QR code"></div>` : ''}
     <p class="plain">Or paste this link: ${claimUrl}</p>
@@ -204,7 +219,7 @@ export class SeedOwnerInviteService extends BaseService {
   <div class="footer">${platformName} · <a href="${supportUrl}">Support</a></div>
 </div></body></html>`;
 
-      const text = `${salutation} — we were mapping out ${category} shops${cityLine} and ${seed.business_name} kept coming up. We pulled together what's publicly out there and published it as a live listing.${trafficLine ? ` ${trafficLine}` : ''} Some of it may be wrong or out of date — you're the only one who can say what's actually right. Claiming is free and takes a few minutes: ${claimUrl}\n\nQuestions? Just reply — a real person reads these. If this isn't your business, no follow-ups — this is the only email we'll send.\n\n— The ${platformName} team`;
+      const text = `${salutation} — we were mapping out ${category} shops${cityLine} and ${seed.business_name} kept coming up. We pulled together what's publicly out there and published it as a live listing.${trafficLine ? ` ${trafficLine}` : ''} Some of it may be wrong or out of date — you're the only one who can say what's actually right. Claiming is free and takes a few minutes: ${claimUrl}${reportUrl ? `\n\nWe also wrote up a free report on what we found — take a look: ${reportUrl} (claiming unlocks the full report).` : ''}\n\nQuestions? Just reply — a real person reads these. If this isn't your business, no follow-ups — this is the only email we'll send.\n\n— The ${platformName} team`;
 
       const result = await emailService.sendEmail({
         to: email,

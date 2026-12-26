@@ -229,11 +229,27 @@ export class SeedAnnounceService extends BaseService {
     const base = baseUrl();
     const placeUrl = seed.slug ? `${base}/place/${seed.slug}` : null;
 
+    // Report hook — the tracked /re/ short URL resolves only when a
+    // published report exists; absent otherwise (never promise a report
+    // that isn't there).
+    const reportUrl = await (async () => {
+      try {
+        const { default: reportDelivery } = await import('./intelligence/SeedReportDeliveryService');
+        const kit = await reportDelivery.getReportKitMeta(seedId);
+        return kit?.qrUrlEmail ?? null;
+      } catch {
+        return null;
+      }
+    })();
+
     const messageParts: string[] = [
       `${branding.platformName} published a listing for ${seed.business_name || 'your business'}${placeUrl ? ` at ${placeUrl}` : ''}.`,
     ];
+    if (reportUrl) {
+      messageParts.push(`We put together a free report on what we found — see the preview: ${reportUrl}`);
+    }
     if (claimUrl) {
-      messageParts.push(`If this is your business, you can claim it here: ${claimUrl}`);
+      messageParts.push(`If this is your business, claim it to unlock the full report: ${claimUrl}`);
     }
     messageParts.push(
       `Questions? ${branding.contactPhone} · ${branding.contactEmail}`,
@@ -668,13 +684,41 @@ export class SeedAnnounceService extends BaseService {
         const { default: seedService } = await import('./DirectoryPresenceSeedService.js');
         const minted = await seedService.inviteSeed(seedId, 90, ctx);
         claimUrl = (await resolveClaimUrlForSeed(seedId))
-          ?? (webBase ? `${webBase}/place/claim/${minted.token}` : null);
+          ?? (webBase
+            ? `${webBase}${minted.shortCode ? `/c/${minted.shortCode}` : `/place/claim/${minted.token}`}`
+            : null);
       } catch (err) {
         logger.warn('SeedAnnounceService.getAnnounceEmailDraft: claim mint failed (non-fatal)', undefined, {
           seedId,
           error: err instanceof Error ? err.message : String(err),
         });
       }
+    }
+
+    // Report hook — the tracked /re/ short URL resolves only when a
+    // published report exists; absent otherwise.
+    let reportUrl: string | null = null;
+    try {
+      const { default: reportDelivery } = await import('./intelligence/SeedReportDeliveryService');
+      const kit = await reportDelivery.getReportKitMeta(seedId);
+      reportUrl = kit?.qrUrlEmail ?? null;
+    } catch {
+      reportUrl = null;
+    }
+
+    // Full-audit hand-raise — the prospect clicked "Request the full
+    // audit" on the free report. That's buying intent, so it becomes part
+    // of the claim pitch: claiming is the free answer to the request they
+    // already made.
+    let auditRequestLine: string | null = null;
+    try {
+      const { SeedReportEvidenceService } = await import('./intelligence/SeedReportEvidenceService');
+      const request = await SeedReportEvidenceService.getInstance().getLatestFullAuditRequest(seedId);
+      if (request) {
+        auditRequestLine = `You asked for the full audit — claim your listing (it's free) and we'll run the deeper dive for you.`;
+      }
+    } catch {
+      auditRequestLine = null;
     }
 
     const branding = await loadAnnounceBranding().catch(() => ({
@@ -785,6 +829,10 @@ export class SeedAnnounceService extends BaseService {
           `A quick follow-up — the free local directory listing we published for ${businessName}${location} on ${platformName} is live and already in front of nearby shoppers.`,
           ...(placeUrl ? ['', `View your public listing:`, `  ${placeUrl}`] : []),
           '',
+          ...(reportUrl
+            ? [`We put together a free report on what we found (claiming unlocks the full report):`, `  ${reportUrl}`, '']
+            : []),
+          ...(auditRequestLine ? [auditRequestLine, ''] : []),
           ...(claimUrl
             ? [
                 `Claim it free (includes 5 free product slots) to post flyers/specials, correct your details, and connect your POS (such as Clover or Square) so your in-stock items show up on Google Maps:`,
@@ -802,6 +850,10 @@ export class SeedAnnounceService extends BaseService {
           `We published a free local directory listing for ${businessName}${location} on ${platformName} so nearby shoppers can find your store and what you carry.`,
           ...(placeUrl ? ['', `View your public listing:`, `  ${placeUrl}`] : []),
           '',
+          ...(reportUrl
+            ? [`We put together a free report on what we found (claiming unlocks the full report):`, `  ${reportUrl}`, '']
+            : []),
+          ...(auditRequestLine ? [auditRequestLine, ''] : []),
           ...(claimUrl ? [`Claim & manage your listing free (includes 5 free product slots):`, `  ${claimUrl}`] : []),
           '',
           `Once claimed, you can post flyers/specials publicly and connect your POS (such as Clover or Square) so your in-stock items show up on Google Maps.`,

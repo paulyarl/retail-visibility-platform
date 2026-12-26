@@ -77,9 +77,9 @@ describe('resolveCampaignSeedId', () => {
 });
 
 describe('resolveClaimUrlForSeed / ForCampaign', () => {
-  it('prefers the claim kit canonical /place/claim URL', async () => {
+  it('prefers the claim kit compact /c/ short URL', async () => {
     mockGetClaimKitMeta.mockResolvedValue(KIT);
-    expect(await resolveClaimUrlForSeed('seed-1')).toBe('https://app.example.com/place/claim/tok-1');
+    expect(await resolveClaimUrlForSeed('seed-1')).toBe('https://app.example.com/c/abc123');
   });
 
   it('falls back to a token lookup (still /place/claim) when the kit cannot resolve', async () => {
@@ -97,7 +97,7 @@ describe('resolveClaimUrlForSeed / ForCampaign', () => {
   it('resolves for a campaign through its linked seed', async () => {
     mockQueryRaw.mockResolvedValueOnce([{ seed_id: 'seed-1' }]);
     mockGetClaimKitMeta.mockResolvedValue(KIT);
-    expect(await resolveClaimUrlForCampaign('camp-1')).toBe(KIT.claimUrl);
+    expect(await resolveClaimUrlForCampaign('camp-1')).toBe(KIT.shortClaimUrl);
   });
 });
 
@@ -115,7 +115,7 @@ describe('buildOutreachLinkVars', () => {
     mockGetClaimKitMeta.mockResolvedValue(KIT);
     const vars = await buildOutreachLinkVars('seed-1');
 
-    expect(vars.claim_url).toBe(KIT.claimUrl);
+    expect(vars.claim_url).toBe(KIT.shortClaimUrl);
     expect(vars.claim_short_url).toBe(KIT.shortClaimUrl);
     expect(vars.qr_url_mail).toBe(KIT.qrUrl);
     expect(vars.qr_url_walkin).toBe(KIT.qrUrlWalkin);
@@ -123,11 +123,12 @@ describe('buildOutreachLinkVars', () => {
     expect(vars.qr_url_claim_email).toBe(KIT.qrUrlEmail);
   });
 
-  it('exposes report QR keys when a published report exists', async () => {
+  it('exposes report QR keys + the /re/ report_url when a published report exists', async () => {
     mockGetClaimKitMeta.mockResolvedValue(KIT);
     mockGetReportKitMeta.mockResolvedValue(REPORT_KIT);
     const vars = await buildOutreachLinkVars('seed-1');
 
+    expect(vars.report_url).toBe(REPORT_KIT.qrUrlEmail);
     expect(vars.qr_url_report_phone).toBe(REPORT_KIT.qrUrlPhone);
     expect(vars.qr_url_report_email).toBe(REPORT_KIT.qrUrlEmail);
     expect(vars.qr_url_report_social).toBe(REPORT_KIT.qrUrlSocial);

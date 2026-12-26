@@ -1,9 +1,12 @@
 /**
  * Seed Report Public Routes
  *
- *   GET /api/public/marketing/seed/:seedId/report         — full published report (§13.1)
- *   GET /api/public/marketing/seed/:seedId/report/pdf     — published report PDF
- *   GET /api/public/marketing/seed/:seedId/report/preview — free report preview
+ *   GET  /api/public/marketing/seed/:seedId/report         — full published report (§13.1)
+ *   GET  /api/public/marketing/seed/:seedId/report/pdf     — published report PDF
+ *   GET  /api/public/marketing/seed/:seedId/report/preview — free report preview
+ *   POST /api/public/marketing/seed/:seedId/report/request-full-audit
+ *                                                          — prospect hand-raise for the
+ *                                                            full business audit (claim pitch)
  *
  * Returns the latest published report DTO for a seed, in a compact
  * preview-friendly shape. Only published (lint-passed) reports are
@@ -373,9 +376,10 @@ router.get('/marketing/seed/:seedId/report/preview', async (req: Request, res: R
     // merchant-facing audit highlights only when the report's eligibility
     // gate allows a public claim CTA — all three are claim teasers.
     const ctaEligible = canExposeClaimCta(report);
-    const [claimed, auditLane, [claim, pendingCategories, auditHighlights]] = await Promise.all([
+    const [claimed, auditLane, fullAuditRequest, [claim, pendingCategories, auditHighlights]] = await Promise.all([
       resolveSeedClaimed(seedId),
       evidenceService.resolveSeedAuditLane(seedId),
+      evidenceService.getLatestFullAuditRequest(seedId),
       ctaEligible
         ? Promise.all([
             resolveClaimToken(seedId),
@@ -400,6 +404,13 @@ router.get('/marketing/seed/:seedId/report/preview', async (req: Request, res: R
         claim_token: claim.token,
         claim_short_code: claim.shortCode,
         audit_lane: auditLane,
+        // 'partial' lane = scan-only seed (no real business_analysis audit
+        // yet) — the page offers "Request the full audit"; requested_at
+        // shows the request state after the click.
+        full_audit: {
+          lane: auditLane,
+          requested_at: fullAuditRequest?.requested_at ?? null,
+        },
         business_identity: {
           business_name: report.business_identity.business_name,
           city: report.business_identity.city,
@@ -436,6 +447,10 @@ router.get('/marketing/seed/:seedId/report/preview', async (req: Request, res: R
       claim_token: claim.token,
       claim_short_code: claim.shortCode,
       audit_lane: auditLane,
+      full_audit: {
+        lane: auditLane,
+        requested_at: fullAuditRequest?.requested_at ?? null,
+      },
       business_identity: {
         business_name: report.business_identity.business_name,
         address: report.business_identity.address,
@@ -511,6 +526,58 @@ router.get('/marketing/seed/:seedId/report/preview', async (req: Request, res: R
     res.json({ success: true, data: preview });
   } catch (error: any) {
     logger.error('[GET /api/public/marketing/seed/:seedId/report/preview] Error:', undefined, {
+      error: { name: error?.name || 'Error', message: error?.message || String(error) },
+    });
+    res.status(500).json({ error: 'internal_error' });
+  }
+});
+
+/**
+ * POST /api/public/marketing/seed/:seedId/report/request-full-audit
+ *
+ * The prospect's "request the full audit" hand-raise on the free report
+ * page. Seeds on the 'partial' audit lane (scan-only — no real
+ * business_analysis audit in the link family) get a thinner report; this
+ * click records buying intent on the seed's claim_activity ledger and
+ * raises a platform-scope CRM alert, so it becomes part of the claim
+ * pitch (announce draft, call script, seed detail).
+ *
+ * Idempotent: a repeat click inside the request window returns
+ * already_requested instead of duplicating the event + alert.
+ */
+router.post('/marketing/seed/:seedId/report/request-full-audit', async (req: Request, res: Response) => {
+  const { seedId } = req.params;
+
+  try {
+    const report = await reportService.getLatestPublishedReport(seedId);
+    if (!report || !isPubliclyEligibleReport(report)) {
+      return res.status(404).json({ error: 'no_published_report' });
+    }
+
+    const auditLane = await evidenceService.resolveSeedAuditLane(seedId);
+    const reqCtx = (req as any).ctx ?? {
+      region: 'us-east-1',
+      userId: (req as any).user?.id,
+      ip: req.ip,
+      userAgent: req.get('User-Agent'),
+    };
+    const result = await evidenceService.recordFullAuditRequest(
+      seedId,
+      { report_id: report.report_id, version: report.version },
+      auditLane,
+      reqCtx,
+    );
+
+    res.json({
+      success: true,
+      data: {
+        requested: true,
+        already_requested: result.already_requested,
+        requested_at: result.requested_at,
+      },
+    });
+  } catch (error: any) {
+    logger.error('[POST /api/public/marketing/seed/:seedId/report/request-full-audit] Error:', undefined, {
       error: { name: error?.name || 'Error', message: error?.message || String(error) },
     });
     res.status(500).json({ error: 'internal_error' });

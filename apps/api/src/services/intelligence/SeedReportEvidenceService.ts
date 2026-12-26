@@ -43,6 +43,7 @@ import { MarketContextLoader } from './MarketContextLoader';
 import { isStubBusinessAnalysisAudit } from '../../lib/marketing-audits';
 import { lintNarrativeText } from '../../validators/seed-report-lint';
 import { resolveSeedAuditChain } from '../../lib/seed-audit-chain';
+import { audit } from '../../audit';
 import {
   getSignalRegistryCache,
   setSignalRegistryCache,
@@ -262,6 +263,14 @@ export interface SeedAuditHighlights {
 /** Unlocked opportunity items on the free report — mirrors
  *  MarketIntelService.PARTIAL_OPPORTUNITY_LIMIT. */
 const FREE_REPORT_OPPORTUNITY_LIMIT = 2;
+
+/**
+ * claim_activity event for a prospect's "request the full audit" click on
+ * the free report page — the ledger is append-only, so a repeat click
+ * inside the window is a no-op rather than a duplicate entry/alert.
+ */
+export const FULL_AUDIT_REQUEST_EVENT = 'seed_report.full_audit_requested';
+const FULL_AUDIT_REQUEST_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 
 // ─── Service ─────────────────────────────────────────────────────────────
 
@@ -975,6 +984,124 @@ export class SeedReportEvidenceService extends BaseService {
       });
       return 'partial';
     }
+  }
+
+  /**
+   * Latest "request the full audit" hand-raise on the free report page —
+   * recorded as a claim_activity event (migration 404 ledger) by the public
+   * route, read back here for the preview payload, the announce draft, the
+   * call-script context, and the operator seed detail.
+   */
+  async getLatestFullAuditRequest(
+    seedId: string,
+    ctx?: RequestCtx,
+  ): Promise<{ requested_at: string } | null> {
+    try {
+      const rows = await this.prisma.$queryRaw<any[]>`
+        SELECT claim_activity FROM directory_presence_seeds WHERE id = ${seedId} LIMIT 1
+      `;
+      const activity = Array.isArray(rows[0]?.claim_activity) ? rows[0].claim_activity : [];
+      const hit = [...activity]
+        .reverse()
+        .find((e: any) => e?.event === FULL_AUDIT_REQUEST_EVENT && e?.at);
+      return hit ? { requested_at: new Date(hit.at).toISOString() } : null;
+    } catch (err: any) {
+      logger.warn('SeedReportEvidenceService: full-audit request read failed (non-fatal)', ctx, {
+        error: err?.message,
+        seedId,
+      });
+      return null;
+    }
+  }
+
+  /**
+   * Record a prospect's "request the full audit" click on the seed's
+   * claim_activity ledger + raise a platform-scope CRM alert — the request
+   * is buying intent and becomes part of the claim pitch (the announce
+   * draft, call script, and seed detail all surface it).
+   *
+   * Idempotent per FULL_AUDIT_REQUEST_WINDOW: a repeat click inside the
+   * window reports already_requested instead of duplicating the event +
+   * alert. Returns the effective requested_at either way.
+   */
+  async recordFullAuditRequest(
+    seedId: string,
+    report: { report_id: string; version: number },
+    auditLane: 'full' | 'partial',
+    ctx?: RequestCtx,
+  ): Promise<{ requested_at: string; already_requested: boolean }> {
+    const existing = await this.getLatestFullAuditRequest(seedId, ctx);
+    if (
+      existing &&
+      Date.now() - new Date(existing.requested_at).getTime() < FULL_AUDIT_REQUEST_WINDOW_MS
+    ) {
+      return { requested_at: existing.requested_at, already_requested: true };
+    }
+
+    const requestedAt = new Date().toISOString();
+    const { default: seedService } = await import('../DirectoryPresenceSeedService.js');
+    await seedService.appendClaimActivity(seedId, {
+      event: FULL_AUDIT_REQUEST_EVENT,
+      actorType: 'customer',
+      ip: ctx?.ip ?? null,
+      userAgent: ctx?.userAgent ?? null,
+      details: {
+        report_id: report.report_id,
+        report_version: report.version,
+        audit_lane: auditLane,
+      },
+    });
+
+    // Platform-scope operator alert — same pattern as the claim-request
+    // alert; a request failure must not lose the ledger entry.
+    try {
+      const { generateCrmAlertId } = await import('../../lib/id-generator.js');
+      const { PLATFORM_SCOPE } = await import('../../lib/platform-scope.js');
+      const seedRows = await this.prisma.$queryRaw<any[]>`
+        SELECT dps.tenant_id, dl.business_name, dl.city, dl.state
+        FROM directory_presence_seeds dps
+        JOIN directory_listings_list dl ON dl.id = dps.listing_id
+        WHERE dps.id = ${seedId}
+        LIMIT 1
+      `;
+      const business = seedRows[0]?.business_name || 'Unknown business';
+      const locale = [seedRows[0]?.city, seedRows[0]?.state].filter(Boolean).join(', ');
+      await this.prisma.$executeRaw`
+        INSERT INTO crm_alerts (
+          id, tenant_id, type, title, body, icon, is_read, is_dismissed, metadata, created_at
+        ) VALUES (
+          ${generateCrmAlertId(PLATFORM_SCOPE)},
+          ${PLATFORM_SCOPE},
+          'seed_report_full_audit_request',
+          'Prospect asked for the full business audit',
+          ${`${business}${locale ? ` (${locale})` : ''} clicked "Request the full audit" on their free report (v${report.version}). The seed is on the '${auditLane}' audit lane — run the business audit to make the report robust; the request is claim-pitch ammunition (they want the deeper read).`},
+          'bell',
+          false,
+          false,
+          ${JSON.stringify({
+            seedId,
+            tenantId: seedRows[0]?.tenant_id ?? null,
+            reportId: report.report_id,
+            reportVersion: report.version,
+            auditLane,
+          })}::jsonb,
+          now()
+        )
+      `;
+    } catch (alertErr: any) {
+      logger.warn('SeedReportEvidenceService: full-audit request alert failed (non-fatal)', ctx, {
+        error: alertErr?.message,
+        seedId,
+      });
+    }
+
+    audit({
+      actorType: 'customer',
+      action: 'seed_report.full_audit_requested',
+      payload: { seedId, reportId: report.report_id, reportVersion: report.version, auditLane },
+    });
+
+    return { requested_at: requestedAt, already_requested: false };
   }
 
   // ─── Signal validation against mkt_signal_registry (§6.7) ──────────────
