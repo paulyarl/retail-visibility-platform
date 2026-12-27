@@ -1417,6 +1417,7 @@ model curated_public_reviews {
   rating                   Int?                      @db.SmallInt
   review_text              String
   review_date              DateTime?                 @db.Date
+  review_date_label        String?                   @db.VarChar(80)
   owner_response           String?
   source_kind              String                    @db.VarChar(40)
   source_url               String?

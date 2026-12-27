@@ -2718,6 +2718,7 @@ export interface ReviewCandidate {
   rating: number | null;
   reviewText: string;
   reviewDate: string | null;
+  reviewDateLabel?: string | null;
   ownerResponse: string | null;
   sourceKind: 'review_intake' | 'audit_payload' | 'analyst_entry';
   sourceUrl: string | null;
@@ -2737,6 +2738,7 @@ export interface CuratedReviewRow {
   rating: number | null;
   reviewText: string;
   reviewDate: string | null;
+  reviewDateLabel?: string | null;
   ownerResponse: string | null;
   sourceKind: string;
   sourceUrl: string | null;
@@ -5620,6 +5622,7 @@ class MarketingOpsService extends AdminApiSingleton {
       rating?: number | null;
       reviewText: string;
       reviewDate?: string | null;
+      reviewDateLabel?: string | null;
       ownerResponse?: string | null;
       sourceKind: 'review_intake' | 'audit_payload' | 'analyst_entry';
       sourceUrl?: string | null;

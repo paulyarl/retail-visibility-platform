@@ -18,6 +18,7 @@ export interface CuratedPublicReview {
   rating: number | null;
   reviewText: string;
   reviewDate: string | null;
+  reviewDateLabel: string | null;
   ownerResponse: string | null;
   sourceUrl: string | null;
   accessedAt: string;

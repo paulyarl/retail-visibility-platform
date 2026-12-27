@@ -22,6 +22,7 @@ export interface TenantReviewCandidate {
   rating: number | null;
   reviewText: string;
   reviewDate: string | null;
+  reviewDateLabel?: string | null;
   ownerResponse: string | null;
   sourceKind: string;
   sourceUrl: string | null;

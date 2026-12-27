@@ -41,6 +41,7 @@ export interface ReviewCandidate {
   rating: number | null;
   reviewText: string;
   reviewDate: string | null;
+  reviewDateLabel?: string | null;
   ownerResponse: string | null;
   sourceKind: CuratedReviewSourceKind;
   sourceUrl: string | null;
@@ -60,6 +61,7 @@ export interface CuratedReviewRow {
   rating: number | null;
   reviewText: string;
   reviewDate: string | null;
+  reviewDateLabel: string | null;
   ownerResponse: string | null;
   sourceKind: string;
   sourceUrl: string | null;
@@ -80,6 +82,7 @@ export interface PersistReviewInput {
   rating?: number | null;
   reviewText: string;
   reviewDate?: string | null;
+  reviewDateLabel?: string | null;
   ownerResponse?: string | null;
   sourceKind: CuratedReviewSourceKind;
   sourceUrl?: string | null;
@@ -130,6 +133,19 @@ function toIsoDate(raw: unknown): string | null {
   return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
 }
 
+/**
+ * Relative/free-text review dates ("a year ago", "2 months ago") can't fill the
+ * review_date Date column — keep the label verbatim for public display instead
+ * of dropping it. Returns the display label only when the raw value does NOT
+ * parse as a date; parseable values render from review_date as before.
+ */
+function splitReviewDateLabel(raw: unknown): string | null {
+  if (raw == null || raw === '') return null;
+  if (toIsoDate(raw)) return null;
+  const s = String(raw).trim();
+  return s ? s.slice(0, 80) : null;
+}
+
 function rowToCurated(r: any): CuratedReviewRow {
   return {
     id: r.id,
@@ -141,6 +157,7 @@ function rowToCurated(r: any): CuratedReviewRow {
     rating: r.rating ?? null,
     reviewText: r.review_text,
     reviewDate: toIsoDate(r.review_date),
+    reviewDateLabel: r.review_date_label ?? null,
     ownerResponse: r.owner_response ?? null,
     sourceKind: r.source_kind,
     sourceUrl: r.source_url ?? null,
@@ -229,6 +246,7 @@ class CuratedPublicReviewsService extends BaseService {
             rating: r.rating ?? null,
             reviewText: r.text ?? '',
             reviewDate: toIsoDate(r.date),
+            reviewDateLabel: splitReviewDateLabel(r.date),
             ownerResponse: r.owner_response ?? null,
             sourceKind: 'review_intake',
             sourceUrl: null,
@@ -244,6 +262,7 @@ class CuratedPublicReviewsService extends BaseService {
             rating: t.rating ?? null,
             reviewText: t.quote ?? '',
             reviewDate: toIsoDate(t.date),
+            reviewDateLabel: splitReviewDateLabel(t.date),
             ownerResponse: null,
             sourceKind: 'review_intake',
             sourceUrl: null,
@@ -279,6 +298,7 @@ class CuratedPublicReviewsService extends BaseService {
             rating: typeof r?.rating === 'number' ? r.rating : null,
             reviewText: text,
             reviewDate: toIsoDate(r?.date ?? r?.created_at ?? r?.review_date),
+            reviewDateLabel: splitReviewDateLabel(r?.date ?? r?.created_at ?? r?.review_date),
             ownerResponse: r?.owner_response ?? r?.ownerResponse ?? null,
             sourceKind: 'audit_payload',
             sourceUrl: typeof pdata.profile_url === 'string' ? pdata.profile_url : null,
@@ -397,6 +417,7 @@ class CuratedPublicReviewsService extends BaseService {
           rating,
           review_text: text,
           review_date: toIsoDate(r.reviewDate) ? new Date(toIsoDate(r.reviewDate)!) : null,
+          review_date_label: r.reviewDateLabel ?? splitReviewDateLabel(r.reviewDate),
           owner_response: r.ownerResponse ?? null,
           source_kind: r.sourceKind,
           source_url: r.sourceUrl ?? null,
@@ -538,6 +559,7 @@ class CuratedPublicReviewsService extends BaseService {
           rating,
           review_text: text,
           review_date: toIsoDate(r.reviewDate) ? new Date(toIsoDate(r.reviewDate)!) : null,
+          review_date_label: r.reviewDateLabel ?? splitReviewDateLabel(r.reviewDate),
           owner_response: r.ownerResponse ?? null,
           source_kind: r.sourceKind,
           source_url: r.sourceUrl ?? null,
@@ -624,6 +646,7 @@ class CuratedPublicReviewsService extends BaseService {
           rating: typeof r?.rating === 'number' ? r.rating : null,
           reviewText: text,
           reviewDate: toIsoDate(r?.date ?? r?.created_at ?? r?.review_date),
+          reviewDateLabel: splitReviewDateLabel(r?.date ?? r?.created_at ?? r?.review_date),
           ownerResponse: r?.owner_response ?? r?.ownerResponse ?? null,
           sourceKind: 'prospect_snapshot',
           sourceUrl: typeof pdata.profile_url === 'string' ? pdata.profile_url : null,
@@ -697,6 +720,7 @@ class CuratedPublicReviewsService extends BaseService {
           rating,
           review_text: text,
           review_date: toIsoDate(r.reviewDate) ? new Date(toIsoDate(r.reviewDate)!) : null,
+          review_date_label: r.reviewDateLabel ?? splitReviewDateLabel(r.reviewDate),
           owner_response: r.ownerResponse ?? null,
           source_kind: r.sourceKind,
           source_url: r.sourceUrl ?? null,
@@ -965,6 +989,7 @@ class CuratedPublicReviewsService extends BaseService {
     rating: number | null;
     reviewText: string;
     reviewDate: string | null;
+    reviewDateLabel: string | null;
     ownerResponse: string | null;
     sourceUrl: string | null;
     accessedAt: string;
@@ -995,6 +1020,7 @@ class CuratedPublicReviewsService extends BaseService {
       rating: r.rating ?? null,
       reviewText: r.review_text,
       reviewDate: toIsoDate(r.review_date),
+      reviewDateLabel: r.review_date_label ?? null,
       ownerResponse: r.owner_response ?? null,
       sourceUrl: r.source_url ?? null,
       accessedAt: toIsoDate(r.accessed_at) ?? '',

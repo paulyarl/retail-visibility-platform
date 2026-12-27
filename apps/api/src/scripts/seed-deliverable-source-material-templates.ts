@@ -33,7 +33,7 @@ import {
   CURATED_REVIEW_SELECTION_SCHEMA_NAME,
 } from '../validators/market-analysis.schema';
 
-const SEED_VERSION_MARKER = '<!-- DELIVERABLE_SOURCE_MATERIAL_SEED_V16 -->';
+const SEED_VERSION_MARKER = '<!-- DELIVERABLE_SOURCE_MATERIAL_SEED_V17 -->';
 
 const RAW_JSON = { name: 'raw_json' };
 
@@ -65,8 +65,9 @@ RULES
 - Preserve the review text verbatim — do not paraphrase, correct, or summarize. Trim
   trailing whitespace only.
 - Infer platform (google | yelp | facebook | other), rating (1-5 or null), date
-  (ISO or null), and author (name or null) where the pasted text shows them. If a
-  field is not present, use null — do not guess.
+  (ISO date, the source's relative label like "a year ago", or null), and author
+  (name or null) where the pasted text shows them. If a field is not present,
+  use null — do not guess.
 - sentiment: positive (4-5), neutral (3), negative (1-2); null when rating is unknown.
 - is_negative_first: true for exactly the most severe negative review (lowest rating,
   most recent as tiebreak); false otherwise.
@@ -109,6 +110,8 @@ RULES
   ("... More") is not the verbatim review; skip it rather than show a cut-off.
 - Carry platform, author, rating, date, owner_response, and source_url through
   from the candidate row — null when the candidate has no value. Do not guess.
+  For date, carry the candidate's value verbatim: an ISO date or the source's
+  relative label ("a year ago", "2 months ago") are both acceptable.
 - display_order starts at 0 and increments in the order reviews should appear.
 - selection_reason: one short sentence the operator can read — never public.
 - A typical selection is 3-8 reviews; never select everything by default.

@@ -57,7 +57,7 @@ Return your response as JSON matching this exact schema:
       "author": "<name|null>",
       "rating": <1-5|null>,
       "text": "<the review text, verbatim — copy it exactly>",
-      "date": "<ISO date|null>",
+      "date": "<ISO date, or the source's relative label like 'a year ago'|null>",
       "owner_response": "<existing owner response|null>",
       "source_url": "<platform profile or review URL|null>",
       "display_order": <number>,

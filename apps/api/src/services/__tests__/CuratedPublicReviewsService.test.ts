@@ -302,6 +302,7 @@ describe('listPublic', () => {
       rating: 5,
       reviewText: 'Great',
       reviewDate: '2026-01-10',
+      reviewDateLabel: null,
       ownerResponse: 'Thanks!',
       sourceUrl: 'https://yelp.com/biz/x',
       accessedAt: '2026-01-15',

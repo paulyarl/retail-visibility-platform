@@ -126,6 +126,7 @@ export default function CuratedPublicReviewsPanel({ campaignId, onNotice }: Cura
           rating: c.rating,
           reviewText: c.reviewText,
           reviewDate: c.reviewDate,
+          reviewDateLabel: c.reviewDateLabel ?? null,
           ownerResponse: c.ownerResponse,
           sourceKind: c.sourceKind,
           sourceUrl: c.sourceUrl,

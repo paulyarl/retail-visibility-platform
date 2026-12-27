@@ -4548,6 +4548,7 @@ const seedCuratedReviewSchema = z.object({
   rating: z.number().min(1).max(5).nullish(),
   reviewText: z.string().min(1),
   reviewDate: z.string().max(40).nullish(),
+  reviewDateLabel: z.string().max(80).nullish(),
   ownerResponse: z.string().nullish(),
   sourceKind: z.enum(['review_intake', 'audit_payload', 'analyst_entry', 'prospect_snapshot']).nullish(),
   sourceUrl: z.string().max(2000).nullish(),

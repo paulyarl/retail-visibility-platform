@@ -153,8 +153,8 @@ export function CuratedPublicReviewsSection({
                     </a>
                   )}
                 </span>
-                {review.reviewDate ? (
-                  <p className="text-xs text-gray-400">{review.reviewDate}</p>
+                {review.reviewDateLabel ?? review.reviewDate ? (
+                  <p className="text-xs text-gray-400">{review.reviewDateLabel ?? review.reviewDate}</p>
                 ) : (
                   <span />
                 )}

@@ -203,8 +203,8 @@ export default function TenantCuratedReviewsPanel({ tenantId }: { tenantId: stri
                         <span className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">
                           {c.authorName || 'Customer review'}
                         </span>
-                        {c.reviewDate && (
-                          <span className="text-xs text-gray-400">{c.reviewDate}</span>
+                        {(c.reviewDateLabel ?? c.reviewDate) && (
+                          <span className="text-xs text-gray-400">{c.reviewDateLabel ?? c.reviewDate}</span>
                         )}
                       </div>
                       <p className="text-sm text-gray-700 dark:text-gray-300 line-clamp-2">{c.reviewText}</p>

@@ -53,7 +53,7 @@ Return your response as JSON matching this exact schema:
     {
       "platform": "<google|yelp|facebook|other|null>",
       "rating": <1-5|null>,
-      "date": "<ISO date|null>",
+      "date": "<ISO date, or the source's relative label like 'a year ago'|null>",
       "author": "<name|null>",
       "text": "<the review text, verbatim>",
       "sentiment": "positive|neutral|negative|null",
@@ -68,7 +68,7 @@ Return your response as JSON matching this exact schema:
       "author": "<name|null>",
       "platform": "<google|yelp|facebook|other|null>",
       "rating": <number|null>,
-      "date": "<ISO date|null>"
+      "date": "<ISO date, or the source's relative label like 'a year ago'|null>"
     }
   ]
 }
