@@ -131,17 +131,23 @@ export default function DirectoryProductsClient({
       <header className="bg-white border-b border-neutral-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
-            <div className="inline-flex items-center rounded-xl border border-neutral-200 bg-neutral-100 p-1">
+            <nav
+              aria-label="Directory view"
+              className="vs-directory-switcher inline-flex items-center rounded-xl border border-neutral-200 bg-neutral-100 p-1"
+            >
               <Link
                 href="/directory"
                 className="px-4 py-1.5 rounded-lg text-neutral-600 hover:text-neutral-900 text-sm font-medium transition-colors"
               >
                 Stores
               </Link>
-              <span className="px-4 py-1.5 rounded-lg bg-white text-neutral-900 text-sm font-semibold shadow-xs">
+              <span
+                aria-current="page"
+                className="px-4 py-1.5 rounded-lg bg-white text-neutral-900 text-sm font-semibold shadow-xs"
+              >
                 Products on the Map
               </span>
-            </div>
+            </nav>
             <div className="flex items-center gap-2">
               <Link
                 href="/place/about"
