@@ -69,7 +69,9 @@ const CLASSIC_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?: Recor
               </h1>
               <div className="mt-2 flex flex-wrap items-center gap-3">
                 {primary && <p className="text-white/80 text-lg">{primary}</p>}
-                {c.listing.isClaimed !== false && (
+                {/* "Claimed" marks the seed→claimed handoff — ordinary
+                    tenants carry isClaimed:false, only a claimed seed flips true. */}
+                {c.listing.isClaimed === true && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-500/20 border border-green-500/40 text-sm font-medium text-green-300">
                     <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
                     Claimed
