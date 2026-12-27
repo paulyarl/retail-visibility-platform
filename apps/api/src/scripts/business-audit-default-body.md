@@ -743,7 +743,28 @@ Do NOT emit WC_LEGACY_BUILDER_SITE / WC_STALE_WEBSITE / WC_POOR_SITE_QUALITY / W
 
 ### Content & Visual Proof Signals
 * `VP_MISSING_PROJECT_PHOTOS`: Missing real project, job-site, or work photos on GBP/Social.
+* `VP_MISSING_STOREFRONT_PHOTOS`: GBP photo inventory contains no storefront, exterior, or interior shots.
+* `VP_MISSING_PRODUCT_PHOTOS`: GBP photo inventory contains no product close-up shots.
 * `VP_STALE_SOCIAL_ACTIVITY`: Social media profile has no posts in $>60$ days.
+
+### Consistency & Coverage Pass — REQUIRED SECOND PASS
+
+`detected_signals` is the canonical triage input: its presence suppresses every derived consistency check downstream, and `INT_*` codes are filtered out of playbook evaluation entirely. An array containing only `INT_*` codes — or an empty array — is therefore read as "no defect evidence" even when this audit's own structured fields record drift, conflict, or verified absence. A healthy business does not get a clean bill by staying silent: before finalizing `detected_signals`, run this second pass over your own audit output and emit the matching codes.
+
+Map your structured findings to signal codes:
+
+* `nap_consistency` material issues → `CP_NAP_NAME_DRIFT`, `CP_NAP_ADDRESS_DRIFT`, `CP_NAP_PHONE_DRIFT`, `CP_MISSING_CONTACT_INFO`. Emit only for material drift — different street numbers, cities, ZIP codes, primary phone numbers, or conflicting business names. Formatting variants (St./Street, parentheses, legal suffixes, trading-name aliases reconciled to one address+phone) do not qualify.
+* Hours conflicts across surfaces — `data_quality.conflicts`, `platforms.google.profile_issues`, or a `business_hours` grid that disagrees with a platform's displayed hours → `DS_OUTDATED_HOURS`.
+* `website.status` = `none_found` → `WC_MISSING_WEBSITE`; `broken` → `WC_BROKEN_WEBSITE`; `social_media_only` or a social/messaging platform URL → `WC_THIRD_PARTY_DOMAIN`; a free builder subdomain → `WC_BUILDER_SUBDOMAIN`; `hijacked` → `WC_DOMAIN_HIJACKED`; `unable_to_verify` or `working` → no absence code.
+* On a verified-working owned site, conversion fields verified `false` → `WC_MISSING_CTA`, `WC_MISSING_SERVICE_PAGES`, `WC_MOBILE_FRICTION`, `WC_MISSING_PRODUCT_BROWSING`, `WC_MISSING_AVAILABILITY_INQUIRY`; `has_pickup_ordering === false` AND `has_delivery_option === false` → `WC_MISSING_PICKUP_DELIVERY`.
+* `platforms.google.photo_count` of 0, or a `photo_types` inventory with no storefront/exterior/interior → `DS_PHOTO_DEFICIT` and `VP_MISSING_STOREFRONT_PHOTOS`; no `product` type → `VP_MISSING_PRODUCT_PHOTOS`.
+* `render_controls` determination `business_specific_failure` on a signal-bearing platform → `DS_MISSING_PROFILE`; `restricted` → `DS_PROFILE_NOT_PUBLIC`. `unable_to_verify` never emits either.
+* Review metrics → `RA_REVIEW_DROUGHT` (newest review >180 days old), `RA_LOW_REVIEW_VOLUME` (<15 verified reviews), `RA_UNADDRESSED_NEGATIVE_BACKLOG` (≥3 unanswered reviews ≤3 stars), `RA_UNADDRESSED_POSITIVE_BACKLOG`.
+* Social channels with no observed activity >60 days → `VP_STALE_SOCIAL_ACTIVITY`.
+* `gap_analysis`/`quality_gate_results` entries with `passed: false` → emit the signal code naming the same defect when one exists in this vocabulary.
+
+Evidence standard — unchanged: every code still requires verified public evidence. `unable_to_verify`, `null`, "not found in searched paths," and absent render controls are NOT defects and must not emit codes — a site or profile you could not render is an availability question, not a missing-asset finding. The second pass surfaces verified inconsistency and verified absence only, never suspicion. `INT_*` codes remain welcome alongside these; they describe discovery strength, not defects, and neither count toward nor substitute for the defect families above.
+
 ### Category Intelligence Signals
 Use any `INT_*` signal codes defined in the Category Intelligence block's "Category Signals" section. Apply them only when verified public evidence supports the signal. Common examples include (but are not limited to — defer to the block's exact definitions):
 
@@ -1475,4 +1496,4 @@ Omit a conditional field entirely when its governing directive says to omit it (
 }
 ```
 
-<!-- seed-version: business-audit-default-2026-12-31-online-store -->
+<!-- seed-version: business-audit-default-2026-12-26-consistency-pass -->
