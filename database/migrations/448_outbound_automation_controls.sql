@@ -31,7 +31,8 @@ CREATE TABLE IF NOT EXISTS outbound_automation_controls (
 INSERT INTO outbound_automation_controls (sender_key, enabled)
 VALUES
   ('seed_owner_invite', true),
-  ('seed_group_invite', true)
+  ('seed_group_invite', true),
+  ('seed_claim_invite', true)
 ON CONFLICT (sender_key) DO NOTHING;
 
 COMMIT;

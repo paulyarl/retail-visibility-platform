@@ -316,6 +316,7 @@ import directoryPresenceUpgradeRoutes from '../routes/directory-presence-upgrade
 import directoryEnrichmentPublicRoutes from '../routes/directory-enrichment-public';
 import directoryClaimQrRoutes from '../routes/directory-claim-qr';
 import seedReportQrRoutes from '../routes/seed-report-qr';
+import outboundAutomationRoutes from '../routes/outbound-automation';
 import seedReportPublicRoutes from '../routes/seed-report-public';
 import prospectReportPublicRoutes from '../routes/prospect-report-public';
 import growthEngineAdminRoutes from '../routes/growth-engine-admin';
@@ -2166,6 +2167,13 @@ export const routeRegistry: RouteEntry[] = [
     domain: 'directory',
     authLevel: 'admin',
     comment: 'Admin directory presence seed management (presence-seeds/* routes)',
+  },
+  {
+    path: '/api/admin/outbound-automation',
+    router: outboundAutomationRoutes,
+    domain: 'directory',
+    authLevel: 'admin',
+    comment: 'Outbound automation control plane — sender inventory, enable gates, review stamps, draft preview + [TEST] sends',
   },
   {
     path: '/api/admin/directory/category-enrichment',

@@ -2124,7 +2124,8 @@ class DirectoryPresenceSeedService {
     | { grouped: false }
     | {
         grouped: true;
-        emailedTo: string;
+        emailedTo: string | null;
+        sendSuppressed?: boolean;
         minted: Array<{ seedId: string; businessName: string; city: string | null; state: string | null; claimUrl: string; reportUrl: string | null }>;
         seedToken: { token: string; expiresAt: Date; shortCode: string | null } | null;
       }
@@ -2215,6 +2216,27 @@ class DirectoryPresenceSeedService {
       <p>If you did not request this, please ignore this email.</p>
     `;
     const text = `Claim your ${group.groupName} locations:\n\n${memberText}\n\n${covering ? `${covering.noteText}\n\n` : ''}${covering?.creditText ? `${covering.creditText}\n\n` : ''}Each link expires in ${expiresInDays} days. If you did not request this, ignore this email.`;
+
+    // Operator control plane — `seed_group_invite` gate. Tokens stay minted
+    // (callers still get working claim links); only the email is withheld,
+    // and no idempotency stamps are written so a re-enabled send re-fires.
+    {
+      const { outboundAutomationService } = await import('./OutboundAutomationService');
+      if (!(await outboundAutomationService.isEnabled('seed_group_invite'))) {
+        await outboundAutomationService.recordSuppressed('seed_group_invite', {
+          seedId,
+          groupId: group.groupId,
+          memberCount: minted.length,
+        });
+        audit({
+          actor: ctx?.actorId,
+          actorType: ctx?.actorType,
+          action: 'directory_presence_seed.group_invite_suppressed',
+          payload: { seedId, groupId: group.groupId, memberCount: minted.length },
+        });
+        return { grouped: true, emailedTo: null, sendSuppressed: true, minted, seedToken };
+      }
+    }
 
     let emailedTo: string;
     try {
@@ -2315,7 +2337,18 @@ class DirectoryPresenceSeedService {
     // email is suppressed (the token is still minted; the seed needs repair
     // before the owner sees a claim link).
     let emailSent = false;
-    if (seed[0]?.owner_email && seed[0].seed_fidelity !== 'misaligned') {
+    // Operator control plane — `seed_claim_invite` gate. The token stays
+    // minted and claimUrl still returns; only the email is withheld.
+    const { outboundAutomationService } = await import('./OutboundAutomationService');
+    const claimInviteAllowed =
+      !seed[0]?.owner_email || (await outboundAutomationService.isEnabled('seed_claim_invite'));
+    if (seed[0]?.owner_email && !claimInviteAllowed) {
+      await outboundAutomationService.recordSuppressed('seed_claim_invite', {
+        seedId,
+        trigger: 'approveAndInvite',
+      });
+    }
+    if (seed[0]?.owner_email && claimInviteAllowed && seed[0].seed_fidelity !== 'misaligned') {
       // §7.1 — regulated covering copy for category-gated seeds; the credit
       // line only fires for volunteered origins.
       const covering = await this.regulatedCoveringCopy(

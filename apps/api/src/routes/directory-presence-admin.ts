@@ -1959,6 +1959,7 @@ router.post('/presence-seeds/:id/invite', requirePlatformAdmin, async (req: Requ
         success: true,
         grouped: true,
         emailedTo: grouped.emailedTo,
+        sendSuppressed: grouped.sendSuppressed === true,
         minted: grouped.minted,
         token: grouped.seedToken?.token,
         shortCode: grouped.seedToken?.shortCode,

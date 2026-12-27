@@ -842,7 +842,11 @@ Review at Settings → Directory → Suggestions.`,
     if (seeds.length) {
       const grouped = await DirectoryPresenceSeedService.inviteSeedGroupAware(seeds[0].id, 90, ctx);
       if (grouped.grouped) {
-        groupedInvite = { sent: true, emailedTo: grouped.emailedTo, memberCount: grouped.minted.length };
+        groupedInvite = {
+          sent: !grouped.sendSuppressed,
+          emailedTo: grouped.emailedTo ?? undefined,
+          memberCount: grouped.minted.length,
+        };
       } else {
         for (const seed of seeds) {
           try {

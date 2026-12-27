@@ -49,10 +49,9 @@ export class SeedOwnerInviteService extends BaseService {
     return SeedOwnerInviteService.instance;
   }
 
-  /**
-   * The evaluator gate — every condition must pass. Pure read, no side effects.
-   */
-  private async evaluate(seedId: string): Promise<{ proceed: boolean; reason: string; seed?: SeedGateRow }> {
+  /** The gate query — the seed row + listing fields the email composes from.
+   *  Shared by evaluate (auto path) and preview/test (operator path). */
+  private async loadSeedRow(seedId: string): Promise<SeedGateRow | null> {
     const rows = await prisma.$queryRaw<SeedGateRow[]>`
       SELECT dps.id, dps.tenant_id, dps.status,
              COALESCE(dl.business_name, 'your business') AS business_name,
@@ -63,7 +62,14 @@ export class SeedOwnerInviteService extends BaseService {
       LEFT JOIN directory_listings_list dl ON dl.id = dps.listing_id
       WHERE dps.id = ${seedId} LIMIT 1
     `;
-    const seed = rows[0];
+    return rows[0] ?? null;
+  }
+
+  /**
+   * The evaluator gate — every condition must pass. Pure read, no side effects.
+   */
+  private async evaluate(seedId: string): Promise<{ proceed: boolean; reason: string; seed?: SeedGateRow }> {
+    const seed = await this.loadSeedRow(seedId);
     if (!seed) return { proceed: false, reason: 'seed_not_found' };
     if (!['published', 'invited'].includes(String(seed.status))) return { proceed: false, reason: 'not_published', seed };
     if (seed.claimed_at) return { proceed: false, reason: 'already_claimed', seed };
@@ -89,6 +95,17 @@ export class SeedOwnerInviteService extends BaseService {
       const seed = gate.seed;
       const email = String(seed.owner_email).toLowerCase().trim();
 
+      // Operator control plane — the evaluator is an automated sender; when
+      // `seed_owner_invite` is disabled, suppress + count rather than send.
+      const { outboundAutomationService } = await import('./OutboundAutomationService');
+      if (!(await outboundAutomationService.isEnabled('seed_owner_invite'))) {
+        await outboundAutomationService.recordSuppressed('seed_owner_invite', {
+          seedId,
+          trigger: ctx?.actorType ?? 'evaluator',
+        });
+        return { fired: false, reason: 'disabled_by_operator', seedId };
+      }
+
       // §7.2 — a seed in a volunteered group (members share bound_email)
       // routes to the single grouped send: mints all unclaimed members, one
       // email naming every location, idempotency pair stamped on each — the
@@ -100,6 +117,9 @@ export class SeedOwnerInviteService extends BaseService {
           actorId: ctx?.actorId,
         } as any);
         if (grouped.grouped) {
+          if (grouped.sendSuppressed) {
+            return { fired: false, reason: 'group_invite_suppressed', seedId };
+          }
           return { fired: true, reason: `grouped:${grouped.minted.length}`, seedId };
         }
       } catch (err: any) {
@@ -109,6 +129,54 @@ export class SeedOwnerInviteService extends BaseService {
         });
       }
 
+      const composed = await this.compose(seed, seedId);
+      const { unifiedConfig } = await import('../config/unifiedConfig');
+      const result = await emailService.sendEmail({
+        to: email,
+        from: unifiedConfig.emailReplyTo,
+        fromName: 'Claims',
+        replyTo: unifiedConfig.emailReplyTo,
+        subject: composed.subject,
+        html: composed.html,
+        text: composed.text,
+        attachments: composed.attachments,
+      });
+
+      if (!result.success) {
+        logger.error('SeedOwnerInviteService: send failed', undefined, { seedId, error: result.error });
+        return { fired: false, reason: `send_failed:${result.error}`, seedId };
+      }
+
+      await prisma.$executeRaw`
+        UPDATE directory_presence_seeds
+        SET invite_email_sent_at = now(), invite_email_sent_to = ${email}, updated_at = now()
+        WHERE id = ${seedId}
+      `;
+      audit({
+        actor: ctx?.actorId,
+        actorType: (ctx?.actorType as any) || 'system',
+        action: 'directory_presence_seed.invite_email_sent',
+        payload: { seedId, email, shortCode: composed.shortCode },
+      });
+      logger.info('SeedOwnerInviteService: invite email fired', undefined, { seedId });
+      return { fired: true, reason: 'sent', seedId };
+    } catch (err: any) {
+      logger.error('SeedOwnerInviteService.maybeFireOwnerInvite failed', undefined, { seedId, error: err?.message });
+      return { fired: false, reason: 'error', seedId };
+    }
+  }
+
+  /**
+   * Compose the invite email for a seed — token resolution, claim URL,
+   * report hook, branding, market snapshot, traffic line, staged-shelf
+   * pitch, QR attachment, html + plaintext. Shared by the evaluator send,
+   * the operator draft preview, and the [TEST] send.
+   */
+  private async compose(
+    seed: SeedGateRow,
+    seedId: string,
+  ): Promise<{ subject: string; html: string; text: string; attachments?: any[]; claimUrl: string; shortCode: string | null }> {
+    {
       // Reuse a live token when one exists (a QR kit may already be in the
       // mail); otherwise mint — inviteSeed is the single minting path.
       const live = await prisma.$queryRaw<any[]>`
@@ -291,39 +359,50 @@ export class SeedOwnerInviteService extends BaseService {
 
       const text = `${salutation} — we were mapping out ${category} shops${cityLine} and ${seed.business_name} kept coming up. We pulled together what's publicly out there and published it as a live listing.${trafficLine ? ` ${trafficLine}` : ''} Some of it may be wrong or out of date — you're the only one who can say what's actually right. Claiming is free (and stays free) and takes a few minutes — correct what's wrong, add photos and store features, post flyers and specials, and get 5 free product slots for your top sellers. Later you can connect your register (Clover, Square) so in-stock items show on Google Maps: ${claimUrl}${shelvesLine ? `\n\n${shelvesLine}` : ''}${reportUrl ? `\n\nWe also wrote up a free report on what we found — take a look: ${reportUrl} (claiming unlocks the full report).` : ''}${market ? `\n\nWhere your market stands${market.scope ? ` in ${market.scope}` : ''}:\n- ${market.mapped} ${category} shops mapped in our pipeline\n- ${market.live} live on the shelf — yours included\n- ${market.claimed} claimed by ${market.claimed === 1 ? 'an owner' : 'owners'} so far${market.shelfUrl ? `\n\nSee the whole market: ${market.shelfUrl}` : ''}\n\n${market.claimed === 0 ? 'Nobody in this market has claimed theirs yet — whoever claims first sets the listing everyone else gets compared against.' : market.claimed < market.live ? 'Some owners have already claimed theirs.' : 'Every other live listing in this market is already claimed.'}` : ''}\n\nQuestions? Just reply — a real person reads these. If this isn't your business, no follow-ups — this is the only email we'll send.\n\n— The ${platformName} team`;
 
-      const result = await emailService.sendEmail({
-        to: email,
-        from: unifiedConfig.emailReplyTo,
-        fromName: 'Claims',
-        replyTo: unifiedConfig.emailReplyTo,
+      return {
         subject: `we did some homework on ${seed.business_name}`,
         html,
         text,
         attachments,
-      });
-
-      if (!result.success) {
-        logger.error('SeedOwnerInviteService: send failed', undefined, { seedId, error: result.error });
-        return { fired: false, reason: `send_failed:${result.error}`, seedId };
-      }
-
-      await prisma.$executeRaw`
-        UPDATE directory_presence_seeds
-        SET invite_email_sent_at = now(), invite_email_sent_to = ${email}, updated_at = now()
-        WHERE id = ${seedId}
-      `;
-      audit({
-        actor: ctx?.actorId,
-        actorType: (ctx?.actorType as any) || 'system',
-        action: 'directory_presence_seed.invite_email_sent',
-        payload: { seedId, email, shortCode },
-      });
-      logger.info('SeedOwnerInviteService: invite email fired', undefined, { seedId });
-      return { fired: true, reason: 'sent', seedId };
-    } catch (err: any) {
-      logger.error('SeedOwnerInviteService.maybeFireOwnerInvite failed', undefined, { seedId, error: err?.message });
-      return { fired: false, reason: 'error', seedId };
+        claimUrl,
+        shortCode,
+      };
     }
+  }
+
+  /**
+   * Operator draft preview — the composed invite exactly as the real send
+   * renders it. No send, no state stamps.
+   */
+  async previewForSeed(seedId: string): Promise<{ subject: string; html: string; text: string; to: string | null; claimUrl: string | null } | null> {
+    const seed = await this.loadSeedRow(seedId);
+    if (!seed) return null;
+    const c = await this.compose(seed, seedId);
+    return { subject: c.subject, html: c.html, text: c.text, to: seed.owner_email, claimUrl: c.claimUrl };
+  }
+
+  /**
+   * Operator test send — the announce convention: [TEST]-prefixed subject,
+   * real composition + attachments, no idempotency stamps, not gated (the
+   * test is the pre-approval inspection tool).
+   */
+  async sendTestInvite(seedId: string, to: string): Promise<{ sent: boolean; subject?: string; error?: string }> {
+    const seed = await this.loadSeedRow(seedId);
+    if (!seed) return { sent: false, error: 'seed_not_found' };
+    const c = await this.compose(seed, seedId);
+    const { unifiedConfig } = await import('../config/unifiedConfig');
+    const subject = `[TEST] ${c.subject}`;
+    const result = await emailService.sendEmail({
+      to,
+      from: unifiedConfig.emailReplyTo,
+      fromName: 'Claims',
+      replyTo: unifiedConfig.emailReplyTo,
+      subject,
+      html: c.html,
+      text: c.text,
+      attachments: c.attachments,
+    });
+    return result.success ? { sent: true, subject } : { sent: false, subject, error: result.error };
   }
 
   /**
