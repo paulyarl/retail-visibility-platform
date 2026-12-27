@@ -265,10 +265,10 @@ export default function SpecialHoursCalendar({ tenantId }: { tenantId: string })
   const save = async () => {
     const invalidOverrides = overrides.filter(o => {
       if (o.isClosed || !o.open || !o.close) return false;
-      return o.open >= o.close;
+      return o.open === o.close;
     });
     if (invalidOverrides.length > 0) {
-      setMsg("✗ Opening time must be before closing time");
+      setMsg("✗ Open and close times must differ");
       setTimeout(() => setMsg(null), 3000);
       return;
     }
@@ -278,13 +278,18 @@ export default function SpecialHoursCalendar({ tenantId }: { tenantId: string })
       return acc;
     }, {} as Record<string, typeof overrides>);
 
+    // An overnight close counts as end-of-day for same-date overlap — the
+    // post-midnight segment belongs to the following date.
+    const sameDayEnd = (o: { open?: string; close?: string }) =>
+      o.open && o.close && o.close > o.open ? o.close : '24:00';
+
     for (const [date, dateOverrides] of Object.entries(dateGroups)) {
       for (let i = 0; i < dateOverrides.length; i++) {
         for (let j = i + 1; j < dateOverrides.length; j++) {
           const o1 = dateOverrides[i], o2 = dateOverrides[j];
           if (o1.isClosed || o2.isClosed) continue;
           if (o1.open && o1.close && o2.open && o2.close) {
-            if (o1.open < o2.close && o2.open < o1.close) {
+            if (o1.open < sameDayEnd(o2) && o2.open < sameDayEnd(o1)) {
               setMsg(`✗ Overlapping hours on ${date}`);
               setTimeout(() => setMsg(null), 3000);
               return;
@@ -328,11 +333,14 @@ export default function SpecialHoursCalendar({ tenantId }: { tenantId: string })
 
   const renderRow = (i: number) => {
     const o = overrides[i];
-    const isInvalid = !o.isClosed && o.open && o.close && o.open >= o.close;
+    const isInvalid = !o.isClosed && o.open && o.close && o.open === o.close;
+    const isOvernight = !isInvalid && !o.isClosed && o.open && o.close && o.open > o.close;
+    const rowEnd = (t: { open?: string; close?: string }) =>
+      t.open && t.close && t.close > t.open ? t.close : '24:00';
     const hasOverlap = overrides.some((other, j) => {
       if (i === j || o.date !== other.date || o.isClosed || other.isClosed) return false;
       if (!o.open || !o.close || !other.open || !other.close) return false;
-      return o.open < other.close && other.open < o.close;
+      return o.open < rowEnd(other) && other.open < rowEnd(o);
     });
     const hasSameDate = overrides.filter((other, j) => i !== j && o.date === other.date).length > 0;
 
@@ -367,6 +375,7 @@ export default function SpecialHoursCalendar({ tenantId }: { tenantId: string })
           placeholder="Note (e.g., Christmas Day, Thanksgiving)"
         />
         {isInvalid && <span className="text-red-600 text-sm font-medium">Invalid time range</span>}
+        {isOvernight && <span className="text-indigo-600 text-sm font-medium">Closes next day</span>}
         {!isInvalid && hasOverlap && <span className="text-red-600 text-sm font-medium">Overlaps with another period</span>}
         {!isInvalid && !hasOverlap && hasSameDate && <span className="text-blue-600 text-sm font-medium">Multiple periods for this date</span>}
         <button className="text-blue-600 hover:text-blue-700 px-2 py-2 rounded-lg hover:bg-blue-50 font-medium text-sm" onClick={() => addPeriod(o)}>+ period</button>

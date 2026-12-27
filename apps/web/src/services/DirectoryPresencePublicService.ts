@@ -25,13 +25,23 @@ export type DirectoryPresenceEventType =
    *  server-side in `qr_scan_events` via the /qr/claim and /r/seed redirects. */
   | 'qr_scanned'
   | 'session_heartbeat'
-  | 'session_end';
+  | 'session_end'
+  /** Hashtag/keyword chip → /directory?q=<keyword>. detail = keyword text. */
+  | 'keyword_clicked'
+  /** Browse-chip exit. detail = 'category:<name>' | 'city:<name>' | 'shelf:<label>'. */
+  | 'category_clicked'
+  /** Off-platform jump (website / social / WhatsApp). detail = destination key. */
+  | 'external_link_clicked'
+  /** mailto: tap — peer of call_clicked. */
+  | 'email_clicked';
 
 export interface DirectoryPresenceEventPayload {
   eventType: DirectoryPresenceEventType;
   sessionId?: string;
   dwellMs?: number;
   referrer?: string;
+  /** Click target for exit events — keyword text, chip target, destination key. */
+  detail?: string;
 }
 
 /** Shelf surfaces — public browse pages with no listing row (migration 295).

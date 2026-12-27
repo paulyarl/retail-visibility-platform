@@ -188,6 +188,7 @@ export const PLACE_SECTION_META: Record<string, SectionMeta> = {
   hours: { key: 'hours', surface: 'place', label: 'Business Hours', description: 'Collapsible weekly hours.', pages: ['entry', 'about'] },
   attributes: { key: 'attributes', surface: 'place', label: 'Key Facts', description: 'Reported attributes with claim correction hook.', pages: ['entry', 'about'] },
   provenance: { key: 'provenance', surface: 'place', label: 'About This Listing', description: 'Provenance callout — narrative source + disclaimer.', pages: ['entry', 'about'], editableFields: [{ key: 'heading', label: 'Heading', type: 'text' }] },
+  keywords: { key: 'keywords', surface: 'place', label: 'Keyword Tags', description: 'Search keyword chips — the composed vocabulary the owner can tune after claiming.', pages: ['entry'] },
   'claim-card': { key: 'claim-card', surface: 'place', label: 'Claim Card', description: 'Owner claim CTA + offer link + share QR.', pages: ['entry', 'about'] },
   'shelf-siblings': { key: 'shelf-siblings', surface: 'place', label: 'Shelf Siblings', description: 'Same-shelf places rail + full-shelf link.', pages: ['entry'] },
   'shelf-slots': { key: 'shelf-slots', surface: 'place', label: 'Shelf Slots Teaser', description: 'Five-item product-slot claim teaser.', pages: ['entry', 'about'] },

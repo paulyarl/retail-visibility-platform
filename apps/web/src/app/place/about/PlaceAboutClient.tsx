@@ -19,6 +19,7 @@ import {
   Users,
   Check,
   FileText,
+  Hash,
   Tag,
   ToggleRight,
 } from 'lucide-react';
@@ -141,6 +142,12 @@ const CLAIM_CONTROL_BENEFITS = [
     title: 'Pick your web address',
     description:
       'Choose a suggested pattern like your-store or your-store-city — or type any name you like. It becomes the public link shoppers share.',
+  },
+  {
+    icon: Hash,
+    title: 'Own the searches you appear in',
+    description:
+      'Your page is filed under search terms shoppers can click — your category, city, and specialties. Confirm them, remove the ones that don\'t fit, and add your own.',
   },
 ];
 

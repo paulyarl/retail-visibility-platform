@@ -8,7 +8,8 @@
  * - session_end via sendBeacon on beforeunload + visibilitychange
  *
  * Exposes CTA trackers: claim_clicked, call_clicked, directions_clicked,
- * storefront_clicked, qr_scanned.
+ * storefront_clicked, qr_scanned — plus exit trackers: keyword_clicked,
+ * category_clicked, external_link_clicked, email_clicked (target → detail).
  *
  * Serves both entry surfaces:
  * - unclaimed seeds — /place/[slug] (claim_clicked)
@@ -126,6 +127,28 @@ export function useDirectoryPresenceTracking({ slug, active }: UseDirectoryPrese
     ),
     trackQrScan: useCallback(
       () => trackEvent({ eventType: 'qr_scanned', sessionId: sessionIdRef.current }),
+      [trackEvent],
+    ),
+    /** Hashtag/keyword chip → the clicked keyword goes in detail. */
+    trackKeywordClick: useCallback(
+      (keyword: string) =>
+        trackEvent({ eventType: 'keyword_clicked', sessionId: sessionIdRef.current, detail: keyword }),
+      [trackEvent],
+    ),
+    /** Browse-chip exit — detail = 'category:<name>' | 'city:<name>' | 'shelf:<label>'. */
+    trackCategoryClick: useCallback(
+      (detail: string) =>
+        trackEvent({ eventType: 'category_clicked', sessionId: sessionIdRef.current, detail }),
+      [trackEvent],
+    ),
+    /** Off-platform jump — detail = destination key ('website' | 'instagram' | ...). */
+    trackExternalClick: useCallback(
+      (destination: string) =>
+        trackEvent({ eventType: 'external_link_clicked', sessionId: sessionIdRef.current, detail: destination }),
+      [trackEvent],
+    ),
+    trackEmailClick: useCallback(
+      () => trackEvent({ eventType: 'email_clicked', sessionId: sessionIdRef.current }),
       [trackEvent],
     ),
   };

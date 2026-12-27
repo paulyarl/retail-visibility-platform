@@ -155,20 +155,31 @@ describe('DirectoryPresenceAnalyticsService.getListingEngagement', () => {
       .mockResolvedValueOnce([
         { event_type: 'listing_viewed', events: 10n, sessions: 6n },
         { event_type: 'claim_clicked', events: 3n, sessions: 3n },
+        { event_type: 'keyword_clicked', events: 4n, sessions: 3n },
+        { event_type: 'external_link_clicked', events: 2n, sessions: 2n },
       ])
       // dwell
       .mockResolvedValueOnce([{ avg_dwell_ms: 12345.6 }])
       // device split
-      .mockResolvedValueOnce([{ device_type: 'mobile', events: 12n }]);
+      .mockResolvedValueOnce([{ device_type: 'mobile', events: 12n }])
+      // detail rollups — keyword, category, external (Promise.all order)
+      .mockResolvedValueOnce([{ detail: 'vape', events: 3n, sessions: 2n }])
+      .mockResolvedValueOnce([{ detail: 'category:smoke-shop', events: 2n, sessions: 2n }])
+      .mockResolvedValueOnce([{ detail: 'website', events: 2n, sessions: 2n }]);
 
     const result = await directoryPresenceAnalyticsService.getListingEngagement('tenant-1', 30);
 
     expect(result.views).toBe(10);
     expect(result.claimClicks).toBe(3);
     expect(result.callClicks).toBe(0);
+    expect(result.keywordClicks).toBe(4);
+    expect(result.externalClicks).toBe(2);
     expect(result.uniqueSessions).toBe(6);
     expect(result.avgDwellMs).toBe(12345.6);
     expect(result.deviceSplit).toEqual([{ deviceType: 'mobile', events: 12 }]);
+    expect(result.topKeywords).toEqual([{ detail: 'vape', events: 3, sessions: 2 }]);
+    expect(result.topCategoryExits).toEqual([{ detail: 'category:smoke-shop', events: 2, sessions: 2 }]);
+    expect(result.topOutbound).toEqual([{ detail: 'website', events: 2, sessions: 2 }]);
   });
 });
 

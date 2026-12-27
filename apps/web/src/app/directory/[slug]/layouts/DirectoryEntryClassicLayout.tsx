@@ -129,7 +129,7 @@ const CLASSIC_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?: Recor
           <div className="flex flex-wrap items-center gap-4">
             {ctaEnabled && ctaWebsite && (
               <a href={c.listing.website} target="_blank" rel="noopener noreferrer"
-                onClick={c.trackStorefrontClick}
+                onClick={() => c.trackExternalClick('website')}
                 className="inline-flex items-center gap-2 px-6 py-3 bg-white text-neutral-900 rounded-lg hover:bg-neutral-100 transition-colors font-semibold">
                 <Globe className="w-5 h-5" /> Visit Website
               </a>
@@ -155,6 +155,7 @@ const CLASSIC_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?: Recor
             <div className="mt-1.5 flex flex-wrap items-center gap-2">
               {cats.map((cat: any, i: number) => (
                 <Link key={cat.id || i} href={getCategoryUrl(cat)}
+                  onClick={() => c.trackCategoryClick(`category:${cat.slug || cat.name}`)}
                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 font-medium text-white/90 hover:text-white transition-colors">
                   <Tag className="w-4 h-4" />
                   {cat.name}
@@ -162,6 +163,7 @@ const CLASSIC_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?: Recor
               ))}
               {c.listing.city && c.listing.state && (
                 <Link href={getCityUrl(c.listing.city, c.listing.state)}
+                  onClick={() => c.trackCategoryClick(`city:${c.listing.city}, ${c.listing.state}`)}
                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 font-medium text-white/90 hover:text-white transition-colors">
                   <MapPin className="w-4 h-4" />
                   {c.listing.city}, {c.listing.state}

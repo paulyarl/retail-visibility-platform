@@ -32,6 +32,7 @@ import { GbpReviewsSection } from '@/components/gbp/GbpReviewsSection';
 import { CuratedPublicReviewsSection } from '@/components/reviews/CuratedPublicReviewsSection';
 import { GbpPostsSection } from '@/components/gbp/GbpPostsSection';
 import { GbpPhotoGallerySection } from '@/components/gbp/GbpPhotoGallerySection';
+import DirectoryKeywordTags from '@/components/directory/DirectoryKeywordTags';
 
 import { mergeWithDefaults } from '@/lib/page-sections/defaults';
 import { buildPlaceNav } from '@/lib/page-sections/nav';
@@ -50,6 +51,10 @@ export interface PlaceSectionCtx extends PlaceEntryEditorialLayoutProps {
   primaryColor: string | null;
   trackClaimClick: () => void;
   trackCallClick: () => void;
+  trackKeywordClick: (keyword: string) => void;
+  trackCategoryClick: (detail: string) => void;
+  trackExternalClick: (destination: string) => void;
+  trackEmailClick: () => void;
 }
 
 /** Place entry zones — left content col, right NAP col, full-width funnel, trailing strips. */
@@ -58,7 +63,7 @@ export const PLACE_ZONE_SPEC: EntryZoneSpec = {
   top: ['coupons', 'flyer', 'unclaimed-banner'],
   main: ['gallery', 'map', 'contact', 'market-intel-square'],
   sidebar: ['hours', 'attributes'],
-  full: ['provenance', 'shelf-siblings', 'claim-card', 'shelf-slots', 'market-intel', 'claim-inquiry', 'gbp-reviews', 'curated-reviews', 'gbp-posts', 'gbp-photos'],
+  full: ['provenance', 'keywords', 'shelf-siblings', 'claim-card', 'shelf-slots', 'market-intel', 'claim-inquiry', 'gbp-reviews', 'curated-reviews', 'gbp-posts', 'gbp-photos'],
   trailing: ['browse-places', 'chain-locations', 'last-viewed', 'suggest-add'],
   rest: 'full',
 };
@@ -123,6 +128,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             {c.listing.primaryCategory && (
               <Link href={getCategoryUrl({ name: c.listing.primaryCategory })}
+                onClick={() => c.trackCategoryClick(`category:${c.listing.primaryCategory}`)}
                 className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 font-medium text-white/90 hover:text-white transition-colors">
                 <Tag className="w-4 h-4" />
                 {c.listing.primaryCategory}
@@ -130,6 +136,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
             )}
             {c.listing.city && c.listing.state && (
               <Link href={getCityUrl(c.listing.city, c.listing.state)}
+                onClick={() => c.trackCategoryClick(`city:${c.listing.city}, ${c.listing.state}`)}
                 className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 font-medium text-white/90 hover:text-white transition-colors">
                 <MapPin className="w-4 h-4" />
                 {c.listing.city}, {c.listing.state}
@@ -145,6 +152,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
             {c.secondaryShelves!.map((shelf) =>
               shelf.href ? (
                 <Link key={shelf.label} href={shelf.href}
+                  onClick={() => c.trackCategoryClick(`shelf:${shelf.label}`)}
                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white/90 hover:text-white transition-colors">
                   <Tag className="w-4 h-4" />
                   {shelf.label}
@@ -218,6 +226,8 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
           initialExpanded={true}
           isRetailStore={true}
           onPhoneClick={c.trackCallClick}
+          onEmailClick={c.trackEmailClick}
+          onWhatsappClick={() => c.trackExternalClick('whatsapp')}
           whatsappCtaNumber={
             // WHATSAPP_PUBLIC_CTA_SPEC: place surfaces emit the CTA only for
             // claimed/owner-controlled listings. /place redirects claimed
@@ -285,6 +295,33 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
     </div>
   ),
 
+  // The listing's composed keyword vocabulary (campaign/intelligence-profile
+  // projection — same source the /directory keyword chips read). `key:value`
+  // annotations (neighborhood:, origin_country:) strip to their value like the
+  // meta tag does. Unclaimed seeds get the "claim to tune" hook.
+  keywords: (c) =>
+    Array.isArray(c.listing.keywords) && c.listing.keywords.length > 0 && (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+        <section className="bg-white rounded-xl p-6 border border-neutral-200 shadow-sm">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+            <h2 className="text-lg font-bold text-neutral-900">Filed under these searches</h2>
+            {!c.listing.isClaimed && (
+              <a href={c.claimHref} onClick={c.trackClaimClick}
+                className="text-sm text-blue-600 hover:text-blue-700 font-medium">
+                Claim this listing to tune them
+              </a>
+            )}
+          </div>
+          <DirectoryKeywordTags
+            keywords={c.listing.keywords.map((kw: string) =>
+              kw.includes(':') ? kw.split(':').slice(1).join(':') : kw,
+            )}
+            onKeywordClick={c.trackKeywordClick}
+          />
+        </section>
+      </div>
+    ),
+
   // Owner claim CTA + share QR — its own section so it can sit after the
   // shopper-facing shelf-siblings rail (SHELF_TRAFFIC_GROWTH_SPEC P1).
   'claim-card': (c) =>
@@ -296,7 +333,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
               {!c.listing.isClaimed && (
                 <p className="text-neutral-500 leading-relaxed max-w-md">
                   Claiming is free. Verify the details, update hours, add a photo,
-                  and help nearby shoppers understand what your store offers.
+                  and tune the search terms shoppers use to find your store.
                 </p>
               )}
               {c.listing.isClaimed ? null : c.hasClaimToken ? (
@@ -447,6 +484,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
           <div className="flex flex-wrap justify-center gap-3">
             {c.listing.primaryCategory && (
               <Link href={getCategoryUrl({ name: c.listing.primaryCategory }, '/place/category')}
+                onClick={() => c.trackCategoryClick(`category:${c.listing.primaryCategory}`)}
                 className="vs-shelf-block inline-flex items-center gap-2 px-5 py-2.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-full text-sm font-medium text-blue-700 transition-colors">
                 <Tag className="w-4 h-4" />
                 {c.listing.primaryCategory}
@@ -456,6 +494,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
               (shelf) =>
                 shelf.href && (
                   <Link key={shelf.label} href={shelf.href}
+                    onClick={() => c.trackCategoryClick(`shelf:${shelf.label}`)}
                     className="vs-shelf-block inline-flex items-center gap-2 px-5 py-2.5 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 rounded-full text-sm font-medium text-neutral-700 transition-colors">
                     <Tag className="w-4 h-4" />
                     {shelf.label}
@@ -464,6 +503,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
             )}
             {c.listing.city && c.listing.state && (
               <Link href={getPlaceCityShelfUrl(c.listing.city, c.listing.state)}
+                onClick={() => c.trackCategoryClick(`city:${c.listing.city}, ${c.listing.state}`)}
                 className="vs-shelf-block inline-flex items-center gap-2 px-5 py-2.5 bg-green-50 hover:bg-green-100 border border-green-200 rounded-full text-sm font-medium text-green-700 transition-colors">
                 <MapPin className="w-4 h-4" />
                 Places in {c.listing.city}
@@ -524,7 +564,14 @@ export function usePlacePageSetup(props: PlaceEntryEditorialLayoutProps, pageKey
 
   // Layer 3 — engagement events. Only track genuine seed listings (the /place
   // surface is seed-only; this gate mirrors the client-side listingOrigin gate).
-  const { trackClaimClick, trackCallClick } = useDirectoryPresenceTracking({
+  const {
+    trackClaimClick,
+    trackCallClick,
+    trackKeywordClick,
+    trackCategoryClick,
+    trackExternalClick,
+    trackEmailClick,
+  } = useDirectoryPresenceTracking({
     slug,
     active: isUnclaimedSeedListing(listing),
   });
@@ -559,6 +606,10 @@ export function usePlacePageSetup(props: PlaceEntryEditorialLayoutProps, pageKey
     primaryColor,
     trackClaimClick,
     trackCallClick,
+    trackKeywordClick,
+    trackCategoryClick,
+    trackExternalClick,
+    trackEmailClick,
   };
 
   return { ctx, zones, nav, pageConfig };

@@ -152,6 +152,7 @@ export const DEFAULT_PAGE_CONFIGS: Record<SurfaceKey, Record<string, PageConfig>
         { key: 'hours' },
         { key: 'attributes' },
         { key: 'provenance' },
+        { key: 'keywords' },
         { key: 'shelf-siblings' },
         { key: 'claim-card' },
         { key: 'shelf-slots' },

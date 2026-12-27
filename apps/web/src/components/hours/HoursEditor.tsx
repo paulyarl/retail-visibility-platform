@@ -225,16 +225,17 @@ export default function HoursEditor({ tenantId, timezone: externalTimezone }: { 
   };
 
   const save = async () => {
-    // Validate that open time is before close time for each period
+    // Zero-length periods are invalid; a close earlier than the open is a
+    // valid overnight window (e.g. 11:00 AM – 3:00 AM closes next day).
     const invalidPeriods = periods.filter(p => {
       if (!p.open || !p.close) return false;
       const openMinutes = parseTimeToMinutes(p.open);
       const closeMinutes = parseTimeToMinutes(p.close);
-      return openMinutes !== null && closeMinutes !== null && openMinutes >= closeMinutes;
+      return openMinutes !== null && closeMinutes !== null && openMinutes === closeMinutes;
     });
 
     if (invalidPeriods.length > 0) {
-      setMsg("✗ Invalid hours: close time must be after open time");
+      setMsg("✗ Invalid hours: open and close times must differ");
       setTimeout(() => setMsg(null), 3000);
       return;
     }
@@ -297,12 +298,16 @@ export default function HoursEditor({ tenantId, timezone: externalTimezone }: { 
 
       <div className="space-y-2">
         {periods.map((p, i) => {
-          const isInvalid = p.open && p.close && p.open >= p.close;
-          
-          // Check for overlaps with other periods on the same day
+          const isInvalid = p.open && p.close && p.open === p.close;
+          const isOvernight = !isInvalid && p.open && p.close && p.open > p.close;
+
+          // Check for overlaps with other periods on the same day — an
+          // overnight close counts as end-of-day here since the post-midnight
+          // segment belongs to the following day.
+          const sameDayEnd = (t: { open: string; close: string }) => (t.close > t.open ? t.close : '24:00');
           const hasOverlap = periods.some((other, j) => {
             if (i === j || p.day !== other.day) return false;
-            return p.open < other.close && other.open < p.close;
+            return p.open < sameDayEnd(other) && other.open < sameDayEnd(p);
           });
           
           const hasDuplicate = periods.filter((other, j) => i !== j && p.day === other.day).length > 0;
@@ -336,6 +341,9 @@ export default function HoursEditor({ tenantId, timezone: externalTimezone }: { 
                   </svg>
                   Invalid time range
                 </span>
+              )}
+              {isOvernight && (
+                <span className="text-indigo-600 text-sm font-medium">Closes next day</span>
               )}
               {!isInvalid && hasOverlap && (
                 <span className="text-red-600 text-sm font-medium flex items-center gap-1">

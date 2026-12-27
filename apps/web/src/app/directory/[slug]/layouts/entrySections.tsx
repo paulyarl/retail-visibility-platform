@@ -56,6 +56,10 @@ export interface EntrySectionCtx extends DirectoryEntryLayoutProps {
   primaryColor: string | null;
   trackCallClick: () => void;
   trackStorefrontClick: () => void;
+  trackKeywordClick: (keyword: string) => void;
+  trackCategoryClick: (detail: string) => void;
+  trackExternalClick: (destination: string) => void;
+  trackEmailClick: () => void;
 }
 
 /** Sections rendered above the main column (between hero band and container). */
@@ -141,6 +145,7 @@ export const ENTRY_SECTION_RENDERERS: Record<string, (c: EntrySectionCtx, props?
                     return a.name.localeCompare(b.name);
                   }).map((category: any, index: number) => (
                     <Link key={category.id || index} href={`/directory/categories/${category.slug}`}
+                      onClick={() => c.trackCategoryClick(`category:${category.slug || category.name}`)}
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${category.isPrimary ? 'bg-purple-100 text-purple-700 border border-purple-300 hover:bg-purple-200' : 'bg-gray-100 text-gray-700 border border-gray-300 hover:bg-gray-200'}`}
                       title={`Browse all ${category.name} stores`}>
                       <span>{category.name}</span>
@@ -188,9 +193,9 @@ export const ENTRY_SECTION_RENDERERS: Record<string, (c: EntrySectionCtx, props?
       <div className="bg-white rounded-lg shadow-sm p-6">
         <h2 className="text-lg font-semibold text-gray-900 mb-4">Contact</h2>
         {c.canShowContact ? (
-          <ContactInformationCollapsible tenant={c.listing} fullAddress={c.showsLocation ? c.fullAddress : ''} initialExpanded={true} isRetailStore={true} whatsappCtaNumber={c.whatsappCtaNumber} onPhoneClick={c.trackCallClick} />
+          <ContactInformationCollapsible tenant={c.listing} fullAddress={c.showsLocation ? c.fullAddress : ''} initialExpanded={true} isRetailStore={true} whatsappCtaNumber={c.whatsappCtaNumber} onPhoneClick={c.trackCallClick} onEmailClick={c.trackEmailClick} onWhatsappClick={() => c.trackExternalClick('whatsapp')} />
         ) : (
-          c.whatsappCtaNumber && <WhatsAppCtaButton number={c.whatsappCtaNumber} businessName={c.listing.businessName} />
+          c.whatsappCtaNumber && <WhatsAppCtaButton number={c.whatsappCtaNumber} businessName={c.listing.businessName} onTrack={() => c.trackExternalClick('whatsapp')} />
         )}
         <div id="contact-section" className="flex w-full h-0.5 bg-gradient-to-r from-transparent via-orange-500 to-transparent" />
         {/* Social Links */}
@@ -200,26 +205,32 @@ export const ENTRY_SECTION_RENDERERS: Record<string, (c: EntrySectionCtx, props?
             <div className="flex flex-wrap gap-4">
               {(c.businessProfile.social_links?.facebook || c.businessProfile.socialLinks?.facebook) && (
                 <a href={c.businessProfile.social_links?.facebook || c.businessProfile.socialLinks?.facebook} target="_blank" rel="noopener noreferrer"
+                  onClick={() => c.trackExternalClick('facebook')}
                   className="text-blue-600 hover:text-blue-700" title="Facebook">Facebook</a>
               )}
               {(c.businessProfile.social_links?.instagram || c.businessProfile.socialLinks?.instagram) && (
                 <a href={c.businessProfile.social_links?.instagram || c.businessProfile.socialLinks?.instagram} target="_blank" rel="noopener noreferrer"
+                  onClick={() => c.trackExternalClick('instagram')}
                   className="text-pink-600 hover:text-pink-700" title="Instagram">Instagram</a>
               )}
               {(c.businessProfile.social_links?.twitter || c.businessProfile.socialLinks?.twitter) && (
                 <a href={c.businessProfile.social_links?.twitter || c.businessProfile.socialLinks?.twitter} target="_blank" rel="noopener noreferrer"
+                  onClick={() => c.trackExternalClick('twitter')}
                   className="text-blue-400 hover:text-blue-500" title="Twitter/X">Twitter/X</a>
               )}
               {(c.businessProfile.social_links?.linkedin || c.businessProfile.socialLinks?.linkedin) && (
                 <a href={c.businessProfile.social_links?.linkedin || c.businessProfile.socialLinks?.linkedin} target="_blank" rel="noopener noreferrer"
+                  onClick={() => c.trackExternalClick('linkedin')}
                   className="text-blue-700 hover:text-blue-800" title="LinkedIn">LinkedIn</a>
               )}
               {(c.businessProfile.social_links?.youtube || c.businessProfile.socialLinks?.youtube) && (
                 <a href={c.businessProfile.social_links?.youtube || c.businessProfile.socialLinks?.youtube} target="_blank" rel="noopener noreferrer"
+                  onClick={() => c.trackExternalClick('youtube')}
                   className="text-red-600 hover:text-red-700" title="YouTube">YouTube</a>
               )}
               {(c.businessProfile.social_links?.tiktok || c.businessProfile.socialLinks?.tiktok) && (
                 <a href={c.businessProfile.social_links?.tiktok || c.businessProfile.socialLinks?.tiktok} target="_blank" rel="noopener noreferrer"
+                  onClick={() => c.trackExternalClick('tiktok')}
                   className="text-gray-700 hover:text-gray-800" title="TikTok">TikTok</a>
               )}
             </div>
@@ -418,7 +429,7 @@ export const ENTRY_SECTION_RENDERERS: Record<string, (c: EntrySectionCtx, props?
   keywords: (c) =>
     c.listing.keywords && c.listing.keywords.length > 0 && (
       <div className="bg-white rounded-lg shadow-sm p-6">
-        <DirectoryKeywordTags keywords={c.listing.keywords} />
+        <DirectoryKeywordTags keywords={c.listing.keywords} onKeywordClick={c.trackKeywordClick} />
       </div>
     ),
 
@@ -474,7 +485,14 @@ export function useEntryPageSetup(props: DirectoryEntryLayoutProps, spec?: Entry
   const { tenantId, listing, tenantInfo, slugForRelated, directoryEntryOptions } = props;
 
   useQrScanTracking(tenantId, 'directory');
-  const { trackCallClick, trackStorefrontClick } = useDirectoryPresenceTracking({
+  const {
+    trackCallClick,
+    trackStorefrontClick,
+    trackKeywordClick,
+    trackCategoryClick,
+    trackExternalClick,
+    trackEmailClick,
+  } = useDirectoryPresenceTracking({
     slug: listing?.slug || slugForRelated || '',
     active: !!listing?.slug,
   });
@@ -520,6 +538,10 @@ export function useEntryPageSetup(props: DirectoryEntryLayoutProps, spec?: Entry
     primaryColor,
     trackCallClick,
     trackStorefrontClick,
+    trackKeywordClick,
+    trackCategoryClick,
+    trackExternalClick,
+    trackEmailClick,
   };
 
   return { ctx, zones, nav, storedSections };

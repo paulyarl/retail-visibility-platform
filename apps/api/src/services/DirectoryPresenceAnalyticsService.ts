@@ -7,8 +7,10 @@
  * browse pages, so the slug is the trust boundary.
  *
  * Captures: listing_viewed, claim_clicked, call_clicked, directions_clicked,
- * storefront_clicked, qr_scanned, session_heartbeat, session_end — into
- * `directory_presence_events` (migration 293).
+ * storefront_clicked, qr_scanned, session_heartbeat, session_end — plus
+ * exit-signal events (keyword_clicked, category_clicked,
+ * external_link_clicked, email_clicked) carrying the click target in
+ * `detail` — into `directory_presence_events` (migration 293).
  *
  * Serves BOTH entry surfaces: unclaimed seeds (/place/[slug] — claim_clicked)
  * and claimed tenants (/directory/[slug] — storefront_clicked, call_clicked).
@@ -40,7 +42,15 @@ export type DirectoryPresenceEventType =
   | 'storefront_clicked'
   | 'qr_scanned'
   | 'session_heartbeat'
-  | 'session_end';
+  | 'session_end'
+  /** Hashtag/keyword chip → /directory?q=<keyword>. detail = keyword text. */
+  | 'keyword_clicked'
+  /** Browse-chip exit (category / city / sibling shelf). detail = 'category:<name>' | 'city:<name>' | 'shelf:<label>'. */
+  | 'category_clicked'
+  /** Off-platform jump (merchant website, social, WhatsApp). detail = destination key ('website' | 'instagram' | ...). */
+  | 'external_link_clicked'
+  /** mailto: tap — peer of call_clicked. */
+  | 'email_clicked';
 
 export type DeviceType = 'mobile' | 'desktop' | 'tablet' | 'unknown';
 
@@ -85,6 +95,10 @@ export const ALLOWED_DIRECTORY_PRESENCE_EVENT_TYPES: DirectoryPresenceEventType[
   'qr_scanned',
   'session_heartbeat',
   'session_end',
+  'keyword_clicked',
+  'category_clicked',
+  'external_link_clicked',
+  'email_clicked',
 ];
 
 export interface DirectoryPresenceEventInput {
@@ -119,6 +133,14 @@ export interface SurfaceEngagementRow {
   clickThroughRate: number | null;
 }
 
+/** Rollup of detail-bearing events grouped by `detail` (keyword text, chip
+ *  target, external destination key). */
+export interface DirectoryDetailRollup {
+  detail: string;
+  events: number;
+  sessions: number;
+}
+
 export interface DirectoryEngagementSummary {
   tenantId: string;
   daysBack: TrafficWindow;
@@ -128,8 +150,19 @@ export interface DirectoryEngagementSummary {
   directionsClicks: number;
   storefrontClicks: number;
   qrScans: number;
+  keywordClicks: number;
+  categoryClicks: number;
+  externalClicks: number;
+  emailClicks: number;
   uniqueSessions: number;
   avgDwellMs: number;
+  /** hashtag/keyword chips ranked by clicks — the search vocabulary that
+   *  actually moves shoppers off the page. */
+  topKeywords: DirectoryDetailRollup[];
+  /** category/city/shelf browse-chip exits ranked by clicks. */
+  topCategoryExits: DirectoryDetailRollup[];
+  /** off-platform destinations ranked by clicks. */
+  topOutbound: DirectoryDetailRollup[];
   eventCounts: Array<{ eventType: string; events: number; sessions: number }>;
   deviceSplit: Array<{ deviceType: string; events: number }>;
 }
@@ -143,10 +176,16 @@ export interface DirectoryEngagementDashboard {
     directionsClicks: number;
     storefrontClicks: number;
     qrScans: number;
+    keywordClicks: number;
+    externalClicks: number;
     uniqueSessions: number;
     avgDwellMs: number;
   };
   eventCounts: Array<{ eventType: string; events: number; sessions: number }>;
+  /** Cross-tenant hashtag rollup — the clicked search vocabulary platform-wide. */
+  topKeywords: DirectoryDetailRollup[];
+  /** Cross-tenant off-platform destination rollup. */
+  topOutbound: DirectoryDetailRollup[];
   topSeeds: Array<{
     seedId: string;
     businessName: string | null;
@@ -328,6 +367,42 @@ class DirectoryPresenceAnalyticsService extends BaseService {
   // QUERY METHODS
   // ====================
 
+  /**
+   * Rollup of a detail-bearing event type grouped by `detail` — the shared
+   * helper behind topKeywords / topCategoryExits / topOutbound. A null
+   * tenantId scopes platform-wide (dashboard); a value scopes per-tenant.
+   */
+  private async rollupDetail(
+    eventType: DirectoryPresenceEventType,
+    tenantId: string | null,
+    window: number,
+    limit = 20,
+  ): Promise<DirectoryDetailRollup[]> {
+    const rows = await this.executeQuery<{
+      detail: string | null;
+      events: number | bigint;
+      sessions: number | bigint;
+    }>(
+      `SELECT detail,
+              COUNT(*)::int AS events,
+              COUNT(DISTINCT session_id)::int AS sessions
+       FROM directory_presence_events
+       WHERE event_type = $1
+         AND detail IS NOT NULL
+         ${tenantId ? 'AND tenant_id = $2' : ''}
+         AND created_at >= NOW() - INTERVAL '${window} days'
+       GROUP BY detail
+       ORDER BY events DESC, detail ASC
+       LIMIT ${Math.min(Math.max(limit, 1), 100)}`,
+      tenantId ? [eventType, tenantId] : [eventType],
+    );
+    return rows.map((row) => ({
+      detail: row.detail ?? '',
+      events: toNumber(row.events),
+      sessions: toNumber(row.sessions),
+    }));
+  }
+
   /** Per-seed engagement summary (Layer 3). */
   async getListingEngagement(tenantId: string, daysBack?: number): Promise<DirectoryEngagementSummary> {
     const window = clampTrafficWindow(daysBack);
@@ -371,6 +446,12 @@ class DirectoryPresenceAnalyticsService extends BaseService {
       [tenantId],
     );
 
+    const [topKeywords, topCategoryExits, topOutbound] = await Promise.all([
+      this.rollupDetail('keyword_clicked', tenantId, window),
+      this.rollupDetail('category_clicked', tenantId, window),
+      this.rollupDetail('external_link_clicked', tenantId, window),
+    ]);
+
     const eventCounts = counts.map((row) => ({
       eventType: row.event_type,
       events: toNumber(row.events),
@@ -387,6 +468,13 @@ class DirectoryPresenceAnalyticsService extends BaseService {
       directionsClicks: countFor('directions_clicked'),
       storefrontClicks: countFor('storefront_clicked'),
       qrScans: countFor('qr_scanned'),
+      keywordClicks: countFor('keyword_clicked'),
+      categoryClicks: countFor('category_clicked'),
+      externalClicks: countFor('external_link_clicked'),
+      emailClicks: countFor('email_clicked'),
+      topKeywords,
+      topCategoryExits,
+      topOutbound,
       uniqueSessions: countFor('listing_viewed') > 0
         ? eventCounts.find((e) => e.eventType === 'listing_viewed')?.sessions ?? 0
         : 0,
@@ -580,6 +668,11 @@ class DirectoryPresenceAnalyticsService extends BaseService {
     const claimClicks = toNumber(funnelRow?.claim_clicks);
     const claimsAccepted = toNumber(accepted[0]?.accepted);
 
+    const [topKeywords, topOutbound] = await Promise.all([
+      this.rollupDetail('keyword_clicked', null, window),
+      this.rollupDetail('external_link_clicked', null, window),
+    ]);
+
     return {
       daysBack: window,
       totals: {
@@ -589,10 +682,14 @@ class DirectoryPresenceAnalyticsService extends BaseService {
         directionsClicks: countFor('directions_clicked'),
         storefrontClicks: countFor('storefront_clicked'),
         qrScans: countFor('qr_scanned'),
+        keywordClicks: countFor('keyword_clicked'),
+        externalClicks: countFor('external_link_clicked'),
         uniqueSessions: eventCounts.find((e) => e.eventType === 'listing_viewed')?.sessions ?? 0,
         avgDwellMs: dwell[0]?.avg_dwell_ms ?? 0,
       },
       eventCounts,
+      topKeywords,
+      topOutbound,
       topSeeds: topSeedRows.map((row) => ({
         seedId: row.seed_id,
         businessName: row.business_name,
@@ -623,7 +720,8 @@ class DirectoryPresenceAnalyticsService extends BaseService {
   /**
    * Per-surface engagement rollup — entries AND shelves in one grid.
    * views = listing_viewed + shelf_viewed; clickThroughs = listing_clicked;
-   * ctaClicks = claim/storefront/call/directions; filters = filter_applied.
+   * ctaClicks = claim/storefront/call/directions + exit clicks
+   * (keyword/category/external/email); filters = filter_applied.
    * avgDwellMs = MAX(dwell_ms) per session, then averaged.
    */
   async getSurfaceEngagement(daysBack?: number): Promise<SurfaceEngagementRow[]> {
@@ -642,7 +740,7 @@ class DirectoryPresenceAnalyticsService extends BaseService {
          COUNT(*) FILTER (WHERE event_type IN ('listing_viewed', 'shelf_viewed'))::int AS views,
          COUNT(DISTINCT session_id) FILTER (WHERE event_type IN ('listing_viewed', 'shelf_viewed'))::int AS sessions,
          COUNT(*) FILTER (WHERE event_type = 'listing_clicked')::int AS click_throughs,
-         COUNT(*) FILTER (WHERE event_type IN ('claim_clicked', 'storefront_clicked', 'call_clicked', 'directions_clicked'))::int AS cta_clicks,
+         COUNT(*) FILTER (WHERE event_type IN ('claim_clicked', 'storefront_clicked', 'call_clicked', 'directions_clicked', 'keyword_clicked', 'category_clicked', 'external_link_clicked', 'email_clicked'))::int AS cta_clicks,
          COUNT(*) FILTER (WHERE event_type = 'filter_applied')::int AS filters
        FROM directory_presence_events
        WHERE created_at >= NOW() - INTERVAL '${window} days'

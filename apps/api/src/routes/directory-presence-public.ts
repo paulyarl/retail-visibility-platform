@@ -81,9 +81,19 @@ const directoryPresenceEventSchema = z.object({
     'qr_scanned',
     'session_heartbeat',
     'session_end',
+    // Exit-signal events — traffic leaving the entry surface. `detail`
+    // carries the target: keyword text (keyword_clicked),
+    // 'category:<name>' | 'city:<name>' | 'shelf:<label>' (category_clicked),
+    // destination key 'website' | 'facebook' | 'instagram' | ... (external_link_clicked).
+    'keyword_clicked',
+    'category_clicked',
+    'external_link_clicked',
+    'email_clicked',
   ]),
   dwellMs: z.number().int().min(0).max(24 * 60 * 60 * 1000).optional(),
   referrer: z.string().max(500).optional(),
+  /** Event-specific detail — keyword text, chip target, or external destination key. */
+  detail: z.string().max(255).optional(),
 });
 
 const directoryPresenceEventBatchSchema = z.object({
@@ -301,6 +311,7 @@ router.post('/places/:slug/events', async (req: Request, res: Response) => {
       eventType: parsed.data.eventType,
       dwellMs: parsed.data.dwellMs,
       referrer: parsed.data.referrer,
+      detail: parsed.data.detail,
       userAgent: req.headers['user-agent'],
       ip,
     }).catch(() => { /* fire-and-forget — errors logged in service */ });
@@ -347,6 +358,7 @@ router.post('/places/:slug/events/batch', async (req: Request, res: Response) =>
       eventType: e.eventType,
       dwellMs: e.dwellMs,
       referrer: e.referrer,
+      detail: e.detail,
       userAgent: req.headers['user-agent'],
       ip,
     }));

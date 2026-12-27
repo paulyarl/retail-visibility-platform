@@ -83,45 +83,73 @@ export function computeStoreStatus(hours: any): { isOpen: boolean; status: 'open
     return { openM: o, closeM: c };
   };
 
+  // Overnight ranges (close earlier than open — e.g. 11:00–03:00) close the
+  // next calendar day. The post-midnight segment belongs to the following
+  // day, so "open now" is today's own [open, 24:00) segment plus the
+  // [00:00, close) tail of yesterday's overnight ranges.
+  const isOvernight = (r: { openM: number; closeM: number }) => r.closeM < r.openM;
+  const coversNow = (r: { openM: number; closeM: number }) =>
+    isOvernight(r) ? currentMins >= r.openM : currentMins >= r.openM && currentMins < r.closeM;
+  const carriesIntoNow = (r: { openM: number; closeM: number }) =>
+    isOvernight(r) && currentMins < r.closeM;
+  const minutesUntilClose = (r: { openM: number; closeM: number }, carried: boolean) =>
+    (carried || !isOvernight(r) ? r.closeM : r.closeM + 1440) - currentMins;
+
+  const openStatus = (range: { openM: number; closeM: number }, carried: boolean, noteText = '', suffix = '') => {
+    const untilClose = minutesUntilClose(range, carried);
+    if (untilClose <= 30) {
+      return { isOpen: true, status: 'closing-soon' as const, label: `Closing soon${noteText} • Closes at ${minutesToLabel(range.closeM, timeZone)}${suffix}` };
+    }
+    return { isOpen: true, status: 'open' as const, label: `Open now${noteText} • Closes at ${minutesToLabel(range.closeM, timeZone)}${suffix}` };
+  };
+
   // Check both regular and special hours for today
   // Support both old format (hours.Monday = {open, close}) and new format (hours.periods array)
-  let regularRanges: { openM: number; closeM: number }[] = [];
+  const rangesForDay = (name: string): { openM: number; closeM: number }[] => {
+    if (hours.periods && Array.isArray(hours.periods)) {
+      // New format: periods array
+      return hours.periods
+        .filter((p: any) => String(p.day).toUpperCase() === name.toUpperCase())
+        .map((p: any) => parseRange(p))
+        .filter((r: any) => r !== null) as { openM: number; closeM: number }[];
+    }
+    // Old format: day-based objects (stored keys appear capitalized,
+    // uppercase, and lowercase across the different listing shapes)
+    const entry = (hours as any)[name] ?? (hours as any)[name.toUpperCase()] ?? (hours as any)[name.toLowerCase()];
+    const range = parseRange(entry);
+    return range ? [range] : [];
+  };
 
-  if (hours.periods && Array.isArray(hours.periods)) {
-    // New format: periods array
-    const todayPeriods = hours.periods.filter((p: any) => p.day === todayName.toUpperCase());
-    regularRanges = todayPeriods.map((p: any) => parseRange(p)).filter((r: any) => r !== null) as { openM: number; closeM: number }[];
-  } else {
-    // Old format: day-based objects
-    const regularToday = (hours as any)[todayName];
-    const range = parseRange(regularToday);
-    if (range) regularRanges = [range];
-  }
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  const yesterdayDate = yesterday.toLocaleDateString('en-CA', { timeZone });
+
+  const regularRanges = rangesForDay(todayName);
+  const yesterdayRegularRanges = rangesForDay(weekday(yesterday));
 
   const specialRanges = todaySpecials.map(sp => ({ range: parseRange(sp), note: sp.note })).filter(sr => sr.range !== null);
+  const yesterdaySpecialRanges = (specialHours?.filter((sh: any) => sh.date === yesterdayDate && !sh.isClosed) || [])
+    .map(sp => ({ range: parseRange(sp), note: sp.note }))
+    .filter(sr => sr.range !== null);
 
-  // Check if currently open in regular hours (any period)
+  // Check if currently open in regular hours (today's window, then the
+  // post-midnight tail of yesterday's overnight window)
   for (const range of regularRanges) {
-    if (currentMins >= range.openM && currentMins < range.closeM) {
-      // Check if closing soon (within 30 minutes)
-      const minutesUntilClose = range.closeM - currentMins;
-      if (minutesUntilClose <= 30) {
-        return { isOpen: true, status: 'closing-soon', label: `Closing soon • Closes at ${minutesToLabel(range.closeM, timeZone)}` };
-      }
-      return { isOpen: true, status: 'open', label: `Open now • Closes at ${minutesToLabel(range.closeM, timeZone)}` };
-    }
+    if (coversNow(range)) return openStatus(range, false);
+  }
+  for (const range of yesterdayRegularRanges) {
+    if (carriesIntoNow(range)) return openStatus(range, true);
   }
 
-  // Check if currently open in any special hours
+  // Check if currently open in any special hours (same overnight split)
   for (const { range, note } of specialRanges) {
-    if (range && currentMins >= range.openM && currentMins < range.closeM) {
-      const noteText = note ? ` (${note})` : '';
-      // Check if closing soon (within 30 minutes)
-      const minutesUntilClose = range.closeM - currentMins;
-      if (minutesUntilClose <= 30) {
-        return { isOpen: true, status: 'closing-soon', label: `Closing soon${noteText} • Closes at ${minutesToLabel(range.closeM, timeZone)} (special hours)` };
-      }
-      return { isOpen: true, status: 'open', label: `Open now${noteText} • Closes at ${minutesToLabel(range.closeM, timeZone)} (special hours)` };
+    if (range && coversNow(range)) {
+      return openStatus(range, false, note ? ` (${note})` : '', ' (special hours)');
+    }
+  }
+  for (const { range, note } of yesterdaySpecialRanges) {
+    if (range && carriesIntoNow(range)) {
+      return openStatus(range, true, note ? ` (${note})` : '', ' (special hours)');
     }
   }
 
@@ -158,18 +186,7 @@ export function computeStoreStatus(hours: any): { isOpen: boolean; status: 'open
     d.setDate(now.getDate() + i);
     const name = weekday(d);
 
-    let dayRanges: { openM: number; closeM: number }[] = [];
-
-    if (hours.periods && Array.isArray(hours.periods)) {
-      // New format: periods array
-      const dayPeriods = hours.periods.filter((p: any) => p.day === name.toUpperCase());
-      dayRanges = dayPeriods.map((p: any) => parseRange(p)).filter((r: any) => r !== null) as { openM: number; closeM: number }[];
-    } else {
-      // Old format: day-based objects
-      const dayHours = (hours as any)[name];
-      const range = parseRange(dayHours);
-      if (range) dayRanges = [range];
-    }
+    const dayRanges = rangesForDay(name);
 
     if (dayRanges.length > 0) {
       const dayLabel = i === 1 ? 'tomorrow' : name;

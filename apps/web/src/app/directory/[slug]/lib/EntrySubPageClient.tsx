@@ -141,7 +141,14 @@ export default function EntrySubPageClient({
     !!profileDescription && profileDescription.trim() !== (listing.description || '').trim();
 
   useQrScanTracking(listing.tenantId, 'directory');
-  const { trackCallClick, trackStorefrontClick } = useDirectoryPresenceTracking({
+  const {
+    trackCallClick,
+    trackStorefrontClick,
+    trackKeywordClick,
+    trackCategoryClick,
+    trackExternalClick,
+    trackEmailClick,
+  } = useDirectoryPresenceTracking({
     slug: listing?.slug || slugForRelated || '',
     active: !!listing?.slug,
   });
@@ -197,6 +204,10 @@ export default function EntrySubPageClient({
     primaryColor: tenantInfo?.metadata?.primaryColor || tenantInfo?.metadata?.primary_color || null,
     trackCallClick,
     trackStorefrontClick,
+    trackKeywordClick,
+    trackCategoryClick,
+    trackExternalClick,
+    trackEmailClick,
   };
 
   return (

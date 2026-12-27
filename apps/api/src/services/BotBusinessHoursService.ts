@@ -76,6 +76,21 @@ class BotBusinessHoursService {
         }
       }
 
+      // Yesterday's overnight special still covers the early hours of today
+      const yesterdayDate = new Date(todayDate);
+      yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+      const yesterdaySpecial = await prisma.business_hours_special_list.findFirst({
+        where: {
+          tenant_id: tenantId,
+          date: yesterdayDate,
+          isClosed: false,
+        },
+      });
+      if (yesterdaySpecial?.open && yesterdaySpecial?.close &&
+        this.isWithinTimeWindow(now, yesterdaySpecial.open, yesterdaySpecial.close, timezone, true)) {
+        return { isOpen: true, timezone, nextOpenTime: null, reason: 'special_open' };
+      }
+
       // Check regular weekly schedule
       const periods = (regular.periods as unknown as BusinessPeriod[]) || [];
       if (periods.length === 0) {
@@ -83,7 +98,16 @@ class BotBusinessHoursService {
       }
 
       const dayName = this.getDayName(now, timezone);
+      const yesterdayName = this.getDayName(new Date(now.getTime() - 24 * 60 * 60 * 1000), timezone);
       const todayPeriods = periods.filter(p => p.day.toLowerCase() === dayName);
+      const yesterdayPeriods = periods.filter(p => p.day.toLowerCase() === yesterdayName);
+
+      // Yesterday's overnight windows still cover the early hours of today
+      for (const period of yesterdayPeriods) {
+        if (this.isWithinTimeWindow(now, period.open, period.close, timezone, true)) {
+          return { isOpen: true, timezone, nextOpenTime: null, reason: 'open' };
+        }
+      }
 
       if (todayPeriods.length === 0) {
         const nextDay = this.findNextOpenDay(periods, dayName);
@@ -131,9 +155,14 @@ class BotBusinessHoursService {
     }
   }
 
-  private isWithinTimeWindow(now: Date, openTime: string, closeTime: string, timezone: string): boolean {
+  private isWithinTimeWindow(now: Date, openTime: string, closeTime: string, timezone: string, carriedOver = false): boolean {
     const currentStr = this.getCurrentTimeString(now, timezone);
-    return currentStr >= openTime && currentStr < closeTime;
+    // Overnight window (close earlier than open): the open day's segment is
+    // [open, 24:00); its [00:00, close) tail lands on the next day and is
+    // checked against the previous day's periods via carriedOver.
+    if (openTime === closeTime) return false;
+    if (openTime > closeTime) return carriedOver ? currentStr < closeTime : currentStr >= openTime;
+    return !carriedOver && currentStr >= openTime && currentStr < closeTime;
   }
 
   private isAfterTime(now: Date, openTime: string, timezone: string): boolean {

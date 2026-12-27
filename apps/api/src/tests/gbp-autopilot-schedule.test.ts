@@ -53,3 +53,32 @@ describe('clampToBusinessHours', () => {
     expect(clamped.getTime()).toBe(due.getTime());
   });
 });
+
+describe('clampToBusinessHours — overnight windows', () => {
+  const OVERNIGHT = [{ day: 'SATURDAY', open: '11:00', close: '03:00' }];
+
+  it('keeps a time inside the pre-midnight segment', () => {
+    const due = new Date(2026, 11, 26, 23, 0); // Saturday 23:00
+    expect(clampToBusinessHours(due, OVERNIGHT).getTime()).toBe(due.getTime());
+  });
+
+  it('keeps a time inside the post-midnight tail of yesterday\'s window', () => {
+    const due = new Date(2026, 11, 27, 1, 30); // Sunday 01:30 — Sat 11:00→Sun 03:00
+    expect(clampToBusinessHours(due, OVERNIGHT).getTime()).toBe(due.getTime());
+  });
+
+  it('rolls a post-close time to the next open day', () => {
+    const due = new Date(2026, 11, 27, 4, 0); // Sunday 04:00 — window ended 03:00
+    const clamped = clampToBusinessHours(due, OVERNIGHT);
+    expect(clamped.getDay()).toBe(6); // next Saturday
+    expect(clamped.getHours()).toBe(11);
+    expect(clamped.getMinutes()).toBe(0);
+  });
+
+  it('pushes a pre-open time to that day\'s open', () => {
+    const due = new Date(2026, 11, 26, 9, 0); // Saturday 09:00 — before 11:00
+    const clamped = clampToBusinessHours(due, OVERNIGHT);
+    expect(clamped.getDay()).toBe(6);
+    expect(clamped.getHours()).toBe(11);
+  });
+});

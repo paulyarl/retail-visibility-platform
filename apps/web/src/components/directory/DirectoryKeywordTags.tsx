@@ -5,9 +5,11 @@ import { useRouter, useSearchParams } from 'next/navigation';
 interface DirectoryKeywordTagsProps {
   keywords: string[];
   className?: string;
+  /** Optional fire-and-forget engagement hook (Layer 3 keyword_clicked). */
+  onKeywordClick?: (keyword: string) => void;
 }
 
-export default function DirectoryKeywordTags({ keywords, className = '' }: DirectoryKeywordTagsProps) {
+export default function DirectoryKeywordTags({ keywords, className = '', onKeywordClick }: DirectoryKeywordTagsProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -16,6 +18,8 @@ export default function DirectoryKeywordTags({ keywords, className = '' }: Direc
   }
 
   const handleKeywordClick = (keyword: string) => {
+    onKeywordClick?.(keyword);
+
     const params = new URLSearchParams(searchParams.toString());
 
     // Set the search query to this keyword

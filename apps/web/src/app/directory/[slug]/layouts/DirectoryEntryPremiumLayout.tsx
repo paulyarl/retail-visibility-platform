@@ -74,6 +74,7 @@ export const PREMIUM_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?
       <div className="flex flex-wrap items-center gap-3">
         {c.isStorefrontEnabled && (
           <Link href={`/tenant/${c.slugForRelated || c.listing.tenantId}`}
+            onClick={c.trackStorefrontClick}
             className="inline-flex items-center gap-2 px-6 py-2.5 bg-amber-500 text-stone-900 rounded-lg hover:bg-amber-400 transition-colors font-semibold text-sm">
             <Globe className="w-4 h-4" /> Storefront
           </Link>
@@ -94,7 +95,7 @@ export const PREMIUM_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?
   keywords: (c) =>
     c.listing.keywords && c.listing.keywords.length > 0 && (
       <div className="max-w-6xl mx-auto px-6 mt-12 mb-8">
-        <DirectoryKeywordTags keywords={c.listing.keywords} />
+        <DirectoryKeywordTags keywords={c.listing.keywords} onKeywordClick={c.trackKeywordClick} />
       </div>
     ),
 
@@ -234,9 +235,9 @@ export const PREMIUM_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?
       <div className="bg-white rounded-xl p-6 border border-stone-200">
         <h3 className="text-lg font-semibold text-stone-900 mb-4">Contact</h3>
         {c.canShowContact ? (
-          <ContactInformationCollapsible tenant={c.listing} fullAddress={c.showsLocation ? c.fullAddress : ''} initialExpanded={true} isRetailStore={true} whatsappCtaNumber={c.whatsappCtaNumber} onPhoneClick={c.trackCallClick} />
+          <ContactInformationCollapsible tenant={c.listing} fullAddress={c.showsLocation ? c.fullAddress : ''} initialExpanded={true} isRetailStore={true} whatsappCtaNumber={c.whatsappCtaNumber} onPhoneClick={c.trackCallClick} onEmailClick={c.trackEmailClick} onWhatsappClick={() => c.trackExternalClick('whatsapp')} />
         ) : (
-          c.whatsappCtaNumber && <WhatsAppCtaButton number={c.whatsappCtaNumber} businessName={c.listing.businessName} />
+          c.whatsappCtaNumber && <WhatsAppCtaButton number={c.whatsappCtaNumber} businessName={c.listing.businessName} onTrack={() => c.trackExternalClick('whatsapp')} />
         )}
       </div>
     ),

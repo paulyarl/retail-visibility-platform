@@ -489,13 +489,23 @@ export async function syncBusinessHours(tenantId: string): Promise<SyncResult> {
       return { success: true, field: 'regularHours', skipped: true, reason: 'No hours periods set' };
     }
 
-    // Convert to GBP format
-    const gbpPeriods = periods.map(p => ({
-      openDay: p.day.toUpperCase(),
-      openTime: p.open,
-      closeDay: p.day.toUpperCase(),
-      closeTime: p.close,
-    }));
+    // Convert to GBP format. Overnight windows (close earlier than open —
+    // e.g. 11:00–03:00) roll closeDay to the next weekday.
+    const GBP_DAYS = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
+    const gbpPeriods = periods.map(p => {
+      const openDay = p.day.toUpperCase();
+      let closeDay = openDay;
+      if (p.close <= p.open) {
+        const idx = GBP_DAYS.indexOf(openDay);
+        if (idx !== -1) closeDay = GBP_DAYS[(idx + 1) % 7];
+      }
+      return {
+        openDay,
+        openTime: p.open,
+        closeDay,
+        closeTime: p.close,
+      };
+    });
 
     const response = await gbpFetch(
       `${GBP_BUSINESS_INFORMATION_BASE}/locations/${locationId}?updateMask=regularHours`,
@@ -574,6 +584,13 @@ export async function syncSpecialHours(tenantId: string): Promise<SyncResult> {
       } else {
         period.openTime = s.open || '00:00';
         period.closeTime = s.close || '23:59';
+        // Overnight special (close earlier than open) — endDate rolls to the
+        // next calendar date or GBP reads a backwards window.
+        if (s.open && s.close && s.close <= s.open) {
+          const end = new Date(s.date.getTime() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+          const [ey, em, ed] = end.split('-').map(Number);
+          period.endDate = { year: ey, month: em, day: ed };
+        }
       }
 
       return period;

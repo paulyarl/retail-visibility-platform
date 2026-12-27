@@ -22,12 +22,16 @@ interface ContactInformationCollapsibleProps {
   whatsappCtaNumber?: string | null;
   /** Optional click hook for engagement tracking (e.g. Layer 3 call_clicked). */
   onPhoneClick?: () => void;
+  /** Optional click hook for the mailto row (Layer 3 email_clicked). */
+  onEmailClick?: () => void;
+  /** Optional click hook for the WhatsApp CTA (Layer 3 external_link_clicked). */
+  onWhatsappClick?: () => void;
 
 }
 
 
 export default function ContactInformationCollapsible({
-  tenant, fullAddress, initialExpanded = false, isRetailStore = true, showMap = true, whatsappCtaNumber = null, onPhoneClick
+  tenant, fullAddress, initialExpanded = false, isRetailStore = true, showMap = true, whatsappCtaNumber = null, onPhoneClick, onEmailClick, onWhatsappClick
 }: ContactInformationCollapsibleProps) {
   const [isExpanded, setIsExpanded] = useState(initialExpanded);
   // console.log(`[ContactInformationCollapsible] tenant:`, tenant);
@@ -90,6 +94,7 @@ export default function ContactInformationCollapsible({
               <Mail className="w-4 h-4 text-gray-500 flex-shrink-0" />
               <a
                 href={`mailto:${tenant.email}`}
+                onClick={onEmailClick}
                 className="text-sm text-blue-600 hover:text-blue-700"
                 suppressHydrationWarning
               >
@@ -99,7 +104,7 @@ export default function ContactInformationCollapsible({
           )}
           {whatsappCtaNumber && (
             <div className="mt-4">
-              <WhatsAppCtaButton number={whatsappCtaNumber} businessName={tenant?.businessName || tenant?.business_name || ""} />
+              <WhatsAppCtaButton number={whatsappCtaNumber} businessName={tenant?.businessName || tenant?.business_name || ""} onTrack={onWhatsappClick} />
             </div>
           )}
 

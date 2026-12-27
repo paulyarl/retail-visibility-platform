@@ -9,6 +9,7 @@
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { normalizeListingHours, computeIsOpenFromHours } from './directory-mv';
+import { computeStoreStatus } from '../lib/hours-utils';
 
 describe('normalizeListingHours', () => {
   it('capitalizes stored lowercase day keys', () => {
@@ -76,5 +77,48 @@ describe('computeIsOpenFromHours', () => {
   it('returns null when the listing has no usable hours', () => {
     expect(computeIsOpenFromHours(null)).toBeNull();
     expect(computeIsOpenFromHours({})).toBeNull();
+  });
+});
+
+describe('computeIsOpenFromHours — overnight ranges', () => {
+  afterEach(() => vi.useRealTimers());
+
+  // Kloudz Smoke Shop schedule: every day 11:00 AM – 3:00 AM (closes next day).
+  const periods = [
+    { day: 'SATURDAY', open: '11:00', close: '03:00' },
+    { day: 'SUNDAY', open: '11:00', close: '01:00' },
+  ];
+  const hours = { periods, timezone: 'America/New_York' };
+
+  it('is open during the pre-midnight segment of an overnight window', () => {
+    vi.useFakeTimers();
+    // Saturday 2026-12-26 23:00 EST
+    vi.setSystemTime(new Date('2026-12-27T04:00:00Z'));
+    expect(computeIsOpenFromHours(hours)).toBe(true);
+  });
+
+  it('is open during the post-midnight tail of yesterday\'s window', () => {
+    vi.useFakeTimers();
+    // Sunday 2026-12-27 01:30 EST — Saturday's 11:00–03:00 is still running
+    vi.setSystemTime(new Date('2026-12-27T06:30:00Z'));
+    const status = computeStoreStatus(hours);
+    expect(status?.isOpen).toBe(true);
+    expect(status?.label).toContain('Closes at 3:00 AM');
+  });
+
+  it('is closed in the gap between overnight close and next open', () => {
+    vi.useFakeTimers();
+    // Sunday 2026-12-27 04:00 EST — Saturday's window ended at 03:00
+    vi.setSystemTime(new Date('2026-12-27T09:00:00Z'));
+    const status = computeStoreStatus(hours);
+    expect(status?.isOpen).toBe(false);
+    expect(status?.label).toContain('Opens today at 11:00 AM');
+  });
+
+  it('is open during its own day\'s segment even when the close is next-day', () => {
+    vi.useFakeTimers();
+    // Sunday 2026-12-27 12:00 EST — inside Sunday's 11:00–01:00
+    vi.setSystemTime(new Date('2026-12-27T17:00:00Z'));
+    expect(computeIsOpenFromHours(hours)).toBe(true);
   });
 });

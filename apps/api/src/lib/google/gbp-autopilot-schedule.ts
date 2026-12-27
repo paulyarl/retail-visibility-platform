@@ -33,7 +33,9 @@ export function computeAutopilotDue(detectedAt: Date, periods?: BusinessHourPeri
  * sparse/empty hours — better to reply than drop the review).
  */
 export function clampToBusinessHours(due: Date, periods: BusinessHourPeriod[]): Date {
-  for (let offset = 0; offset <= 7; offset++) {
+  // offset -1 covers the post-midnight tail of yesterday's overnight windows
+  // (a close earlier than its open lands on the next calendar day).
+  for (let offset = -1; offset <= 7; offset++) {
     const candidateDay = new Date(due);
     candidateDay.setDate(candidateDay.getDate() + offset);
 
@@ -51,9 +53,17 @@ export function clampToBusinessHours(due: Date, periods: BusinessHourPeriod[]): 
       windowStart.setHours(openH, openM, 0, 0);
       const windowEnd = new Date(candidateDay);
       windowEnd.setHours(closeH, closeM, 0, 0);
+      const overnight = closeH * 60 + closeM <= openH * 60 + openM;
+      if (overnight) windowEnd.setDate(windowEnd.getDate() + 1);
 
+      if (offset === -1) {
+        // Yesterday's window: only its overnight tail can contain `due`
+        // (its same-day segment always precedes today).
+        if (overnight && due >= windowStart && due < windowEnd) return due;
+        continue;
+      }
       if (due < windowStart) return windowStart; // earlier same day → push to open
-      if (due >= windowStart && due < windowEnd) return due; // inside → keep
+      if (due < windowEnd) return due; // inside → keep
       // past this window → try the next period / next day
     }
   }

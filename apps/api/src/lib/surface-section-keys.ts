@@ -106,6 +106,7 @@ export const SECTION_PAGES: Record<SurfaceKey, Record<string, readonly string[]>
     hours: ['entry', 'about'],
     attributes: ['entry', 'about'],
     provenance: ['entry', 'about'],
+    keywords: ['entry'],
     'shelf-slots': ['entry', 'about'],
     'market-intel': ['entry', 'about'],
     'claim-inquiry': ['entry', 'about'],
