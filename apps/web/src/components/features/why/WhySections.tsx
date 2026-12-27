@@ -130,6 +130,10 @@ export default function WhySections() {
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-purple-600 mt-0.5">•</span>
+                    <span>Your hours, holiday dates, and closures stay right on supported cards and storefronts</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-purple-600 mt-0.5">•</span>
                     <span>Checkout that takes deposits and settles the balance at pickup</span>
                   </li>
                 </ul>
@@ -181,6 +185,10 @@ export default function WhySections() {
                   <li className="flex items-start gap-2">
                     <span className="text-blue-700 mt-0.5">•</span>
                     <span>It takes real Google Maps and Shopping know-how</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-blue-700 mt-0.5">•</span>
+                    <span>When your Google listing is linked and eligible, saving your hours can update it too</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-blue-700 mt-0.5">•</span>
@@ -327,7 +335,7 @@ export default function WhySections() {
 
             <div className="mt-8 p-4 bg-neutral-50 text-center">
               <p className="text-sm text-neutral-800 font-semibold">
-                  <strong>In plain terms:</strong> VisibleShelf puts your shelves online so nearby shoppers can find you, reserve with a deposit, and pick up at your counter — without asking a small team to become an IT department.
+                  <strong>In plain terms:</strong> VisibleShelf puts your shelves online so nearby shoppers can find you, know you're open, reserve with a deposit, and pick up at your counter — without asking a small team to become an IT department.
               </p>
             </div>
           </div>
@@ -363,7 +371,7 @@ export default function WhySections() {
                 </div>
                 <h4 className="font-semibold mb-2">One Connection</h4>
                 <p className="text-neutral-300">
-                  One register connection powers everything from Google Search to taking orders online
+                  One register connection powers everything from Google Search to taking orders online — and one schedule sets your open or closed answer on supported cards and storefronts
                 </p>
               </div>
               <div className="bg-white/5 p-4">

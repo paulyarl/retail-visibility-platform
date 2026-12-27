@@ -82,13 +82,14 @@ export default function WhyVisibleShelfPage() {
             read the barriers analysis (merchant-comm pivot) */}
         <section className="border-b border-neutral-200 bg-white py-12">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500 mb-3">tl;dr</p>
+            <p className="text-sm font-semibold text-neutral-500 mb-3">tl;dr</p>
             <p className="text-xl leading-relaxed text-neutral-900">
               Shoppers nearby search for products, not store names. If your catalog isn&rsquo;t online, they buy from whoever is.
               VisibleShelf puts your real inventory where they look — starting with a free listing, no card required.
             </p>
             <p className="mt-4 text-lg leading-relaxed text-neutral-600">
               From there it grows with you — the same catalog feeds a designed website, Google Search, Shopping, and Maps,* your own storefront, review replies, deposits, and pickup orders at your counter, for one store or every location you run.
+              Your weekly hours, holiday dates, and closures feed one open, closing soon, or closed answer on supported cards and storefronts.
             </p>
             {/* §3.3 — the Google-surfaces claim carries the shared footnote
                 for every visitor. */}
@@ -109,7 +110,7 @@ export default function WhyVisibleShelfPage() {
         {/* What each capability layer does — and which package brings it */}
         <section className="border-t-2 border-neutral-900 bg-white py-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <ServiceLayerStrip />
+            <ServiceLayerStrip showStatusExamples />
           </div>
         </section>
 
