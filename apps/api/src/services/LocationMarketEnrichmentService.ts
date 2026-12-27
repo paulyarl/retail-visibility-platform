@@ -410,8 +410,17 @@ class LocationMarketEnrichmentService extends BaseService {
     const areaBreakdown = packet.area_breakdown ?? null;
     // National packets carry the measured coverage grid alongside the AI
     // context — the deterministic fact layer the copy must not contradict.
+    // panel_copy_mode is an operator flag (setNationalPanelLead) — carry it
+    // forward so a campaign apply doesn't silently revert the /place band.
+    const priorMode = isNational
+      ? ((await this.findRow('__all__', '__all__'))?.context as any)?.panel_copy_mode
+      : undefined;
     const context = isNational
-      ? { ...(packet.context ?? {}), national_coverage: nationalCoverage }
+      ? {
+          ...(packet.context ?? {}),
+          ...(priorMode ? { panel_copy_mode: priorMode } : {}),
+          national_coverage: nationalCoverage,
+        }
       : (packet.context ?? null);
 
     const id = generateCategoryMarketEnrichmentId();
@@ -639,6 +648,74 @@ class LocationMarketEnrichmentService extends BaseService {
     });
 
     return row ? this.rowToLocationState(row) : null;
+  }
+
+  /**
+   * Operator flip for the /place national band. `panel_copy_mode='packet'`
+   * on the national row's context makes the page lead with the packet's
+   * body_copy + measured national_coverage; 'live' (default, flag absent)
+   * keeps the live-computed coverage on top. The flag is carried forward by
+   * applyEnrichmentPacket and enrichNational, so applies/sweeps don't
+   * silently revert it.
+   */
+  async getNationalPanelLead(): Promise<{
+    panelCopyMode: 'packet' | 'live';
+    enrichedAt: string | null;
+    hasPacket: boolean;
+  }> {
+    const row = await this.findRow('__all__', '__all__');
+    const panelCopyMode =
+      (row?.context as any)?.panel_copy_mode === 'packet' ? 'packet' : 'live';
+    return {
+      panelCopyMode,
+      enrichedAt: row?.enriched_at?.toISOString?.() ?? null,
+      hasPacket: !!row?.body_copy,
+    };
+  }
+
+  async setNationalPanelLead(
+    mode: 'packet' | 'live',
+    enrichedBy?: string | null,
+    ctx?: RequestCtx,
+  ): Promise<{ panelCopyMode: 'packet' | 'live'; enrichedAt: string | null }> {
+    let row = await this.findRow('__all__', '__all__');
+    if (!row) {
+      await this.enrichNational({ triggerSource: 'manual', enrichedBy }, ctx);
+      row = await this.findRow('__all__', '__all__');
+    }
+    if (!row) throw new Error('market_not_found');
+
+    const context = { ...((row.context as Record<string, any> | null) ?? {}) };
+    if (mode === 'packet') {
+      context.panel_copy_mode = 'packet';
+    } else {
+      delete context.panel_copy_mode;
+    }
+
+    await this.prisma.$executeRaw`
+      UPDATE directory_category_enrichment
+      SET context = ${JSON.stringify(context)}::jsonb, updated_at = now()
+      WHERE id = ${row.id}
+    `;
+
+    audit({
+      actor: enrichedBy,
+      actorType: enrichedBy ? 'user' : 'system',
+      action: 'directory_location_enrichment.panel_lead',
+      payload: {
+        city: '__all__',
+        state: '__all__',
+        panelCopyMode: mode,
+        locationEnrichmentId: row.id,
+      },
+    });
+
+    logger.info('LocationMarketEnrichmentService.setNationalPanelLead', ctx, {
+      panelCopyMode: mode,
+      locationEnrichmentId: row.id,
+    });
+
+    return { panelCopyMode: mode, enrichedAt: row.enriched_at?.toISOString?.() ?? null };
   }
 
   /**

@@ -1,7 +1,9 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { Globe, MapPin } from 'lucide-react';
 import type { Audit } from '@/services/MarketingOpsService';
+import directoryPresenceAdminService from '@/services/DirectoryPresenceAdminService';
 import AuditImportMetadataBadge from './AuditImportMetadataBadge';
 
 /**
@@ -221,10 +223,43 @@ export default function EnrichmentAuditCard({
   campaignState?: string | null;
 }) {
   const data = audit.audit_data as EnrichmentPacket | null;
-  if (!data || typeof data !== 'object' || !data.meta_title) return null;
-
   const isLocation = audit.platform === 'location_enrichment';
   const isNational = (campaignCity ?? '').trim().toLowerCase() === '__all__';
+
+  // National location packets back the /place intro band — the operator can
+  // flip whether the packet prose leads ('packet') or the live computed
+  // coverage leads ('live', default). State mirrors the national row's
+  // context.panel_copy_mode.
+  const showPanelLead = isLocation && isNational;
+  const [panelMode, setPanelMode] = useState<'packet' | 'live' | null>(null);
+  const [panelBusy, setPanelBusy] = useState(false);
+  const [panelError, setPanelError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!showPanelLead) return;
+    let cancelled = false;
+    directoryPresenceAdminService
+      .getNationalPanelLead()
+      .then((r) => { if (!cancelled) setPanelMode(r.panelCopyMode); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [showPanelLead]);
+
+  const togglePanelLead = async () => {
+    setPanelBusy(true);
+    setPanelError(null);
+    try {
+      const r = await directoryPresenceAdminService.setNationalPanelLead(
+        panelMode === 'packet' ? 'live' : 'packet',
+      );
+      setPanelMode(r.panelCopyMode);
+    } catch (e: any) {
+      setPanelError(e?.message || 'panel_lead_failed');
+    } finally {
+      setPanelBusy(false);
+    }
+  };
+
+  if (!data || typeof data !== 'object' || !data.meta_title) return null;
 
   const appliedTo = isLocation
     ? `location page · ${campaignCity ?? '—'}${campaignState ? `, ${campaignState}` : ''}`
@@ -249,8 +284,35 @@ export default function EnrichmentAuditCard({
           <span className="text-xs text-gray-400">applied to {appliedTo}</span>
           <AuditImportMetadataBadge audit={audit} />
         </div>
-        <span className="text-xs text-gray-400">{new Date(audit.created_at).toLocaleDateString()}</span>
+        <div className="flex items-center gap-2">
+          {showPanelLead && panelMode !== null && (
+            <button
+              type="button"
+              onClick={togglePanelLead}
+              disabled={panelBusy}
+              title={panelMode === 'packet'
+                ? 'Packet prose currently leads the /place intro — revert to live computed coverage'
+                : "Make the national packet's prose lead the /place intro band (live stats fall back to the packet's measured coverage)"}
+              className="text-[10px] font-medium px-2 py-1 rounded border border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 disabled:opacity-50 whitespace-nowrap"
+            >
+              {panelBusy
+                ? '…'
+                : panelMode === 'packet'
+                  ? 'Revert to live coverage'
+                  : 'Push packet to /place intro'}
+            </button>
+          )}
+          <span className="text-xs text-gray-400">{new Date(audit.created_at).toLocaleDateString()}</span>
+        </div>
       </div>
+      {showPanelLead && panelError && (
+        <p className="text-[10px] text-red-600 dark:text-red-400 mb-2">Panel lead update failed: {panelError}</p>
+      )}
+      {showPanelLead && panelMode === 'packet' && (
+        <p className="text-[10px] text-emerald-700 dark:text-emerald-300 mb-2">
+          Packet prose is leading the /place intro band (national coverage measured over all published listings).
+        </p>
+      )}
 
       {/* Applied packet — mirrors the fields written to the enrichment row */}
       <div className="space-y-4">

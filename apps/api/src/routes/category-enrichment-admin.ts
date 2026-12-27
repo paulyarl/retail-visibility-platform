@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import CategoryMarketEnrichmentService from '../services/CategoryMarketEnrichmentService';
+import LocationMarketEnrichmentService from '../services/LocationMarketEnrichmentService';
 import { authenticateToken, requirePlatformStaffOrAdmin, requirePlatformAdmin } from '../middleware/auth';
 import { logger } from '../logger';
 import type { RequestCtx } from '../context';
@@ -143,6 +144,71 @@ router.patch(
       const status = statusMap[error?.message] || 500;
       if (status === 500) {
         logger.error('[PATCH /admin/directory/category-enrichment/markets/:categoryKey/:city/:state] Error:', getCtx(req), {
+          error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) },
+        });
+      }
+      res.status(status).json({ error: error?.message || 'internal_error' });
+    }
+  },
+);
+
+const panelLeadSchema = z.object({
+  panel_copy_mode: z.enum(['packet', 'live']),
+});
+
+/**
+ * GET /api/admin/directory/category-enrichment/locations/national/panel-lead
+ * Current copy source for the /place national band: 'live' (default — live
+ * computed coverage leads) or 'packet' (the national packet's body_copy +
+ * measured national_coverage leads).
+ */
+router.get(
+  '/locations/national/panel-lead',
+  authenticateToken,
+  requirePlatformStaffOrAdmin,
+  async (req: Request, res: Response) => {
+    try {
+      const result = await LocationMarketEnrichmentService.getNationalPanelLead();
+      res.json({ success: true, result });
+    } catch (error) {
+      logger.error('[GET /admin/directory/category-enrichment/locations/national/panel-lead] Error:', getCtx(req), {
+        error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) },
+      });
+      res.status(500).json({ error: 'internal_error' });
+    }
+  },
+);
+
+/**
+ * PUT /api/admin/directory/category-enrichment/locations/national/panel-lead
+ * Flip which copy leads the /place national band. 'packet' publishes the
+ * campaign-applied prose; 'live' reverts to live computed coverage.
+ */
+router.put(
+  '/locations/national/panel-lead',
+  authenticateToken,
+  requirePlatformAdmin,
+  async (req: Request, res: Response) => {
+    try {
+      const parsed = panelLeadSchema.safeParse(req.body || {});
+      if (!parsed.success) {
+        return res.status(400).json({
+          error: 'invalid_input',
+          issues: parsed.error.flatten().fieldErrors,
+        });
+      }
+
+      const result = await LocationMarketEnrichmentService.setNationalPanelLead(
+        parsed.data.panel_copy_mode,
+        (req as any).user?.id,
+        getCtx(req),
+      );
+
+      res.json({ success: true, result });
+    } catch (error: any) {
+      const status = error?.message === 'market_not_found' ? 404 : 500;
+      if (status === 500) {
+        logger.error('[PUT /admin/directory/category-enrichment/locations/national/panel-lead] Error:', getCtx(req), {
           error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) },
         });
       }

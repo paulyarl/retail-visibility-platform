@@ -3832,6 +3832,52 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
     return data?.result as EnrichedMarket;
   }
 
+  /**
+   * GET /api/admin/directory/category-enrichment/locations/national/panel-lead
+   * Which copy source leads the /place national band: 'live' (default,
+   * live-computed coverage) or 'packet' (campaign-applied prose + measured
+   * national coverage).
+   */
+  async getNationalPanelLead(): Promise<{
+    panelCopyMode: 'packet' | 'live';
+    enrichedAt: string | null;
+    hasPacket: boolean;
+  }> {
+    const result = await this.makeDefaultRequest<any>(
+      '/api/admin/directory/category-enrichment/locations/national/panel-lead',
+      { method: 'GET' },
+      undefined,
+      0,
+    );
+    if (!result.success) return { panelCopyMode: 'live', enrichedAt: null, hasPacket: false };
+    const data = result.data?.data ?? result.data;
+    const r = data?.result ?? data;
+    return {
+      panelCopyMode: r?.panelCopyMode === 'packet' ? 'packet' : 'live',
+      enrichedAt: r?.enrichedAt ?? null,
+      hasPacket: !!r?.hasPacket,
+    };
+  }
+
+  /** PUT /api/admin/directory/category-enrichment/locations/national/panel-lead */
+  async setNationalPanelLead(
+    mode: 'packet' | 'live',
+  ): Promise<{ panelCopyMode: 'packet' | 'live'; enrichedAt: string | null }> {
+    const result = await this.makeDefaultRequest<any>(
+      '/api/admin/directory/category-enrichment/locations/national/panel-lead',
+      { method: 'PUT', body: JSON.stringify({ panel_copy_mode: mode }) },
+      undefined,
+      0,
+    );
+    if (!result.success) {
+      const errorMessage = typeof result.error === 'string' ? result.error : result.error?.message;
+      throw new Error(errorMessage || 'panel_lead_failed');
+    }
+    const data = result.data?.data ?? result.data;
+    const r = data?.result ?? data;
+    return { panelCopyMode: r?.panelCopyMode ?? mode, enrichedAt: r?.enrichedAt ?? null };
+  }
+
   /** GET /api/admin/directory/listings/:tenantId/seo */
   async getTenantSeoState(tenantId: string): Promise<any> {
     const result = await this.makeDefaultRequest<any>(
