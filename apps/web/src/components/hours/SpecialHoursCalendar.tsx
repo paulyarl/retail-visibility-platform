@@ -35,7 +35,10 @@ function to24Hour(time12: string): string {
 const DISMISS_KEY = (tenantId: string, holidayKey: string, year: number) =>
   `sh-dismissed:${tenantId}:${holidayKey}:${year}`;
 
-export default function SpecialHoursCalendar({ tenantId }: { tenantId: string }) {
+export default function SpecialHoursCalendar({ tenantId, onOverridesChange }: {
+  tenantId: string;
+  onOverridesChange?: (overrides: Override[]) => void;
+}) {
   const [overrides, setOverrides] = useState<Override[]>([]);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -116,6 +119,13 @@ export default function SpecialHoursCalendar({ tenantId }: { tenantId: string })
     } catch { /* silent */ }
   };
   useEffect(() => { computeNudge(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [overrides]);
+
+  // Report the draft upward so the settings page's live preview can compute
+  // status from unsaved edits.
+  useEffect(() => {
+    onOverridesChange?.(overrides);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [overrides]);
 
   const loadPackHolidays = async (pk: string, year: number) => {
     setPackLoading(true);

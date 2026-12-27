@@ -158,6 +158,7 @@ export default function HoursEditor({ tenantId, timezone: externalTimezone, spec
   // page's live preview can compute status from unsaved edits.
   useEffect(() => {
     onDraftChange?.(periods, currentTimezone);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [periods, currentTimezone]);
 
   // Re-render the status badge on a 30s tick — the open/closed verdict moves
