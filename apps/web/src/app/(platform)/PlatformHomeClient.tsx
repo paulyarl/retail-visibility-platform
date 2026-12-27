@@ -21,6 +21,7 @@ import PublicFooter from "@/components/PublicFooter";
 import FeaturesShowcase, { ShowcaseMode } from "@/components/FeaturesShowcase";
 import { StorefrontDemoPanel } from "@/components/landing/StorefrontDemoPanel";
 import { NarrativeSpineBand } from "@/components/landing/NarrativeSpineBand";
+import HoursSignalBand from "@/components/landing/HoursSignalBand";
 import { computeStoreStatus } from "@/lib/hours-utils";
 import { SubscriptionStatusGuide } from "@/components/subscription/SubscriptionStatusGuide";
 import { trackBehaviorClient } from '@/utils/behaviorTracking';
@@ -289,6 +290,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
       {/* Animated shader hero for unauthenticated visitors */}
       {showHero && <LandingHero businessCount={platformStats.activeRetailers} />}
       {showHero && <NarrativeSpineBand />}
+      {showHero && <HoursSignalBand />}
 
       {/* Main Content */}
       <main 

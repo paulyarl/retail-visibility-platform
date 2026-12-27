@@ -140,6 +140,23 @@
   --color-white: #ffffff;
   --color-black: #000000;
 
+  /* Terrazzo (off-white) app-scope tokens */
+  --color-tz-paper: #f5f3ed;
+  --color-tz-paper-soft: #faf9f6;
+  --color-tz-paper-hover: #ebe7dd;
+  --color-tz-plate: #fefdf9;
+  --color-tz-offset: #e7e4dc;
+  --color-tz-ink: #1c1a17;
+  --color-tz-ink-soft: #f7f5ef;
+  --color-tz-muted: #57534e;
+  --color-tz-faint: #78716c;
+  --color-tz-rule: #e5e2da;
+  --color-tz-rule-mid: #d4d0c7;
+  --color-tz-rule-strong: #c8c3b8;
+  --color-tz-rule-dash: #a8a29e;
+  --color-tz-accent: #b84a27;
+  --color-tz-accent-soft: #f5e7e1;
+
   /* Typography */
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', 'Courier New', monospace;

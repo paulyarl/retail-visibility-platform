@@ -1965,6 +1965,7 @@ router.get('/sitemap/:file', async (req: Request, res: Response) => {
         { loc: `${baseUrl}/features`, changefreq: 'weekly', priority: 0.9 },
         { loc: `${baseUrl}/features/catalog`, changefreq: 'monthly', priority: 0.7 },
         { loc: `${baseUrl}/features/visibility`, changefreq: 'monthly', priority: 0.7 },
+        { loc: `${baseUrl}/features/hours`, changefreq: 'monthly', priority: 0.7 },
         { loc: `${baseUrl}/features/storefront`, changefreq: 'monthly', priority: 0.7 },
         { loc: `${baseUrl}/features/commerce`, changefreq: 'monthly', priority: 0.7 },
         { loc: `${baseUrl}/features/multi-location`, changefreq: 'monthly', priority: 0.7 },

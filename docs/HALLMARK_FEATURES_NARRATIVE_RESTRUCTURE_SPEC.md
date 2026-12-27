@@ -457,6 +457,7 @@ If the flow simplifies system behavior, label it as **Illustrative flow** in the
 | `/features` | Capability atlas, pricing entry point, matrix index | Whole model, decision support |
 | `/features/catalog` | Catalog/inventory ingestion and normalization | Connected |
 | `/features/visibility` | Directory, Google, QR, and discovery distribution | Visible |
+| `/features/hours` | Live open-state computation, weekly/special schedules, holiday-aware status, and surface projection | Visible |
 | `/features/storefront` | Hosted storefront, product pages, addressing/domains | Visible |
 | `/features/commerce` | Shopper action, deposit/full payment, fulfillment | Chosen |
 | `/features/multi-location` | Chains, organizations, inheritance, propagation, chain pricing | Scale |

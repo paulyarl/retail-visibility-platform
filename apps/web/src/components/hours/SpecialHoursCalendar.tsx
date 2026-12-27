@@ -58,6 +58,9 @@ export default function SpecialHoursCalendar({ tenantId, onOverridesChange }: {
   // Past-dates pruning
   const [showPast, setShowPast] = useState(false);
 
+  // Draft name when promoting ungrouped dates into an occasion (avoids losing focus on keystroke 1)
+  const [newOccasionName, setNewOccasionName] = useState('');
+
   const todayStr = new Date().toLocaleDateString('en-CA');
 
   useEffect(() => {
@@ -353,66 +356,160 @@ export default function SpecialHoursCalendar({ tenantId, onOverridesChange }: {
       return o.open < rowEnd(other) && other.open < rowEnd(o);
     });
     const hasSameDate = overrides.filter((other, j) => i !== j && o.date === other.date).length > 0;
+    const hasError = isInvalid || hasOverlap;
+
+    const statusBadge = isInvalid ? (
+      <span className="text-xs font-medium text-tz-accent shrink-0">Invalid time range</span>
+    ) : hasOverlap ? (
+      <span className="text-xs font-medium text-tz-accent shrink-0">Overlaps another period</span>
+    ) : isOvernight ? (
+      <span className="text-xs font-medium text-tz-muted shrink-0">Closes next day</span>
+    ) : hasSameDate ? (
+      <span className="text-xs font-medium text-tz-muted shrink-0">Multiple periods</span>
+    ) : null;
 
     return (
-      <div key={i} className={`flex flex-wrap gap-2 items-center p-2 rounded-lg ${isInvalid || hasOverlap ? 'bg-red-50 border border-red-200' : hasSameDate ? 'bg-blue-50 border border-blue-200' : 'border border-gray-200'}`}>
-        <input
-          type="date"
-          className="border border-gray-300 px-3 py-2 rounded-lg"
-          value={o.date}
-          onChange={(e) => update(i, "date", e.target.value)}
-        />
-        <label className="flex gap-2 items-center px-3 py-2 border border-gray-300 rounded-lg bg-white cursor-pointer hover:bg-gray-50">
+      <div
+        key={i}
+        className={`px-3 py-3 border-b border-tz-rule last:border-b-0 transition-colors ${
+          hasError
+            ? 'bg-tz-accent-soft/60 border-l-[3px] border-l-tz-accent'
+            : hasSameDate
+              ? 'bg-tz-paper/70'
+              : 'bg-tz-plate'
+        }`}
+      >
+        {/* Line 1: date, Open/Closed toggle, non-wrapping time range, row actions */}
+        <div className="flex flex-wrap items-center gap-2">
           <input
-            type="checkbox"
-            checked={!!o.isClosed}
-            onChange={(e) => update(i, "isClosed", e.target.checked)}
-            className="w-4 h-4"
+            type="date"
+            aria-label="Special hours date"
+            className="h-9 px-2.5 border border-tz-rule-strong rounded-none bg-tz-plate font-mono text-sm font-medium tabular-nums text-tz-ink hover:border-tz-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-tz-accent focus-visible:outline-offset-[-1px]"
+            value={o.date}
+            onChange={(e) => update(i, "date", e.target.value)}
           />
-          <span className="font-medium text-sm">Closed</span>
-        </label>
-        {!o.isClosed && (
-          <>
-            <TimeInput value={to12Hour(o.open || "09:00")} onChange={(val) => update(i, "open", val)} placeholder="9:00 AM" />
-            <span className="text-gray-400">to</span>
-            <TimeInput value={to12Hour(o.close || "17:00")} onChange={(val) => update(i, "close", val)} placeholder="5:00 PM" />
-          </>
-        )}
-        <input
-          className="border border-gray-300 px-3 py-2 rounded-lg flex-1 min-w-[200px]"
-          value={o.note || ''}
-          onChange={(e) => update(i, "note", e.target.value)}
-          placeholder="Note (e.g., Christmas Day, Thanksgiving)"
-        />
-        {isInvalid && <span className="text-red-600 text-sm font-medium">Invalid time range</span>}
-        {isOvernight && <span className="text-indigo-600 text-sm font-medium">Closes next day</span>}
-        {!isInvalid && hasOverlap && <span className="text-red-600 text-sm font-medium">Overlaps with another period</span>}
-        {!isInvalid && !hasOverlap && hasSameDate && <span className="text-blue-600 text-sm font-medium">Multiple periods for this date</span>}
-        <button className="text-blue-600 hover:text-blue-700 px-2 py-2 rounded-lg hover:bg-blue-50 font-medium text-sm" onClick={() => addPeriod(o)}>+ period</button>
-        <button className="text-red-600 hover:text-red-700 px-3 py-2 rounded-lg hover:bg-red-50 font-medium" onClick={() => remove(i)}>Remove</button>
+
+          {/* Square edge-to-edge segmented toggle (Open | Closed) */}
+          <div className="inline-flex shrink-0 border border-tz-ink" role="group" aria-label="Store status for date">
+            <button
+              type="button"
+              onClick={() => update(i, "isClosed", false)}
+              aria-pressed={!o.isClosed}
+              className={`h-9 px-3 text-xs font-medium rounded-none transition-colors active:opacity-80 cursor-pointer ${
+                !o.isClosed
+                  ? 'bg-tz-ink text-tz-ink-soft'
+                  : 'bg-tz-plate text-tz-muted hover:bg-tz-paper hover:text-tz-ink'
+              }`}
+            >
+              Open
+            </button>
+            <button
+              type="button"
+              onClick={() => update(i, "isClosed", true)}
+              aria-pressed={!!o.isClosed}
+              className={`h-9 px-3 text-xs font-medium rounded-none border-l border-tz-ink transition-colors active:opacity-80 cursor-pointer ${
+                o.isClosed
+                  ? 'bg-tz-ink text-tz-ink-soft'
+                  : 'bg-tz-plate text-tz-muted hover:bg-tz-paper hover:text-tz-ink'
+              }`}
+            >
+              Closed
+            </button>
+          </div>
+
+          {!o.isClosed && (
+            <div className="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+              <TimeInput
+                value={to12Hour(o.open || "09:00")}
+                onChange={(val) => update(i, "open", val)}
+                placeholder="Open time"
+              />
+              <span className="text-tz-faint text-xs select-none" aria-hidden="true">to</span>
+              <TimeInput
+                value={to12Hour(o.close || "17:00")}
+                onChange={(val) => update(i, "close", val)}
+                placeholder="Close time"
+              />
+            </div>
+          )}
+
+          <div className="ml-auto flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => addPeriod(o)}
+              title="Add another time period for this date"
+              className="h-9 px-2.5 text-xs font-medium text-tz-ink border border-transparent hover:border-tz-rule-strong hover:bg-tz-paper active:translate-y-px rounded-none transition-colors cursor-pointer"
+            >
+              + Split
+            </button>
+            <button
+              type="button"
+              onClick={() => remove(i)}
+              aria-label="Remove special hours"
+              title="Remove"
+              className="h-9 w-9 inline-flex items-center justify-center text-tz-muted hover:text-tz-accent hover:bg-tz-accent-soft/60 active:translate-y-px rounded-none transition-colors cursor-pointer"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
+                <path strokeLinecap="square" strokeLinejoin="miter" d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        {/* Line 2: full-width note + dedicated status slot */}
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <input
+            className="flex-1 min-w-[200px] h-8 px-2.5 text-sm bg-tz-paper-soft border border-tz-rule rounded-none text-tz-ink placeholder:text-tz-faint hover:border-tz-rule-strong focus:bg-tz-plate focus:outline-none focus-visible:outline-2 focus-visible:outline-tz-accent focus-visible:outline-offset-[-1px]"
+            value={o.note || ''}
+            onChange={(e) => update(i, "note", e.target.value)}
+            placeholder="Note shown on storefront (optional, e.g. Christmas Day)"
+          />
+          {statusBadge}
+        </div>
       </div>
     );
   };
 
+  const commitNewOccasion = (indexes: number[]) => {
+    const trimmed = newOccasionName.trim();
+    if (!trimmed) return;
+    updateGroupLabel(indexes, trimmed);
+    setNewOccasionName('');
+  };
+
   return (
-    <div className="space-y-3">
+    <div className="space-y-4 text-tz-ink">
       {/* Holiday-awareness nudge */}
       {nudge && (
-        <div className="flex flex-wrap items-center gap-3 p-3 rounded-lg border border-amber-300 bg-amber-50">
-          <span className="text-sm text-amber-900 font-medium">
-            {nudge.label} is coming up ({nudge.date}) — set holiday hours?
+        <div className="flex flex-wrap items-center gap-3 px-3.5 py-2.5 rounded-none border border-tz-ink border-l-[3px] border-l-tz-accent bg-tz-accent-soft">
+          <span className="text-sm text-tz-ink font-medium flex-1 min-w-[200px]">
+            {nudge.label} is coming up (<span className="font-mono tabular-nums">{nudge.date}</span>): set holiday hours?
           </span>
-          <button className="px-3 py-1.5 bg-amber-600 text-white rounded-lg text-sm font-medium hover:bg-amber-700" onClick={applyNudge}>Set holiday hours</button>
-          <button className="px-3 py-1.5 text-amber-800 rounded-lg text-sm hover:bg-amber-100" onClick={dismissNudge}>Dismiss</button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              className="h-8 px-3 bg-tz-ink text-tz-ink-soft rounded-none text-xs font-medium hover:bg-tz-accent active:translate-y-px transition-colors cursor-pointer"
+              onClick={applyNudge}
+            >
+              Set holiday hours
+            </button>
+            <button
+              type="button"
+              className="h-8 px-2.5 text-tz-ink text-xs font-medium underline underline-offset-4 decoration-tz-rule-dash hover:decoration-tz-accent active:opacity-75 cursor-pointer"
+              onClick={dismissNudge}
+            >
+              Dismiss
+            </button>
+          </div>
         </div>
       )}
 
       {/* Preset picker */}
-      <div className="p-3 rounded-lg border border-indigo-200 bg-indigo-50 space-y-2">
+      <div className="p-3.5 rounded-none border border-tz-rule-mid bg-tz-paper space-y-2.5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-semibold text-indigo-900">Holiday presets</span>
+          <span className="text-sm font-medium text-tz-ink mr-1">Holiday presets</span>
           <select
-            className="border border-indigo-300 rounded-lg px-2 py-1.5 text-sm bg-white"
+            className="h-9 border border-tz-rule-strong rounded-none px-2.5 text-sm bg-tz-plate text-tz-ink hover:border-tz-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-tz-accent cursor-pointer"
             value={packKey}
             onChange={(e) => { setPackKey(e.target.value); if (e.target.value) loadPackHolidays(e.target.value, packYear); }}
           >
@@ -420,24 +517,29 @@ export default function SpecialHoursCalendar({ tenantId, onOverridesChange }: {
             {packs.map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
           </select>
           <select
-            className="border border-indigo-300 rounded-lg px-2 py-1.5 text-sm bg-white"
+            className="h-9 border border-tz-rule-strong rounded-none px-2.5 font-mono text-sm tabular-nums bg-tz-plate text-tz-ink hover:border-tz-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-tz-accent cursor-pointer"
             value={packYear}
             onChange={(e) => { const y = Number(e.target.value); setPackYear(y); if (packKey) loadPackHolidays(packKey, y); }}
           >
             {[new Date().getFullYear(), new Date().getFullYear() + 1].map(y => <option key={y} value={y}>{y}</option>)}
           </select>
         </div>
-        {packLoading && <div className="text-sm text-indigo-700">Loading holidays…</div>}
+        {packLoading && <div className="text-xs text-tz-muted">Loading holidays…</div>}
         {packHolidays.length > 0 && (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 border-t border-tz-rule-mid pt-2 gap-x-4 gap-y-0.5">
               {packHolidays.map(h => {
                 const exists = overrides.some(o => o.holiday_key === h.holiday_key && o.date === h.date);
                 return (
-                  <label key={`${h.holiday_key}-${h.date}`} className={`flex items-center gap-2 text-sm px-2 py-1.5 rounded ${exists ? 'text-gray-400' : 'text-indigo-900 cursor-pointer hover:bg-indigo-100'}`}>
+                  <label
+                    key={`${h.holiday_key}-${h.date}`}
+                    className={`flex items-center gap-2 text-sm px-1.5 py-1.5 rounded-none ${
+                      exists ? 'text-tz-faint' : 'text-tz-ink cursor-pointer hover:bg-tz-paper-hover'
+                    }`}
+                  >
                     <input
                       type="checkbox"
-                      className="w-4 h-4"
+                      className="w-4 h-4 accent-tz-ink rounded-none"
                       disabled={exists}
                       checked={exists || packSelected.has(h.holiday_key)}
                       onChange={(e) => {
@@ -446,13 +548,17 @@ export default function SpecialHoursCalendar({ tenantId, onOverridesChange }: {
                         setPackSelected(next);
                       }}
                     />
-                    <span className="flex-1">{h.label} — {h.date}{exists && ' (already added)'}</span>
+                    <span className="flex-1 truncate">{h.label}</span>
+                    <span className="font-mono text-xs tabular-nums text-tz-muted shrink-0">
+                      {h.date}{exists ? ' · added' : ''}
+                    </span>
                   </label>
                 );
               })}
             </div>
             <button
-              className="px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700"
+              type="button"
+              className="h-9 px-3.5 bg-tz-ink text-tz-ink-soft rounded-none text-xs sm:text-sm font-medium whitespace-nowrap hover:bg-tz-accent active:translate-y-px transition-colors cursor-pointer"
               onClick={applyPack}
             >
               Add selected as closed days (edit after)
@@ -463,130 +569,191 @@ export default function SpecialHoursCalendar({ tenantId, onOverridesChange }: {
 
       {/* Occasion-grouped editor */}
       <div className="space-y-4">
-        {upcomingGroups.map((g, gi) => (
-          <div key={gi} className="border border-gray-200 rounded-lg">
-            <div className="flex flex-wrap items-center gap-3 px-3 py-2 bg-gray-50 border-b border-gray-200">
-              <input
-                className="border border-gray-300 px-3 py-1.5 rounded-lg text-sm font-medium min-w-[220px]"
-                value={g.label ?? ''}
-                placeholder="Occasion name (optional, e.g. Winter holidays)"
-                onChange={(e) => updateGroupLabel(g.indexes, e.target.value)}
-              />
-              <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
-                <input
-                  type="checkbox"
-                  className="w-4 h-4"
-                  checked={g.indexes.every(i => overrides[i].recurs_annually)}
-                  onChange={(e) => updateGroupRecurrence(g.indexes, e.target.checked)}
-                />
-                Repeats every year
-              </label>
-              <span className="flex-1" />
-              {g.indexes.every(i => overrides[i].recurs_annually) &&
-                g.indexes.some(i => overrides[i].holiday_key) && (
-                <button
-                  className="text-blue-600 hover:text-blue-700 text-sm font-medium"
-                  onClick={() => repeatNextYear(g)}
-                  title="Resolve this occasion's holidays for next year and add missing dates"
-                >
-                  ↻ Repeat {new Date().getFullYear() + 1}
-                </button>
-              )}
-              <button className="text-blue-600 hover:text-blue-700 text-sm font-medium" onClick={() => addToGroup(g.label, overrides[g.indexes[g.indexes.length - 1]])}>
-                + add a day
-              </button>
+        {upcomingGroups.map((g) => {
+          const isNamed = g.label !== null;
+          return (
+            <div
+              key={isNamed ? `occ-${g.label}` : '__ungrouped__'}
+              className={
+                isNamed
+                  ? 'border-2 border-tz-ink rounded-none bg-tz-plate shadow-[4px_4px_0_var(--color-tz-offset)]'
+                  : 'border border-tz-rule-mid rounded-none bg-tz-plate'
+              }
+            >
+              <div
+                className={`flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2.5 bg-tz-paper ${
+                  isNamed ? 'border-b border-tz-ink' : 'border-b border-tz-rule-mid'
+                }`}
+              >
+                {isNamed ? (
+                  <input
+                    className="h-9 flex-1 min-w-[200px] max-w-xs border border-tz-rule-strong bg-tz-plate px-2.5 rounded-none text-sm font-medium text-tz-ink placeholder:text-tz-faint hover:border-tz-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-tz-accent"
+                    value={g.label ?? ''}
+                    placeholder="Occasion name (e.g. Winter holidays)"
+                    onChange={(e) => updateGroupLabel(g.indexes, e.target.value)}
+                  />
+                ) : (
+                  <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[220px]">
+                    <span className="text-sm font-medium text-tz-ink">Single dates</span>
+                    <input
+                      className="h-8 w-52 max-w-full border border-tz-rule-mid bg-tz-plate px-2 rounded-none text-xs text-tz-ink placeholder:text-tz-faint focus:outline-none focus-visible:outline-2 focus-visible:outline-tz-accent"
+                      value={newOccasionName}
+                      placeholder="Name occasion (optional)…"
+                      onChange={(e) => setNewOccasionName(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          commitNewOccasion(g.indexes);
+                        }
+                      }}
+                      onBlur={() => commitNewOccasion(g.indexes)}
+                    />
+                  </div>
+                )}
+
+                <label className="flex items-center gap-2 text-xs font-medium text-tz-muted cursor-pointer whitespace-nowrap select-none">
+                  <input
+                    type="checkbox"
+                    className="w-4 h-4 accent-tz-ink rounded-none"
+                    checked={g.indexes.every(i => overrides[i].recurs_annually)}
+                    onChange={(e) => updateGroupRecurrence(g.indexes, e.target.checked)}
+                  />
+                  Repeats every year
+                </label>
+
+                <div className="ml-auto flex items-center gap-3 shrink-0">
+                  {g.indexes.every(i => overrides[i].recurs_annually) &&
+                    g.indexes.some(i => overrides[i].holiday_key) && (
+                    <button
+                      type="button"
+                      className="text-xs font-medium text-tz-ink underline underline-offset-4 decoration-tz-rule-dash hover:decoration-tz-accent active:opacity-75 cursor-pointer"
+                      onClick={() => repeatNextYear(g)}
+                      title="Resolve this occasion's holidays for next year and add missing dates"
+                    >
+                      ↻ Repeat {new Date().getFullYear() + 1}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="text-xs font-medium text-tz-ink underline underline-offset-4 decoration-tz-ink hover:text-tz-accent hover:decoration-tz-accent active:opacity-75 cursor-pointer"
+                    onClick={() => addToGroup(g.label, overrides[g.indexes[g.indexes.length - 1]])}
+                  >
+                    + Add day
+                  </button>
+                </div>
+              </div>
+              <div>
+                {g.indexes.map(renderRow)}
+              </div>
             </div>
-            <div className="p-2 space-y-2">
-              {g.indexes.map(renderRow)}
-            </div>
-          </div>
-        ))}
-        <button className="text-blue-600 hover:text-blue-700 font-medium" onClick={() => addToGroup(null)}>+ Add special hours</button>
+          );
+        })}
+
+        <button
+          type="button"
+          className="w-full py-2.5 border border-dashed border-tz-rule-dash rounded-none bg-transparent text-sm font-medium text-tz-ink hover:border-tz-ink hover:bg-tz-paper active:translate-y-px transition-colors cursor-pointer"
+          onClick={() => addToGroup(null)}
+        >
+          + Add special hours
+        </button>
       </div>
 
       {/* Past dates */}
       {pastIndexes.length > 0 && (
-        <div className="border border-gray-200 rounded-lg">
+        <div className="border border-tz-rule-mid rounded-none bg-tz-plate">
           <button
-            className="w-full flex items-center justify-between px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 rounded-lg"
+            type="button"
+            className="w-full flex items-center justify-between px-3 py-2.5 text-sm text-tz-muted hover:bg-tz-paper active:opacity-80 rounded-none transition-colors cursor-pointer"
             onClick={() => setShowPast(!showPast)}
           >
-            <span>Past dates ({pastIndexes.length})</span>
-            <span className="flex items-center gap-3">
+            <span>
+              Past dates (<span className="font-mono tabular-nums">{pastIndexes.length}</span>)
+            </span>
+            <span className="flex items-center gap-3 text-xs">
               <span
-                className="text-red-600 font-medium hover:underline"
+                className="text-tz-accent font-medium underline underline-offset-4 hover:opacity-80"
                 onClick={(e) => { e.stopPropagation(); clearPast(); }}
               >
                 Clear all
               </span>
-              {showPast ? '▲' : '▼'}
+              <span className="font-mono text-tz-faint" aria-hidden="true">{showPast ? '▲' : '▼'}</span>
             </span>
           </button>
           {showPast && (
-            <div className="p-2 space-y-2 opacity-70">
+            <div className="border-t border-tz-rule-mid opacity-75">
               {pastIndexes.map(({ i }) => renderRow(i))}
             </div>
           )}
         </div>
       )}
 
-      <div className="flex items-center gap-3 mb-6">
+      {/* Save bar */}
+      <div className="flex items-center gap-3 pt-1 pb-2">
         <button
+          type="button"
           disabled={saving}
-          className="bg-black text-white px-4 py-2 rounded-lg hover:bg-gray-800 disabled:opacity-50"
+          className="h-10 bg-tz-ink text-tz-ink-soft px-5 rounded-none text-sm font-medium hover:bg-tz-accent active:translate-y-px disabled:opacity-50 transition-colors cursor-pointer"
           onClick={save}
         >
           {saving ? "Saving..." : "Save"}
         </button>
-        {msg && <span className={msg.includes("✓") ? "text-green-600 font-medium" : "text-red-600 font-medium"}>{msg}</span>}
+        {msg && (
+          <span className={`text-sm font-medium ${msg.includes("✓") ? "text-tz-ink" : "text-tz-accent"}`}>
+            {msg}
+          </span>
+        )}
       </div>
 
       {/* Test It Live Banner */}
-      <div className="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-lg p-4">
-        <div className="flex items-start gap-3">
-          <div className="flex-shrink-0 w-10 h-10 bg-green-500 rounded-full flex items-center justify-center">
-            <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-            </svg>
-          </div>
-          <div className="flex-1">
-            <h4 className="font-bold text-green-900 mb-1">Test It Live!</h4>
-            <p className="text-sm text-green-800 mb-3">
-              Want to see your special hours in action? Create a special hours entry for <strong>today</strong> with times around the current time, save it, then visit your storefront to see the real-time status update!
+      <div className="border border-tz-rule-mid border-t-2 border-t-tz-ink rounded-none bg-tz-paper p-4">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex-1 min-w-[220px]">
+            <h4 className="font-semibold text-sm text-tz-ink mb-1">Test It Live</h4>
+            <p className="text-sm text-tz-muted">
+              Want to see your special hours in action? Create a special hours entry for <strong className="text-tz-ink">today</strong> with times around the current time, save it, then visit your storefront to see the real-time status update.
             </p>
-            <a
-              href={`/tenant/${tenantId}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold text-sm"
-            >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-              </svg>
-              View Your Storefront
-            </a>
           </div>
+          <a
+            href={`/tenant/${tenantId}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 h-9 px-3.5 bg-tz-plate text-tz-ink border border-tz-ink rounded-none hover:bg-tz-ink hover:text-tz-ink-soft active:translate-y-px transition-colors font-medium text-xs shrink-0"
+          >
+            View Your Storefront
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+              <path strokeLinecap="square" strokeLinejoin="miter" d="M10 6H6v12h12v-4M14 4h6v6M10 14L20 4" />
+            </svg>
+          </a>
         </div>
       </div>
 
       {/* Info Guide */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <div className="flex items-start gap-3">
-          <svg className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-            <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 000-1z" clipRule="evenodd" />
-          </svg>
-          <div className="flex-1 text-sm">
-            <h4 className="font-semibold text-blue-900 mb-2">Special Hours Guide</h4>
-            <div className="text-blue-800 space-y-2">
-              <p><strong>Occasions:</strong> Group dates under a name (e.g. "Winter holidays") — they show up together on your storefront as one holiday-hours block.</p>
-              <p><strong>Multiple periods per day:</strong> Use "+ period" for split shifts (e.g., 9 AM-2 PM and 6 PM-12 AM). Make sure periods don't overlap.</p>
-              <p><strong>Repeats every year:</strong> Marks an occasion for next-year regeneration when its dates pass.</p>
-              <p><strong>Google sync:</strong> Special hours automatically sync to Google Business Profile. Google supports multiple periods per day, but may have limits (typically 2-3 periods).</p>
-              <p><strong>Notes:</strong> Notes appear on your storefront to explain changes to customers. They are not synced to Google Business Profile.</p>
-            </div>
+      <div className="border border-tz-rule-mid rounded-none bg-tz-plate p-4">
+        <h4 className="font-semibold text-sm text-tz-ink pb-2 mb-2 border-b border-tz-rule">
+          Special Hours Guide
+        </h4>
+        <dl className="divide-y divide-tz-rule text-sm">
+          <div className="py-2 grid grid-cols-1 sm:grid-cols-[160px_1fr] gap-1">
+            <dt className="font-medium text-tz-ink">Occasions</dt>
+            <dd className="text-tz-muted">Group dates under a name (e.g. &ldquo;Winter holidays&rdquo;): they show up together on your storefront as one holiday-hours block.</dd>
           </div>
-        </div>
+          <div className="py-2 grid grid-cols-1 sm:grid-cols-[160px_1fr] gap-1">
+            <dt className="font-medium text-tz-ink">Multiple periods</dt>
+            <dd className="text-tz-muted">Use &ldquo;+ Split&rdquo; for split shifts (e.g., 9 AM to 2 PM and 6 PM to 12 AM). Make sure periods don&rsquo;t overlap.</dd>
+          </div>
+          <div className="py-2 grid grid-cols-1 sm:grid-cols-[160px_1fr] gap-1">
+            <dt className="font-medium text-tz-ink">Repeats every year</dt>
+            <dd className="text-tz-muted">Marks an occasion for next-year regeneration when its dates pass.</dd>
+          </div>
+          <div className="py-2 grid grid-cols-1 sm:grid-cols-[160px_1fr] gap-1">
+            <dt className="font-medium text-tz-ink">Google sync</dt>
+            <dd className="text-tz-muted">Special hours automatically sync to Google Business Profile. Google supports multiple periods per day, but may have limits (typically 2 to 3 periods).</dd>
+          </div>
+          <div className="py-2 grid grid-cols-1 sm:grid-cols-[160px_1fr] gap-1">
+            <dt className="font-medium text-tz-ink">Notes</dt>
+            <dd className="text-tz-muted">Notes appear on your storefront to explain changes to customers. They are not synced to Google Business Profile.</dd>
+          </div>
+        </dl>
       </div>
     </div>
   );
