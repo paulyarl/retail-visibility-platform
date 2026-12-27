@@ -27,6 +27,7 @@ import { PoweredByFooter } from '@/components/PoweredByFooter';
 import CouponSpotlight from '@/components/storefront/CouponSpotlight';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import DemoBadge from '@/components/shared/DemoBadge';
+import SuggestionBadge from '@/components/directory/SuggestionBadge';
 
 import {
   EntrySections,
@@ -63,6 +64,11 @@ export const EDITORIAL_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, prop
             <p className="text-neutral-300 mt-2 text-lg">
               {c.listing.categories.filter((cat: any) => cat.isPrimary).map((cat: any) => cat.name).join(', ') || c.listing.categories[0]?.name}
             </p>
+          )}
+          {(c.listing.listingOrigin === 'public_suggestion' || c.listing.communitySuggested) && (
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <SuggestionBadge listingOrigin={c.listing.listingOrigin} communitySuggested={c.listing.communitySuggested} variant="onDark" />
+            </div>
           )}
         </div>
       </div>

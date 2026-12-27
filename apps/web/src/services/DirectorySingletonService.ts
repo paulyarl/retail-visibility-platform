@@ -62,6 +62,9 @@ export interface DirectoryStore {
   canUseExternalLink?: boolean;
   /** `directory_seed` marks an unclaimed seed — routed to /place/{slug}. */
   listingOrigin?: string | null;
+  /** Community-pick provenance — survives the claim flip that rewrites
+   *  listing_origin, and seed dedupe (suggestion link follows the keeper). */
+  communitySuggested?: boolean;
   /** Canonical claim state (tenants.org_standing_mode !== 'directory_seed'). */
   isClaimed?: boolean;
   isDemo?: boolean;
@@ -152,6 +155,9 @@ export interface DirectoryConsolidated {
     businessHours?: any;
     primaryCategory?: string;
     listingOrigin?: string | null;
+    /** Community-pick provenance — survives the claim flip that rewrites
+     *  listing_origin, and seed dedupe (suggestion link follows the keeper). */
+    communitySuggested?: boolean;
     publicDisclaimer?: string | null;
     /** Seed lifecycle status — `suppressed` must not render publicly. */
     seedStatus?: string | null;

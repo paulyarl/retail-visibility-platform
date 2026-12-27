@@ -72,6 +72,8 @@ export interface StoreData {
   isDemo?: boolean;
   demoExpiresAt?: string | null;
   listingOrigin?: string | null;
+  /** Seed-row provenance — survives the claim flip (public_suggestion pick). */
+  communitySuggested?: boolean;
   /** Canonical claim state (tenants.org_standing_mode !== 'directory_seed'). */
   isClaimed?: boolean;
 }
@@ -283,7 +285,7 @@ export function StoreCard({
                   )
                 )}
                 <ListingClaimBadge listingOrigin={store.listingOrigin} isClaimed={store.isClaimed} />
-                <SuggestionBadge listingOrigin={store.listingOrigin} />
+                <SuggestionBadge listingOrigin={store.listingOrigin} communitySuggested={store.communitySuggested} />
               </div>
             )}
             
@@ -439,7 +441,7 @@ export function StoreCard({
                       </span>
                     )}
                     <ListingClaimBadge listingOrigin={store.listingOrigin} isClaimed={store.isClaimed} />
-                <SuggestionBadge listingOrigin={store.listingOrigin} />
+                <SuggestionBadge listingOrigin={store.listingOrigin} communitySuggested={store.communitySuggested} />
                   </span>
 
                   <div className="flex items-center space-x-4 mt-2 text-sm text-gray-600 dark:text-gray-400">

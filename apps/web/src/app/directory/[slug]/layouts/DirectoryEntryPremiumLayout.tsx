@@ -27,6 +27,7 @@ import PublicInquiryForm from '@/components/crm/PublicInquiryForm';
 import { PoweredByFooter } from '@/components/PoweredByFooter';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import DemoBadge from '@/components/shared/DemoBadge';
+import SuggestionBadge from '@/components/directory/SuggestionBadge';
 import CouponSpotlight from '@/components/storefront/CouponSpotlight';
 
 import {
@@ -60,6 +61,8 @@ export const PREMIUM_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?
             <Crown className="w-5 h-5 text-amber-400" />
             <h1 className="text-3xl font-light tracking-wide">{c.listing.displayName || c.listing.businessName}</h1>
             <DemoBadge isDemo={c.isDemo} demoExpiresAt={c.demoExpiresAt} size="md" />
+            {/* Community pick — suggestion provenance survives claim + dedupe. */}
+            <SuggestionBadge listingOrigin={c.listing.listingOrigin} communitySuggested={c.listing.communitySuggested} variant="onDark" />
           </div>
           {c.listing.categories && c.listing.categories.length > 0 && (
             <p className="text-stone-400 mt-1">

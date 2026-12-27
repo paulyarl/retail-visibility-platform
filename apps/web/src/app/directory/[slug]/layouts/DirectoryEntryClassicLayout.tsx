@@ -14,6 +14,7 @@ import { StorefrontStatusPanel } from '@/components/storefront/StorefrontStatusP
 import { PoweredByFooter } from '@/components/PoweredByFooter';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import DemoBadge from '@/components/shared/DemoBadge';
+import SuggestionBadge from '@/components/directory/SuggestionBadge';
 import DirectoryActions from '@/components/directory/DirectoryActions';
 import StoreRatingsSection from '@/components/directory/StoreRatingsSection';
 import { getCategoryUrl, getCityUrl } from '@/utils/slug';
@@ -114,6 +115,9 @@ const CLASSIC_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?: Recor
                     Claimed
                   </span>
                 )}
+                {/* Community pick — suggestion provenance survives the
+                    listing_origin → 'claimed' flip and seed dedupe. */}
+                <SuggestionBadge listingOrigin={c.listing.listingOrigin} communitySuggested={c.listing.communitySuggested} variant="onDark" />
               </div>
             </div>
           </div>

@@ -649,7 +649,8 @@ class DirectorySeedCleanupService {
 
   /**
    * Resolve a duplicate group: keep one seed, suppress the losers, revoke
-   * their live claim tokens, and record the same_entity verdict so the
+   * their live claim tokens, re-home their campaign links and suggestion
+   * rows onto the keeper, and record the same_entity verdict so the
    * survivor absorbs the losers' name variants (identity ledger) and the
    * funnel gate clears.
    */
@@ -665,6 +666,7 @@ class DirectorySeedCleanupService {
     verdictRecorded: boolean;
     revived: boolean;
     linksMigrated: number;
+    suggestionsRelinked: number;
   }> {
     const { keepSeedId, matchKey, rationale } = input;
     const suppressSeedIds = [...new Set(input.suppressSeedIds)].filter((id) => id !== keepSeedId);
@@ -703,6 +705,7 @@ class DirectorySeedCleanupService {
 
     const actorTag = ctx?.actorId ? `dup-resolve:${ctx.actorId}` : 'dup-resolve';
     let linksMigrated = 0;
+    let suggestionsRelinked = 0;
     const tokensRevoked = await prisma.$transaction(async (tx) => {
       let revoked = 0;
 
@@ -742,6 +745,32 @@ class DirectorySeedCleanupService {
         // 3. Drop the remainder — campaigns the keeper was already linked to.
         await tx.$executeRaw`
           DELETE FROM directory_seed_campaign_links WHERE seed_id = ${loserId}
+        `;
+        // 4. Suggestion provenance follows the keeper the same way campaign
+        //    links do — a suggestion minted on (or resolved onto) a suppressed
+        //    loser resolved into the surviving listing, so 'community pick'
+        //    surfaces keep working post-merge.
+        suggestionsRelinked += await tx.$executeRaw`
+          UPDATE directory_presence_suggestions
+          SET seed_id = ${keepSeedId}, updated_at = now()
+          WHERE seed_id = ${loserId}
+        `;
+        await tx.$executeRaw`
+          UPDATE directory_presence_suggestions
+          SET link_to_seed_id = ${keepSeedId}, updated_at = now()
+          WHERE link_to_seed_id = ${loserId}
+        `;
+        // 5. Operator-asserted community_pick (migration 451) merges onto the
+        //    keeper the same way — a pick flagged on a loser belongs to the
+        //    surviving entity. OR-semantics: never clears the keeper's flag.
+        await tx.$executeRaw`
+          UPDATE directory_presence_seeds
+          SET community_pick = true, updated_at = now()
+          WHERE id = ${keepSeedId}
+            AND EXISTS (
+              SELECT 1 FROM directory_presence_seeds l
+              WHERE l.id = ${loserId} AND l.community_pick
+            )
         `;
       };
 
@@ -891,6 +920,7 @@ class DirectorySeedCleanupService {
         matchKey,
         verdictRecorded,
         revived: reviveKeep,
+        suggestionsRelinked,
       },
     });
     logger.info('DirectorySeedCleanupService.resolveDuplicates', undefined, {
@@ -899,10 +929,11 @@ class DirectorySeedCleanupService {
       alreadySuppressed: alreadySuppressed.length,
       tokensRevoked,
       linksMigrated,
+      suggestionsRelinked,
       verdictRecorded,
     });
 
-    return { suppressed: toSuppress, alreadySuppressed, tokensRevoked, verdictRecorded, revived: reviveKeep, linksMigrated };
+    return { suppressed: toSuppress, alreadySuppressed, tokensRevoked, verdictRecorded, revived: reviveKeep, linksMigrated, suggestionsRelinked };
   }
 
   /**

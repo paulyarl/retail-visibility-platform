@@ -283,6 +283,11 @@ router.get('/search', async (req: Request, res: Response) => {
             dll.is_featured,
             dll.subscription_tier,
             dll.listing_origin,
+            (dps.seed_batch = 'public_suggestion'
+              OR dps.community_pick
+              OR EXISTS (SELECT 1 FROM directory_presence_suggestions dpsug
+                         WHERE dpsug.seed_id = dps.id AND dpsug.status <> 'rejected')
+            ) AS community_suggested,
             COALESCE(mec.is_enabled, false) as can_use_external_link,
             dll.created_at,
             dll.updated_at,
@@ -298,6 +303,7 @@ router.get('/search', async (req: Request, res: Response) => {
           FROM directory_listings_list dll
           INNER JOIN tenants t ON dll.tenant_id = t.id
           LEFT JOIN directory_settings_list dsl ON dll.tenant_id = dsl.tenant_id
+          LEFT JOIN directory_presence_seeds dps ON dps.listing_id = dll.id
           LEFT JOIN mv_tenant_effective_capabilities mec ON mec.tenant_id = dll.tenant_id AND mec.feature_key = 'directory_entry_external_link'
           LEFT JOIN (
             SELECT 
@@ -344,6 +350,11 @@ router.get('/search', async (req: Request, res: Response) => {
           dll.is_featured,
           dll.subscription_tier,
           dll.listing_origin,
+          (dps.seed_batch = 'public_suggestion'
+            OR dps.community_pick
+            OR EXISTS (SELECT 1 FROM directory_presence_suggestions dpsug
+                       WHERE dpsug.seed_id = dps.id AND dpsug.status <> 'rejected')
+          ) AS community_suggested,
           COALESCE(mec.is_enabled, false) as can_use_external_link,
           dll.created_at,
           dll.updated_at,
@@ -358,6 +369,7 @@ router.get('/search', async (req: Request, res: Response) => {
         FROM directory_listings_list dll
         INNER JOIN tenants t ON dll.tenant_id = t.id
         LEFT JOIN directory_settings_list dsl ON dll.tenant_id = dsl.tenant_id
+        LEFT JOIN directory_presence_seeds dps ON dps.listing_id = dll.id
         LEFT JOIN mv_tenant_effective_capabilities mec ON mec.tenant_id = dll.tenant_id AND mec.feature_key = 'directory_entry_external_link'
         LEFT JOIN (
           SELECT 
@@ -466,6 +478,9 @@ router.get('/search', async (req: Request, res: Response) => {
         isDemo: row.is_demo || false,
         demoExpiresAt: row.demo_expires_at || null,
         listingOrigin: row.listing_origin || null,
+        // Community-pick provenance — survives the claim flip that rewrites
+        // listing_origin, and seed dedupe (the suggestion link follows the keeper).
+        communitySuggested: row.community_suggested === true,
         // Claim state — org_standing_mode is the canonical marker: 'directory_seed'
         // until claim-accept/GBP-verification flips it 'independent'|'inherited'.
         // listing_origin alone can't express it ('public_suggestion'/'owner_submitted'
@@ -722,6 +737,11 @@ router.get('/categories/:idOrSlug', async (req: Request, res: Response) => {
         dll.subscription_tier,
         dll.subscription_tier as subscription_tier,
         dll.listing_origin,
+        (dps.seed_batch = 'public_suggestion'
+          OR dps.community_pick
+          OR EXISTS (SELECT 1 FROM directory_presence_suggestions dpsug
+                     WHERE dpsug.seed_id = dps.id AND dpsug.status <> 'rejected')
+        ) AS community_suggested,
         COALESCE(mec.is_enabled, false) as can_use_external_link,
         dll.created_at,
         dll.created_at as created_at,
@@ -738,6 +758,7 @@ router.get('/categories/:idOrSlug', async (req: Request, res: Response) => {
         t.org_standing_mode
       FROM directory_listings_list dll
       INNER JOIN tenants t ON dll.tenant_id = t.id
+      LEFT JOIN directory_presence_seeds dps ON dps.listing_id = dll.id
       LEFT JOIN mv_tenant_effective_capabilities mec ON mec.tenant_id = dll.tenant_id AND mec.feature_key = 'directory_entry_external_link'
       LEFT JOIN (
         SELECT 
@@ -810,6 +831,9 @@ router.get('/categories/:idOrSlug', async (req: Request, res: Response) => {
         isDemo: row.is_demo || false,
         demoExpiresAt: row.demo_expires_at || null,
         listingOrigin: row.listing_origin || null,
+        // Community-pick provenance — survives the claim flip that rewrites
+        // listing_origin, and seed dedupe (the suggestion link follows the keeper).
+        communitySuggested: row.community_suggested === true,
         // Claim state — org_standing_mode is the canonical marker: 'directory_seed'
         // until claim-accept/GBP-verification flips it 'independent'|'inherited'.
         // listing_origin alone can't express it ('public_suggestion'/'owner_submitted'

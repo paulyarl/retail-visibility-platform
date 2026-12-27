@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowRight, Info, MapPin, ShieldCheck, Sparkles, Tag } from 'lucide-react';
+import { ArrowRight, Info, MapPin, ShieldCheck, Tag } from 'lucide-react';
 import { getCategoryUrl, getCityUrl, getPlaceCityShelfUrl } from '@/utils/slug';
 
 import ShelfSiblingsRail from '@/components/place/ShelfSiblingsRail';
@@ -21,6 +21,7 @@ import AddBusinessCta from '@/components/directory/AddBusinessCta';
 import ListingAttributeSections from '@/components/directory/ListingAttributeSections';
 import { fulfillmentFromListing } from '@/lib/attribute-column-facts';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
+import SuggestionBadge from '@/components/directory/SuggestionBadge';
 import CouponSpotlight from '@/components/storefront/CouponSpotlight';
 import FlyerSection from '@/components/storefront/FlyerSection';
 import PublicInquiryForm from '@/components/crm/PublicInquiryForm';
@@ -106,13 +107,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
                   Unclaimed listing
                 </span>
               )}
-              {c.listing.listingOrigin === 'public_suggestion' && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-fuchsia-500/20 border border-fuchsia-500/40 text-sm font-medium text-fuchsia-200"
-                  title="Suggested by a community member">
-                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                  Community pick
-                </span>
-              )}
+              <SuggestionBadge listingOrigin={c.listing.listingOrigin} communitySuggested={c.listing.communitySuggested} variant="onDark" />
             </div>
           </div>
         </div>

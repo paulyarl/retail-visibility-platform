@@ -105,6 +105,14 @@ router.get('/consolidated/:slug', async (req: Request, res: Response) => {
           dsl.seo_description AS owner_seo_description,
           dps.id AS seed_id,
           dps.status AS seed_status,
+          -- Community-pick provenance: survives the listing_origin→'claimed'
+          -- flip via seed_batch, and survives seed dedupe via the suggestion
+          -- row's seed_id re-pointed at the keeper (resolveDuplicates).
+          (dps.seed_batch = 'public_suggestion'
+            OR dps.community_pick
+            OR EXISTS (SELECT 1 FROM directory_presence_suggestions dpsug
+                       WHERE dpsug.seed_id = dps.id AND dpsug.status <> 'rejected')
+          ) AS community_suggested,
           CASE WHEN ${seedPublishableSql('dll', 'dps')} THEN true ELSE false END AS seed_publishable,
           dps.seo_enrichment->>'meta_title' as meta_title,
           dps.seo_enrichment->>'schema_type_hint' as schema_type_hint,
@@ -480,6 +488,10 @@ router.get('/consolidated/:slug', async (req: Request, res: Response) => {
       isDemo: (listing as any).is_demo || false,
       demoExpiresAt: (listing as any).demo_expires_at || null,
       listingOrigin: (listing as any).listing_origin || null,
+      // Community-pick provenance — listing_origin flips to 'claimed' on
+      // claim-accept; the seed batch + suggestion link carry the marker
+      // past both the flip and seed dedupe.
+      communitySuggested: (listing as any).community_suggested === true,
       publicDisclaimer: (listing as any).public_disclaimer || null,
       attributes: Array.isArray((listing as any).attributes) ? (listing as any).attributes : [],
       // First-class fulfillment/SNAP columns (migrations 337/207) — the same

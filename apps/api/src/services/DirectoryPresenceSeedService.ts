@@ -3612,6 +3612,35 @@ class DirectoryPresenceSeedService {
   }
 
   /**
+   * Operator "community pick" toggle (migration 451) — the rare manual
+   * assertion that a seed is community-sourced even though it didn't arrive
+   * through the suggestion mint (the canonical case: a suggestion-minted
+   * seed loses a dedupe resolve and the pick belongs on the survivor).
+   * Public surfaces read it through the community_suggested projection —
+   * seed_batch stays untouched so campaign attribution is preserved.
+   */
+  async setCommunityPick(seedId: string, enabled: boolean, ctx?: SeedAuditCtx): Promise<void> {
+    const rows = await prisma.$queryRaw<{ tenant_id: string | null }[]>`
+      UPDATE directory_presence_seeds
+      SET community_pick = ${enabled}, updated_at = now()
+      WHERE id = ${seedId}
+      RETURNING tenant_id
+    `;
+    if (!rows[0]) throw new Error('seed_not_found');
+
+    audit({
+      actor: ctx?.actorId,
+      actorType: ctx?.actorType,
+      action: 'directory_presence_seed.community_pick_set',
+      payload: { seedId, tenantId: rows[0].tenant_id, communityPick: enabled },
+    });
+    logger.info('DirectoryPresenceSeedService.setCommunityPick', undefined, {
+      seedId,
+      communityPick: enabled,
+    });
+  }
+
+  /**
    * Operator decision on an owner-proposed category (migration 274).
    *
    * Owners can type category labels that aren't in the platform/vocab set at

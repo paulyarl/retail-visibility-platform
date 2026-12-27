@@ -27,6 +27,7 @@ import PublicInquiryForm from '@/components/crm/PublicInquiryForm';
 import { PoweredByFooter } from '@/components/PoweredByFooter';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import DemoBadge from '@/components/shared/DemoBadge';
+import SuggestionBadge from '@/components/directory/SuggestionBadge';
 import CouponSpotlight from '@/components/storefront/CouponSpotlight';
 
 import {
@@ -60,11 +61,14 @@ export const IMMERSIVE_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, prop
             {c.listing.displayName || c.listing.businessName}
             <DemoBadge isDemo={c.isDemo} demoExpiresAt={c.demoExpiresAt} size="lg" />
           </h1>
-          {c.listing.categories && c.listing.categories.length > 0 && (
+          {((c.listing.categories && c.listing.categories.length > 0) ||
+            c.listing.listingOrigin === 'public_suggestion' || c.listing.communitySuggested) && (
             <div className="flex flex-wrap gap-2 mt-3">
-              {c.listing.categories.sort((a: any, b: any) => (a.isPrimary && !b.isPrimary ? -1 : 1)).map((cat: any, i: number) => (
+              {c.listing.categories && c.listing.categories.sort((a: any, b: any) => (a.isPrimary && !b.isPrimary ? -1 : 1)).map((cat: any, i: number) => (
                 <span key={cat.id || i} className={`px-3 py-1 rounded-full text-sm font-medium ${cat.isPrimary ? 'bg-white/20 text-white' : 'bg-white/10 text-white/80'}`}>{cat.name}</span>
               ))}
+              {/* Community pick — suggestion provenance survives claim + dedupe. */}
+              <SuggestionBadge listingOrigin={c.listing.listingOrigin} communitySuggested={c.listing.communitySuggested} variant="onDark" />
             </div>
           )}
         </div>

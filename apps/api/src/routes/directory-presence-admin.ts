@@ -611,7 +611,8 @@ router.get('/presence-seeds/cleanup-report', requirePlatformStaff, async (req: R
  * POST /api/admin/directory/presence-seeds/resolve-duplicates
  *
  * Atomic group resolve: keep one seed, suppress the losers, revoke their
- * live claim tokens, and record the same_entity verdict (merge_into =
+ * live claim tokens, re-home their campaign links and suggestion rows
+ * onto the keeper, and record the same_entity verdict (merge_into =
  * keeper) so the identity ledger accumulates and the funnel gate clears.
  * Claimed seeds may be the keeper but can never be suppressed here.
  */
@@ -2372,6 +2373,41 @@ router.patch('/presence-seeds/:id/status', requirePlatformAdmin, async (req: Req
       });
     }
     logger.error('[PATCH /api/admin/directory/presence-seeds/:id/status] Error:', undefined, {
+      error: { name: error?.name || 'Error', message: error?.message || String(error) },
+    });
+    res.status(500).json({ error: 'internal_error' });
+  }
+});
+
+/**
+ * PATCH /api/admin/directory/presence-seeds/:id/community-pick
+ *
+ * Operator "community pick" switch (migration 451) — the rare manual
+ * assertion that a seed is community-sourced even though it didn't arrive
+ * through the suggestion mint (canonical case: a suggestion-minted seed
+ * loses a dedupe resolve and the pick belongs on the survivor). Writes
+ * dps.community_pick, which the public community_suggested projection ORs
+ * alongside seed_batch='public_suggestion' and linked suggestion rows —
+ * seed_batch stays untouched so campaign attribution is preserved.
+ */
+const communityPickSchema = z.object({ enabled: z.boolean() });
+
+router.patch('/presence-seeds/:id/community-pick', requirePlatformAdmin, async (req: Request, res: Response) => {
+  try {
+    const validation = communityPickSchema.safeParse(req.body);
+    if (!validation.success) {
+      return res.status(400).json({ error: 'validation_error', details: validation.error.issues });
+    }
+    await DirectoryPresenceSeedService.setCommunityPick(req.params.id, validation.data.enabled, {
+      actorType: 'user',
+      actorId: (req as any).user?.id,
+      ip: req.ip,
+      userAgent: req.get('User-Agent'),
+    } as any);
+    res.json({ success: true });
+  } catch (error: any) {
+    if (error?.message === 'seed_not_found') return res.status(404).json({ error: 'seed_not_found' });
+    logger.error('[PATCH /api/admin/directory/presence-seeds/:id/community-pick] Error:', undefined, {
       error: { name: error?.name || 'Error', message: error?.message || String(error) },
     });
     res.status(500).json({ error: 'internal_error' });

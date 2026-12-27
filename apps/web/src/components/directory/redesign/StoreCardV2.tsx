@@ -109,7 +109,7 @@ export default function StoreCardV2({
                 </p>
               )}
               <ListingClaimBadge listingOrigin={store.listingOrigin} isClaimed={store.isClaimed} />
-              <SuggestionBadge listingOrigin={store.listingOrigin} />
+              <SuggestionBadge listingOrigin={store.listingOrigin} communitySuggested={store.communitySuggested} />
             </div>
             <div className="flex items-center gap-2 mt-1">
               {store.ratingAvg > 0 && (
@@ -236,7 +236,7 @@ export default function StoreCardV2({
               </span>
             )}
             <ListingClaimBadge listingOrigin={store.listingOrigin} isClaimed={store.isClaimed} />
-              <SuggestionBadge listingOrigin={store.listingOrigin} />
+              <SuggestionBadge listingOrigin={store.listingOrigin} communitySuggested={store.communitySuggested} />
           </div>
 
           {/* Location + Hours */}

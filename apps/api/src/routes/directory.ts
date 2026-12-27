@@ -55,6 +55,7 @@ interface DirectoryListing {
   subscription_tier: string;
   useCustomWebsite: boolean;
   canUseExternalLink?: boolean;
+  communitySuggested?: boolean;
   distance?: number;
   isOpen?: boolean;
 }
@@ -121,6 +122,11 @@ router.get('/search', async (req, res) => {
         dll.subscription_tier as "subscriptionTier",
         dll.use_custom_website as "useCustomWebsite",
         dll.listing_origin as "listingOrigin",
+        (dps.seed_batch = 'public_suggestion'
+          OR dps.community_pick
+          OR EXISTS (SELECT 1 FROM directory_presence_suggestions dpsug
+                     WHERE dpsug.seed_id = dps.id AND dpsug.status <> 'rejected')
+        ) as "communitySuggested",
         (COALESCE(t.org_standing_mode, 'independent') <> 'directory_seed') as "isClaimed",
         COALESCE(mec.is_enabled, false) as "canUseExternalLink"
     `;
@@ -136,6 +142,7 @@ router.get('/search', async (req, res) => {
     const baseQuery = Prisma.sql`
       FROM directory_listings_list dll
       INNER JOIN tenants t ON dll.tenant_id = t.id
+      LEFT JOIN directory_presence_seeds dps ON dps.listing_id = dll.id
       LEFT JOIN mv_tenant_effective_capabilities mec ON mec.tenant_id = dll.tenant_id AND mec.feature_key = 'directory_entry_external_link'
       WHERE dll.is_published = true
         AND (dll.business_hours IS NULL OR dll.business_hours::text != 'null')

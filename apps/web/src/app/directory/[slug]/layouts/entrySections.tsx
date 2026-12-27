@@ -25,6 +25,7 @@ import FaqStorefrontDisplay from '@/components/faq/FaqStorefrontDisplay';
 import PublicInquiryForm from '@/components/crm/PublicInquiryForm';
 import LastViewed from '@/components/directory/LastViewed';
 import DemoBadge from '@/components/shared/DemoBadge';
+import SuggestionBadge from '@/components/directory/SuggestionBadge';
 import CouponSpotlight from '@/components/storefront/CouponSpotlight';
 import FlyerSection from '@/components/storefront/FlyerSection';
 
@@ -127,19 +128,25 @@ export const ENTRY_SECTION_RENDERERS: Record<string, (c: EntrySectionCtx, props?
               {c.listing.displayName || c.listing.businessName}
               <DemoBadge isDemo={c.isDemo} demoExpiresAt={c.demoExpiresAt} size="md" />
             </h1>
-            {c.tenantInfo && c.listing.categories && c.listing.categories.length > 0 && (
+            {(c.listing.listingOrigin === 'public_suggestion' || c.listing.communitySuggested ||
+              (c.tenantInfo && c.listing.categories && c.listing.categories.length > 0)) && (
               <div className="flex flex-wrap items-center gap-2 mt-3">
-                {c.listing.categories.sort((a: any, b: any) => {
-                  if (a.isPrimary && !b.isPrimary) return -1;
-                  if (!a.isPrimary && b.isPrimary) return 1;
-                  return a.name.localeCompare(b.name);
-                }).map((category: any, index: number) => (
-                  <Link key={category.id || index} href={`/directory/categories/${category.slug}`}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${category.isPrimary ? 'bg-purple-100 text-purple-700 border border-purple-300 hover:bg-purple-200' : 'bg-gray-100 text-gray-700 border border-gray-300 hover:bg-gray-200'}`}
-                    title={`Browse all ${category.name} stores`}>
-                    <span>{category.name}</span>
-                  </Link>
-                ))}
+                {/* Community pick — suggestion provenance survives the
+                    listing_origin → 'claimed' flip and seed dedupe. */}
+                <SuggestionBadge listingOrigin={c.listing.listingOrigin} communitySuggested={c.listing.communitySuggested} />
+                {c.tenantInfo && c.listing.categories && c.listing.categories.length > 0 && (
+                  c.listing.categories.sort((a: any, b: any) => {
+                    if (a.isPrimary && !b.isPrimary) return -1;
+                    if (!a.isPrimary && b.isPrimary) return 1;
+                    return a.name.localeCompare(b.name);
+                  }).map((category: any, index: number) => (
+                    <Link key={category.id || index} href={`/directory/categories/${category.slug}`}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${category.isPrimary ? 'bg-purple-100 text-purple-700 border border-purple-300 hover:bg-purple-200' : 'bg-gray-100 text-gray-700 border border-gray-300 hover:bg-gray-200'}`}
+                      title={`Browse all ${category.name} stores`}>
+                      <span>{category.name}</span>
+                    </Link>
+                  ))
+                )}
               </div>
             )}
           </div>

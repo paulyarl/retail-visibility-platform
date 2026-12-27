@@ -873,6 +873,7 @@ function PresenceSeedDetailClient() {
 
   const [statusDraft, setStatusDraft] = useState('');
   const [savingStatus, setSavingStatus] = useState(false);
+  const [savingCommunityPick, setSavingCommunityPick] = useState(false);
   const [revokingTokenId, setRevokingTokenId] = useState<string | null>(null);
   const [generatingEnrichmentToken, setGeneratingEnrichmentToken] = useState(false);
   const [enrichmentTokenLink, setEnrichmentTokenLink] = useState<string | null>(null);
@@ -904,6 +905,28 @@ function PresenceSeedDetailClient() {
       );
     } finally {
       setSavingStatus(false);
+    }
+  };
+
+  const handleCommunityPickToggle = async () => {
+    setActionError(null);
+    setActionSuccess(null);
+    const next = !seed?.community_pick;
+    try {
+      setSavingCommunityPick(true);
+      await directoryPresenceAdminService.setCommunityPick(seedId, next);
+      setActionSuccess(
+        next
+          ? 'Flagged as a community pick — the badge shows on public surfaces.'
+          : 'Community pick flag removed.',
+      );
+      fetchDetail();
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : 'Failed to update community pick',
+      );
+    } finally {
+      setSavingCommunityPick(false);
     }
   };
 
@@ -2146,6 +2169,28 @@ function PresenceSeedDetailClient() {
             <div>
               <dt className="text-gray-500">Seed batch</dt>
               <dd className="text-gray-900">{seed.seed_batch}</dd>
+            </div>
+            <div>
+              <dt className="text-gray-500">Community pick</dt>
+              <dd className="text-gray-900 flex items-center gap-2">
+                {seed.community_pick ? (
+                  <span className="font-medium text-fuchsia-700">Yes</span>
+                ) : (
+                  <span className="text-gray-400">No</span>
+                )}
+                <button
+                  onClick={handleCommunityPickToggle}
+                  disabled={savingCommunityPick}
+                  className="text-xs text-blue-600 hover:text-blue-800 disabled:opacity-50"
+                  title="Rare operator override: assert this seed is community-sourced (e.g. a suggestion-minted seed lost a dedupe resolve). Shows the Community pick badge on public surfaces."
+                >
+                  {savingCommunityPick
+                    ? 'Saving…'
+                    : seed.community_pick
+                      ? 'Clear flag'
+                      : 'Flag as community pick'}
+                </button>
+              </dd>
             </div>
             {seed.notes && (
               <div>

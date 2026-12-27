@@ -35,6 +35,8 @@ interface DirectoryListing {
   isDemo?: boolean;
   demoExpiresAt?: string | null;
   listingOrigin?: string | null;
+  /** Community-pick provenance — survives the claim flip and seed dedupe. */
+  communitySuggested?: boolean;
   /** Composed listing description — cat-id public_narrative primary (BA
    *  fallback) for seeds created via the campaign path. Rendered as the
    *  card's narrative line on cat surfaces. */
@@ -92,6 +94,7 @@ function transformListing(listing: DirectoryListing): StoreData {
     isDemo: listing.isDemo,
     demoExpiresAt: listing.demoExpiresAt,
     listingOrigin: listing.listingOrigin,
+    communitySuggested: listing.communitySuggested,
     description: listing.description,
   };
 }

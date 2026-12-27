@@ -2913,6 +2913,17 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
     );
   }
 
+  /** PATCH /api/admin/directory-presence/presence-seeds/:id/community-pick —
+   *  operator "community pick" switch (migration 451). */
+  async setCommunityPick(id: string, enabled: boolean): Promise<void> {
+    await this.makeDefaultRequest<any>(
+      `/api/admin/directory-presence/presence-seeds/${encodeURIComponent(id)}/community-pick`,
+      { method: 'PATCH', body: JSON.stringify({ enabled }) },
+      undefined,
+      0,
+    );
+  }
+
   /** POST /api/admin/directory-presence/presence-seeds/:id/proposed-categories/decision
    *  Operator accept/reject of an owner-proposed category (migration 274). */
   async decideProposedCategory(

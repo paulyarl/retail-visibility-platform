@@ -46,6 +46,8 @@ export interface DirectoryListing {
   /** `directory_seed` marks an unclaimed directory-presence seed — routed to
    *  /place/{slug} rather than /directory/{slug} by getDirectoryListingUrl. */
   listingOrigin?: string | null;
+  /** Seed-row provenance — survives the claim flip (public_suggestion pick). */
+  communitySuggested?: boolean;
   /** Canonical claim state (tenants.org_standing_mode !== 'directory_seed').
    *  Prefer this over listingOrigin — public_suggestion/owner_submitted
    *  seeds are unclaimed too. */
@@ -323,7 +325,7 @@ export function UnifiedStoreCard({
                           {formattedCategory}
                         </button>
                         <ListingClaimBadge listingOrigin={listing.listingOrigin} isClaimed={listing.isClaimed} />
-                        <SuggestionBadge listingOrigin={listing.listingOrigin} />
+                        <SuggestionBadge listingOrigin={listing.listingOrigin} communitySuggested={listing.communitySuggested} />
                         {isPromoted && (
                           <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-white text-xs font-bold rounded-full shadow-lg ${
                             promotionTier === 'featured' ? 'bg-blue-700' :
@@ -503,7 +505,7 @@ export function UnifiedStoreCard({
 
             {/* Claim state — "Claimed" (check) for tenants, "Unclaimed" for seeds */}
             <ListingClaimBadge listingOrigin={listing.listingOrigin} isClaimed={listing.isClaimed} />
-                        <SuggestionBadge listingOrigin={listing.listingOrigin} />
+                        <SuggestionBadge listingOrigin={listing.listingOrigin} communitySuggested={listing.communitySuggested} />
 
             {/* Rating Badge - Highlight */}
             {ratingAvg >= 4.5 && (
