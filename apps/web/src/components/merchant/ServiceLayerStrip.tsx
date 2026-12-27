@@ -266,7 +266,7 @@ export default function ServiceLayerStrip({ className = '', showStatusExamples =
                 </AnimatePresence>
 
                 <div className="mt-auto pt-3 flex items-center justify-between">
-                  <p className={`flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider ${accent.text}`}>
+                  <p className={`flex items-center gap-1 text-[11px] font-semibold ${accent.text}`}>
                     {(() => {
                       const PricingIcon = PRICING_ICONS[pricing].icon;
                       return (
@@ -296,9 +296,7 @@ export default function ServiceLayerStrip({ className = '', showStatusExamples =
         })}
       </div>
       {showStatusExamples && (
-        <p className="mt-4 text-xs text-slate-500">
-          Status chips are illustrative examples from the shared status engine.
-        </p>
+        <p className="mt-4 text-xs text-slate-500">Status chips are illustrative examples.</p>
       )}
       {/* §3.3 — the Catalog card's Google-sync claim carries the shared
           footnote for every visitor. */}

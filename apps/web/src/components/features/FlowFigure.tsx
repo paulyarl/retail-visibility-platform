@@ -12,7 +12,7 @@ export default function FlowFigure({ src, alt, heading, lead, caption }: FlowFig
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-10 lg:grid-cols-2">
           <div className="max-w-xl">
-            <p className="text-xs font-semibold uppercase tracking-widest text-neutral-500">Illustrative flow</p>
+            <p className="text-sm font-semibold text-neutral-500">Illustrative flow</p>
             <h2 className="mt-3 text-3xl font-bold tracking-tight text-neutral-900">{heading}</h2>
             <p className="mt-4 text-lg text-neutral-600">{lead}</p>
           </div>
