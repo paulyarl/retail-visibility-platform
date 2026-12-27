@@ -186,6 +186,11 @@ export type ReportProblemDto = z.infer<typeof reportProblemSchema>;
 export const prospectReportSchema = z.object({
   report_kind: z.literal('business_visibility'),
   business_prospect_id: z.string(),
+  /** Location scope — the seed this report renders for (chain-shared
+      prospects carry one prospect id across locations). Present only on
+      subject-scoped assembly; the report page echoes it to the
+      access/unlock calls so the paid artifact stays on this location. */
+  subject_seed_id: z.string().optional(),
   business_name: z.string(),
   /** "prepared {date}" — the newest included audit's created_at (OQ-3). */
   prepared_at: z.string(),

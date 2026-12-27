@@ -50,7 +50,10 @@ async function buildReportFromToken(token: string) {
     decoded.prospectId,
     decoded.chapters,
     decoded.tier,
-    { includePagePlan: decoded.includePagePlan },
+    {
+      includePagePlan: decoded.includePagePlan,
+      subjectSeedId: decoded.subjectSeedId,
+    },
   );
 }
 

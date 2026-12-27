@@ -11,7 +11,7 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const { mockCampaignFindMany, mockCampaignFindFirst, mockAuditFindMany, mockExecFindMany, mockTriageFindMany, mockLinkFindFirst, mockLinkFindUnique, mockLinkCreate, mockQueryRaw } =
+const { mockCampaignFindMany, mockCampaignFindFirst, mockAuditFindMany, mockExecFindMany, mockTriageFindMany, mockLinkFindFirst, mockLinkFindMany, mockLinkFindUnique, mockLinkCreate, mockLinkUpdate, mockQueryRaw } =
   vi.hoisted(() => ({
     mockCampaignFindMany: vi.fn(),
     mockCampaignFindFirst: vi.fn(),
@@ -19,8 +19,10 @@ const { mockCampaignFindMany, mockCampaignFindFirst, mockAuditFindMany, mockExec
     mockExecFindMany: vi.fn(),
     mockTriageFindMany: vi.fn(),
     mockLinkFindFirst: vi.fn(),
+    mockLinkFindMany: vi.fn(),
     mockLinkFindUnique: vi.fn(),
     mockLinkCreate: vi.fn(),
+    mockLinkUpdate: vi.fn(),
     mockQueryRaw: vi.fn(),
   }));
 
@@ -32,8 +34,10 @@ vi.mock('../../prisma', () => ({
     mkt_campaign_triage_results: { findMany: mockTriageFindMany },
     mkt_prospect_report_links: {
       findFirst: mockLinkFindFirst,
+      findMany: mockLinkFindMany,
       findUnique: mockLinkFindUnique,
       create: mockLinkCreate,
+      update: mockLinkUpdate,
     },
     $queryRaw: mockQueryRaw,
   },
@@ -866,8 +870,10 @@ beforeEach(() => {
   mockExecFindMany.mockReset().mockResolvedValue([]);
   mockTriageFindMany.mockReset().mockResolvedValue([]);
   mockLinkFindFirst.mockReset();
+  mockLinkFindMany.mockReset();
   mockLinkFindUnique.mockReset();
   mockLinkCreate.mockReset();
+  mockLinkUpdate.mockReset();
   mockQueryRaw.mockReset();
 });
 
@@ -1785,13 +1791,28 @@ describe('archetypeFactSlice', () => {
 // ─── §5.7 offer + §5.6 paid-rung links ───────────────────────────────────
 
 const SEED_LINK_ROWS = [
-  { campaign_id: 'cmp-web', scope: 'business', parent_campaign_id: null },
-  { campaign_id: 'cmp-scan', scope: 'city', parent_campaign_id: null },
+  { campaign_id: 'cmp-web', link_role: 'primary', scope: 'business', parent_campaign_id: null },
+  { campaign_id: 'cmp-scan', link_role: 'sibling', scope: 'city', parent_campaign_id: null },
 ];
 
+/**
+ * Stage the two $queryRaw reads inside resolveSeedLocationScope (and the
+ * one inside resolveSeedAuditChain) by SQL shape — every other raw read
+ * (claim tokens, attribution) gets [].
+ */
+function stageLocationScope(linkRows: any[], scopeRows: any[]) {
+  mockQueryRaw.mockImplementation((...args: any[]) => {
+    const sql = Array.isArray(args[0]) ? args[0].join('') : String(args[0] ?? '');
+    if (sql.includes('seed_city')) return Promise.resolve(scopeRows);
+    if (sql.includes('parent_campaign_id')) return Promise.resolve(linkRows);
+    return Promise.resolve([]);
+  });
+}
+
 function stageOfferFamily() {
-  // $queryRaw order: resolveSeedAuditChain's links read first, then any
-  // claim-token reads inside assembleReport.
+  // $queryRaw order: resolveSeedAuditChain's links read first, then the
+  // location-scope rows read, then any claim-token reads inside
+  // assembleReport — [] for everything past the first covers both.
   mockQueryRaw
     .mockResolvedValueOnce(SEED_LINK_ROWS)
     .mockResolvedValue([]);
@@ -1806,9 +1827,14 @@ function stageOfferFamily() {
 }
 
 describe('resolveSeedOwnerReportOffer (§5.7)', () => {
-  it('resolves seed → family → chapters → existing banner link + honest pain summary', async () => {
+  it('resolves seed → family → chapters → adopts + re-signs the legacy banner link', async () => {
     stageOfferFamily();
-    mockLinkFindFirst.mockResolvedValue({ code: 'BNR123' });
+    // A legacy subjectless banner row minted under this seed's own
+    // campaign — adoption heals the token in place; the code survives.
+    mockLinkFindMany.mockResolvedValue([
+      { id: 'lnk-1', code: 'BNR123', token: null, campaign_id: 'cmp-web', chapters: ['website'] },
+    ]);
+    mockLinkUpdate.mockResolvedValue({});
 
     const offer = await prospectReportService.resolveSeedOwnerReportOffer('seed-1');
     expect(offer).not.toBeNull();
@@ -1833,28 +1859,35 @@ describe('resolveSeedOwnerReportOffer (§5.7)', () => {
       { title: 'Your public profiles', findingCount: expect.any(Number), locked: true },
     ]);
     expect(offer!.painSummary.areas[1].findingCount).toBeGreaterThan(0);
+    // Self-heal — the stale subjectless token was re-signed with this
+    // seed as subject; the adopted row's code never changes.
+    expect(mockLinkUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: 'lnk-1' } }),
+    );
+    const healed = (mockLinkUpdate.mock.calls[0][0] as any).data.token;
+    expect(prospectReportService.verifyToken(healed)?.subjectSeedId).toBe('seed-1');
     expect(mockLinkCreate).not.toHaveBeenCalled();
   });
 
   it('mints the tier=free banner link when none exists yet', async () => {
     stageOfferFamily();
-    mockLinkFindFirst
-      .mockResolvedValueOnce(null)   // no existing banner row
-      .mockResolvedValue(null);      // collision check → unique
+    mockLinkFindMany.mockResolvedValue([]);    // no existing banner rows
+    mockLinkFindFirst.mockResolvedValue(null); // collision check → unique
     mockLinkCreate.mockResolvedValue({});
 
     const offer = await prospectReportService.resolveSeedOwnerReportOffer('seed-1');
     expect(offer).not.toBeNull();
-    expect(mockLinkCreate).toHaveBeenCalledWith(
+    const created = (mockLinkCreate.mock.calls[0][0] as any).data;
+    expect(created).toEqual(
       expect.objectContaining({
-        data: expect.objectContaining({
-          channel: 'banner',
-          tier: 'free',
-          business_prospect_id: 'bp_raja',
-          preview: false,
-        }),
+        channel: 'banner',
+        tier: 'free',
+        business_prospect_id: 'bp_raja',
+        preview: false,
       }),
     );
+    // The subject seed is signed into the minted token.
+    expect(prospectReportService.verifyToken(created.token)?.subjectSeedId).toBe('seed-1');
     expect(offer!.url).toMatch(/^\/r\/pr\/[A-Z2-9]{6}$/);
   });
 
@@ -1865,7 +1898,10 @@ describe('resolveSeedOwnerReportOffer (§5.7)', () => {
     mockCampaignFindFirst
       .mockResolvedValueOnce(null)   // no stamped prospect
       .mockResolvedValue(null);      // tenant-CTA lookup
-    mockLinkFindFirst.mockResolvedValue({ code: 'BNR456' });
+    mockLinkFindMany.mockResolvedValue([
+      { id: 'lnk-2', code: 'BNR456', token: null, campaign_id: 'cmp-web', chapters: [] },
+    ]);
+    mockLinkUpdate.mockResolvedValue({});
 
     const offer = await prospectReportService.resolveSeedOwnerReportOffer('seed-1');
     // initializeProspectFromCampaign is mocked to 'bp_init' — the anchor
@@ -1898,10 +1934,8 @@ describe('findOrMintFullUnlockLink (§5.6)', () => {
 
   it('mints a tier=full unlock-channel link with the page plan signed in', async () => {
     stageUnlockFamily();
-    mockLinkFindFirst
-      .mockResolvedValueOnce(null)   // no existing unlock row
-      .mockResolvedValue(null);      // collision check → unique
-    mockCampaignFindFirst.mockResolvedValue({ id: 'cmp-web' });
+    mockLinkFindMany.mockResolvedValue([]);    // no existing unlock rows
+    mockLinkFindFirst.mockResolvedValue(null); // collision check → unique
     mockLinkCreate.mockResolvedValue({});
 
     const link = await prospectReportService.findOrMintFullUnlockLink('bp_raja');
@@ -1910,17 +1944,30 @@ describe('findOrMintFullUnlockLink (§5.6)', () => {
     expect(data.channel).toBe('unlock');
     expect(data.tier).toBe('full');
     expect(data.business_prospect_id).toBe('bp_raja');
+    expect(data.campaign_id).toBe('cmp-web');
     // The paid artifact includes the page plan — signed into the token.
     expect(prospectReportService.verifyToken(data.token)?.includePagePlan).toBe(true);
+    // No subject → legacy 4-segment shape.
+    expect(prospectReportService.verifyToken(data.token)?.subjectSeedId).toBeUndefined();
   });
 
-  it('reuses the existing unlock link — one code per prospect', async () => {
+  it('reuses the existing unlock link — one code per prospect, token self-heals', async () => {
     stageUnlockFamily();
-    mockLinkFindFirst.mockResolvedValue({ code: 'ULK999' });
+    mockLinkFindMany.mockResolvedValue([
+      { id: 'lnk-u', code: 'ULK999', token: null, campaign_id: 'cmp-web', chapters: [] },
+    ]);
+    mockLinkUpdate.mockResolvedValue({});
 
     const link = await prospectReportService.findOrMintFullUnlockLink('bp_raja');
     expect(link!.url).toBe('/r/pr/ULK999');
     expect(mockLinkCreate).not.toHaveBeenCalled();
+    // The empty legacy token was re-signed in place (still unscoped — no
+    // subject seed was supplied).
+    expect(mockLinkUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: 'lnk-u' } }),
+    );
+    const healed = (mockLinkUpdate.mock.calls[0][0] as any).data.token;
+    expect(prospectReportService.verifyToken(healed)?.subjectSeedId).toBeUndefined();
   });
 
   it('returns null when no chapter can build', async () => {
@@ -1929,5 +1976,172 @@ describe('findOrMintFullUnlockLink (§5.6)', () => {
     mockTriageFindMany.mockResolvedValue([]);
 
     expect(await prospectReportService.findOrMintFullUnlockLink('bp_raja')).toBeNull();
+  });
+});
+
+// ─── Location scope — chain-shared prospects ─────────────────────────────
+// Chain grouping stamps every member location's campaigns with ONE
+// business_prospect_id, and sibling fan-out links the whole chain onto
+// every member seed. The subject seed cuts the report to one location —
+// the East Lansing page must never render Lansing's merged report.
+
+const CHAIN_LINK_ROWS = [
+  { campaign_id: 'cmp-el', link_role: 'primary', scope: 'business', parent_campaign_id: null },
+  { campaign_id: 'cmp-lan', link_role: 'sibling', scope: 'business', parent_campaign_id: null },
+];
+
+const CHAIN_SCOPE_ROWS = [
+  // seed-el's own link rows — candidates + the address compare bases.
+  {
+    campaign_id: 'cmp-el', seed_id: 'seed-el', link_role: 'primary', scope: 'business',
+    seed_status: 'live', address_line1: '100 EL Rd', address_city: 'East Lansing',
+    address_state: 'MI', address_zip: null, city: null, state: null,
+    seed_city: 'East Lansing', seed_state_col: 'MI', seed_address: '100 EL Rd',
+  },
+  {
+    campaign_id: 'cmp-lan', seed_id: 'seed-el', link_role: 'sibling', scope: 'business',
+    seed_status: 'live', address_line1: '200 Lan Ave', address_city: 'Lansing',
+    address_state: 'MI', address_zip: null, city: null, state: null,
+    seed_city: 'East Lansing', seed_state_col: 'MI', seed_address: '100 EL Rd',
+  },
+  // The Lansing location's own primary link — marks cmp-lan foreign-owned.
+  {
+    campaign_id: 'cmp-lan', seed_id: 'seed-lan', link_role: 'primary', scope: 'business',
+    seed_status: 'live', address_line1: '200 Lan Ave', address_city: 'Lansing',
+    address_state: 'MI', address_zip: null, city: null, state: null,
+    seed_city: 'East Lansing', seed_state_col: 'MI', seed_address: '100 EL Rd',
+  },
+];
+
+describe('token subject seed (5th segment)', () => {
+  it('round-trips the subject seed', () => {
+    const token = prospectReportService.mintToken({
+      prospectId: 'bp_kloudz',
+      tier: 'free',
+      chapters: ['website'],
+      includePagePlan: false,
+      subjectSeedId: 'seed-el',
+    })!;
+    const parsed = prospectReportService.verifyToken(token);
+    expect(parsed).toMatchObject({
+      prospectId: 'bp_kloudz',
+      tier: 'free',
+      chapters: ['website'],
+      includePagePlan: false,
+      subjectSeedId: 'seed-el',
+    });
+  });
+
+  it('subjectless mints stay 4-segment and verify with no subject', () => {
+    const token = prospectReportService.mintToken({
+      prospectId: 'bp_kloudz',
+      tier: 'free',
+      chapters: ['website'],
+      includePagePlan: false,
+    })!;
+    expect(prospectReportService.verifyToken(token)?.subjectSeedId).toBeUndefined();
+  });
+
+  it('a subject flip breaks the signature', () => {
+    const token = prospectReportService.mintToken({
+      prospectId: 'bp_kloudz',
+      tier: 'free',
+      chapters: ['website'],
+      includePagePlan: false,
+      subjectSeedId: 'seed-el',
+    })!;
+    const sig = token.slice(token.indexOf('.') + 1);
+    const swapped = Buffer.from('bp_kloudz.free.website.-.seed-lan', 'utf8').toString('base64url');
+    expect(prospectReportService.verifyToken(`${swapped}.${sig}`)).toBeNull();
+  });
+
+  it('a malformed empty subject segment is rejected', () => {
+    const inner = Buffer.from('bp_kloudz.free.website.-.', 'utf8').toString('base64url');
+    // Unsigned — and even a correctly-signed empty subject must not verify.
+    expect(prospectReportService.verifyToken(`${inner}.fakesig`)).toBeNull();
+  });
+});
+
+describe('location-scoped assembly + minting (chain-shared prospect)', () => {
+  const CHAIN_SIBLINGS = [
+    // Lansing sorts first (created_at asc) — the bug rendered ITS name
+    // and audits on the East Lansing page.
+    { id: 'cmp-lan', business_name: 'Kloudz Smoke Shop — Lansing', website_url: 'https://kloudz.example/lan', category: 'Smoke Shop' },
+    { id: 'cmp-el', business_name: 'Kloudz Smoke Shop — East Lansing', website_url: 'https://kloudz.example/el', category: 'Smoke Shop' },
+  ];
+  const EL_AUDITS = [
+    { ...AUDIT_ROW, campaign_id: 'cmp-el' },
+    { ...BA_AUDIT_ROW, campaign_id: 'cmp-el' },
+  ];
+
+  it('assembleReport with a subject seed restricts identity + audit pool to that location', async () => {
+    stageLocationScope(CHAIN_LINK_ROWS, CHAIN_SCOPE_ROWS);
+    mockCampaignFindMany.mockResolvedValue(CHAIN_SIBLINGS);
+    mockAuditFindMany.mockResolvedValue(EL_AUDITS);
+    mockTriageFindMany.mockResolvedValue([]);
+
+    const report = await prospectReportService.assembleReport(
+      'bp_kloudz', ['website'], 'free', { subjectSeedId: 'seed-el' },
+    );
+    expect(report).not.toBeNull();
+    expect(report!.business_name).toBe('Kloudz Smoke Shop — East Lansing');
+    // The audit fetch was restricted to the East Lansing campaign — the
+    // Lansing sibling can't contribute findings.
+    expect(mockAuditFindMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ campaign_id: { in: ['cmp-el'] } }),
+      }),
+    );
+  });
+
+  it('offer mints a per-location code — never adopts another location\'s row', async () => {
+    stageLocationScope(CHAIN_LINK_ROWS, CHAIN_SCOPE_ROWS);
+    mockCampaignFindFirst
+      .mockResolvedValueOnce({ business_prospect_id: 'bp_kloudz' })
+      .mockResolvedValue(null);
+    mockCampaignFindMany.mockResolvedValue([CHAIN_SIBLINGS[1]]);
+    mockAuditFindMany.mockResolvedValue(EL_AUDITS);
+    mockTriageFindMany.mockResolvedValue([]);
+    // Lansing's banner row already exists — adopting it would serve its
+    // code on the East Lansing page (the original bug).
+    mockLinkFindMany.mockResolvedValue([
+      { id: 'lnk-lan', code: 'LAN123', token: null, campaign_id: 'cmp-lan', chapters: [] },
+    ]);
+    mockLinkFindFirst.mockResolvedValue(null); // collision probe
+    mockLinkCreate.mockResolvedValue({});
+
+    const offer = await prospectReportService.resolveSeedOwnerReportOffer('seed-el');
+    expect(offer).not.toBeNull();
+    expect(offer!.prospectId).toBe('bp_kloudz');
+    expect(offer!.campaignId).toBe('cmp-el');
+    expect(offer!.code).not.toBe('LAN123');
+    const created = (mockLinkCreate.mock.calls[0][0] as any).data;
+    expect(created.campaign_id).toBe('cmp-el');
+    expect(prospectReportService.verifyToken(created.token)?.subjectSeedId).toBe('seed-el');
+  });
+
+  it('unlock link mints a distinct per-location code with a subject seed', async () => {
+    stageLocationScope(CHAIN_LINK_ROWS, CHAIN_SCOPE_ROWS);
+    mockCampaignFindMany.mockResolvedValue([CHAIN_SIBLINGS[1]]);
+    mockAuditFindMany.mockResolvedValue(EL_AUDITS);
+    mockTriageFindMany.mockResolvedValue([]);
+    mockLinkFindMany.mockResolvedValue([
+      { id: 'lnk-lan', code: 'LAN999', token: null, campaign_id: 'cmp-lan', chapters: [] },
+    ]);
+    mockLinkFindFirst.mockResolvedValue(null);
+    mockLinkCreate.mockResolvedValue({});
+
+    const link = await prospectReportService.findOrMintFullUnlockLink(
+      'bp_kloudz', undefined, { subjectSeedId: 'seed-el' },
+    );
+    expect(link).not.toBeNull();
+    expect(link!.url).toMatch(/^\/r\/pr\/[A-Z2-9]{6}$/);
+    expect(link!.url).not.toContain('LAN999');
+    const created = (mockLinkCreate.mock.calls[0][0] as any).data;
+    expect(created.campaign_id).toBe('cmp-el');
+    const parsed = prospectReportService.verifyToken(created.token);
+    expect(parsed?.subjectSeedId).toBe('seed-el');
+    expect(parsed?.tier).toBe('full');
+    expect(parsed?.includePagePlan).toBe(true);
   });
 });

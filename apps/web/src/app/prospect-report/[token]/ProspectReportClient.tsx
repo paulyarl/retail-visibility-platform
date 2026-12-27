@@ -72,13 +72,15 @@ export default function ProspectReportClient() {
   useEffect(() => {
     if (!isAuthenticated || !report?.business_prospect_id) return;
     let cancelled = false;
-    prospectReportCustomerService.getAccess(report.business_prospect_id).then((data) => {
-      if (!cancelled && data) setAccess(data);
-    });
+    prospectReportCustomerService
+      .getAccess(report.business_prospect_id, report.subject_seed_id)
+      .then((data) => {
+        if (!cancelled && data) setAccess(data);
+      });
     return () => {
       cancelled = true;
     };
-  }, [isAuthenticated, report?.business_prospect_id]);
+  }, [isAuthenticated, report?.business_prospect_id, report?.subject_seed_id]);
 
   if (loading) {
     return (
@@ -178,6 +180,7 @@ export default function ProspectReportClient() {
       {access?.isOwner && (
         <ProspectReportPaywall
           prospectId={report.business_prospect_id}
+          subjectSeedId={report.subject_seed_id}
           lockedCount={report.locked_chapters.length}
           priceCents={access.priceCents}
           open={paywallOpen}

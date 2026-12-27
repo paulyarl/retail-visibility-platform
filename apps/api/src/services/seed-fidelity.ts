@@ -29,7 +29,7 @@ import { prisma } from '../prisma';
 import { logger } from '../logger';
 import { resolveCampaignNap, type ResolvedNap } from '../lib/canonical-nap';
 import { isStubBusinessAnalysisAudit } from '../lib/marketing-audits';
-import { pickPriorityAudit, resolveSeedAuditChain } from '../lib/seed-audit-chain';
+import { pickPriorityAudit, resolveScopedSeedAuditChain } from '../lib/seed-audit-chain';
 import {
   hasMaterialAddressVariations,
   normalizeName,
@@ -158,7 +158,7 @@ async function loadFidelityContext(seedId: string): Promise<FidelityContext | nu
   `;
   const photoCount = Number(photoRows[0]?.n ?? 0);
 
-  const auditChain = await resolveSeedAuditChain(seedId, prisma);
+  const auditChain = await resolveScopedSeedAuditChain(seedId, prisma);
 
   let canonical: FidelityContext['canonical'] = null;
   let sourceAuditId: string | null = null;
@@ -297,7 +297,7 @@ export async function refreshSeedFidelityIfStale(seedId: string): Promise<void> 
     // Staleness follows the same audit-priority chain as the canonical
     // resolution — the audit that wins may live on a sibling-linked
     // business campaign, not the primary-linked producer.
-    const auditChain = await resolveSeedAuditChain(seedId, prisma);
+    const auditChain = await resolveScopedSeedAuditChain(seedId, prisma);
     if (auditChain.campaignChainIds.length === 0) {
       if (storedAuditId !== null) await computeAndStoreSeedFidelity(seedId);
       return;

@@ -42,7 +42,7 @@ import {
 import { MarketContextLoader } from './MarketContextLoader';
 import { isStubBusinessAnalysisAudit } from '../../lib/marketing-audits';
 import { lintNarrativeText } from '../../validators/seed-report-lint';
-import { resolveSeedAuditChain } from '../../lib/seed-audit-chain';
+import { resolveScopedSeedAuditChain } from '../../lib/seed-audit-chain';
 import { audit } from '../../audit';
 import {
   getSignalRegistryCache,
@@ -634,7 +634,7 @@ export class SeedReportEvidenceService extends BaseService {
       //    carry the operator-run BA); every other link + linked parents
       //    are the fallback tier (the producing scan). Link roles only
       //    order the association list, never the audit pick.
-      const auditChain = await resolveSeedAuditChain(seedId, this.prisma);
+      const auditChain = await resolveScopedSeedAuditChain(seedId, this.prisma);
       const linkedCampaignIds = auditChain.linkedCampaignIds;
       const campaignId = linkedCampaignIds[0] ?? null;
       context.campaign_id = campaignId;
@@ -853,7 +853,7 @@ export class SeedReportEvidenceService extends BaseService {
     ctx?: RequestCtx,
   ): Promise<SeedAuditHighlights | null> {
     try {
-      const auditChain = await resolveSeedAuditChain(seedId, this.prisma);
+      const auditChain = await resolveScopedSeedAuditChain(seedId, this.prisma);
       if (auditChain.campaignChainIds.length === 0) return null;
 
       const auditRows = await this.prisma.$queryRaw<any[]>`
@@ -1095,7 +1095,7 @@ export class SeedReportEvidenceService extends BaseService {
       // lane — either audit tier qualifies, so the bare chain set is
       // enough (audit-priority ordering only matters when picking WHICH
       // audit, not WHETHER one exists).
-      const auditChain = await resolveSeedAuditChain(seedId, this.prisma);
+      const auditChain = await resolveScopedSeedAuditChain(seedId, this.prisma);
       if (auditChain.campaignChainIds.length === 0) return 'partial';
 
       // Fetch BA payloads for stub detection — the marker lives at

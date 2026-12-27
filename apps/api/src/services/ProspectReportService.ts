@@ -38,7 +38,7 @@ import {
   generateProspectReportLinkId,
 } from '../lib/id-generator';
 import { isStubBusinessAnalysisAudit } from '../lib/marketing-audits';
-import { resolveSeedAuditChain } from '../lib/seed-audit-chain';
+import { resolveSeedLocationScope } from '../lib/seed-audit-chain';
 import { surfaceNoun, surfaceRef } from '../lib/channel-surfaces';
 import { PRESENT_STATUSES, platformLabel } from '../lib/platform-presence';
 import { archetypeFacts, sharedCoreKeys } from '../lib/archetype-facts';
@@ -78,6 +78,10 @@ export interface ChapterContext {
 export interface ChapterBuildOpts {
   /** §2 — include the detailed must_have_pages plan (operator-gated). */
   includePagePlan?: boolean;
+  /** Location scope — restrict the sibling set to this seed's location
+   *  (chain-shared prospects fan the whole chain into one family). Signed
+   *  into the token as the 5th segment; absent = prospect-wide (legacy). */
+  subjectSeedId?: string;
 }
 
 interface ChapterBuilder {
@@ -1909,11 +1913,24 @@ class ProspectReportService extends BaseService {
     tier: ProspectReportTier;
     chapters: ProspectReportChapterId[];
     includePagePlan: boolean;
+    /** Location scope — the seed this report renders for. Signed as the
+     *  5th segment so a chain member's link can't serve another
+     *  location's merged report. */
+    subjectSeedId?: string;
   }): string | null {
     const secret = this.signingSecret;
     if (!secret) return null;
     const flags = input.includePagePlan ? 'p' : '-';
-    const inner = `${input.prospectId}.${input.tier}.${input.chapters.join(',')}.${flags}`;
+    // The subject must not break the 4|5-segment contract — a seed id
+    // containing '.', ',' or whitespace silently drops the scope instead
+    // of minting a token that can't verify.
+    const subject =
+      input.subjectSeedId && !/[.,\s]/.test(input.subjectSeedId)
+        ? input.subjectSeedId
+        : '';
+    const inner =
+      `${input.prospectId}.${input.tier}.${input.chapters.join(',')}.${flags}` +
+      (subject ? `.${subject}` : '');
     const payload = Buffer.from(inner, 'utf8').toString('base64url');
     const sig = createHmac('sha256', secret).update(payload).digest('base64url');
     return `${payload}.${sig}`;
@@ -1924,6 +1941,8 @@ class ProspectReportService extends BaseService {
     tier: ProspectReportTier;
     chapters: ProspectReportChapterId[];
     includePagePlan: boolean;
+    /** Location scope — present only on 5-segment tokens. */
+    subjectSeedId?: string;
   } | null {
     const secret = this.signingSecret;
     if (!secret || !token) return null;
@@ -1943,8 +1962,9 @@ class ProspectReportService extends BaseService {
     }
     const inner = Buffer.from(payload, 'base64url').toString('utf8');
     const seg = inner.split('.');
-    if (seg.length !== 4) return null;
-    const [prospectId, tier, chapterList, flags] = seg;
+    if (seg.length !== 4 && seg.length !== 5) return null;
+    const [prospectId, tier, chapterList, flags, subject] = seg;
+    if (seg.length === 5 && !subject) return null;
     if (!prospectId || !(PROSPECT_REPORT_TIERS as readonly string[]).includes(tier)) {
       return null;
     }
@@ -1959,6 +1979,7 @@ class ProspectReportService extends BaseService {
       tier: tier as ProspectReportTier,
       chapters,
       includePagePlan: flags === 'p',
+      subjectSeedId: subject || undefined,
     };
   }
 
@@ -2051,6 +2072,118 @@ class ProspectReportService extends BaseService {
       channel: row.channel,
       preview: row.preview === true,
     };
+  }
+
+  /**
+   * The campaigns a report may draw from. Unscoped = the whole prospect
+   * (legacy singleton behavior). With a subject seed, restricted to that
+   * seed's location via resolveSeedLocationScope — chain-shared prospects
+   * otherwise render the earliest sibling's identity over the chain's
+   * newest audits. A scope that resolves to zero in-prospect campaigns
+   * degrades to unscoped rather than 404ing a signed link.
+   */
+  private async loadReportCampaigns(
+    businessProspectId: string,
+    subjectSeedId: string | undefined,
+    ctx?: RequestCtx,
+  ): Promise<any[]> {
+    const campaigns = (await this.prisma.mkt_campaigns_list.findMany({
+      where: { business_prospect_id: businessProspectId, scope: 'business' } as any,
+      orderBy: { created_at: 'asc' },
+      select: {
+        id: true,
+        business_name: true,
+        website_url: true,
+        category: true,
+      },
+    })) as any[];
+    if (!subjectSeedId || campaigns.length === 0) return campaigns;
+    try {
+      const scope = await resolveSeedLocationScope(subjectSeedId, this.prisma);
+      if (!scope) return campaigns;
+      const allowed = new Set(scope.campaignIds);
+      const scoped = campaigns.filter((c) => allowed.has(c.id));
+      if (scoped.length > 0) return scoped;
+      logger.warn(
+        'Prospect report subject seed resolved to no in-prospect campaigns — unscoped fallback',
+        ctx,
+        { businessProspectId, subjectSeedId },
+      );
+    } catch (error) {
+      logger.warn('Prospect report subject scoping failed — unscoped fallback', ctx, {
+        businessProspectId,
+        subjectSeedId,
+        error: (error as Error).message,
+      });
+    }
+    return campaigns;
+  }
+
+  /**
+   * Re-sign a stored link row's token when its scope drifted. The row's
+   * 6-char code is stable (printed QRs survive); only the signed payload
+   * refreshes — covering pre-scope legacy tokens (subjectless) and
+   * chapter-set drift (a new audit unlocking another chapter). Returns
+   * the stored token when already current.
+   */
+  private async refreshLinkToken(
+    row: { id: string; token: string | null; chapters: unknown },
+    want: {
+      prospectId: string;
+      tier: ProspectReportTier;
+      chapters: ProspectReportChapterId[];
+      includePagePlan: boolean;
+      subjectSeedId?: string;
+    },
+    ctx?: RequestCtx,
+  ): Promise<string | null> {
+    const decoded = row.token ? this.verifyToken(row.token) : null;
+    const stale =
+      !decoded ||
+      decoded.tier !== want.tier ||
+      decoded.includePagePlan !== want.includePagePlan ||
+      decoded.chapters.join(',') !== want.chapters.join(',') ||
+      (decoded.subjectSeedId ?? null) !== (want.subjectSeedId ?? null);
+    if (!stale) return row.token;
+    const fresh = this.mintToken(want);
+    if (!fresh) return row.token;
+    try {
+      await this.prisma.mkt_prospect_report_links.update({
+        where: { id: row.id },
+        data: { token: fresh, chapters: want.chapters as any },
+      });
+      return fresh;
+    } catch (error) {
+      logger.warn('Prospect report link token refresh failed — serving stored token', ctx, {
+        error: (error as Error).message,
+      });
+      return row.token;
+    }
+  }
+
+  /**
+   * Pick the find-or-mint link row for a subject seed: the row whose
+   * decoded token already carries this seed, else a legacy subjectless
+   * row whose minting campaign primary-owns THIS seed. Never adopt a row
+   * minted under another location's campaign — a shared code healed back
+   * and forth between scopes would ping-pong on every page load.
+   */
+  private pickSubjectLinkRow<
+    T extends { token: string | null; campaign_id: string },
+  >(
+    rows: T[],
+    subjectSeedId: string,
+    primaryCampaignIds: readonly string[],
+  ): T | null {
+    const primary = new Set(primaryCampaignIds);
+    return (
+      rows.find((r) => this.verifyToken(r.token ?? '')?.subjectSeedId === subjectSeedId) ??
+      rows.find(
+        (r) =>
+          !this.verifyToken(r.token ?? '')?.subjectSeedId && primary.has(r.campaign_id),
+      ) ??
+      null
+    );
   }
 
   // ─── Assembly (§5.0, §5.1a) ─────────────────────────────────────────────
@@ -2147,17 +2280,13 @@ class ProspectReportService extends BaseService {
     opts: ChapterBuildOpts = {},
     ctx?: RequestCtx,
   ): Promise<ProspectReportDto | null> {
-    // Sibling set — display fields the chapters + shell need.
-    const campaigns = (await this.prisma.mkt_campaigns_list.findMany({
-      where: { business_prospect_id: businessProspectId, scope: 'business' } as any,
-      orderBy: { created_at: 'asc' },
-      select: {
-        id: true,
-        business_name: true,
-        website_url: true,
-        category: true,
-      },
-    })) as any[];
+    // Sibling set — display fields the chapters + shell need. A subject
+    // seed scopes the set to that location (chain-shared prospects).
+    const campaigns = await this.loadReportCampaigns(
+      businessProspectId,
+      opts.subjectSeedId,
+      ctx,
+    );
     if (campaigns.length === 0) return null;
     const campaignIds = campaigns.map((c) => c.id as string);
     const campaignById = new Map(campaigns.map((c) => [c.id as string, c]));
@@ -2382,6 +2511,7 @@ class ProspectReportService extends BaseService {
     const report: ProspectReportDto = {
       report_kind: 'business_visibility',
       business_prospect_id: businessProspectId,
+      subject_seed_id: opts.subjectSeedId,
       business_name: campaigns[0].business_name ?? 'Your business',
       prepared_at: newestAudit.auditedAt.toISOString(),
       website_url: campaigns[0].website_url ?? null,
@@ -2543,8 +2673,9 @@ class ProspectReportService extends BaseService {
   async listAvailableChapters(
     businessProspectId: string,
     ctx?: RequestCtx,
+    subjectSeedId?: string,
   ): Promise<ProspectReportChapterId[]> {
-    const owners = await this.resolveProspectChapterOwners(businessProspectId, ctx);
+    const owners = await this.resolveProspectChapterOwners(businessProspectId, ctx, subjectSeedId);
     return PROSPECT_REPORT_CHAPTER_IDS.filter((id) => owners.has(id));
   }
 
@@ -2557,8 +2688,9 @@ class ProspectReportService extends BaseService {
   async listChapterSources(
     businessProspectId: string,
     ctx?: RequestCtx,
+    subjectSeedId?: string,
   ): Promise<Record<string, string>> {
-    const owners = await this.resolveProspectChapterOwners(businessProspectId, ctx);
+    const owners = await this.resolveProspectChapterOwners(businessProspectId, ctx, subjectSeedId);
     return Object.fromEntries(owners);
   }
 
@@ -2566,12 +2698,10 @@ class ProspectReportService extends BaseService {
   private async resolveProspectChapterOwners(
     businessProspectId: string,
     ctx?: RequestCtx,
+    subjectSeedId?: string,
   ): Promise<Map<ProspectReportChapterId, string>> {
-    const campaigns = (await this.prisma.mkt_campaigns_list.findMany({
-      where: { business_prospect_id: businessProspectId, scope: 'business' } as any,
-      orderBy: { created_at: 'asc' },
-      select: { id: true },
-    })) as any[];
+    const campaigns = (await this.loadReportCampaigns(businessProspectId, subjectSeedId, ctx))
+      .map((c: any) => ({ id: c.id as string }));
     const ids = campaigns.map((c) => c.id as string);
     if (ids.length === 0) return new Map();
     const sources = [...new Set(
@@ -2603,18 +2733,76 @@ class ProspectReportService extends BaseService {
     );
   }
 
+  /**
+   * The location seed a campaign speaks for — its 'primary' link on a
+   * live seed. Null for singletons and never-primary-linked campaigns:
+   * prospect-wide reads are correct there.
+   */
+  async resolveSubjectSeedForCampaign(campaignId: string): Promise<string | null> {
+    const rows = (await this.prisma.$queryRaw<{ seed_id: string }[]>`
+      SELECT l.seed_id
+      FROM directory_seed_campaign_links l
+      JOIN directory_presence_seeds s ON s.id = l.seed_id
+      WHERE l.campaign_id = ${campaignId}
+        AND l.link_role = 'primary'
+        AND s.status <> 'suppressed'
+      ORDER BY l.created_at
+      LIMIT 1
+    `) as { seed_id: string }[];
+    return rows?.[0]?.seed_id ?? null;
+  }
+
+  /**
+   * The subject seed for a prospect-scoped call (paywall/unlock/grant —
+   * routes that only carry the prospect id). An explicit seedId wins when
+   * it is actually linked into the prospect; else the tenant's
+   * primary-linked seed, but only when the tenant owns exactly ONE
+   * location here — a multi-location owner is ambiguous and stays
+   * prospect-wide rather than guessing.
+   */
+  async resolveSubjectSeedId(
+    prospectId: string,
+    opts: { seedId?: string | null; tenantId?: string | null },
+  ): Promise<string | null> {
+    if (opts.seedId) {
+      const linked = (await this.prisma.$queryRaw<{ seed_id: string }[]>`
+        SELECT l.seed_id
+        FROM directory_seed_campaign_links l
+        JOIN mkt_campaigns_list c ON c.id = l.campaign_id
+        WHERE l.seed_id = ${opts.seedId}
+          AND c.business_prospect_id = ${prospectId}
+        LIMIT 1
+      `) as { seed_id: string }[];
+      if (linked?.[0]) return opts.seedId;
+    }
+    if (!opts.tenantId) return null;
+    const rows = (await this.prisma.$queryRaw<{ seed_id: string }[]>`
+      SELECT DISTINCT l.seed_id
+      FROM directory_seed_campaign_links l
+      JOIN mkt_campaigns_list c ON c.id = l.campaign_id
+      JOIN directory_presence_seeds s ON s.id = l.seed_id
+      WHERE c.business_prospect_id = ${prospectId}
+        AND l.link_role = 'primary'
+        AND s.tenant_id = ${opts.tenantId}
+        AND s.status <> 'suppressed'
+    `) as { seed_id: string }[];
+    return rows?.length === 1 ? rows[0].seed_id : null;
+  }
+
   // ─── Seed → owner-report offer (spec §5.7) ─────────────────────────────
 
   /**
-   * Resolve the owner-report offer for a seed subject: seed → link family
-   * (family-wide `resolveSeedAuditChain`, never primary-only) → prospect id
-   * → buildable chapters → the prospect's tier=free `banner` link.
+   * Resolve the owner-report offer for a seed subject: seed → location
+   * scope (`resolveSeedLocationScope` — the seed's own location's cut of
+   * a chain-shared prospect) → prospect id → buildable chapters → this
+   * seed's tier=free `banner` link.
    *
-   * The banner link is find-or-mint: one `channel='banner'`, `tier='free'`
-   * row per prospect, reused across every offer surface so the
-   * `prospect_report_banner` scan attribution stays consolidated. The
-   * caller owns the claimed-owner gate — this resolves the artifact only.
-   * Null when the family has no reportable audit (the partial lane).
+   * The banner link is find-or-mint per (prospect, subject seed): each
+   * chain location serves its own code whose token signs the subject
+   * seed, so scan attribution stays consolidated per location and no
+   * location's page can render a sibling's merged report. The caller
+   * owns the claimed-owner gate — this resolves the artifact only.
+   * Null when the location has no reportable audit (the partial lane).
    */
   async resolveSeedOwnerReportOffer(
     seedId: string,
@@ -2653,16 +2841,19 @@ class ProspectReportService extends BaseService {
       lockedChapters: { title: string; findingCount: number }[];
     };
   } | null> {
-    const chain = await resolveSeedAuditChain(seedId, this.prisma);
-    const anchorCampaignId = chain.priorityCampaignIds[0] ?? chain.campaignChainIds[0];
-    if (!anchorCampaignId) return null;
+    // Location scope — the report renders THIS seed's location, not the
+    // merged chain. Chain-shared prospects otherwise surface the earliest
+    // sibling's name over the chain's newest audits.
+    const scope = await resolveSeedLocationScope(seedId, this.prisma);
+    const anchorCampaignId = scope?.anchorCampaignId;
+    if (!scope || !anchorCampaignId) return null;
 
-    // Prospect id — a family campaign already stamped wins; only when none
-    // carries one do we initialize on the business-scope leader (the panel
-    // preview's same first-access convention).
+    // Prospect id — a location-family campaign already stamped wins; only
+    // when none carries one do we initialize on the location's anchor (the
+    // panel preview's same first-access convention).
     const stamped = (await this.prisma.mkt_campaigns_list.findFirst({
       where: {
-        id: { in: chain.campaignChainIds },
+        id: { in: scope.campaignIds },
         business_prospect_id: { not: null },
       } as any,
       orderBy: { created_at: 'asc' },
@@ -2673,12 +2864,18 @@ class ProspectReportService extends BaseService {
       (await this.resolveProspectIdForCampaign(anchorCampaignId, ctx));
     if (!prospectId) return null;
 
-    const chapters = await this.listAvailableChapters(prospectId, ctx);
+    const chapters = await this.listAvailableChapters(prospectId, ctx, seedId);
     if (chapters.length === 0) return null;
 
     // The honest preview — assemble the free tier once so the offer
     // surfaces carry the real pain lines and true locked-chapter counts.
-    const free = await this.assembleReport(prospectId, chapters, 'free', {}, ctx);
+    const free = await this.assembleReport(
+      prospectId,
+      chapters,
+      'free',
+      { subjectSeedId: seedId },
+      ctx,
+    );
     if (!free) return null;
     const painSummary = {
       strengths: [
@@ -2720,7 +2917,12 @@ class ProspectReportService extends BaseService {
       })),
     };
 
-    const existing = await this.prisma.mkt_prospect_report_links.findFirst({
+    // Per-location banner code: adopt the row this seed already minted,
+    // or a legacy subjectless row whose minting campaign primary-owns
+    // THIS seed — never another location's code (a shared code healed
+    // back and forth would ping-pong scopes on every page load). A stale
+    // adopted token self-heals in place; the code stays stable.
+    const rows = (await this.prisma.mkt_prospect_report_links.findMany({
       where: {
         business_prospect_id: prospectId,
         channel: 'banner',
@@ -2728,13 +2930,24 @@ class ProspectReportService extends BaseService {
         preview: false,
       },
       orderBy: { created_at: 'asc' },
-      select: { code: true },
-    });
-    if (existing) {
-      return { prospectId, campaignId: anchorCampaignId, chapters, code: existing.code, url: `/r/pr/${existing.code}`, painSummary };
+      select: { id: true, code: true, token: true, campaign_id: true, chapters: true },
+    })) as any[];
+    const want = {
+      prospectId,
+      tier: 'free' as ProspectReportTier,
+      chapters,
+      includePagePlan: false,
+      subjectSeedId: seedId,
+    };
+    const adopted = this.pickSubjectLinkRow(rows, seedId, scope.primaryCampaignIds);
+    if (adopted) {
+      const token = await this.refreshLinkToken(adopted, want, ctx);
+      if (token) {
+        return { prospectId, campaignId: anchorCampaignId, chapters, code: adopted.code, url: `/r/pr/${adopted.code}`, painSummary };
+      }
     }
 
-    const token = this.mintToken({ prospectId, tier: 'free', chapters, includePagePlan: false });
+    const token = this.mintToken(want);
     if (!token) return null;
     const code = await this.mintLinkCode(
       {
@@ -2762,11 +2975,20 @@ class ProspectReportService extends BaseService {
   async findOrMintFullUnlockLink(
     prospectId: string,
     ctx?: RequestCtx,
+    opts?: { subjectSeedId?: string; primaryCampaignIds?: readonly string[] },
   ): Promise<{ code: string; url: string } | null> {
-    const chapters = await this.listAvailableChapters(prospectId, ctx);
+    const subjectSeedId = opts?.subjectSeedId;
+    const chapters = await this.listAvailableChapters(prospectId, ctx, subjectSeedId);
     if (chapters.length === 0) return null;
 
-    const existing = await this.prisma.mkt_prospect_report_links.findFirst({
+    // Location scope only matters when a subject seed is known — panel
+    // previews and manual share flows keep prospect-wide semantics.
+    const scope = subjectSeedId
+      ? await resolveSeedLocationScope(subjectSeedId, this.prisma).catch(() => null)
+      : null;
+    const primaryIds = opts?.primaryCampaignIds ?? scope?.primaryCampaignIds ?? [];
+
+    const rows = (await this.prisma.mkt_prospect_report_links.findMany({
       where: {
         business_prospect_id: prospectId,
         channel: 'unlock',
@@ -2774,18 +2996,31 @@ class ProspectReportService extends BaseService {
         preview: false,
       },
       orderBy: { created_at: 'asc' },
-      select: { code: true },
-    });
-    if (existing) return { code: existing.code, url: `/r/pr/${existing.code}` };
+      select: { id: true, code: true, token: true, campaign_id: true, chapters: true },
+    })) as any[];
+    const want = {
+      prospectId,
+      tier: 'full' as ProspectReportTier,
+      chapters,
+      includePagePlan: true,
+      subjectSeedId,
+    };
+    const adopted = subjectSeedId
+      ? this.pickSubjectLinkRow(rows, subjectSeedId, primaryIds)
+      : (rows[0] ?? null);
+    if (adopted) {
+      const token = await this.refreshLinkToken(adopted, want, ctx);
+      if (token) return { code: adopted.code, url: `/r/pr/${adopted.code}` };
+    }
 
-    const campaign = (await this.prisma.mkt_campaigns_list.findFirst({
-      where: { business_prospect_id: prospectId, scope: 'business' } as any,
-      orderBy: { created_at: 'asc' },
-      select: { id: true },
-    })) as any;
-    const campaignId = (campaign?.id as string | undefined) ?? prospectId;
+    const campaigns = await this.loadReportCampaigns(prospectId, subjectSeedId, ctx);
+    const anchor = scope?.anchorCampaignId;
+    const campaignId =
+      (anchor && campaigns.some((c: any) => c.id === anchor) ? anchor : undefined) ??
+      (campaigns[0]?.id as string | undefined) ??
+      prospectId;
 
-    const token = this.mintToken({ prospectId, tier: 'full', chapters, includePagePlan: true });
+    const token = this.mintToken(want);
     if (!token) return null;
     const code = await this.mintLinkCode(
       {

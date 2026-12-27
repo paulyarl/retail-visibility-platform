@@ -90,6 +90,10 @@ export interface ProspectReportProblem {
 export interface ProspectReport {
   report_kind: 'business_visibility';
   business_prospect_id: string;
+  /** Location scope — the seed this report renders for (chain-shared
+      prospects). Echoed back to access/unlock calls so the paid
+      artifact stays on this location. */
+  subject_seed_id?: string;
   business_name: string;
   prepared_at: string;
   website_url: string | null;

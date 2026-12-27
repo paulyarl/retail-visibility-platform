@@ -23,6 +23,9 @@ import { merchantErrorMessage } from '@/lib/merchant-errors';
 
 interface ProspectReportPaywallProps {
   prospectId: string;
+  /** Location scope — the report's subject seed on chain-shared
+      prospects; keeps the unlock link on this location. */
+  subjectSeedId?: string;
   lockedCount: number;
   priceCents: number;
   open: boolean;
@@ -32,6 +35,7 @@ interface ProspectReportPaywallProps {
 
 export function ProspectReportPaywall({
   prospectId,
+  subjectSeedId,
   lockedCount,
   priceCents,
   open,
@@ -61,7 +65,7 @@ export function ProspectReportPaywall({
     setError(null);
     setTenantRequired(false);
 
-    const result = await prospectReportCustomerService.createUnlock(prospectId);
+    const result = await prospectReportCustomerService.createUnlock(prospectId, subjectSeedId);
     setUnlockResult(result);
 
     if (result.error === 'tenant_required') {
@@ -90,7 +94,7 @@ export function ProspectReportPaywall({
     setLoading(true);
     setError(null);
 
-    const result = await prospectReportCustomerService.confirmUnlock(prospectId, unlockResult.paymentIntentId);
+    const result = await prospectReportCustomerService.confirmUnlock(prospectId, unlockResult.paymentIntentId, subjectSeedId);
 
     if (result.unlocked) {
       onUnlocked(result.url ?? null);

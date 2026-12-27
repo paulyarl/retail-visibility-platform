@@ -28,7 +28,7 @@ import { logger } from '../logger';
 import { MarketContextLoader } from './intelligence/MarketContextLoader';
 import { resolveAuditPublicNarrative } from './intelligence/auditPublicNarrative';
 import { isStubBusinessAnalysisAudit } from '../lib/marketing-audits';
-import { pickPriorityAudit, resolveSeedAuditChain } from '../lib/seed-audit-chain';
+import { pickPriorityAudit, resolveScopedSeedAuditChain } from '../lib/seed-audit-chain';
 import {
   isClaimStatusText,
   isClaimStatusChecklistItem,
@@ -163,7 +163,7 @@ export class MarketIntelService extends BaseService {
     //    SeedReportEvidenceService.getSeedReportContext). The priority
     //    tier is the business-scope linked campaigns — their audit wins
     //    even when a fallback-tier audit is newer.
-    const auditChain = await resolveSeedAuditChain(chain.seedId, this.prisma);
+    const auditChain = await resolveScopedSeedAuditChain(chain.seedId, this.prisma);
     if (auditChain.campaignChainIds.length === 0) return null;
     const audits = await this.prisma.mkt_audits_list.findMany({
       where: {
@@ -214,7 +214,7 @@ export class MarketIntelService extends BaseService {
   private async resolveCampaignChainIds(businessSlug: string): Promise<string[]> {
     const chain = await this.resolveSeedChain(businessSlug);
     if (!chain) return [];
-    return (await resolveSeedAuditChain(chain.seedId, this.prisma)).campaignChainIds;
+    return (await resolveScopedSeedAuditChain(chain.seedId, this.prisma)).campaignChainIds;
   }
 
   // ─── Fallback derivation (§8.5.4) ──────────────────────────────────────

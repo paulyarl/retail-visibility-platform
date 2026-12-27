@@ -31,7 +31,7 @@ import type { RequestCtx } from '../context';
 import { NotFoundError, ValidationError } from '../middleware/errorHandler';
 import MarketingProspectQueueService from './MarketingProspectQueueService';
 import prospectReportService from './ProspectReportService';
-import { resolveSeedAuditChain } from '../lib/seed-audit-chain';
+import { resolveScopedSeedAuditChain } from '../lib/seed-audit-chain';
 import type { AddToQueueResult } from './MarketingProspectQueueService';
 
 // ─── Inputs ──────────────────────────────────────────────────────────────
@@ -226,8 +226,9 @@ export class ReportSubjectService extends BaseService {
     // Family-wide policy: the tier-1 business-scope campaign owns the
     // subject — link_role stays an association signal, never a resolver
     // filter (same doctrine as seed-audit-chain consumers).
-    const chain = await resolveSeedAuditChain(seedId, this.prisma);
-    const anchorCampaignId = chain.priorityCampaignIds[0] ?? chain.linkedCampaignIds[0];
+    const chain = await resolveScopedSeedAuditChain(seedId, this.prisma);
+    const anchorCampaignId =
+      chain.anchorCampaignId ?? chain.priorityCampaignIds[0] ?? chain.linkedCampaignIds[0];
     return this.finish(anchorCampaignId as string, 'seed', false, ctx);
   }
 
@@ -423,20 +424,21 @@ export class ReportSubjectService extends BaseService {
         data: { processed_campaign_id: resolved.campaignId, status: 'campaign_created', processed_at: new Date() } as any,
       });
     }
-    return { ...resolved, ...(await this.readiness(resolved.prospectId, resolved.campaignId, ctx)) };
+    return { ...resolved, ...(await this.readiness(resolved.prospectId, resolved.campaignId, ctx, resolved.seedId)) };
   }
 
   /**
    * Report readiness for a resolved subject — what the operator needs for
    * the generate-vs-serve decision: which chapters can build today and how
-   * fresh the underlying audit is.
+   * fresh the underlying audit is. A seed subject scopes the chapter set
+   * to that location (chain-shared prospects).
    */
-  async readiness(prospectId: string, campaignId: string, ctx?: RequestCtx): Promise<{
+  async readiness(prospectId: string, campaignId: string, ctx?: RequestCtx, seedId?: string | null): Promise<{
     availableChapters: string[];
     latestAuditAt: string | null;
     reportReady: boolean;
   }> {
-    const available = await prospectReportService.listAvailableChapters(prospectId, ctx);
+    const available = await prospectReportService.listAvailableChapters(prospectId, ctx, seedId ?? undefined);
     const latest = (await this.prisma.mkt_audits_list.findFirst({
       where: { campaign_id: campaignId, platform: { in: ['business_analysis', 'website_positioning'] } },
       orderBy: { created_at: 'desc' },

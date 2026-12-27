@@ -135,15 +135,63 @@ function toIsoDate(raw: unknown): string | null {
 
 /**
  * Relative/free-text review dates ("a year ago", "2 months ago") can't fill the
- * review_date Date column — keep the label verbatim for public display instead
- * of dropping it. Returns the display label only when the raw value does NOT
- * parse as a date; parseable values render from review_date as before.
+ * review_date Date column directly — resolve them to MONTH precision anchored
+ * on the access date so the public "X ago" label stays truthful over time.
+ * Unparseable values keep the verbatim label for display instead of dropping.
  */
 function splitReviewDateLabel(raw: unknown): string | null {
   if (raw == null || raw === '') return null;
   if (toIsoDate(raw)) return null;
   const s = String(raw).trim();
   return s ? s.slice(0, 80) : null;
+}
+
+const RELATIVE_DATE_RE =
+  /(?:(\d+|a|an)\s+)?(hour|day|week|month|year)s?\s+ago|yesterday|today/i;
+
+/**
+ * Resolve a relative review-date label to a month-precision ISO date
+ * (YYYY-MM-01) anchored on `anchor` (the access/persist date). Returns null
+ * for ISO-parseable input (handled by toIsoDate) and unrecognized text.
+ */
+function resolveRelativeReviewDate(raw: unknown, anchor: Date): string | null {
+  if (raw == null || raw === '') return null;
+  if (toIsoDate(raw)) return null;
+  const s = String(raw).trim().toLowerCase();
+  if (!s) return null;
+
+  let months = 0;
+  if (/^yesterday$/.test(s)) months = 0;
+  else if (/^today$/.test(s)) months = 0;
+  else {
+    const m = RELATIVE_DATE_RE.exec(s);
+    if (!m) return null;
+    const qty = m[1] == null || m[1] === 'a' || m[1] === 'an' ? 1 : parseInt(m[1], 10);
+    if (!Number.isFinite(qty)) return null;
+    switch (m[2]) {
+      case 'hour':
+      case 'day':
+      case 'week':
+        months = 0;
+        break;
+      case 'month':
+        months = qty;
+        break;
+      case 'year':
+        months = qty * 12;
+        break;
+      default:
+        return null;
+    }
+  }
+
+  const d = new Date(Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth() - months, 1));
+  return d.toISOString().slice(0, 10);
+}
+
+/** Effective review_date ISO for a persist row: ISO input wins, else relative label → month precision. */
+function effectiveReviewDateIso(r: PersistReviewInput, anchor: Date): string | null {
+  return toIsoDate(r.reviewDate) ?? resolveRelativeReviewDate(r.reviewDate ?? r.reviewDateLabel, anchor);
 }
 
 function rowToCurated(r: any): CuratedReviewRow {
@@ -406,6 +454,8 @@ class CuratedPublicReviewsService extends BaseService {
       }
       const platform = normalizePlatform(r.platform);
       const rating = typeof r.rating === 'number' && r.rating >= 1 && r.rating <= 5 ? Math.round(r.rating) : null;
+      const accessedDate = toIsoDate(r.accessedAt) ? new Date(toIsoDate(r.accessedAt)!) : new Date();
+      const reviewDateIso = effectiveReviewDateIso(r, accessedDate);
       const created = await prisma.curated_public_reviews.createMany({
         data: [{
           id: generateCuratedPublicReviewId(),
@@ -416,14 +466,14 @@ class CuratedPublicReviewsService extends BaseService {
           author_name: r.authorName ?? null,
           rating,
           review_text: text,
-          review_date: toIsoDate(r.reviewDate) ? new Date(toIsoDate(r.reviewDate)!) : null,
-          review_date_label: r.reviewDateLabel ?? splitReviewDateLabel(r.reviewDate),
+          review_date: reviewDateIso ? new Date(reviewDateIso) : null,
+          review_date_label: r.reviewDateLabel ?? splitReviewDateLabel(r.reviewDate ?? r.reviewDateLabel),
           owner_response: r.ownerResponse ?? null,
           source_kind: r.sourceKind,
           source_url: r.sourceUrl ?? null,
           source_execution_id: r.sourceExecutionId ?? null,
           source_audit_id: r.sourceAuditId ?? null,
-          accessed_at: toIsoDate(r.accessedAt) ? new Date(toIsoDate(r.accessedAt)!) : new Date(),
+          accessed_at: accessedDate,
           content_hash: reviewContentHash(platform, text),
           display_order: r.displayOrder ?? i,
           show_on_public: true,
@@ -548,6 +598,8 @@ class CuratedPublicReviewsService extends BaseService {
       }
       const platform = normalizePlatform(r.platform);
       const rating = typeof r.rating === 'number' && r.rating >= 1 && r.rating <= 5 ? Math.round(r.rating) : null;
+      const accessedDate = toIsoDate(r.accessedAt) ? new Date(toIsoDate(r.accessedAt)!) : new Date();
+      const reviewDateIso = effectiveReviewDateIso(r, accessedDate);
       const created = await prisma.curated_public_reviews.createMany({
         data: [{
           id: generateCuratedPublicReviewId(),
@@ -558,14 +610,14 @@ class CuratedPublicReviewsService extends BaseService {
           author_name: r.authorName ?? null,
           rating,
           review_text: text,
-          review_date: toIsoDate(r.reviewDate) ? new Date(toIsoDate(r.reviewDate)!) : null,
-          review_date_label: r.reviewDateLabel ?? splitReviewDateLabel(r.reviewDate),
+          review_date: reviewDateIso ? new Date(reviewDateIso) : null,
+          review_date_label: r.reviewDateLabel ?? splitReviewDateLabel(r.reviewDate ?? r.reviewDateLabel),
           owner_response: r.ownerResponse ?? null,
           source_kind: r.sourceKind,
           source_url: r.sourceUrl ?? null,
           source_execution_id: r.sourceExecutionId ?? null,
           source_audit_id: r.sourceAuditId ?? null,
-          accessed_at: toIsoDate(r.accessedAt) ? new Date(toIsoDate(r.accessedAt)!) : new Date(),
+          accessed_at: accessedDate,
           content_hash: reviewContentHash(platform, text),
           display_order: r.displayOrder ?? i,
           show_on_public: true,
@@ -709,6 +761,8 @@ class CuratedPublicReviewsService extends BaseService {
       }
       const platform = normalizePlatform(r.platform);
       const rating = typeof r.rating === 'number' && r.rating >= 1 && r.rating <= 5 ? Math.round(r.rating) : null;
+      const accessedDate = toIsoDate(r.accessedAt) ? new Date(toIsoDate(r.accessedAt)!) : new Date();
+      const reviewDateIso = effectiveReviewDateIso(r, accessedDate);
       const created = await prisma.curated_public_reviews.createMany({
         data: [{
           id: generateCuratedPublicReviewId(),
@@ -719,14 +773,14 @@ class CuratedPublicReviewsService extends BaseService {
           author_name: r.authorName ?? null,
           rating,
           review_text: text,
-          review_date: toIsoDate(r.reviewDate) ? new Date(toIsoDate(r.reviewDate)!) : null,
-          review_date_label: r.reviewDateLabel ?? splitReviewDateLabel(r.reviewDate),
+          review_date: reviewDateIso ? new Date(reviewDateIso) : null,
+          review_date_label: r.reviewDateLabel ?? splitReviewDateLabel(r.reviewDate ?? r.reviewDateLabel),
           owner_response: r.ownerResponse ?? null,
           source_kind: r.sourceKind,
           source_url: r.sourceUrl ?? null,
           source_execution_id: r.sourceExecutionId ?? null,
           source_audit_id: r.sourceAuditId ?? null,
-          accessed_at: toIsoDate(r.accessedAt) ? new Date(toIsoDate(r.accessedAt)!) : new Date(),
+          accessed_at: accessedDate,
           content_hash: reviewContentHash(platform, text),
           display_order: r.displayOrder ?? i,
           show_on_public: true,

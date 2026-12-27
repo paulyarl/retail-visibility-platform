@@ -1940,8 +1940,12 @@ router.get('/campaigns/:id/prospect-report', async (req: any, res: Response) => 
   try {
     const ctx = getCtx(req);
     const prospectId = await prospectReportService.resolveProspectIdForCampaign(req.params.id, ctx);
+    // The campaign being viewed names the location — a chain member's
+    // panel previews ITS location's report, not the merged chain one.
+    const subjectSeedId =
+      (await prospectReportService.resolveSubjectSeedForCampaign(req.params.id)) ?? undefined;
 
-    const available = await prospectReportService.listAvailableChapters(prospectId, ctx);
+    const available = await prospectReportService.listAvailableChapters(prospectId, ctx, subjectSeedId);
     if (available.length === 0) {
       return res.status(404).json({ success: false, error: 'not_found', message: 'No reportable audit on any sibling' });
     }
@@ -1953,13 +1957,13 @@ router.get('/campaigns/:id/prospect-report', async (req: any, res: Response) => 
     const includePagePlan = req.query.includePagePlan === 'true';
 
     const report = await prospectReportService.assembleReport(
-      prospectId, requested, tier, { includePagePlan }, ctx,
+      prospectId, requested, tier, { includePagePlan, subjectSeedId }, ctx,
     );
     if (!report) {
       return res.status(404).json({ success: false, error: 'not_found', message: 'No reportable audit on any sibling' });
     }
 
-    const chapterCampaigns = await prospectReportService.listChapterSources(prospectId, ctx);
+    const chapterCampaigns = await prospectReportService.listChapterSources(prospectId, ctx, subjectSeedId);
 
     res.json({ success: true, data: { report, available_chapters: available, chapter_campaigns: chapterCampaigns, prospect_id: prospectId } });
   } catch (error) {
@@ -2060,7 +2064,9 @@ router.get('/campaigns/:id/prospect-report/share', async (req: any, res: Respons
     }
 
     const prospectId = await prospectReportService.resolveProspectIdForCampaign(req.params.id, ctx);
-    const available = await prospectReportService.listAvailableChapters(prospectId, ctx);
+    const subjectSeedId =
+      (await prospectReportService.resolveSubjectSeedForCampaign(req.params.id)) ?? undefined;
+    const available = await prospectReportService.listAvailableChapters(prospectId, ctx, subjectSeedId);
 
     const requested = chapters
       .split(',')
@@ -2072,7 +2078,7 @@ router.get('/campaigns/:id/prospect-report/share', async (req: any, res: Respons
 
     const includePagePlan = parsed.data.includePagePlan === 'true';
     const token = prospectReportService.mintToken({
-      prospectId, tier, chapters: requested, includePagePlan,
+      prospectId, tier, chapters: requested, includePagePlan, subjectSeedId,
     });
     if (!token) {
       return res.status(500).json({ success: false, error: 'token_unavailable', message: 'PROSPECT_REPORT_TOKEN_SECRET is not configured' });
@@ -2188,7 +2194,14 @@ router.post('/prospects/:prospectId/owner-report/grant', async (req: any, res: R
       unlockType: 'owner_claim',
     });
 
-    const full = await prospectReportService.findOrMintFullUnlockLink(prospectId, getCtx(req));
+    const subjectSeedId = await prospectReportService.resolveSubjectSeedId(prospectId, {
+      tenantId,
+    });
+    const full = await prospectReportService.findOrMintFullUnlockLink(
+      prospectId,
+      getCtx(req),
+      { subjectSeedId: subjectSeedId ?? undefined },
+    );
     res.json({ success: true, data: { granted: true, tenantId, url: full?.url ?? null } });
   } catch (error) {
     handleServiceError(res, error, getCtx(req));

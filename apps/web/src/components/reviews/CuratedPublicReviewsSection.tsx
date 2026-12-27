@@ -6,6 +6,7 @@ import curatedPublicReviewsService, {
   CuratedPublicReviewsData,
   CuratedReviewSurface,
 } from '@/services/CuratedPublicReviewsService';
+import { reviewDateLabel } from '@/lib/review-date';
 
 const PLATFORM_LABELS: Record<string, string> = {
   google: 'Google',
@@ -153,11 +154,10 @@ export function CuratedPublicReviewsSection({
                     </a>
                   )}
                 </span>
-                {review.reviewDateLabel ?? review.reviewDate ? (
-                  <p className="text-xs text-gray-400">{review.reviewDateLabel ?? review.reviewDate}</p>
-                ) : (
-                  <span />
-                )}
+                {(() => {
+                  const label = reviewDateLabel(review.reviewDate, review.reviewDateLabel);
+                  return label ? <p className="text-xs text-gray-400">{label}</p> : <span />;
+                })()}
               </div>
             </div>
           </article>

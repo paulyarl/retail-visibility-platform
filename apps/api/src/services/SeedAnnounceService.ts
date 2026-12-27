@@ -112,6 +112,30 @@ export interface AnnounceEmailDraft {
     whatsapp: string | null;
     business_snapshot: Record<string, any> | null;
   };
+  /** Chain context — the seed's confirmed location group
+   *  (directory_chain_groups). Present when the seed shares a group with
+   *  ≥1 other live member. `sharedEmail` is the single distinct member
+   *  owner_email — the chain's one owner contact — and already feeds `to`
+   *  ahead of the campaign fallback. Member claim links are live tokens
+   *  only; minting for siblings stays with the grouped-invite gesture. */
+  chain: {
+    groupId: string;
+    groupName: string;
+    memberCount: number;
+    sharedEmail: string | null;
+    members: Array<{
+      seedId: string;
+      businessName: string;
+      city: string | null;
+      state: string | null;
+      status: string;
+      claimed: boolean;
+      isSubject: boolean;
+      ownerEmail: string | null;
+      placeUrl: string | null;
+      claimUrl: string | null;
+    }>;
+  } | null;
 }
 
 export interface SendAnnounceEmailResult {
@@ -739,13 +763,84 @@ export class SeedAnnounceService extends BaseService {
     const snapWebsite = snapshot?.verified_nap?.website || snapshot?.website || null;
     const snapWhatsapp = snapshot?.verified_nap?.whatsapp || snapshot?.whatsapp_number || null;
 
+    // Chain context — the seed's confirmed location group. Sibling
+    // storefronts carry their own listing pages, claim links, and often
+    // the chain's only bound owner_email: when this seed's own contact
+    // fields are empty the group still has a real recipient, and the
+    // announce copy can name the other live storefronts instead of
+    // pretending this seed is the whole business.
+    const chainRows = await prisma.$queryRaw<any[]>`
+      SELECT dcg.id AS group_id, dcg.display_name AS group_name,
+             dps.id AS member_seed_id, dps.status AS member_status,
+             dps.claimed_at, dps.owner_email,
+             COALESCE(dl.business_name, 'your business') AS business_name,
+             dl.slug,
+             COALESCE(dl.city, dps.city) AS city,
+             COALESCE(dl.state, dps.state) AS state
+      FROM directory_chain_group_members dcgm
+      JOIN directory_chain_groups dcg ON dcg.id = dcgm.chain_group_id
+      JOIN directory_presence_seeds dps ON dps.id = dcgm.seed_id
+      LEFT JOIN directory_listings_list dl ON dl.id = dps.listing_id
+      WHERE dcgm.chain_group_id IN (
+        SELECT chain_group_id FROM directory_chain_group_members WHERE seed_id = ${seedId}
+      )
+        AND dcg.status <> 'dismissed'
+        AND dps.status <> 'suppressed'
+      ORDER BY dps.created_at ASC
+    `;
+
+    // One distinct bound owner_email across the group = the chain's owner
+    // contact — the same "shared bound_email" criterion as the grouped
+    // invite, relaxed: partial coverage still resolves when exactly one
+    // address is on file; two distinct addresses stay ambiguous (null).
+    const memberEmails = [...new Set(
+      chainRows
+        .map((r) => String(r.owner_email ?? '').trim().toLowerCase())
+        .filter(Boolean),
+    )];
+    const chainSharedEmail = memberEmails.length === 1 ? memberEmails[0] : null;
+
+    const chainMembers = await Promise.all(
+      chainRows.map(async (r) => ({
+        seedId: r.member_seed_id as string,
+        businessName: r.business_name as string,
+        city: (r.city as string | null) ?? null,
+        state: (r.state as string | null) ?? null,
+        status: r.member_status as string,
+        claimed: !!r.claimed_at,
+        isSubject: r.member_seed_id === seedId,
+        ownerEmail: (r.owner_email as string | null) ?? null,
+        placeUrl: r.slug ? `${webBase}/place/${r.slug}` : null,
+        claimUrl:
+          r.member_seed_id === seedId
+            ? claimUrl
+            : await resolveClaimUrlForSeed(r.member_seed_id).catch(() => null),
+      })),
+    );
+    const chainSiblings = chainMembers.filter((m) => !m.isSubject);
+    const chain = chainMembers.length > 1
+      ? {
+          groupId: chainRows[0].group_id as string,
+          groupName: (chainRows[0].group_name as string | null) || businessName,
+          memberCount: chainMembers.length,
+          sharedEmail: chainSharedEmail,
+          members: chainMembers,
+        }
+      : null;
+    const chainLine = chain && chainSiblings.length
+      ? `Your other ${chain.groupName} location${chainSiblings.length === 1 ? ' is' : 's are'} listed separately — ${chainSiblings.map((s) => `${s.businessName}${s.city ? ` (${s.city}${s.state ? `, ${s.state}` : ''})` : ''}`).join('; ')}.`
+      : null;
+
     // The campaign record (mkt_campaigns_list.email) is the canonical contact
     // surface — the Business Contact card + Verify record write it — but none
     // of the seed-side fan-outs are guaranteed to carry it here: the
     // verification back-fill only reaches the listing when the seed has a
     // tenant, and the queue stamp carries no NAP. The linked campaign is the
-    // final recipient fallback (SeedOutreachTriggerService precedes this).
-    const to = row.owner_email || row.listing_email || snapEmail || row.campaign_email || '';
+    // final recipient fallback (SeedOutreachTriggerService precedes this);
+    // a chain sibling's bound owner_email precedes it — a confirmed group's
+    // owner contact is closer to this seed's identity than the campaign's
+    // generic email field.
+    const to = row.owner_email || row.listing_email || snapEmail || chainSharedEmail || row.campaign_email || '';
     const location = row.city && row.state ? ` in ${row.city}, ${row.state}` : '';
     const isFollowUp = !!row.announce_delivered_at;
     const subject = isFollowUp

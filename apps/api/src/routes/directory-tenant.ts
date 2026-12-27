@@ -932,7 +932,12 @@ router.get('/:id/intel-report', authenticateToken, checkTenantAccess, async (req
            SELECT business_prospect_id FROM mkt_campaigns_list
            WHERE tenant_id = ${tenantId} AND business_prospect_id IS NOT NULL
          ))
-      ORDER BY prl.created_at DESC LIMIT 1
+      -- Prefer the link minted under THIS tenant's campaign: a
+      -- chain-shared prospect has one link row per location, and the
+      -- newest chain-wide row may be a sibling location's.
+      ORDER BY CASE WHEN mc.tenant_id = ${tenantId} THEN 0 ELSE 1 END,
+               prl.created_at DESC
+      LIMIT 1
     `;
     const latest = links[0];
     if (latest) {

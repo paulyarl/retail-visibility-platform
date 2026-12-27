@@ -85,7 +85,11 @@ router.get('/seed/:seedId/offer', async (req: Request, res: Response) => {
         (claimed ? await accessService.hasUnlock(claimed.tenantId, 'prospect_report', offer.prospectId) : false) ||
         (await accessService.canAccessFull(customerId!, 'prospect_report', offer.prospectId));
       if (unlocked) {
-        fullUrl = (await prospectReportService.findOrMintFullUnlockLink(offer.prospectId, getCtx(req)))?.url ?? null;
+        fullUrl = (await prospectReportService.findOrMintFullUnlockLink(
+          offer.prospectId,
+          getCtx(req),
+          { subjectSeedId: seedId },
+        ))?.url ?? null;
       }
     }
 
@@ -125,11 +129,22 @@ router.get('/:prospectId/access', requireCustomerAuth, async (req: Request, res:
       (claimed ? await accessService.hasUnlock(claimed.tenantId, 'prospect_report', prospectId) : false) ||
       (await accessService.canAccessFull(customerId, 'prospect_report', prospectId));
 
+    // The report is location-scoped — ?seed= names the location when the
+    // caller knows it; else the claimed tenant's single primary seed.
+    const subjectSeedId = await prospectReportService.resolveSubjectSeedId(prospectId, {
+      seedId: typeof req.query.seed === 'string' ? req.query.seed : null,
+      tenantId: claimed?.tenantId,
+    });
+
     // Unlocked owner holding an old free link gets the full-tier url back —
     // the banner CTA becomes "View your full report".
     let fullUrl: string | null = null;
     if (unlocked) {
-      fullUrl = (await prospectReportService.findOrMintFullUnlockLink(prospectId, getCtx(req)))?.url ?? null;
+      fullUrl = (await prospectReportService.findOrMintFullUnlockLink(
+        prospectId,
+        getCtx(req),
+        { subjectSeedId: subjectSeedId ?? undefined },
+      ))?.url ?? null;
     }
 
     res.json({
@@ -158,8 +173,20 @@ router.post('/:prospectId/unlock', requireCustomerAuth, async (req: Request, res
       return res.status(403).json({ success: false, error: 'not_owner', verification: 'required' });
     }
 
+    const claimed = await accessService.resolveProspectClaimedTenant(prospectId);
+    const subjectSeedId = await prospectReportService.resolveSubjectSeedId(prospectId, {
+      seedId:
+        (typeof req.query.seed === 'string' ? req.query.seed : null) ??
+        (typeof req.body?.seedId === 'string' ? req.body.seedId : null),
+      tenantId: claimed?.tenantId,
+    });
+
     if (await accessService.canAccessFull(customerId, 'prospect_report', prospectId)) {
-      const full = await prospectReportService.findOrMintFullUnlockLink(prospectId, getCtx(req));
+      const full = await prospectReportService.findOrMintFullUnlockLink(
+        prospectId,
+        getCtx(req),
+        { subjectSeedId: subjectSeedId ?? undefined },
+      );
       return res.json({ success: true, data: { alreadyUnlocked: true, url: full?.url ?? null } });
     }
 
@@ -168,7 +195,7 @@ router.post('/:prospectId/unlock', requireCustomerAuth, async (req: Request, res
     // order/payment lands on the admin-selected seller-of-record tenant
     // (migration 437) when configured — its commerce settings carry the sale.
     const tenantId =
-      (await accessService.resolveProspectClaimedTenant(prospectId))?.tenantId ??
+      claimed?.tenantId ??
       (await accessService.resolveTenantForPurchase(customerId));
     if (!tenantId) {
       return res.status(402).json({
@@ -238,8 +265,9 @@ router.post('/:prospectId/unlock/confirm', requireCustomerAuth, async (req: Requ
     const charge = piStatus.charges?.[0];
     const gatewayTransactionId = charge?.id || paymentIntentId;
 
+    const claimed = await accessService.resolveProspectClaimedTenant(prospectId);
     const tenantId =
-      (await accessService.resolveProspectClaimedTenant(prospectId))?.tenantId ??
+      claimed?.tenantId ??
       (await accessService.resolveTenantForPurchase(customerId));
     if (!tenantId) {
       return res.status(402).json({ success: false, error: 'tenant_required' });
@@ -260,7 +288,17 @@ router.post('/:prospectId/unlock/confirm', requireCustomerAuth, async (req: Requ
     // the owning tenant, so the order line is a real catalog reference
     // and PostPaymentFulfillment's digital path mints an access grant —
     // the receipt email's "Download →" link redirects to the full report.
-    const full = await prospectReportService.findOrMintFullUnlockLink(prospectId, getCtx(req));
+    const subjectSeedId = await prospectReportService.resolveSubjectSeedId(prospectId, {
+      seedId:
+        (typeof req.query.seed === 'string' ? req.query.seed : null) ??
+        (typeof req.body?.seedId === 'string' ? req.body.seedId : null),
+      tenantId: claimed?.tenantId,
+    });
+    const full = await prospectReportService.findOrMintFullUnlockLink(
+      prospectId,
+      getCtx(req),
+      { subjectSeedId: subjectSeedId ?? undefined },
+    );
     const baseUrl =
       process.env.API_BASE_URL || process.env.WEB_URL || process.env.FRONTEND_URL || 'http://localhost:3000';
 

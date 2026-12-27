@@ -123,11 +123,13 @@ class ProspectReportCustomerService extends CustomerApiSingleton {
   /**
    * GET /api/customer/prospect-report/:prospectId/access
    * null when unauthenticated — the free page then shows its default CTA.
+   * `seedId` names the location on chain-shared prospects (the report's
+   * `subject_seed_id`) so the returned fullUrl stays on this location.
    */
-  async getAccess(prospectId: string): Promise<ProspectReportAccess | null> {
+  async getAccess(prospectId: string, seedId?: string): Promise<ProspectReportAccess | null> {
     try {
       const result = await this.makeDefaultRequest<any>(
-        `/api/customer/prospect-report/${encodeURIComponent(prospectId)}/access`,
+        `/api/customer/prospect-report/${encodeURIComponent(prospectId)}/access${seedId ? `?seed=${encodeURIComponent(seedId)}` : ''}`,
         { method: 'GET' },
         'prospect-report-access',
       );
@@ -139,10 +141,10 @@ class ProspectReportCustomerService extends CustomerApiSingleton {
   }
 
   /** POST /api/customer/prospect-report/:prospectId/unlock */
-  async createUnlock(prospectId: string): Promise<ProspectReportUnlockResult> {
+  async createUnlock(prospectId: string, seedId?: string): Promise<ProspectReportUnlockResult> {
     try {
       const result = await this.makeDefaultRequest<any>(
-        `/api/customer/prospect-report/${encodeURIComponent(prospectId)}/unlock`,
+        `/api/customer/prospect-report/${encodeURIComponent(prospectId)}/unlock${seedId ? `?seed=${encodeURIComponent(seedId)}` : ''}`,
         { method: 'POST' },
         'prospect-report-unlock',
       );
@@ -157,13 +159,13 @@ class ProspectReportCustomerService extends CustomerApiSingleton {
   }
 
   /** POST /api/customer/prospect-report/:prospectId/unlock/confirm */
-  async confirmUnlock(prospectId: string, paymentIntentId: string): Promise<ProspectReportConfirmResult> {
+  async confirmUnlock(prospectId: string, paymentIntentId: string, seedId?: string): Promise<ProspectReportConfirmResult> {
     try {
       const result = await this.makeDefaultRequest<any>(
         `/api/customer/prospect-report/${encodeURIComponent(prospectId)}/unlock/confirm`,
         {
           method: 'POST',
-          body: JSON.stringify({ paymentIntentId }),
+          body: JSON.stringify({ paymentIntentId, seedId }),
         },
         'prospect-report-unlock-confirm',
       );

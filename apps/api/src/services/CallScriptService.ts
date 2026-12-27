@@ -20,7 +20,7 @@ import { audit } from '../audit';
 import type { RequestCtx } from '../context';
 import { unifiedConfig } from '../config/unifiedConfig';
 import { formatCampaignAddress } from '../lib/canonical-nap';
-import { resolveSeedAuditChain } from '../lib/seed-audit-chain';
+import { resolveScopedSeedAuditChain } from '../lib/seed-audit-chain';
 import { NotFoundError, ValidationError } from '../middleware/errorHandler';
 import MarketingCampaignService from './MarketingCampaignService';
 import { resolveCampaignArchetype } from './OutreachOpenerService';
@@ -782,7 +782,7 @@ export class CallScriptService extends BaseService {
     let benefits: string[] = [];
     let guardrails: string[] = [];
     try {
-      const auditChain = await resolveSeedAuditChain(seedId, this.prisma);
+      const auditChain = await resolveScopedSeedAuditChain(seedId, this.prisma);
       const prioritySet = new Set(auditChain.priorityCampaignIds);
       const orderedCampaignIds = [
         ...auditChain.priorityCampaignIds,
