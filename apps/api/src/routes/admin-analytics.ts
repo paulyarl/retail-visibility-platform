@@ -137,4 +137,22 @@ router.get('/cta-funnel', async (req, res) => {
   }
 });
 
+/**
+ * GET /api/admin/analytics/storefront-clicks
+ * Storefront click lane (user_behavior_simple page_type='storefront',
+ * context->>'event'='click') — cross-tenant rollup, or one tenant via
+ * ?tenantId=. Returns totals/views/clickThrough, byTarget, topDetails,
+ * topProducts, daily.
+ */
+router.get('/storefront-clicks', async (req, res) => {
+  try {
+    const { tenantId, ...filters } = req.query as any;
+    const data = await analyticsService.getStorefrontClicks(tenantId || null, filters);
+    res.json(data);
+  } catch (error) {
+    logger.error('[Analytics API] Storefront clicks error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
+    res.status(500).json({ error: 'Failed to fetch storefront click analytics' });
+  }
+});
+
 export default router;

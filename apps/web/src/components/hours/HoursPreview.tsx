@@ -1,81 +1,48 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
-import { getTodaySpecialHours } from "@/lib/hours-utils";
-import { useStoreStatus } from "@/hooks/useStoreStatus";
-import { tenantManagementService } from "@/services/TenantManagementService";
-import { clientLogger } from '@/lib/client-logger';
+import { useEffect, useMemo, useState } from "react";
+import { computeStoreStatus, getTodaySpecialHours } from "@/lib/hours-utils";
 
 interface HoursPreviewProps {
   tenantId: string;
+  /** Effective timezone — from the editor's loaded hours or the tz picker. */
+  timezone?: string;
+  /** Draft periods from the editor (null until the editor has loaded). */
+  periods?: any[] | null;
+  /** Draft special-hour overrides from the calendar (null until loaded). */
+  specials?: any[] | null;
 }
 
-
-export default function HoursPreview({ tenantId }: HoursPreviewProps) {
-  const { status, loading } = useStoreStatus(tenantId, false); // Private scope
-  const [specialHours, setSpecialHours] = useState<any[] | null>(null);
-  const mountedRef = useRef(true);
-
+/**
+ * Live preview computed client-side from the editors' draft state via the
+ * shared status engine — it reflects unsaved edits and doesn't depend on the
+ * API's cached status verdict.
+ */
+export default function HoursPreview({ timezone, periods, specials }: HoursPreviewProps) {
+  // 30s tick so the verdict moves with the clock, not just with edits
+  const [nowTick, setNowTick] = useState(0);
   useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
+    const t = setInterval(() => setNowTick(n => n + 1), 30000);
+    return () => clearInterval(t);
   }, []);
 
-  // Fetch special hours using TenantManagementService
-  useEffect(() => {
-    const fetchSpecialHours = async () => {
-      try {
-        const data = await tenantManagementService.getSpecialBusinessHours(tenantId);
-        if (!mountedRef.current) return;
-        //console.log(`${HoursPreview.name}: Special hours for tenant ${tenantId}:`, data);
-        if (data && Array.isArray(data)) {
-          // Create a mock hours object for getTodaySpecialHours
-          const mockHours = {
-            special: data.map((override: any) => ({
-              date: override.date,
-              open: override.open,
-              close: override.close,
-              isClosed: override.isClosed,
-              note: override.note
-            }))
-          };
-          const todaySpecial = getTodaySpecialHours(mockHours);
-          if (mountedRef.current) {
-            setSpecialHours(todaySpecial);
-          }
-        } else if (data && data.overrides && Array.isArray(data.overrides)) {
-          // Handle case where data is an object with overrides array
-          const mockHours = {
-            special: data.overrides.map((override: any) => ({
-              date: override.date,
-              open: override.open,
-              close: override.close,
-              isClosed: override.isClosed,
-              note: override.note
-            }))
-          };
-          const todaySpecial = getTodaySpecialHours(mockHours);
-          if (mountedRef.current) {
-            setSpecialHours(todaySpecial);
-          }
-        } else {
-          // No special hours data or invalid format
-          if (mountedRef.current) {
-            setSpecialHours(null);
-          }
-        }
-      } catch (error) {
-        clientLogger.error('Failed to fetch special hours:', { detail: error });
-        if (mountedRef.current) {
-          setSpecialHours(null);
-        }
-      }
-    };
+  const loading = periods === null || periods === undefined;
 
-    fetchSpecialHours();
-  }, [tenantId]);
+  const hours = useMemo(() => ({
+    timezone,
+    periods: periods ?? [],
+    special: (specials ?? []).map((o: any) => ({
+      date: o.date, open: o.open, close: o.close, isClosed: o.isClosed, note: o.note,
+    })),
+  }), [timezone, periods, specials]);
+
+  const status = useMemo(() => {
+    void nowTick; // re-evaluate on the tick
+    return loading ? null : computeStoreStatus(hours);
+  }, [hours, loading, nowTick]);
+
+  const hasAnyHours = (periods?.length ?? 0) > 0 || (specials?.length ?? 0) > 0;
+  const specialHours = loading ? null : getTodaySpecialHours(hours);
 
   if (loading) {
     return (
@@ -96,7 +63,7 @@ export default function HoursPreview({ tenantId }: HoursPreviewProps) {
     );
   }
 
-  if (!status) {
+  if (!status || !hasAnyHours) {
     return (
       <div className="bg-gradient-to-br from-gray-50 to-gray-100 border-2 border-gray-200 rounded-xl p-6">
         <div className="flex items-center gap-3 mb-4">

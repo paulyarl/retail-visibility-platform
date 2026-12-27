@@ -212,6 +212,36 @@ export interface CtaFunnelData {
   }>;
 }
 
+export interface StorefrontClickLaneData {
+  tenantId: string | null;
+  windowDays: number;
+  totals: {
+    clicks: number;
+    sessions: number;
+    views: number;
+    clickThroughPct: number | null;
+  };
+  byTarget: Array<{
+    target: string;
+    clicks: number;
+    sessions: number;
+  }>;
+  topDetails: Array<{
+    target: string;
+    detail: string;
+    clicks: number;
+  }>;
+  topProducts: Array<{
+    productId: string;
+    name: string | null;
+    clicks: number;
+  }>;
+  daily: Array<{
+    day: string;
+    clicks: number;
+  }>;
+}
+
 export class AnalyticsService extends BaseService {
   private static instance: AnalyticsService;
   private cache: AnalyticsCacheAdapter | NoOpCacheAdapter;
@@ -801,6 +831,133 @@ export class AnalyticsService extends BaseService {
       return result;
     } catch (error) {
       logger.error('[AnalyticsService] Error getting CTA funnel:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
+      throw error;
+    }
+  }
+
+
+  /**
+   * Storefront click lane — clicks written by trackStorefrontClick /
+   * trackStorefrontProductClick land in user_behavior_simple as
+   * page_type='storefront' rows with context->>'event'='click'. Store-level
+   * exits match entity_id=tenantId; product-card clicks match
+   * context->>'tenant_id'. Views (context.event absent) supply the
+   * click-through denominator. Powers GET /api/tenants/:id/storefront-clicks
+   * and the admin rollup.
+   */
+  async getStorefrontClicks(tenantId: string | null, filters: AnalyticsFilters): Promise<StorefrontClickLaneData> {
+    const cacheKey = `analytics-storefront-clicks-${tenantId || 'all'}-${JSON.stringify(filters)}`;
+    const cached = await this.safeCacheGet(cacheKey);
+    if (cached) return cached;
+
+    try {
+      const { start, end } = this.resolveWindow(filters);
+      const tenantFilter = tenantId
+        ? Prisma.sql`AND (entity_id = ${tenantId} OR context->>'tenant_id' = ${tenantId})`
+        : Prisma.sql``;
+      const viewTenantFilter = tenantId ? Prisma.sql`AND entity_id = ${tenantId}` : Prisma.sql``;
+
+      const [totalsRows, viewRows, targetRows, detailRows, productRows, dailyRows] = await Promise.all([
+        prisma.$queryRaw<Array<{ clicks: number; sessions: number }>>`
+          SELECT COUNT(*)::int AS clicks,
+                 COUNT(DISTINCT session_id)::int AS sessions
+          FROM user_behavior_simple
+          WHERE page_type = 'storefront'
+            AND context->>'event' = 'click'
+            AND "timestamp" >= ${start}
+            AND "timestamp" <= ${end}
+            ${tenantFilter}
+        `,
+        prisma.$queryRaw<Array<{ views: number }>>`
+          SELECT COUNT(*)::int AS views
+          FROM user_behavior_simple
+          WHERE page_type = 'storefront'
+            AND entity_type = 'store'
+            AND context->>'event' IS NULL
+            AND "timestamp" >= ${start}
+            AND "timestamp" <= ${end}
+            ${viewTenantFilter}
+        `,
+        prisma.$queryRaw<Array<{ target: string; clicks: number; sessions: number }>>`
+          SELECT COALESCE(context->>'click_target', '(unknown)') AS target,
+                 COUNT(*)::int AS clicks,
+                 COUNT(DISTINCT session_id)::int AS sessions
+          FROM user_behavior_simple
+          WHERE page_type = 'storefront'
+            AND context->>'event' = 'click'
+            AND "timestamp" >= ${start}
+            AND "timestamp" <= ${end}
+            ${tenantFilter}
+          GROUP BY 1
+          ORDER BY clicks DESC
+        `,
+        prisma.$queryRaw<Array<{ target: string; detail: string; clicks: number }>>`
+          SELECT COALESCE(context->>'click_target', '(unknown)') AS target,
+                 context->>'click_detail' AS detail,
+                 COUNT(*)::int AS clicks
+          FROM user_behavior_simple
+          WHERE page_type = 'storefront'
+            AND context->>'event' = 'click'
+            AND context->>'click_detail' IS NOT NULL
+            AND "timestamp" >= ${start}
+            AND "timestamp" <= ${end}
+            ${tenantFilter}
+          GROUP BY 1, 2
+          ORDER BY clicks DESC
+          LIMIT 50
+        `,
+        prisma.$queryRaw<Array<{ productId: string; name: string | null; clicks: number }>>`
+          SELECT entity_id AS "productId",
+                 MAX(entity_name) AS name,
+                 COUNT(*)::int AS clicks
+          FROM user_behavior_simple
+          WHERE page_type = 'storefront'
+            AND entity_type = 'product'
+            AND context->>'event' = 'click'
+            AND "timestamp" >= ${start}
+            AND "timestamp" <= ${end}
+            ${tenantFilter}
+          GROUP BY entity_id
+          ORDER BY clicks DESC
+          LIMIT 25
+        `,
+        prisma.$queryRaw<Array<{ day: Date; clicks: number }>>`
+          SELECT date_trunc('day', "timestamp")::date AS day,
+                 COUNT(*)::int AS clicks
+          FROM user_behavior_simple
+          WHERE page_type = 'storefront'
+            AND context->>'event' = 'click'
+            AND "timestamp" >= ${start}
+            AND "timestamp" <= ${end}
+            ${tenantFilter}
+          GROUP BY 1
+          ORDER BY 1
+        `,
+      ]);
+
+      const clicks = totalsRows[0]?.clicks ?? 0;
+      const sessions = totalsRows[0]?.sessions ?? 0;
+      const views = viewRows[0]?.views ?? 0;
+
+      const result: StorefrontClickLaneData = {
+        tenantId,
+        windowDays: Math.round((end.getTime() - start.getTime()) / 86400000),
+        totals: {
+          clicks,
+          sessions,
+          views,
+          clickThroughPct: views > 0 ? Math.round((clicks / views) * 1000) / 10 : null,
+        },
+        byTarget: targetRows,
+        topDetails: detailRows,
+        topProducts: productRows,
+        daily: dailyRows.map(r => ({ day: new Date(r.day).toISOString().slice(0, 10), clicks: r.clicks })),
+      };
+
+      await this.safeCacheSet(cacheKey, result, 300);
+      return result;
+    } catch (error) {
+      logger.error('[AnalyticsService] Error getting storefront clicks:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
       throw error;
     }
   }

@@ -134,6 +134,7 @@ export default function HoursEditor({ tenantId, timezone: externalTimezone, spec
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [nowTick, setNowTick] = useState(0);
+  const [loaded, setLoaded] = useState(false);
   const mountedRef = useRef(true);
 
   // Use external timezone if provided, otherwise use internal state
@@ -157,9 +158,10 @@ export default function HoursEditor({ tenantId, timezone: externalTimezone, spec
   // Report the draft (periods + effective timezone) upward so the settings
   // page's live preview can compute status from unsaved edits.
   useEffect(() => {
+    if (!loaded) return; // don't report the pre-fetch empty draft
     onDraftChange?.(periods, currentTimezone);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [periods, currentTimezone]);
+  }, [periods, currentTimezone, loaded]);
 
   // Re-render the status badge on a 30s tick — the open/closed verdict moves
   // with the clock even when nothing is edited.
@@ -207,6 +209,7 @@ export default function HoursEditor({ tenantId, timezone: externalTimezone, spec
         const specialData = await tenantManagementService.getSpecialBusinessHours(tenantId);
         if (!mountedRef.current) return;
         setSpecialHours(Array.isArray(specialData?.overrides) ? specialData.overrides : []);
+        setLoaded(true);
       } catch (error) {
         clientLogger.error('Failed to load business hours:', { detail: error });
       }

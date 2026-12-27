@@ -209,6 +209,7 @@ import storeReviewsRoutes from '../routes/store-reviews';
 import brandPartnersRoutes from '../routes/brand-partners';
 import badgeRegistryRoutes from '../routes/badge-registry';
 import badgeAnalyticsRoutes from '../routes/badge-analytics';
+import storefrontAnalyticsRoutes from '../routes/storefront-analytics';
 import qrAnalyticsRoutes from '../routes/qr-analytics';
 import heroLocationRoutes from '../routes/hero-location';
 import debugCookiesRoutes from '../routes/debug-cookies';
@@ -1358,6 +1359,13 @@ export const routeRegistry: RouteEntry[] = [
     domain: 'misc',
     authLevel: 'public',
     comment: 'Badge analytics at /api/tenants/:tenantId/badge-analytics and /api/public/badge-events',
+  },
+  {
+    path: '/api',
+    router: storefrontAnalyticsRoutes,
+    domain: 'misc',
+    authLevel: 'public',
+    comment: 'Storefront click lane at /api/tenants/:tenantId/storefront-clicks',
   },
   {
     path: '/api',
