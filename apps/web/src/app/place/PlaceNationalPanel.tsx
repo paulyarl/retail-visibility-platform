@@ -27,23 +27,37 @@ export default function PlaceNationalPanel({
         topCities?: { city: string; state: string; listingCount: number }[];
       }
     | undefined;
-  const intro = liveCoverage?.panelIntro || enrichment.bodyCopy || enrichment.effective?.description || null;
-  const heading = liveCoverage?.panelHeading || 'National coverage';
-  const topCities = liveCoverage
-    ? liveCoverage.markets.slice(0, 8).map((market) => ({
-        city: market.city,
-        state: market.state,
-        count: market.count,
-      }))
-    : (coverage?.topCities ?? [])
-        .map((c) => ({ ...c, count: c.listingCount ?? 0 }))
-        .filter((c) => c.count > 0)
-        .sort((a, b) => b.count - a.count || a.city.localeCompare(b.city))
-        .slice(0, 8);
+  // Operator flip (context.panel_copy_mode='packet', set from the national
+  // campaign audit card): the packet's prose + measured coverage lead the
+  // band; live coverage falls back where the packet has no fact layer.
+  const packetLeads = (enrichment.context as any)?.panel_copy_mode === 'packet';
+  const intro = packetLeads
+    ? enrichment.bodyCopy || enrichment.effective?.description || liveCoverage?.panelIntro || null
+    : liveCoverage?.panelIntro || enrichment.bodyCopy || enrichment.effective?.description || null;
+  const heading = packetLeads ? 'National coverage' : liveCoverage?.panelHeading || 'National coverage';
+  const packetTopCities = (coverage?.topCities ?? [])
+    .map((c) => ({ ...c, count: c.listingCount ?? 0 }))
+    .filter((c) => c.count > 0)
+    .sort((a, b) => b.count - a.count || a.city.localeCompare(b.city))
+    .slice(0, 8);
+  const liveTopCities = (liveCoverage?.markets ?? []).slice(0, 8).map((market) => ({
+    city: market.city,
+    state: market.state,
+    count: market.count,
+  }));
+  const topCities = packetLeads
+    ? (packetTopCities.length ? packetTopCities : liveTopCities)
+    : liveCoverage ? liveTopCities : packetTopCities;
 
-  const totalListings = liveCoverage?.totalPlaces ?? coverage?.totalListings;
-  const totalCities = liveCoverage?.totalCities ?? coverage?.totalCities;
-  const totalStates = liveCoverage?.totalStates ?? coverage?.totalStates;
+  const totalListings = packetLeads
+    ? coverage?.totalListings ?? liveCoverage?.totalPlaces
+    : liveCoverage?.totalPlaces ?? coverage?.totalListings;
+  const totalCities = packetLeads
+    ? coverage?.totalCities ?? liveCoverage?.totalCities
+    : liveCoverage?.totalCities ?? coverage?.totalCities;
+  const totalStates = packetLeads
+    ? coverage?.totalStates ?? liveCoverage?.totalStates
+    : liveCoverage?.totalStates ?? coverage?.totalStates;
 
   if (!intro && topCities.length === 0) return null;
 

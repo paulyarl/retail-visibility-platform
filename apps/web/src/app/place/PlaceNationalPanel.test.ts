@@ -104,6 +104,37 @@ describe('PlaceNationalPanel', () => {
     expect(html).not.toContain('Ghostburg');
   });
 
+  it('lets the packet lead when panel_copy_mode is packet', () => {
+    const enrichment = {
+      ...nationalEnrichment,
+      context: {
+        ...nationalEnrichment.context,
+        panel_copy_mode: 'packet',
+      },
+    } as any;
+    const liveCoverage = summarizePlaceCoverage([
+      {
+        id: 'indy-1',
+        businessName: 'Indy',
+        slug: 'indy-1',
+        city: 'Indianapolis',
+        state: 'IN',
+      },
+    ] as any, 1);
+    const html = renderToStaticMarkup(
+      createElement(PlaceNationalPanel, { enrichment, liveCoverage }),
+    );
+
+    // Packet prose + measured coverage lead; live single-market framing is masked.
+    expect(html).toContain('VisibleShelf tracks local businesses across the country.');
+    expect(html).toContain('National coverage');
+    expect(html).toContain('340 places listed');
+    expect(html).toContain('12 markets');
+    expect(html).toContain('3 states covered');
+    expect(html).not.toContain('Indiana coverage');
+    expect(html).not.toContain('1 state covered');
+  });
+
   it('uses live single-market copy and singular coverage labels', () => {
     const liveCoverage = summarizePlaceCoverage([
       {
