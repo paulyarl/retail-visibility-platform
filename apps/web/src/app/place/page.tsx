@@ -20,17 +20,20 @@ const FALLBACK_DESCRIPTION =
   'Browse local businesses listed on VisibleShelf from public information. Find places by category and city. Claim your listing to take control.';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [categories, allPlaces] = await Promise.all([
+  const [categories, allPlaces, national] = await Promise.all([
     placesBrowsePublicService.getCategories(),
     placesBrowsePublicService.getAllPlacesResult(),
+    placesBrowsePublicService.getLocationEnrichment('__all__', '__all__'),
   ]);
   const coverage = summarizePlaceCoverage(
     allPlaces.places,
     categories?.categories.length ?? 0,
     allPlaces.total,
   );
-  const title = coverage?.title || FALLBACK_TITLE;
-  const description = coverage?.description || FALLBACK_DESCRIPTION;
+  // Packet-led mode: the operator-published SEO packet owns title+description.
+  const packetLeads = (national?.context as any)?.panel_copy_mode === 'packet';
+  const title = (packetLeads ? national?.effective?.metaTitle : null) || coverage?.title || FALLBACK_TITLE;
+  const description = (packetLeads ? national?.effective?.description : null) || coverage?.description || FALLBACK_DESCRIPTION;
   return {
     title,
     description,
@@ -93,6 +96,26 @@ export default async function PlacesIndexPage() {
     allPlaces.total,
   );
 
+  // Packet-led mode (context.panel_copy_mode='packet' on the national row —
+  // flipped from the national campaign audit card): the packet's SEO fields
+  // and measured national_coverage lead the hero too, so the page doesn't
+  // read Indiana-centric over a "2 states covered" band while seed counts
+  // lag the published story. Category count stays live — the shelf count
+  // isn't location-bound.
+  const packetLeads = (national?.context as any)?.panel_copy_mode === 'packet';
+  const packetCoverage = national?.context?.national_coverage as
+    | { totalListings?: number }
+    | undefined;
+  const heroTitle = packetLeads
+    ? (national?.effective?.metaTitle?.replace(/\s+—.*$/, '').trim() || coverage?.heroTitle)
+    : coverage?.heroTitle;
+  const heroDescription = packetLeads
+    ? (national?.effective?.description?.trim() || coverage?.heroDescription)
+    : coverage?.heroDescription;
+  const heroPlaces = packetLeads
+    ? (packetCoverage?.totalListings ?? allPlaces.total)
+    : allPlaces.total;
+
   // One link per unique market from the listing set. Category city counts can
   // repeat the same business once per category, so they are only the fallback.
   const cityLinks: PlacesIndexCityLink[] = coverage
@@ -121,10 +144,10 @@ export default async function PlacesIndexPage() {
       {/* Header leads the page — the national coverage band below reads as page
           copy under the title, not as a band above it. */}
       <PlacesIndexHero
-        totalPlaces={allPlaces.total}
+        totalPlaces={heroPlaces}
         categoryCount={categories?.categories.length ?? 0}
-        title={coverage?.heroTitle}
-        description={coverage?.heroDescription}
+        title={heroTitle}
+        description={heroDescription}
       />
       {national && <PlaceNationalPanel enrichment={national} liveCoverage={coverage} />}
       <Suspense
