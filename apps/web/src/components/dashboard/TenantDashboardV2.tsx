@@ -46,6 +46,7 @@ import QuickLinksCard from "./QuickLinksCard";
 import ContentHubCard from "./ContentHubCard";
 import StoreAccessCard from "./StoreAccessCard";
 import ShelfBoostCard from "./ShelfBoostCard";
+import StorefrontClicksCard from "./StorefrontClicksCard";
 import { useAllCapabilities } from "@/hooks/tenant-access/useCapabilityAccess";
 import type { TipContext } from "@/lib/growth-tips/tipEngine";
 import CrmTenantWidget from '@/components/crm/CrmTenantWidget';
@@ -549,6 +550,11 @@ export default function TenantDashboardV2({ tenantId }: TenantDashboardV2Props) 
             {/* Stores — grouped visibility for Featured Store + Feature Store */}
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.37 }}>
               <StoreAccessCard tenantId={tenantId} />
+            </motion.div>
+
+            {/* Storefront click lane — exits + engagement on /tenant/:slug */}
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.37 }}>
+              <StorefrontClicksCard tenantId={tenantId} />
             </motion.div>
 
             {/* Shelf Boost — paid shelf placement discovery (spec: docs/SHELF_BOOST_SPEC.md) */}
