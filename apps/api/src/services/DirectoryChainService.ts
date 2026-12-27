@@ -805,9 +805,11 @@ class DirectoryChainService {
    *
    * Partial-success semantics mirror createSeedsForProvingGround: each
    * member reports created/existing/skipped/failed and the group keeps
-   * going. A member whose campaign already sits in a different
-   * business_prospect_id is never stolen — if the members resolve to
-   * more than one existing prospect, grouping is skipped entirely and
+   * going. Members promoted independently arrive with auto-minted 1:1
+   * prospects — those merge into the group's prospect automatically.
+   * A prospect containing non-member campaigns (or a prospect-report
+   * link) is a real sibling set: it is never stolen, and when merging
+   * would require touching one, grouping is skipped entirely and
    * prospectConflict reports the ids for manual resolution.
    */
   async buildCampaignsForGroup(input: {
@@ -905,7 +907,8 @@ class DirectoryChainService {
 
     // 2. Group the campaigns under one business_prospect_id. Adopt an
     //    existing prospect when exactly one member already belongs to
-    //    one; refuse to merge two pre-existing groups.
+    //    one; merge several prospects only when each is a member-only
+    //    auto-mint (nothing to steal); otherwise refuse and report.
     const promoted = results.filter((r) => r.campaignId);
     let businessProspectId: string | null = null;
     let prospectConflict: string[] | null = null;
@@ -918,13 +921,42 @@ class DirectoryChainService {
         campRows.map((c) => c.business_prospect_id as string | null).filter(Boolean),
       )] as string[];
 
+      // Queue promotions mint a 1:1 prospect per campaign, so members that
+      // graduated independently arrive already spanning several prospects.
+      // That case unifies safely — nothing is stolen when every campaign
+      // carrying each conflicting prospect is itself a member — but a
+      // prospect holding non-member campaigns (or a prospect-report link,
+      // which would strand the link target) is a real sibling set and is
+      // still surfaced as a conflict for manual resolution.
+      let winner: string | null = null;
       if (existingProspects.length > 1) {
-        prospectConflict = existingProspects;
-        logger.warn('DirectoryChainService.buildCampaignsForGroup — members span multiple prospects', reqCtx, {
-          chainGroupId: input.chainGroupId, prospects: existingProspects,
-        });
-      } else {
-        businessProspectId = existingProspects[0]
+        const stamped = (group.source_signals as Record<string, unknown> | null)?.business_prospect_id as string | undefined;
+        winner = stamped && existingProspects.includes(stamped)
+          ? stamped
+          : existingProspects[0];
+        const prospectRows = await prisma.mkt_campaigns_list.findMany({
+          where: { business_prospect_id: { in: existingProspects } },
+          select: { id: true },
+        }) as any[];
+        const memberCampaignIds = new Set(promoted.map((p) => p.campaignId));
+        const reportLinks = await prisma.mkt_prospect_report_links.findMany({
+          where: { business_prospect_id: { in: existingProspects } },
+          select: { business_prospect_id: true },
+        }) as any[];
+        const reported = new Set(reportLinks.map((r) => r.business_prospect_id as string));
+        const stealFree = prospectRows.every((c) => memberCampaignIds.has(c.id))
+          && existingProspects.every((p) => p === winner || !reported.has(p));
+        if (!stealFree) {
+          winner = null;
+          prospectConflict = existingProspects;
+          logger.warn('DirectoryChainService.buildCampaignsForGroup — members span multiple prospects', reqCtx, {
+            chainGroupId: input.chainGroupId, prospects: existingProspects,
+          });
+        }
+      }
+
+      if (existingProspects.length <= 1 || winner) {
+        businessProspectId = winner ?? existingProspects[0]
           ?? await prospectService.initializeProspectFromCampaign(promoted[0].campaignId!, reqCtx);
         for (const c of campRows) {
           if (c.business_prospect_id !== businessProspectId) {
