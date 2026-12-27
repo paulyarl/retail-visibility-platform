@@ -52,7 +52,7 @@ export default function HoursFeaturePage() {
         <section className="relative flex min-h-[calc(100svh-11rem)] items-center overflow-hidden border-b-2 border-neutral-900 bg-white py-12">
           <img
             src="/images/marketing/hero-art/hours-hero.svg"
-            alt="Illustrative flow: a weekly schedule driving open or closed status across customer surfaces"
+            alt="Illustrative flow: a weekly schedule driving open or closed status across customer cards and storefronts"
             data-artifact-slot="hero-hours"
             className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-auto select-none lg:block"
           />
@@ -95,10 +95,10 @@ export default function HoursFeaturePage() {
 
         <FlowFigure
           src="/images/marketing/hero-art/hours-flow.svg"
-          alt="Diagram: weekly hours, special dates, and location status feeding one status shown on directory, product, storefront, and QR surfaces"
+          alt="Diagram: weekly hours, special dates, and location status feeding one status shown on directory cards, product pages, the storefront, and a QR code"
           heading="One schedule, every answer"
           lead="Weekly hours, special dates, and location status feed the same open-or-closed answer on supported cards and storefronts."
-          caption="Illustrative flow — what shoppers see depends on each surface's settings and refresh timing."
+          caption="Illustrative flow — what shoppers see depends on each card or storefront's settings and refresh timing."
         />
 
         <HoursSections />
@@ -127,7 +127,7 @@ export default function HoursFeaturePage() {
 
         <section className="border-t-2 border-neutral-900 bg-neutral-50 py-24">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="mb-4 text-xl font-bold text-neutral-900">Related surfaces</h2>
+            <h2 className="mb-4 text-xl font-bold text-neutral-900">Related features</h2>
             <ul className="space-y-2 text-blue-700">
               <li><Link className="hover:underline" href="/features/visibility">Visibility: Google, directory &amp; QR</Link></li>
               <li><Link className="hover:underline" href="/features/storefront">Storefront: your products and hours in one place</Link></li>

@@ -35,9 +35,9 @@ describe('HoursSections', () => {
   it('keeps capability and measurement claims conditional', () => {
     const html = render();
 
-    expect(html).toContain('Conditional on a linked, capability-eligible Google Business Profile');
-    expect(html).toContain('Scans measure source=qr landings, not proven store visits.');
-    expect(html).toContain('Holiday dates are resolved by the server.');
-    expect(html).toContain('the preset is not an automatic closure');
+    expect(html).toContain('When your Google listing is linked and eligible');
+    expect(html).toContain('Scans count visits to your listing — not proven store visits.');
+    expect(html).toContain('Holiday dates are filled in for you.');
+    expect(html).toContain('a holiday is never closed automatically');
   });
 });

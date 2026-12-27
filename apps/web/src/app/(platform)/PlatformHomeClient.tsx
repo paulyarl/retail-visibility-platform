@@ -1173,7 +1173,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                   className="pointer-events-none h-24 w-auto flex-shrink-0 select-none sm:h-32"
                 />
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold uppercase tracking-widest text-neutral-500">Illustrative flow</p>
+                  <p className="text-sm font-semibold text-neutral-500">Illustrative flow</p>
                   <h3 className="mt-1 text-lg sm:text-xl font-bold text-neutral-900">From scattered to connected</h3>
                   <p className="mt-1 text-sm text-neutral-600">
                     Fragmented public records resolve into a connected network of local stores.{' '}

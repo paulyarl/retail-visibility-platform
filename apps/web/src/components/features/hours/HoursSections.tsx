@@ -250,7 +250,7 @@ export default function HoursSections() {
             <table className="w-full min-w-[42rem] border-collapse bg-white text-left text-sm">
               <thead className="bg-neutral-50">
                 <tr>
-                  <th className="border-b-2 border-neutral-900 p-4 font-semibold text-neutral-900">Capability</th>
+                  <th className="border-b-2 border-neutral-900 p-4 font-semibold text-neutral-900">Feature</th>
                   <th className="border-b-2 border-neutral-900 p-4 font-semibold text-neutral-900">What to expect</th>
                 </tr>
               </thead>
