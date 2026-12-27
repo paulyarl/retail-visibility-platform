@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T12:28:27.703Z",
+  "generated_at": "2026-12-27T13:09:08.479Z",
   "env": "prd",
   "tiers": [
     {
@@ -491,7 +491,7 @@
       },
       {
         "feature_key": "directory_entry_external_link",
-        "is_enabled": false
+        "is_enabled": true
       },
       {
         "feature_key": "directory_entry_flexible",
@@ -6459,7 +6459,7 @@
       },
       {
         "feature_key": "directory_entry_external_link",
-        "is_enabled": false
+        "is_enabled": true
       },
       {
         "feature_key": "directory_entry_flexible",
@@ -9133,7 +9133,7 @@
       },
       {
         "feature_key": "directory_entry_external_link",
-        "is_enabled": false
+        "is_enabled": true
       },
       {
         "feature_key": "directory_entry_flexible",
@@ -13827,7 +13827,7 @@
       },
       {
         "feature_key": "directory_entry_external_link",
-        "is_enabled": false
+        "is_enabled": true
       },
       {
         "feature_key": "directory_entry_flexible",
@@ -14281,7 +14281,7 @@
       },
       {
         "feature_key": "directory_entry_external_link",
-        "is_enabled": false
+        "is_enabled": true
       },
       {
         "feature_key": "directory_entry_flexible",

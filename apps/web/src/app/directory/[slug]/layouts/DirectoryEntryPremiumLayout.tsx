@@ -255,7 +255,7 @@ export const PREMIUM_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?
     !c.showStatusPanel && c.showsMap && c.listing.address && (
       <div className="bg-white rounded-xl p-6 border border-stone-200">
         <h3 className="text-lg font-semibold text-stone-900 mb-4">Location</h3>
-        <GoogleMapEmbed address={c.listing.address} />
+        <GoogleMapEmbed address={c.fullAddress || c.listing.address} businessName={c.listing.businessName} />
       </div>
     ),
 

@@ -47,3 +47,23 @@ export function applyPrivacyModeLegacy(
     longitude: Math.round(longitude * 1000) / 1000,
   };
 }
+
+/**
+ * Compose a geocodable full address from its parts — the canonical
+ * "line1, city, state, postal" query shape every map call site should feed
+ * GoogleMapEmbed/directions links (place surfaces compose this already;
+ * the bare-street drift bug shipped world-view embeds on directory pages).
+ */
+export function formatFullAddress(parts: {
+  line1?: string | null;
+  line2?: string | null;
+  city?: string | null;
+  state?: string | null;
+  postalCode?: string | null;
+}): string | null {
+  const street = [parts.line1, parts.line2].map((s) => s?.trim()).filter(Boolean).join(' ');
+  const segments = [street, parts.city, parts.state, parts.postalCode]
+    .map((s) => s?.trim())
+    .filter(Boolean);
+  return segments.length ? segments.join(', ') : null;
+}

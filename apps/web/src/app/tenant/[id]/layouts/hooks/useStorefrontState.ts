@@ -25,6 +25,7 @@ import { usePublicFeaturedOptionsCapability } from '@/hooks/tenant-access/usePub
 import { useActiveFeatured } from '@/hooks/useActiveFeatured';
 import type { ActiveFeaturedResult } from '@/services/ActiveFeaturedService';
 import { clientLogger } from '@/lib/client-logger';
+import { formatFullAddress } from '@/lib/map-utils';
 import { useStorefrontUrl } from '@/components/storefront/StorefrontUrlContext';
 
 export interface SocialCommerceFlags {
@@ -245,9 +246,12 @@ export function useStorefrontState({
       email: tenant?.metadata?.email || tenant?.email || null,
       address:
         tenant?.metadata?.address ||
-        (tenant?.metadata?.state == null
-          ? ''
-          : `${tenant?.metadata?.address_line1 || ''}, ${tenant?.metadata?.city || ''}, ${tenant?.metadata?.state || ''} ${tenant?.metadata?.postal_code || ''}`),
+        formatFullAddress({
+          line1: tenant?.address_line1 ?? tenant?.metadata?.address_line1,
+          city: tenant?.city ?? tenant?.metadata?.city,
+          state: tenant?.state ?? tenant?.metadata?.state,
+          postalCode: tenant?.postal_code ?? tenant?.metadata?.postal_code,
+        }),
       website: tenant?.metadata?.website || tenant?.website || null,
     };
   }, [storefrontCap.loading, tenant]);

@@ -239,7 +239,7 @@ export const ENTRY_SECTION_RENDERERS: Record<string, (c: EntrySectionCtx, props?
       <div className="bg-white rounded-lg shadow-sm p-6">
         <div id="map-section" className="flex w-full h-0.5 bg-gradient-to-r from-transparent via-blue-500 to-transparent" />
         <h2 className="text-lg font-semibold text-gray-900 mb-4">Our Location</h2>
-        <GoogleMapEmbed address={c.listing.address} />
+        <GoogleMapEmbed address={c.fullAddress || c.listing.address} businessName={c.listing.businessName} />
       </div>
     ),
 

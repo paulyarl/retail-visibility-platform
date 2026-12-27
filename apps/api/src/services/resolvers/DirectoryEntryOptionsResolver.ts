@@ -8,6 +8,7 @@
 import type {
   EffectiveDirectoryEntryOptions,
   DirectoryEntryMerchantSettings,
+  DirectoryEntryCtaDestination,
 } from './types';
 
 export type DirectoryEntryLayoutType = 'classic' | 'editorial' | 'immersive' | 'premium';
@@ -65,10 +66,21 @@ export function resolveDirectoryEntryOptions(
   const whatsappTierAllowed = mainOn && whatsappKeyOn && !features.directory_entry_whatsapp_disabled;
   const whatsappVisible = whatsappTierAllowed && (merchantPrefs?.whatsapp_display !== false);
 
+  // Hero "Visit Storefront" CTA — display chrome, not a tier gate: the
+  // merchant pref alone switches it (default ON). The destination is a
+  // separate choice: 'website' resolves only when the tier allows external
+  // links (same gate as the card/link surfaces) AND the merchant picked it —
+  // anything else collapses to the platform storefront destination.
+  const ctaEnabled = mainOn && (merchantPrefs?.cta_display !== false);
+  const ctaDestination: DirectoryEntryCtaDestination =
+    externalLinkTierAllowed && merchantPrefs?.cta_destination === 'website' ? 'website' : 'storefront';
+
   const prefs = {
     directory_entry_opt_enabled: merchantPrefs?.directory_entry_opt_enabled !== false,
     directory_entry_layout: merchantPrefs?.directory_entry_layout || 'classic',
     external_link_enabled: merchantPrefs?.external_link_enabled === true,
+    cta_display: merchantPrefs?.cta_display !== false,
+    cta_destination: ctaDestination,
     // Page/section registry config (P5) — page-keyed map; null → defaults
     sections: (merchantPrefs as any)?.sections ?? null,
   };
@@ -119,6 +131,10 @@ export function resolveDirectoryEntryOptions(
     // WhatsApp CTA — explicit key only; flexible does not grant (D5)
     can_show_whatsapp: whatsappTierAllowed,
     whatsapp_enabled: whatsappVisible,
+    // Hero storefront CTA — merchant-gated display + resolved destination
+    cta_enabled: ctaEnabled,
+    cta_destination: ctaDestination,
+    can_use_cta_website: externalLinkTierAllowed,
     merchant_preferences: prefs,
   };
 }

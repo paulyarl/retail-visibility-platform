@@ -34,6 +34,7 @@ import { PublicFaqOptionsFlags } from '@/services/CapabilityResolutionService';
 import { PublicCrmOptionsFlags } from '@/services/CapabilityResolutionService';
 import { ProductOptionFlags } from '@/services/CapabilityResolutionService';
 import { platformOrigin } from '@/lib/storefront-routing';
+import { formatFullAddress } from '@/lib/map-utils';
 import { useStorefrontUrl, useStorefrontPath } from '@/components/storefront/StorefrontUrlContext';
 
 // Extracted storefront section components
@@ -325,7 +326,12 @@ export default function StorefrontClientWrapper({
       phone: tenant?.metadata?.phone || tenant?.phone || null,
       email: tenant?.metadata?.email || tenant?.email || null,
       address: tenant?.metadata?.address ||
-        (tenant?.address_line1 ? `${tenant.address_line1}${tenant.city ? ', ' + tenant.city : ''}${tenant.state ? ', ' + tenant.state : ''}${tenant.postal_code ? ' ' + tenant.postal_code : ''}` : null),
+        formatFullAddress({
+          line1: tenant?.address_line1,
+          city: tenant?.city,
+          state: tenant?.state,
+          postalCode: tenant?.postal_code,
+        }),
       website: tenant?.metadata?.website || tenant?.website || null
     };
   }, [storefrontCap.loading, tenant]);

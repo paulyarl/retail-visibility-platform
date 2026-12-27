@@ -962,7 +962,7 @@ export default function StorefrontEditorialLayout({
                       {mapLocation ? (
                         <TenantMapSection location={mapLocation} />
                       ) : contactInfo.address ? (
-                        <GoogleMapEmbed address={contactInfo.address} height="h-48" showDirections={true} />
+                        <GoogleMapEmbed address={contactInfo.address} businessName={businessName} height="h-48" showDirections={true} />
                       ) : tenant ? (
                         <StorefrontMap
                           tenant={{

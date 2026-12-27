@@ -14,7 +14,7 @@ export function MapSection({ data, props }: { data: SectionDataBag; props: Recor
       {data.mapLocation ? (
         <TenantMapSection location={data.mapLocation} />
       ) : (
-        <GoogleMapEmbed address={data.contact.address!} height="h-80" showDirections={true} />
+        <GoogleMapEmbed address={data.contact.address!} businessName={data.displayName ?? undefined} height="h-80" showDirections={true} />
       )}
     </section>
   );

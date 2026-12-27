@@ -255,7 +255,7 @@ export const IMMERSIVE_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, prop
     !c.showStatusPanel && c.showsMap && c.listing.address && (
       <div className="bg-gray-900/50 rounded-2xl p-6 border border-gray-800">
         <h3 className="text-lg font-semibold mb-4">Location</h3>
-        <GoogleMapEmbed address={c.listing.address} />
+        <GoogleMapEmbed address={c.fullAddress || c.listing.address} businessName={c.listing.businessName} />
       </div>
     ),
 

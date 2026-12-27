@@ -258,9 +258,12 @@ export interface DirectoryEntryMerchantSettings {
   attributes_display?: boolean | null;
   whatsapp_display?: boolean | null;
   whatsapp_number?: string | null;
+  cta_display?: boolean | null;
+  cta_destination?: string | null;
 }
 
 export type DirectoryEntryLayoutType = 'classic' | 'editorial' | 'immersive' | 'premium';
+export type DirectoryEntryCtaDestination = 'storefront' | 'website';
 
 export interface FaqOptionsMerchantSettings {
   faq_enabled?: boolean | null;
@@ -586,6 +589,13 @@ export interface EffectiveDirectoryEntryOptions {
   whatsapp_enabled: boolean;
   /** Resolved CTA destination (E.164 digits, no '+') — attached post-resolution. */
   whatsapp_cta_number?: string | null;
+  // Hero storefront CTA — merchant display toggle (default on, no tier gate)
+  // + resolved destination. 'website' only resolves when the tier allows
+  // external links AND the merchant picked it; can_use_cta_website is the
+  // availability flag the settings UI reads for the destination picker.
+  cta_enabled: boolean;
+  cta_destination: DirectoryEntryCtaDestination;
+  can_use_cta_website: boolean;
   merchant_preferences: Record<string, any>;
 }
 

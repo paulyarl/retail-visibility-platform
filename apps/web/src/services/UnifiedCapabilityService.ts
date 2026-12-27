@@ -469,6 +469,9 @@ interface BackendEffectiveDirectoryEntryMerchantPrefs {
   attributes_display?: boolean | null;
   whatsapp_display?: boolean | null;
   whatsapp_number?: string | null;
+  cta_display?: boolean | null;
+  cta_destination?: 'storefront' | 'website' | null;
+  sections?: Record<string, any> | null;
 }
 
 interface BackendEffectiveDirectoryEntry {
@@ -506,6 +509,9 @@ interface BackendEffectiveDirectoryEntry {
   can_show_whatsapp?: boolean;
   whatsapp_enabled?: boolean;
   whatsapp_cta_number?: string | null;
+  cta_enabled?: boolean;
+  cta_destination?: 'storefront' | 'website';
+  can_use_cta_website?: boolean;
   merchant_preferences: BackendEffectiveDirectoryEntryMerchantPrefs;
 }
 
@@ -956,6 +962,9 @@ function mapDirectoryEntry(b: BackendEffectiveDirectoryEntry): DirectoryEntryOpt
     canShowWhatsapp: b.can_show_whatsapp ?? false,
     whatsappEnabled: b.whatsapp_enabled ?? false,
     whatsappCtaNumber: b.whatsapp_cta_number ?? null,
+    ctaEnabled: b.cta_enabled ?? true,
+    ctaDestination: b.cta_destination ?? 'storefront',
+    canUseCtaWebsite: b.can_use_cta_website ?? false,
     merchantPreferences: {
       directory_entry_opt_enabled: b.merchant_preferences.directory_entry_opt_enabled,
       directory_entry_layout: (b.merchant_preferences.directory_entry_layout as DirectoryEntryLayoutKey) || 'classic',
@@ -963,6 +972,9 @@ function mapDirectoryEntry(b: BackendEffectiveDirectoryEntry): DirectoryEntryOpt
       attributes_display: b.merchant_preferences.attributes_display,
       whatsapp_display: b.merchant_preferences.whatsapp_display,
       whatsapp_number: b.merchant_preferences.whatsapp_number,
+      cta_display: b.merchant_preferences.cta_display,
+      cta_destination: b.merchant_preferences.cta_destination,
+      sections: b.merchant_preferences.sections,
     },
     features: {},
   };

@@ -6,7 +6,7 @@ import type { Metadata } from 'next';
 import { getLandingPageFeatures } from '@/lib/landing-page-tiers';
 import { TIER_DISPLAY_NAMES, TIER_PRICING } from '@/lib/tiers/tier-features';
 // import TenantMapSection from '@/components/tenant/TenantMapSection';
-import { getTenantMapLocation, MapLocation } from '@/lib/map-utils';
+import { getTenantMapLocation, MapLocation, formatFullAddress } from '@/lib/map-utils';
 // import ProductSearch from '@/components/storefront/ProductSearch';
 // import EnhancedProductDisplay from '@/components/storefront/EnhancedProductDisplay';
 // import ProductCategorySidebar from '@/components/storefront/ProductCategorySidebar';
@@ -286,9 +286,12 @@ async function getTenantWithProducts(tenantId: string, page: number = 1, limit: 
         phone: tenantProfileData?.phone_number || shopData?.phone || null,
         email: tenantProfileData?.email || shopData?.email || null,
         website: tenantProfileData?.website || shopData?.website || null,
-        address: tenantProfileData?.address_line1 || shopData?.address && tenantProfileData?.city || shopData?.city && tenantProfileData?.state || shopData?.state && tenantProfileData?.postal_code || shopData?.zip_code
-          ? `${tenantProfileData?.address_line1 || shopData.address}, ${tenantProfileData?.city || shopData.city}, ${tenantProfileData?.state || shopData.state} ${tenantProfileData?.postal_code || shopData.zip_code}`
-          : null,
+        address: formatFullAddress({
+          line1: tenantProfileData?.address_line1 || shopData?.address,
+          city: tenantProfileData?.city || shopData?.city,
+          state: tenantProfileData?.state || shopData?.state,
+          postalCode: tenantProfileData?.postal_code || shopData?.zip_code,
+        }),
         logo_url: tenantProfileData?.logo_url || shopData?.imageUrl || tenantData.logo_url || tenantData.metadata?.logo_url,
         business_description: tenantProfileData?.business_description || shopData?.description || null,
         defaultGatewayType: shopData?.default_gateway_type || null,

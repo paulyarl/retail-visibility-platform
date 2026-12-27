@@ -393,6 +393,12 @@ export interface DirectoryEntryOptionsState {
   canShowWhatsapp: boolean;
   whatsappEnabled: boolean;
   whatsappCtaNumber?: string | null;
+  // Hero storefront CTA — merchant display toggle + resolved destination.
+  // 'website' only resolves when the tier allows external links AND the
+  // merchant chose it; canUseCtaWebsite drives the destination picker.
+  ctaEnabled: boolean;
+  ctaDestination: 'storefront' | 'website';
+  canUseCtaWebsite: boolean;
   merchantPreferences: {
     directory_entry_opt_enabled: boolean;
     directory_entry_layout: DirectoryEntryLayoutKey;
@@ -400,6 +406,8 @@ export interface DirectoryEntryOptionsState {
     attributes_display?: boolean | null;
     whatsapp_display?: boolean | null;
     whatsapp_number?: string | null;
+    cta_display?: boolean | null;
+    cta_destination?: 'storefront' | 'website' | null;
     /** Page/section registry config (P5) — page-keyed SectionsConfig map */
     sections?: Record<string, any> | null;
   };

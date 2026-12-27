@@ -59,6 +59,12 @@ const CLASSIC_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?: Recor
     });
     const primary = cats.find((x: any) => x.isPrimary)?.name || cats[0]?.name;
     const productCount = c.actualProductCount > 0 ? c.actualProductCount : (c.listing.productCount ?? 0);
+    // Hero CTA — merchant-gated display (default on). Destination 'website'
+    // resolves only when the tier allows external links, the merchant picked
+    // it, AND the listing carries a website; otherwise storefront.
+    const ctaEnabled = c.directoryEntryOptions?.ctaEnabled ?? true;
+    const ctaWebsite =
+      c.directoryEntryOptions?.ctaDestination === 'website' && !!c.listing.website;
     return (
       <>
         <div className="-mt-4 space-y-6">
@@ -91,7 +97,14 @@ const CLASSIC_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?: Recor
             </p>
           )}
           <div className="flex flex-wrap items-center gap-4">
-            {c.isStorefrontEnabled && (
+            {ctaEnabled && ctaWebsite && (
+              <a href={c.listing.website} target="_blank" rel="noopener noreferrer"
+                onClick={c.trackStorefrontClick}
+                className="inline-flex items-center gap-2 px-6 py-3 bg-white text-neutral-900 rounded-lg hover:bg-neutral-100 transition-colors font-semibold">
+                <Globe className="w-5 h-5" /> Visit Website
+              </a>
+            )}
+            {ctaEnabled && !ctaWebsite && c.isStorefrontEnabled && (
               <Link href={`/tenant/${c.slugForRelated || c.listing.tenantId}`}
                 onClick={c.trackStorefrontClick}
                 className="inline-flex items-center gap-2 px-6 py-3 bg-white text-neutral-900 rounded-lg hover:bg-neutral-100 transition-colors font-semibold">

@@ -331,6 +331,10 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
     setRawSettings((prev: any) => ({ ...prev, gallery_display_mode: mode }));
   };
 
+  const setCtaDestination = (dest: 'storefront' | 'website') => {
+    setRawSettings((prev: any) => ({ ...prev, cta_destination: dest }));
+  };
+
   const handleSaveSections = async () => {
     try {
       setSectionSaving(true);
@@ -349,6 +353,8 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
         attributes_display: rawSettings.attributes_display,
         whatsapp_display: rawSettings.whatsapp_display,
         whatsapp_number: rawSettings.whatsapp_number || null,
+        cta_display: rawSettings.cta_display,
+        cta_destination: rawSettings.cta_destination || 'storefront',
         sections: rawSettings.sections ?? undefined,
       });
 
@@ -402,6 +408,7 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
     rawSettings.external_link_enabled,
     rawSettings.attributes_display,
     rawSettings.whatsapp_display !== false && capState?.canShowWhatsapp,
+    rawSettings.cta_display !== false,
   ].filter(Boolean).length;
 
   // Section render gates — tier/capability gates grey + lock the row in the
@@ -1159,6 +1166,80 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
                           />
                           <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-300 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
                         </label>
+                      </div>
+                      {/* Hero CTA — optional Visit Storefront button + destination */}
+                      <div>
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <span className="text-sm font-medium text-gray-900 dark:text-white">Storefront Button</span>
+                            <p className="text-xs text-gray-500 dark:text-gray-400">Show a visit button in the listing header</p>
+                          </div>
+                          <label className="relative inline-flex items-center cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={rawSettings.cta_display !== false}
+                              onChange={(e) => toggleRaw('cta_display', e.target.checked)}
+                              className="sr-only peer"
+                            />
+                            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-300 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
+                          </label>
+                        </div>
+                        {rawSettings.cta_display !== false && (
+                          <div className="mt-3 space-y-2">
+                            <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Button destination</p>
+                            <button
+                              onClick={() => setCtaDestination('storefront')}
+                              className={`w-full flex items-start gap-3 px-4 py-3 rounded-lg text-left transition-all ${
+                                (rawSettings.cta_destination || 'storefront') === 'storefront'
+                                  ? 'bg-blue-600 text-white shadow-md'
+                                  : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200'
+                              }`}
+                            >
+                              <div className="flex-shrink-0 mt-0.5">
+                                <div className={`w-4 h-4 rounded-full border-2 ${(rawSettings.cta_destination || 'storefront') === 'storefront' ? 'border-white' : 'border-gray-400'} flex items-center justify-center`}>
+                                  {(rawSettings.cta_destination || 'storefront') === 'storefront' && <div className="w-2 h-2 rounded-full bg-white" />}
+                                </div>
+                              </div>
+                              <div>
+                                <p className="font-medium">My storefront</p>
+                                <p className={`text-sm ${(rawSettings.cta_destination || 'storefront') === 'storefront' ? 'text-blue-100' : 'text-gray-500 dark:text-gray-400'}`}>
+                                  Send visitors to your platform storefront — products, ordering, hours.
+                                </p>
+                              </div>
+                            </button>
+                            <button
+                              onClick={() => capState?.canUseCtaWebsite && setCtaDestination('website')}
+                              disabled={!capState?.canUseCtaWebsite}
+                              className={`w-full flex items-start gap-3 px-4 py-3 rounded-lg text-left transition-all ${
+                                rawSettings.cta_destination === 'website'
+                                  ? 'bg-blue-600 text-white shadow-md'
+                                  : !capState?.canUseCtaWebsite
+                                    ? 'bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed'
+                                    : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200'
+                              }`}
+                            >
+                              <div className="flex-shrink-0 mt-0.5">
+                                <div className={`w-4 h-4 rounded-full border-2 ${rawSettings.cta_destination === 'website' ? 'border-white' : 'border-gray-400'} flex items-center justify-center`}>
+                                  {rawSettings.cta_destination === 'website' && <div className="w-2 h-2 rounded-full bg-white" />}
+                                </div>
+                              </div>
+                              <div>
+                                <p className="font-medium">My website</p>
+                                <p className={`text-sm ${rawSettings.cta_destination === 'website' ? 'text-blue-100' : 'text-gray-500 dark:text-gray-400'}`}>
+                                  {capState?.canUseCtaWebsite
+                                    ? ((listing as any)?.website
+                                        ? `Send visitors to your own site — ${(listing as any).website}`
+                                        : 'Send visitors to your own site — no website on file yet; the button stays on your storefront until you add one')
+                                    : (
+                                      <Link href={`/t/${tenantId}/settings/tiers`} className="text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 font-medium">
+                                        Not included in your plan — upgrade to enable →
+                                      </Link>
+                                    )}
+                                </p>
+                              </div>
+                            </button>
+                          </div>
+                        )}
                       </div>
                       {/* Sourced Attributes */}
                       <div className="flex items-center justify-between">

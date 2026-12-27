@@ -106,7 +106,7 @@ function renderMap({
 }: any) {
   if (!showsMap || !showsInteractiveMaps) return null;
   if (mapLocation) return <TenantMapSection location={mapLocation} />;
-  if (contactInfo.address) return <GoogleMapEmbed address={contactInfo.address} height="h-80" showDirections={true} />;
+  if (contactInfo.address) return <GoogleMapEmbed address={contactInfo.address} businessName={businessName} height="h-80" showDirections={true} />;
   if (tenant) return (
     <StorefrontMap
       tenant={{

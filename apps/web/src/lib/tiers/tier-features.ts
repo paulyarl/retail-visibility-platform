@@ -16,6 +16,7 @@ export const TIER_FEATURES = {
     'directory_entry_contact_on',
     'directory_entry_qr_on',
     'directory_entry_whatsapp_on',
+    'directory_entry_external_link',
     'storefront_enabled',
     'storefront_retail',
     'directory_visibility_snap_ebt',

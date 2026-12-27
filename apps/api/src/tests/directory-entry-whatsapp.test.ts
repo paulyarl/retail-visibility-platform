@@ -113,3 +113,50 @@ describe('resolveDirectoryEntryOptions — WhatsApp CTA positive gate', () => {
     expect(out.whatsapp_enabled).toBe(false);
   });
 });
+
+describe('resolveDirectoryEntryOptions — hero storefront CTA + external destination', () => {
+  const LINK_FEATURES = {
+    ...BASE_FEATURES,
+    directory_entry_external_link: true,
+  };
+
+  it('cta is on by default — no merchant pref needed', () => {
+    const out = resolveDirectoryEntryOptions(BASE_FEATURES, null);
+    expect(out.cta_enabled).toBe(true);
+    expect(out.cta_destination).toBe('storefront');
+  });
+
+  it('merchant cta_display=false → cta_enabled off', () => {
+    const out = resolveDirectoryEntryOptions(BASE_FEATURES, { cta_display: false });
+    expect(out.cta_enabled).toBe(false);
+  });
+
+  it("destination 'website' resolves only with the external-link capability", () => {
+    const out = resolveDirectoryEntryOptions(LINK_FEATURES, { cta_destination: 'website' });
+    expect(out.cta_destination).toBe('website');
+    expect(out.can_use_cta_website).toBe(true);
+  });
+
+  it("destination 'website' without the key collapses to 'storefront'", () => {
+    const out = resolveDirectoryEntryOptions(BASE_FEATURES, { cta_destination: 'website' });
+    expect(out.cta_destination).toBe('storefront');
+    expect(out.can_use_cta_website).toBe(false);
+  });
+
+  it('directory_entry_flexible also grants the website destination', () => {
+    const out = resolveDirectoryEntryOptions(
+      { directory_entry_enabled: true, directory_entry_flexible: true },
+      { cta_destination: 'website' },
+    );
+    expect(out.cta_destination).toBe('website');
+  });
+
+  it('directory_entry_disabled → CTA off regardless of merchant pref', () => {
+    const out = resolveDirectoryEntryOptions(
+      { ...LINK_FEATURES, directory_entry_disabled: true },
+      { cta_display: true },
+    );
+    expect(out.enabled).toBe(false);
+    expect(out.cta_enabled).toBe(false);
+  });
+});
