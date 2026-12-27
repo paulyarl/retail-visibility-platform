@@ -56,8 +56,14 @@ export default function DirectoryHero({
 
           {/* Primary surface switcher — stores browse vs. the live product
               projection shelf (/directory/products). */}
-          <div className="inline-flex items-center rounded-xl border border-white/25 bg-white/10 p-1 mb-8 backdrop-blur-sm">
-            <span className="px-4 py-1.5 rounded-lg bg-white text-blue-700 text-sm font-semibold shadow-xs">
+          <nav
+            aria-label="Directory view"
+            className="vs-directory-switcher inline-flex items-center rounded-xl border border-white/25 bg-white/10 p-1 mb-8 backdrop-blur-sm"
+          >
+            <span
+              aria-current="page"
+              className="px-4 py-1.5 rounded-lg bg-white text-blue-700 text-sm font-semibold shadow-xs"
+            >
               Stores
             </span>
             <Link
@@ -66,7 +72,7 @@ export default function DirectoryHero({
             >
               Products on the Map
             </Link>
-          </div>
+          </nav>
 
           {/* Unified search bar */}
           <div className="max-w-2xl mx-auto mb-6">

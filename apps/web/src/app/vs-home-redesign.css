@@ -973,6 +973,44 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
   color: var(--vs-muted) !important;
   max-width: 52ch;
 }
+.vs-directory-page section[aria-label="Directory hero"] .vs-directory-switcher {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0;
+  padding: 0 !important;
+  background: var(--vs-plate) !important;
+  border: 2px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+  box-shadow: 4px 4px 0 var(--vs-ink) !important;
+}
+.vs-directory-page section[aria-label="Directory hero"] .vs-directory-switcher > span,
+.vs-directory-page section[aria-label="Directory hero"] .vs-directory-switcher > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .55rem 1.1rem !important;
+  border-radius: 0 !important;
+  font-size: .875rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -.01em;
+  text-decoration: none !important;
+  box-shadow: none !important;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.vs-directory-page section[aria-label="Directory hero"] .vs-directory-switcher > span[aria-current="page"] {
+  background: var(--vs-ink) !important;
+  color: var(--vs-plate) !important;
+  border-right: 2px solid var(--vs-ink) !important;
+}
+.vs-directory-page section[aria-label="Directory hero"] .vs-directory-switcher > a {
+  background: var(--vs-plate) !important;
+  color: var(--vs-ink) !important;
+}
+.vs-directory-page section[aria-label="Directory hero"] .vs-directory-switcher > a:hover {
+  background: var(--vs-blue) !important;
+  color: var(--vs-plate) !important;
+}
 .vs-directory-page section[aria-label="Directory hero"] form {
   margin-left: 0 !important;
 }
