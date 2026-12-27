@@ -4,6 +4,7 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { StorefrontLayoutKey } from '@/app/products/[id]/layouts/types';
+import { trackStorefrontProductClick } from '@/utils/behaviorTracking';
 
 interface HybridSectionProps {
   tenantId: string;
@@ -116,6 +117,7 @@ function HybridCard({
           )}
           <Link
             href={`/products/${slug}`}
+            onClick={() => trackStorefrontProductClick(product, tenantId)}
             className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-purple-600 text-white text-sm font-medium hover:bg-purple-700 transition-colors"
           >
             View

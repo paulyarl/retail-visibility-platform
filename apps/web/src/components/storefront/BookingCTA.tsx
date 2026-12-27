@@ -3,14 +3,17 @@
 import React from 'react';
 import Link from 'next/link';
 import { useStorefrontPath } from '@/components/storefront/StorefrontUrlContext';
+import { trackStorefrontClick } from '@/utils/behaviorTracking';
 
 interface BookingCTAProps {
   service: any;
   tenantId: string;
   layoutVariant?: 'classic' | 'editorial' | 'immersive';
+  /** When 'storefront', CTA clicks report into the storefront click lane */
+  trackingSurface?: 'storefront';
 }
 
-export function BookingCTA({ service, tenantId, layoutVariant = 'classic' }: BookingCTAProps) {
+export function BookingCTA({ service, tenantId, layoutVariant = 'classic', trackingSurface }: BookingCTAProps) {
   const bookingUrl = service.metadata?.bookingUrl || service.metadata?.booking_url || service.bookingUrl;
   const bookingPhone = service.metadata?.bookingPhone || service.metadata?.booking_phone || service.bookingPhone;
   const contactUrl = useStorefrontPath(tenantId)('/#contact');
@@ -28,6 +31,7 @@ export function BookingCTA({ service, tenantId, layoutVariant = 'classic' }: Boo
         href={bookingUrl}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={trackingSurface === 'storefront' ? () => trackStorefrontClick(tenantId, 'booking', bookingUrl) : undefined}
         className={`${baseClass} bg-primary-600 text-white hover:bg-primary-700`}
       >
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -42,6 +46,7 @@ export function BookingCTA({ service, tenantId, layoutVariant = 'classic' }: Boo
     return (
       <a
         href={`tel:${bookingPhone}`}
+        onClick={trackingSurface === 'storefront' ? () => trackStorefrontClick(tenantId, 'phone') : undefined}
         className={`${baseClass} bg-primary-600 text-white hover:bg-primary-700`}
       >
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>

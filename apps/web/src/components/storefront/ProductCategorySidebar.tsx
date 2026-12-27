@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useStorefrontPath } from '@/components/storefront/StorefrontUrlContext';
+import { trackStorefrontClick } from '@/utils/behaviorTracking';
 
 interface Category {
   id: string;
@@ -26,6 +27,8 @@ interface Category {
 
 interface ProductCategorySidebarProps {
   tenantId: string;
+  /** When 'storefront', category clicks report into the storefront click lane */
+  trackingSurface?: 'storefront';
   categories: Category[];
   totalProducts: number;
   collapseThreshold?: number; // Number of categories before collapsing into dropdown
@@ -33,11 +36,12 @@ interface ProductCategorySidebarProps {
 
 const DEFAULT_COLLAPSE_THRESHOLD = 10;
 
-export default function ProductCategorySidebar({ 
-  tenantId, 
-  categories, 
+export default function ProductCategorySidebar({
+  tenantId,
+  trackingSurface,
+  categories,
   totalProducts,
-  collapseThreshold = DEFAULT_COLLAPSE_THRESHOLD 
+  collapseThreshold = DEFAULT_COLLAPSE_THRESHOLD
 }: ProductCategorySidebarProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -87,6 +91,7 @@ export default function ProductCategorySidebar({
           <Link
             key={category.id}
             href={sp(`/?category=${category.slug}`)}
+            onClick={trackingSurface === 'storefront' ? () => trackStorefrontClick(tenantId, 'category', category.slug) : undefined}
             className={`flex items-center justify-between px-3 py-2 rounded-lg transition-colors ${
               currentCategory === category.slug
                 ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-400 font-medium'

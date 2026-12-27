@@ -10,6 +10,7 @@ import StorefrontMap from '@/components/storefront/StorefrontMap';
 import FulfillmentOptionsPane from '@/components/storefront/FulfillmentOptionsPane';
 import { StoreRatingDisplay } from '@/components/reviews/StoreRatingDisplay';
 import { StorefrontLayoutKey } from '@/app/products/[id]/layouts/types';
+import { trackStorefrontClick } from '@/utils/behaviorTracking';
 
 interface StoreInfoSectionProps {
   tenantId: string;
@@ -135,6 +136,7 @@ function renderMap({
 // ---------------------------------------------------------------------------
 
 function ClassicStoreAbout({
+  tenantId,
   tenant,
   businessName,
   storefrontStatus,
@@ -164,7 +166,7 @@ function ClassicStoreAbout({
               {showsSocialMedia && socialLinks.length > 0 && (
                 <div className="flex flex-wrap gap-3">
                   {socialLinks.map((link) => (
-                    <a key={link.platform} href={link.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                    <a key={link.platform} href={link.url} target="_blank" rel="noopener noreferrer" onClick={() => trackStorefrontClick(tenantId, link.icon, link.url)} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
                       {link.platform}
                     </a>
                   ))}
@@ -271,9 +273,9 @@ function ClassicStoreInfo({
                     Contact
                   </h3>
                   <div className="space-y-3 text-sm">
-                    {contactInfo.phone && <a href={`tel:${contactInfo.phone}`} className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400"><span>📞</span> {contactInfo.phone}</a>}
-                    {contactInfo.email && <a href={`mailto:${contactInfo.email}`} className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400"><span>✉️</span> {contactInfo.email}</a>}
-                    {contactInfo.website && <a href={contactInfo.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400"><span>🌐</span> Website</a>}
+                    {contactInfo.phone && <a href={`tel:${contactInfo.phone}`} onClick={() => trackStorefrontClick(tenantId, 'phone')} className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400"><span>📞</span> {contactInfo.phone}</a>}
+                    {contactInfo.email && <a href={`mailto:${contactInfo.email}`} onClick={() => trackStorefrontClick(tenantId, 'email')} className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400"><span>✉️</span> {contactInfo.email}</a>}
+                    {contactInfo.website && <a href={contactInfo.website} target="_blank" rel="noopener noreferrer" onClick={() => trackStorefrontClick(tenantId, 'website', contactInfo.website ?? undefined)} className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400"><span>🌐</span> Website</a>}
                     {!contactInfo.phone && !contactInfo.email && !contactInfo.website && <p className="text-neutral-500 dark:text-neutral-400 italic">Contact information not available</p>}
                   </div>
                 </div>
@@ -370,7 +372,7 @@ function EditorialStoreInfo({
                 {showsSocialMedia && socialLinks.length > 0 && (
                   <div className="flex items-center gap-3">
                     {socialLinks.map((link) => (
-                      <a key={link.platform} href={link.url} target="_blank" rel="noopener noreferrer" className="p-2.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-primary-100 dark:hover:bg-primary-900/30 hover:text-primary-600 dark:hover:text-primary-400 transition-colors" aria-label={`Visit our ${link.platform} page`}>
+                      <a key={link.platform} href={link.url} target="_blank" rel="noopener noreferrer" onClick={() => trackStorefrontClick(tenantId, link.icon, link.url)} className="p-2.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-primary-100 dark:hover:bg-primary-900/30 hover:text-primary-600 dark:hover:text-primary-400 transition-colors" aria-label={`Visit our ${link.platform} page`}>
                         {socialIconMap[link.icon] || <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>}
                       </a>
                     ))}
@@ -378,9 +380,9 @@ function EditorialStoreInfo({
                 )}
                 {showsContact && (contactInfo.phone || contactInfo.email || contactInfo.website) && (
                   <div className="mt-6 space-y-2 text-sm">
-                    {contactInfo.phone && <a href={`tel:${contactInfo.phone}`} className="flex items-center gap-2 text-neutral-600 dark:text-neutral-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"><svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>{contactInfo.phone}</a>}
-                    {contactInfo.email && <a href={`mailto:${contactInfo.email}`} className="flex items-center gap-2 text-neutral-600 dark:text-neutral-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"><svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>{contactInfo.email}</a>}
-                    {contactInfo.website && <a href={contactInfo.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-neutral-600 dark:text-neutral-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"><svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" /></svg>Visit website</a>}
+                    {contactInfo.phone && <a href={`tel:${contactInfo.phone}`} onClick={() => trackStorefrontClick(tenantId, 'phone')} className="flex items-center gap-2 text-neutral-600 dark:text-neutral-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"><svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" /></svg>{contactInfo.phone}</a>}
+                    {contactInfo.email && <a href={`mailto:${contactInfo.email}`} onClick={() => trackStorefrontClick(tenantId, 'email')} className="flex items-center gap-2 text-neutral-600 dark:text-neutral-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"><svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>{contactInfo.email}</a>}
+                    {contactInfo.website && <a href={contactInfo.website} target="_blank" rel="noopener noreferrer" onClick={() => trackStorefrontClick(tenantId, 'website', contactInfo.website ?? undefined)} className="flex items-center gap-2 text-neutral-600 dark:text-neutral-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"><svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" /></svg>Visit website</a>}
                   </div>
                 )}
               </div>
@@ -443,9 +445,9 @@ function EditorialStoreInfo({
                     <h3 className="text-lg font-semibold text-neutral-900 dark:text-white">Get in Touch</h3>
                   </div>
                   <div className="space-y-3 text-sm">
-                    {contactInfo.phone && <a href={`tel:${contactInfo.phone}`} className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"><span className="text-base">📞</span> {contactInfo.phone}</a>}
-                    {contactInfo.email && <a href={`mailto:${contactInfo.email}`} className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"><span className="text-base">✉️</span> {contactInfo.email}</a>}
-                    {contactInfo.website && <a href={contactInfo.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"><span className="text-base">🌐</span> Website</a>}
+                    {contactInfo.phone && <a href={`tel:${contactInfo.phone}`} onClick={() => trackStorefrontClick(tenantId, 'phone')} className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"><span className="text-base">📞</span> {contactInfo.phone}</a>}
+                    {contactInfo.email && <a href={`mailto:${contactInfo.email}`} onClick={() => trackStorefrontClick(tenantId, 'email')} className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"><span className="text-base">✉️</span> {contactInfo.email}</a>}
+                    {contactInfo.website && <a href={contactInfo.website} target="_blank" rel="noopener noreferrer" onClick={() => trackStorefrontClick(tenantId, 'website', contactInfo.website ?? undefined)} className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"><span className="text-base">🌐</span> Website</a>}
                     {!contactInfo.phone && !contactInfo.email && !contactInfo.website && <p className="text-neutral-500 dark:text-neutral-400 italic">Contact information not available</p>}
                   </div>
                   {showsFulfillment && (
@@ -540,8 +542,8 @@ function ImmersiveStoreInfo({
                     <div>
                       <h4 className="font-semibold text-sm text-neutral-900 dark:text-white mb-2">Contact</h4>
                       <div className="space-y-1 text-sm">
-                        {contactInfo.phone && <a href={`tel:${contactInfo.phone}`} className="block text-primary-600 dark:text-primary-400 hover:underline">{contactInfo.phone}</a>}
-                        {contactInfo.email && <a href={`mailto:${contactInfo.email}`} className="block text-primary-600 dark:text-primary-400 hover:underline">{contactInfo.email}</a>}
+                        {contactInfo.phone && <a href={`tel:${contactInfo.phone}`} onClick={() => trackStorefrontClick(tenantId, 'phone')} className="block text-primary-600 dark:text-primary-400 hover:underline">{contactInfo.phone}</a>}
+                        {contactInfo.email && <a href={`mailto:${contactInfo.email}`} onClick={() => trackStorefrontClick(tenantId, 'email')} className="block text-primary-600 dark:text-primary-400 hover:underline">{contactInfo.email}</a>}
                       </div>
                     </div>
                   )}
@@ -550,7 +552,7 @@ function ImmersiveStoreInfo({
                       <h4 className="font-semibold text-sm text-neutral-900 dark:text-white mb-2">Social</h4>
                       <div className="flex flex-wrap gap-2">
                         {socialLinks.map((link) => (
-                          <a key={link.platform} href={link.url} target="_blank" rel="noopener noreferrer" className="text-xs px-2 py-1 rounded-md bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-300 dark:hover:bg-neutral-700 transition-colors">
+                          <a key={link.platform} href={link.url} target="_blank" rel="noopener noreferrer" onClick={() => trackStorefrontClick(tenantId, link.icon, link.url)} className="text-xs px-2 py-1 rounded-md bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-300 dark:hover:bg-neutral-700 transition-colors">
                             {link.platform}
                           </a>
                         ))}

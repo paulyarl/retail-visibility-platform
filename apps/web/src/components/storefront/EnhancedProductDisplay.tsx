@@ -26,6 +26,8 @@ interface ProductDisplayProps {
   carouselItemsVisible?: number;
   /** Only show badges for these featured types (gated types filtered out) */
   allowedFeaturedTypes?: string[];
+  /** When 'storefront', card clicks report into the storefront click lane */
+  trackingSurface?: 'storefront';
 }
 
 export default function EnhancedProductDisplay({
@@ -48,6 +50,7 @@ export default function EnhancedProductDisplay({
   displayMode = 'grid',
   carouselItemsVisible = 4,
   allowedFeaturedTypes,
+  trackingSurface,
 }: ProductDisplayProps) {
   const [mounted, setMounted] = useState(false);
 
@@ -113,6 +116,7 @@ export default function EnhancedProductDisplay({
                 maxGalleryImages={maxGalleryImages}
                 maxVariants={maxVariants}
                 allowedFeaturedTypes={allowedFeaturedTypes}
+                trackingSurface={trackingSurface}
               />
             </div>
           ))}
@@ -143,6 +147,7 @@ export default function EnhancedProductDisplay({
           maxGalleryImages={maxGalleryImages}
           maxVariants={maxVariants}
           allowedFeaturedTypes={allowedFeaturedTypes}
+          trackingSurface={trackingSurface}
         />
       ))}
     </div>

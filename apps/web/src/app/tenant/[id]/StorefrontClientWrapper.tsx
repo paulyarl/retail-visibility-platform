@@ -41,6 +41,7 @@ import { useStorefrontUrl, useStorefrontPath } from '@/components/storefront/Sto
 import { StorefrontHeader } from '@/components/storefront/sections/StorefrontHeader';
 import { PinterestSaveButton } from '@/components/tracking/PinterestSaveButton';
 import PublicWhatsAppCta from '@/components/public/PublicWhatsAppCta';
+import { trackStorefrontClick } from '@/utils/behaviorTracking';
 import { HomeSections, HomeSectionCtx } from './homeSections';
 import { mergeWithDefaults } from '@/lib/page-sections/defaults';
 import { buildStorefrontNav } from '@/lib/page-sections/nav';
@@ -475,7 +476,7 @@ export default function StorefrontClientWrapper({
       <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center ${whatsappCtaNumber ? 'justify-between gap-3 flex-wrap' : 'justify-end'}`}>
         {/* WhatsApp CTA — merchant click-to-chat (WHATSAPP_PUBLIC_CTA_SPEC) */}
         {whatsappCtaNumber && !storefrontStatus.shouldShowPanel && (
-          <PublicWhatsAppCta number={whatsappCtaNumber} surface="storefront" businessName={businessName} />
+          <PublicWhatsAppCta number={whatsappCtaNumber} surface="storefront" businessName={businessName} onTrack={() => trackStorefrontClick(tenantId, 'whatsapp')} />
         )}
         <PinterestSaveButton
           url={currentUrl}

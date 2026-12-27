@@ -26,6 +26,8 @@ interface FeaturedBucketsShowcaseProps {
   displayMode?: 'stacked' | 'carousel' | 'tabbed';
   /** Only show badges for these featured types (gated types filtered out) */
   allowedFeaturedTypes?: string[];
+  /** When 'storefront', card clicks report into the storefront click lane */
+  trackingSurface?: 'storefront';
 }
 
 /**
@@ -47,6 +49,7 @@ export default function FeaturedBucketsShowcase({
   commerceDisabled,
   displayMode = 'stacked',
   allowedFeaturedTypes,
+  trackingSurface,
 }: FeaturedBucketsShowcaseProps) {
   const [activeTab, setActiveTab] = useState(0);
   const sp = useStorefrontPath(tenantId);
@@ -231,6 +234,7 @@ export default function FeaturedBucketsShowcase({
           defaultGatewayType={defaultGatewayType}
           commerceDisabled={commerceDisabled}
           allowedFeaturedTypes={allowedFeaturedTypes}
+          trackingSurface={trackingSurface}
         />
       </div>
     );
@@ -285,6 +289,7 @@ export default function FeaturedBucketsShowcase({
                     defaultGatewayType={defaultGatewayType}
                     commerceDisabled={commerceDisabled}
                     allowedFeaturedTypes={allowedFeaturedTypes}
+                    trackingSurface={trackingSurface}
                   />
                 </div>
               ))}
@@ -313,6 +318,7 @@ export default function FeaturedBucketsShowcase({
           defaultGatewayType={defaultGatewayType}
           commerceDisabled={commerceDisabled}
           allowedFeaturedTypes={allowedFeaturedTypes}
+          trackingSurface={trackingSurface}
         />
       ))}
     </div>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import SmartProductCard from '@/components/products/SmartProductCard';
 import { useStorefrontPath } from '@/components/storefront/StorefrontUrlContext';
+import { storefrontCardClickCapture } from '@/utils/behaviorTracking';
 
 interface FeaturedBucketProps {
   title: string;
@@ -19,6 +20,8 @@ interface FeaturedBucketProps {
   commerceDisabled?: boolean;
   /** Only show badges for these featured types (gated types filtered out) */
   allowedFeaturedTypes?: string[];
+  /** When 'storefront', card clicks report into the storefront click lane */
+  trackingSurface?: 'storefront';
 }
 
 /**
@@ -40,6 +43,7 @@ export default function FeaturedBucket({
   defaultGatewayType,
   commerceDisabled,
   allowedFeaturedTypes,
+  trackingSurface,
 }: FeaturedBucketProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const sp = useStorefrontPath(tenantId);
@@ -124,8 +128,8 @@ export default function FeaturedBucket({
                     <h3 className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-3">{productTypeLabels[pt]}</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                       {group.map((product: any) => (
+                        <div key={product.id} className="contents" onClickCapture={trackingSurface === 'storefront' ? storefrontCardClickCapture(product, tenantId) : undefined}>
                         <SmartProductCard
-                          key={product.id}
                           tenantId={tenantId}
                           product={{
                             id: product.id,
@@ -153,6 +157,7 @@ export default function FeaturedBucket({
                           allowedFeaturedTypes={allowedFeaturedTypes}
                           variant="featured"
                         />
+                        </div>
                       ))}
                     </div>
                   </div>
@@ -164,8 +169,8 @@ export default function FeaturedBucket({
                   <h3 className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-3">Other Products</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {otherProducts.map((product: any) => (
+                      <div key={product.id} className="contents" onClickCapture={trackingSurface === 'storefront' ? storefrontCardClickCapture(product, tenantId) : undefined}>
                       <SmartProductCard
-                        key={product.id}
                         tenantId={tenantId}
                         product={{
                           id: product.id,
@@ -193,6 +198,7 @@ export default function FeaturedBucket({
                         allowedFeaturedTypes={allowedFeaturedTypes}
                         variant="featured"
                       />
+                      </div>
                     ))}
                   </div>
                 </div>

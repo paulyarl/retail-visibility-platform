@@ -14,6 +14,7 @@ import EnhancedProductDisplay from '@/components/storefront/EnhancedProductDispl
 import FeaturedBucketsShowcase from '@/components/storefront/FeaturedBucketsShowcase';
 import FlyerSection from '@/components/storefront/FlyerSection';
 import SmartProductCard from '@/components/products/SmartProductCard';
+import { storefrontCardClickCapture, trackStorefrontClick } from '@/utils/behaviorTracking';
 import { StoreRatingDisplay } from '@/components/reviews/StoreRatingDisplay';
 import { CuratedPublicReviewsSection } from '@/components/reviews/CuratedPublicReviewsSection';
 import LastViewed from '@/components/directory/LastViewed';
@@ -273,6 +274,7 @@ export default function StorefrontImmersiveLayout({
   const nav = buildStorefrontNav(tenant?.storefront_pages as any, sp);
 
   const handleCategoryClick = (slug: string) => {
+    trackStorefrontClick(tenantId, 'category', slug || 'all');
     const params = new URLSearchParams(searchParams.toString());
     if (slug) {
       params.set('category', slug);
@@ -433,8 +435,8 @@ export default function StorefrontImmersiveLayout({
               {viewMode === 'grid' ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
                   {sortedProducts.map((product: any) => (
+                    <div key={product.id} className="contents" onClickCapture={storefrontCardClickCapture(product, tenantId)}>
                     <SmartProductCard
-                      key={product.id}
                       product={product}
                       tenantId={tenantId}
                       tenantName={businessName}
@@ -449,13 +451,14 @@ export default function StorefrontImmersiveLayout({
                       allowedFeaturedTypes={allowedFeaturedTypes.length > 0 ? allowedFeaturedTypes : undefined}
                       className="border border-neutral-100 dark:border-neutral-800 rounded-lg overflow-hidden hover:shadow-sm transition-shadow"
                     />
+                    </div>
                   ))}
                 </div>
               ) : (
                 <div className="space-y-3">
                   {sortedProducts.map((product: any) => (
+                    <div key={product.id} className="contents" onClickCapture={storefrontCardClickCapture(product, tenantId)}>
                     <SmartProductCard
-                      key={product.id}
                       product={product}
                       tenantId={tenantId}
                       tenantName={businessName}
@@ -468,6 +471,7 @@ export default function StorefrontImmersiveLayout({
                       allowedFeaturedTypes={allowedFeaturedTypes.length > 0 ? allowedFeaturedTypes : undefined}
                       className="border border-neutral-100 dark:border-neutral-800 rounded-lg overflow-hidden hover:shadow-sm transition-shadow"
                     />
+                    </div>
                   ))}
                 </div>
               )}
@@ -594,6 +598,7 @@ export default function StorefrontImmersiveLayout({
               defaultGatewayType={defaultGatewayType}
               displayMode="tabbed"
               allowedFeaturedTypes={allowedFeaturedTypes.length > 0 ? allowedFeaturedTypes : undefined}
+              trackingSurface="storefront"
             />
           </div>
         </section>
@@ -658,8 +663,8 @@ export default function StorefrontImmersiveLayout({
                     <div>
                       <h4 className="font-semibold text-sm text-neutral-900 dark:text-white mb-2">Contact</h4>
                       <div className="space-y-1 text-sm">
-                        {contactInfo.phone && <a href={`tel:${contactInfo.phone}`} className="block text-primary-600 dark:text-primary-400 hover:underline">{contactInfo.phone}</a>}
-                        {contactInfo.email && <a href={`mailto:${contactInfo.email}`} className="block text-primary-600 dark:text-primary-400 hover:underline">{contactInfo.email}</a>}
+                        {contactInfo.phone && <a href={`tel:${contactInfo.phone}`} onClick={() => trackStorefrontClick(tenantId, 'phone')} className="block text-primary-600 dark:text-primary-400 hover:underline">{contactInfo.phone}</a>}
+                        {contactInfo.email && <a href={`mailto:${contactInfo.email}`} onClick={() => trackStorefrontClick(tenantId, 'email')} className="block text-primary-600 dark:text-primary-400 hover:underline">{contactInfo.email}</a>}
                       </div>
                     </div>
                   )}
@@ -680,7 +685,7 @@ export default function StorefrontImmersiveLayout({
                       <h4 className="font-semibold text-sm text-neutral-900 dark:text-white mb-2">Social</h4>
                       <div className="flex flex-wrap gap-2">
                         {socialLinks.map((link) => (
-                          <a key={link.platform} href={link.url} target="_blank" rel="noopener noreferrer" className="text-xs px-2 py-1 rounded-md bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-300 dark:hover:bg-neutral-700 transition-colors">
+                          <a key={link.platform} href={link.url} target="_blank" rel="noopener noreferrer" onClick={() => trackStorefrontClick(tenantId, link.icon, link.url)} className="text-xs px-2 py-1 rounded-md bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-300 dark:hover:bg-neutral-700 transition-colors">
                             {link.platform}
                           </a>
                         ))}
@@ -800,7 +805,7 @@ export default function StorefrontImmersiveLayout({
             <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
               {/* WhatsApp CTA — merchant click-to-chat (WHATSAPP_PUBLIC_CTA_SPEC) */}
               {whatsappCtaNumber && (
-                <PublicWhatsAppCta number={whatsappCtaNumber} surface="storefront" businessName={businessName} />
+                <PublicWhatsAppCta number={whatsappCtaNumber} surface="storefront" businessName={businessName} onTrack={() => trackStorefrontClick(tenantId, 'whatsapp')} />
               )}
               <button onClick={handleViewCart} className="relative p-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors" aria-label="View cart">
                 <svg className="w-5 h-5 text-neutral-700 dark:text-neutral-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -881,6 +886,7 @@ export default function StorefrontImmersiveLayout({
               showGallery={showsGallery}
               showVariants={showsVariants}
               allowedFeaturedTypes={allowedFeaturedTypes.length > 0 ? allowedFeaturedTypes : undefined}
+              trackingSurface="storefront"
             />
           </div>
         </section>

@@ -153,7 +153,7 @@ function ServiceCard({
               </span>
             )}
           </div>
-          <BookingCTA service={service} tenantId={tenantId} layoutVariant={layoutVariant} />
+          <BookingCTA service={service} tenantId={tenantId} layoutVariant={layoutVariant} trackingSurface="storefront" />
         </div>
       </div>
     </div>

@@ -3,8 +3,8 @@ import React, { useEffect, useState, useRef } from "react";
 import TimeInput from "./TimeInput";
 import GoogleHoursPaste from "@/components/business-hours/GoogleHoursPaste";
 import { DAYS, type DayHours } from "@/lib/business-hours";
+import { computeStoreStatus } from "@/lib/hours-utils";
 import { tenantManagementService } from "@/services/TenantManagementService";
-import { useStoreStatus } from "@/hooks/useStoreStatus";
 import { platformHomeService } from "@/services/PlatformHomeSingletonService";
 import { clientLogger } from '@/lib/client-logger';
 
@@ -122,19 +122,22 @@ function convertPeriodsToProfileHours(periods: Period[]): Record<string, string>
 
 
 
-export default function HoursEditor({ tenantId, timezone: externalTimezone }: { tenantId: string; timezone?: string }) {
+export default function HoursEditor({ tenantId, timezone: externalTimezone, specials, onDraftChange }: {
+  tenantId: string;
+  timezone?: string;
+  specials?: SpecialHour[] | null;
+  onDraftChange?: (periods: Period[], timezone: string) => void;
+}) {
   const [timezone, setTimezone] = useState("America/New_York");
   const [periods, setPeriods] = useState<Period[]>([]);
   const [specialHours, setSpecialHours] = useState<SpecialHour[]>([]);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [nowTick, setNowTick] = useState(0);
   const mountedRef = useRef(true);
 
   // Use external timezone if provided, otherwise use internal state
   const currentTimezone = externalTimezone || timezone;
-
-  // Use centralized status hook instead of local calculation
-  const { status: currentStatus } = useStoreStatus(tenantId, false); // Private scope
 
   // Cleanup on unmount
   useEffect(() => {
@@ -150,6 +153,19 @@ export default function HoursEditor({ tenantId, timezone: externalTimezone }: { 
       setTimezone(externalTimezone);
     }
   }, [externalTimezone]);
+
+  // Report the draft (periods + effective timezone) upward so the settings
+  // page's live preview can compute status from unsaved edits.
+  useEffect(() => {
+    onDraftChange?.(periods, currentTimezone);
+  }, [periods, currentTimezone]);
+
+  // Re-render the status badge on a 30s tick — the open/closed verdict moves
+  // with the clock even when nothing is edited.
+  useEffect(() => {
+    const t = setInterval(() => setNowTick(n => n + 1), 30000);
+    return () => clearInterval(t);
+  }, []);
 
   useEffect(() => {
     const load = async () => {
@@ -267,9 +283,21 @@ export default function HoursEditor({ tenantId, timezone: externalTimezone }: { 
     }
   };
 
-  // Calculate current status - using centralized hook
-  const statusType = currentStatus?.status || 'closed';
-  const statusMessage = currentStatus?.label || 'Closed';
+  // Status badge — computed from the draft (unsaved edits included) via the
+  // shared status engine; specials come from the page's shared state.
+  const draftStatus = React.useMemo(() => {
+    void nowTick; // re-evaluate on the 30s tick
+    return computeStoreStatus({
+      timezone: currentTimezone,
+      periods,
+      special: (specials || []).map(o => ({
+        date: o.date, open: o.open, close: o.close, isClosed: o.isClosed, note: o.note,
+      })),
+    });
+  }, [periods, specials, currentTimezone, nowTick]);
+
+  const statusType = draftStatus?.status || 'closed';
+  const statusMessage = draftStatus?.label || 'Closed';
 
   return (
     <div className="space-y-4">

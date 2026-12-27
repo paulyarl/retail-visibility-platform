@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useStorefrontPath } from "@/components/storefront/StorefrontUrlContext";
+import { trackStorefrontClick } from "@/utils/behaviorTracking";
 
 interface Category {
   id: string;

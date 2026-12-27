@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, type MouseEvent } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, Badge, Button, Text, Group, Stack, ActionIcon, Tooltip, Modal } from '@mantine/core';
@@ -22,6 +22,7 @@ import VariantPopupModal from './VariantPopupModal';
 import { useTenantPaymentOptional } from '@/contexts/TenantPaymentContext';
 import { usePublicCommerceCapability, usePublicPaymentGatewayCapability } from '@/hooks/tenant-access/usePublicCapabilityAccess';
 import { useStorefrontPath } from '@/components/storefront/StorefrontUrlContext';
+import { trackStorefrontClick, trackStorefrontProductClick } from '@/utils/behaviorTracking';
 
 // Enhanced product interface matching the new API response
 export interface EnhancedProductData {
@@ -110,6 +111,8 @@ interface EnhancedStorefrontProductCardProps {
   onVariantClick?: (variant: any) => void;
   /** Only show badges for these featured types (gated types filtered out) */
   allowedFeaturedTypes?: string[];
+  /** When 'storefront', card clicks report into the storefront click lane */
+  trackingSurface?: 'storefront';
 }
 
 export default function EnhancedStorefrontProductCard({
@@ -132,6 +135,7 @@ export default function EnhancedStorefrontProductCard({
   onImageClick,
   onVariantClick,
   allowedFeaturedTypes,
+  trackingSurface,
 }: EnhancedStorefrontProductCardProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
@@ -201,6 +205,22 @@ export default function EnhancedStorefrontProductCard({
   const productUrl = tenantSlug 
     ? `/products/${product.id}`
     : `/products/${product.id}`;
+
+  // Storefront click lane — capture-phase guard: only real anchor navigations
+  // report; quick-add/wishlist buttons and gallery controls fall through.
+  const handleCardClickCapture = trackingSurface === 'storefront'
+    ? (e: MouseEvent<HTMLDivElement>) => {
+        const el = e.target as HTMLElement | null;
+        const anchor = el?.closest?.('a[href]') as HTMLAnchorElement | null;
+        if (!anchor) return;
+        const href = anchor.getAttribute('href') || '';
+        if (href.includes('/products/')) {
+          trackStorefrontProductClick(product, tenantId);
+        } else if (href.includes('category=')) {
+          trackStorefrontClick(tenantId, 'category', product.categorySlug || href);
+        }
+      }
+    : undefined;
 
   // Badge styles for featured types
   const getFeaturedBadgeStyle = (type: string) => {
@@ -907,6 +927,7 @@ export default function EnhancedStorefrontProductCard({
         className={`bg-white hover:shadow-md transition-shadow duration-200 ${className}`}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
+        onClickCapture={handleCardClickCapture}
       >
         {renderCardContent()}
       </Card>

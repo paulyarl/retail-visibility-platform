@@ -20,6 +20,7 @@ import { StorefrontLayoutKey } from '@/app/products/[id]/layouts/types';
 import { StorefrontOptionFlags } from '@/services/CapabilityResolutionService';
 import { SocialShareButtons } from '@/components/storefront/SocialShareButtons';
 import { useStorefrontPath } from '@/components/storefront/StorefrontUrlContext';
+import { trackStorefrontClick, trackStorefrontProductClick, storefrontCardClickCapture } from '@/utils/behaviorTracking';
 import type { ActiveFeaturedResult } from '@/services/ActiveFeaturedService';
 
 interface ProductSectionProps {
@@ -170,13 +171,13 @@ function ClassicProductSection({
               <div className="flex flex-col lg:flex-row gap-6">
                 {/* Desktop Category Sidebar */}
                 <div className="hidden lg:block lg:w-64 flex-shrink-0">
-                  {showsCategoryProduct && <ProductCategorySidebar tenantId={tenantId} categories={categories} totalProducts={totalItems || 0} />}
+                  {showsCategoryProduct && <ProductCategorySidebar tenantId={tenantId} categories={categories} totalProducts={totalItems || 0} trackingSurface="storefront" />}
                   {showsQRCodes && <TenantQRCode url={currentUrl} tenantId={tenantId} label="Scan to Share" downloadName={businessName?.toLowerCase().replace(/[^a-z0-9]/g, '-')} size={200} showDownload={true} className="mt-4" pageType="storefront" capabilityFlags={storefrontOptionFlags} isPublic />}
                 </div>
 
                 {/* Mobile Category Dropdown */}
                 <div className="lg:hidden">
-                  {showsCategoryProduct && <CategoryMobileDropdown tenantId={tenantId} categories={categories} totalProducts={totalItems || 0} />}
+                  {showsCategoryProduct && <CategoryMobileDropdown tenantId={tenantId} categories={categories} totalProducts={totalItems || 0} trackingSurface="storefront" />}
                   {showsQRCodes && <TenantQRCode url={currentUrl} tenantId={tenantId} label="Scan to Share" downloadName={businessName?.toLowerCase().replace(/[^a-z0-9]/g, '-')} size={200} showDownload={true} className="mt-4" pageType="storefront" capabilityFlags={storefrontOptionFlags} isPublic />}
                 </div>
 
@@ -199,6 +200,7 @@ function ClassicProductSection({
                         showGallery={showsGallery}
                         showVariants={showsVariants}
                         allowedFeaturedTypes={allowedFeaturedTypes.length > 0 ? allowedFeaturedTypes : undefined}
+                        trackingSurface="storefront"
                       />
                     </div>
                   )}
@@ -228,6 +230,7 @@ function ClassicProductSection({
                       showFeaturedBadges={true}
                       initialPageSize={12}
                       showPageSizeControl={true}
+                      trackingSurface="storefront"
                     />
                   </TenantPaymentProvider>
 
@@ -274,6 +277,7 @@ function ClassicProductSection({
               hasActivePaymentGateway={tenant.metadata?.hasActivePaymentGateway}
               defaultGatewayType={tenant.metadata?.defaultGatewayType}
               allowedFeaturedTypes={allowedFeaturedTypes.length > 0 ? allowedFeaturedTypes : undefined}
+              trackingSurface="storefront"
             />}
           </div>
         </div>
@@ -303,6 +307,7 @@ function ClassicProductSection({
               showFeaturedBadges={true}
               initialPageSize={12}
               showPageSizeControl={true}
+              trackingSurface="storefront"
             />
           </TenantPaymentProvider>
           {totalPages > 1 && (
@@ -393,7 +398,7 @@ function EditorialProductSection({
                       <h3 className="text-xl sm:text-2xl font-bold text-white mb-1">{spotlightProducts[0].name}</h3>
                       {(spotlightProducts[0].price != null) && <p className="text-white/80 text-lg font-medium">${Number(spotlightProducts[0].price).toFixed(2)}</p>}
                       {spotlightProducts[0].slug && (
-                        <Link href={`/products/${spotlightProducts[0].slug || spotlightProducts[0].id}`} className="inline-flex items-center gap-1 mt-3 text-sm text-white/90 hover:text-white underline underline-offset-2">
+                        <Link href={`/products/${spotlightProducts[0].slug || spotlightProducts[0].id}`} onClick={() => trackStorefrontProductClick(spotlightProducts[0], tenantId)} className="inline-flex items-center gap-1 mt-3 text-sm text-white/90 hover:text-white underline underline-offset-2">
                           View details
                           <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
                         </Link>
@@ -420,7 +425,7 @@ function EditorialProductSection({
                       <h3 className="text-base font-bold text-white mb-0.5 truncate">{product.name}</h3>
                       {(product.price != null) && <p className="text-white/80 text-sm font-medium">${Number(product.price).toFixed(2)}</p>}
                       {product.slug && (
-                        <Link href={`/products/${product.slug || product.id}`} className="inline-flex items-center gap-1 mt-1 text-xs text-white/80 hover:text-white underline underline-offset-2">View details</Link>
+                        <Link href={`/products/${product.slug || product.id}`} onClick={() => trackStorefrontProductClick(product, tenantId)} className="inline-flex items-center gap-1 mt-1 text-xs text-white/80 hover:text-white underline underline-offset-2">View details</Link>
                       )}
                     </div>
                   </div>
@@ -455,16 +460,16 @@ function EditorialProductSection({
             {showsCategoryProduct && categories.length > 0 && (
               <div className="mb-8">
                 <div className="hidden sm:flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-                  <a href={sp('/')} className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${!category ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900' : 'bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700 border border-neutral-200 dark:border-neutral-700'}`}>All</a>
+                  <a href={sp('/')} onClick={() => trackStorefrontClick(tenantId, 'category', 'all')} className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${!category ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900' : 'bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700 border border-neutral-200 dark:border-neutral-700'}`}>All</a>
                   {categories.map((cat: any) => (
-                    <a key={cat.id || cat.slug} href={getCategoryUrl(cat, sp('/'))} className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${category === cat.slug ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900' : 'bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700 border border-neutral-200 dark:border-neutral-700'}`}>
+                    <a key={cat.id || cat.slug} href={getCategoryUrl(cat, sp('/'))} onClick={() => trackStorefrontClick(tenantId, 'category', cat.slug || cat.name)} className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${category === cat.slug ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900' : 'bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700 border border-neutral-200 dark:border-neutral-700'}`}>
                       {cat.name}
                       {cat.productCount != null && <span className="ml-1.5 text-neutral-400 dark:text-neutral-500">({cat.productCount})</span>}
                     </a>
                   ))}
                 </div>
                 <div className="sm:hidden">
-                  <CategoryMobileDropdown tenantId={tenantId} categories={categories} totalProducts={totalItems || 0} />
+                  <CategoryMobileDropdown tenantId={tenantId} categories={categories} totalProducts={totalItems || 0} trackingSurface="storefront" />
                 </div>
               </div>
             )}
@@ -484,6 +489,7 @@ function EditorialProductSection({
                 showGallery={showsGallery}
                 showVariants={showsVariants}
                 allowedFeaturedTypes={allowedFeaturedTypes.length > 0 ? allowedFeaturedTypes : undefined}
+                trackingSurface="storefront"
               />
             </TenantPaymentProvider>
 
@@ -531,6 +537,7 @@ function EditorialProductSection({
                 showGallery={showsGallery}
                 showVariants={showsVariants}
                 allowedFeaturedTypes={allowedFeaturedTypes.length > 0 ? allowedFeaturedTypes : undefined}
+                trackingSurface="storefront"
               />
             </TenantPaymentProvider>
             {totalPages > 1 && (
@@ -616,6 +623,7 @@ function ImmersiveProductSection({
   const heroProducts = useMemo(() => products.slice(0, 8), [products]);
 
   const handleCategoryClick = (slug: string) => {
+    trackStorefrontClick(tenantId, 'category', slug || 'all');
     const params = new URLSearchParams(searchParams.toString());
     if (slug) { params.set('category', slug); } else { params.delete('category'); }
     params.delete('page');
@@ -648,6 +656,7 @@ function ImmersiveProductSection({
               showGallery={showsGallery}
               showVariants={showsVariants}
               allowedFeaturedTypes={allowedFeaturedTypes.length > 0 ? allowedFeaturedTypes : undefined}
+              trackingSurface="storefront"
             />
           </div>
         </section>
@@ -739,8 +748,8 @@ function ImmersiveProductSection({
             {viewMode === 'grid' ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
                 {sortedProducts.map((product: any) => (
+                  <div key={product.id} className="contents" onClickCapture={storefrontCardClickCapture(product, tenantId)}>
                   <SmartProductCard
-                    key={product.id}
                     product={product}
                     tenantId={tenantId}
                     tenantName={businessName}
@@ -755,13 +764,14 @@ function ImmersiveProductSection({
                     allowedFeaturedTypes={allowedFeaturedTypes.length > 0 ? allowedFeaturedTypes : undefined}
                     className="border border-neutral-100 dark:border-neutral-800 rounded-lg overflow-hidden hover:shadow-sm transition-shadow"
                   />
+                  </div>
                 ))}
               </div>
             ) : (
               <div className="space-y-3">
                 {sortedProducts.map((product: any) => (
+                  <div key={product.id} className="contents" onClickCapture={storefrontCardClickCapture(product, tenantId)}>
                   <SmartProductCard
-                    key={product.id}
                     product={product}
                     tenantId={tenantId}
                     tenantName={businessName}
@@ -774,6 +784,7 @@ function ImmersiveProductSection({
                     allowedFeaturedTypes={allowedFeaturedTypes.length > 0 ? allowedFeaturedTypes : undefined}
                     className="border border-neutral-100 dark:border-neutral-800 rounded-lg overflow-hidden hover:shadow-sm transition-shadow"
                   />
+                  </div>
                 ))}
               </div>
             )}
@@ -798,6 +809,7 @@ function ImmersiveProductSection({
               defaultGatewayType={defaultGatewayType}
               displayMode="tabbed"
               allowedFeaturedTypes={allowedFeaturedTypes.length > 0 ? allowedFeaturedTypes : undefined}
+              trackingSurface="storefront"
             />
           </div>
         </section>

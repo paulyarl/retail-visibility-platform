@@ -6,6 +6,7 @@ import ProductSearch from '@/components/storefront/ProductSearch';
 import ProductCategoriesCollapsible from '@/components/storefront/ProductCategoriesCollapsible';
 import StorefrontBadgeFilter from '@/components/storefront/StorefrontBadgeFilter';
 import { useStorefrontPath } from '@/components/storefront/StorefrontUrlContext';
+import { trackStorefrontClick } from '@/utils/behaviorTracking';
 
 interface CollapsibleCatalogSidebarProps {
   tenantId: string;
@@ -75,6 +76,7 @@ export default function CollapsibleCatalogSidebar({
 
   // Handle featured type navigation - scroll to section on same page
   const handleFeaturedNavigation = (featuredType: string) => {
+    trackStorefrontClick(tenantId, 'featured', featuredType);
     // Remove any existing featured filter and just scroll to the section
     const params = new URLSearchParams(searchParams.toString());
     params.delete('featured');

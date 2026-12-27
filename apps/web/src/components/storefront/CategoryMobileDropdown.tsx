@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useStorefrontPath } from '@/components/storefront/StorefrontUrlContext';
+import { trackStorefrontClick } from '@/utils/behaviorTracking';
 
 interface Category {
   id: string;
@@ -21,17 +22,20 @@ interface Category {
 
 interface CategoryMobileDropdownProps {
   tenantId: string;
+  /** When 'storefront', category changes report into the storefront click lane */
+  trackingSurface?: 'storefront';
   categories: Category[];
   totalProducts: number;
 }
 
-export default function CategoryMobileDropdown({ tenantId, categories, totalProducts }: CategoryMobileDropdownProps) {
+export default function CategoryMobileDropdown({ tenantId, categories, totalProducts, trackingSurface }: CategoryMobileDropdownProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const sp = useStorefrontPath(tenantId);
   const currentCategory = searchParams.get('category');
 
   const handleCategoryChange = (slug: string) => {
+    if (slug !== '' && trackingSurface === 'storefront') trackStorefrontClick(tenantId, 'category', slug);
     if (slug === '') {
       router.push(sp('/'));
     } else {

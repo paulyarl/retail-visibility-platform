@@ -20,6 +20,7 @@ import TenantMapSection from '@/components/tenant/TenantMapSection';
 // Products & catalog
 import EnhancedProductDisplay from '@/components/storefront/EnhancedProductDisplay';
 import FeaturedBucketsShowcase from '@/components/storefront/FeaturedBucketsShowcase';
+import { trackStorefrontClick, trackStorefrontProductClick } from '@/utils/behaviorTracking';
 import FlyerSection from '@/components/storefront/FlyerSection';
 import ProductSearch from '@/components/storefront/ProductSearch';
 import CategoryMobileDropdown from '@/components/storefront/CategoryMobileDropdown';
@@ -421,6 +422,7 @@ export default function StorefrontEditorialLayout({
                       {spotlightProducts[0].slug && (
                         <Link
                           href={`/products/${spotlightProducts[0].slug || spotlightProducts[0].id}`}
+                          onClick={() => trackStorefrontProductClick(spotlightProducts[0], tenantId)}
                           className="inline-flex items-center gap-1 mt-3 text-sm text-white/90 hover:text-white underline underline-offset-2"
                         >
                           View details
@@ -469,6 +471,7 @@ export default function StorefrontEditorialLayout({
                       {product.slug && (
                         <Link
                           href={`/products/${product.slug || product.id}`}
+                          onClick={() => trackStorefrontProductClick(product, tenantId)}
                           className="inline-flex items-center gap-1 mt-1 text-xs text-white/80 hover:text-white underline underline-offset-2"
                         >
                           View details
@@ -547,6 +550,7 @@ export default function StorefrontEditorialLayout({
                     tenantId={tenantId}
                     categories={categories}
                     totalProducts={totalItems || 0}
+                    trackingSurface="storefront"
                   />
                 </div>
               </div>
@@ -568,6 +572,7 @@ export default function StorefrontEditorialLayout({
                 showGallery={showsGallery}
                 showVariants={showsVariants}
                 allowedFeaturedTypes={allowedFeaturedTypes.length > 0 ? allowedFeaturedTypes : undefined}
+                trackingSurface="storefront"
               />
             </TenantPaymentProvider>
 
@@ -635,6 +640,7 @@ export default function StorefrontEditorialLayout({
                 showGallery={showsGallery}
                 showVariants={showsVariants}
                 allowedFeaturedTypes={allowedFeaturedTypes.length > 0 ? allowedFeaturedTypes : undefined}
+                trackingSurface="storefront"
               />
             </TenantPaymentProvider>
             {totalPages > 1 && (
@@ -799,6 +805,7 @@ export default function StorefrontEditorialLayout({
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={() => trackStorefrontClick(tenantId, link.icon, link.url)}
                         className="p-2.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-primary-100 dark:hover:bg-primary-900/30 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
                         aria-label={`Visit our ${link.platform} page`}
                       >
@@ -818,6 +825,7 @@ export default function StorefrontEditorialLayout({
                     {contactInfo.phone && (
                       <a
                         href={`tel:${contactInfo.phone}`}
+                        onClick={() => trackStorefrontClick(tenantId, 'phone')}
                         className="flex items-center gap-2 text-neutral-600 dark:text-neutral-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
                       >
                         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -829,6 +837,7 @@ export default function StorefrontEditorialLayout({
                     {contactInfo.email && (
                       <a
                         href={`mailto:${contactInfo.email}`}
+                        onClick={() => trackStorefrontClick(tenantId, 'email')}
                         className="flex items-center gap-2 text-neutral-600 dark:text-neutral-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
                       >
                         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -842,6 +851,7 @@ export default function StorefrontEditorialLayout({
                         href={contactInfo.website}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={() => trackStorefrontClick(tenantId, 'website', contactInfo.website)}
                         className="flex items-center gap-2 text-neutral-600 dark:text-neutral-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
                       >
                         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -909,6 +919,7 @@ export default function StorefrontEditorialLayout({
               hasActivePaymentGateway={tenant.metadata?.hasActivePaymentGateway}
               defaultGatewayType={tenant.metadata?.defaultGatewayType}
               allowedFeaturedTypes={allowedFeaturedTypes.length > 0 ? allowedFeaturedTypes : undefined}
+              trackingSurface="storefront"
             />
           </div>
         </section>
@@ -1005,6 +1016,7 @@ export default function StorefrontEditorialLayout({
                     {contactInfo.phone && (
                       <a
                         href={`tel:${contactInfo.phone}`}
+                        onClick={() => trackStorefrontClick(tenantId, 'phone')}
                         className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
                       >
                         <span className="text-base">📞</span> {contactInfo.phone}
@@ -1013,6 +1025,7 @@ export default function StorefrontEditorialLayout({
                     {contactInfo.email && (
                       <a
                         href={`mailto:${contactInfo.email}`}
+                        onClick={() => trackStorefrontClick(tenantId, 'email')}
                         className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
                       >
                         <span className="text-base">✉️</span> {contactInfo.email}
@@ -1023,6 +1036,7 @@ export default function StorefrontEditorialLayout({
                         href={contactInfo.website}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={() => trackStorefrontClick(tenantId, 'website', contactInfo.website)}
                         className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
                       >
                         <span className="text-base">🌐</span> Website
@@ -1249,7 +1263,7 @@ export default function StorefrontEditorialLayout({
 
               {/* WhatsApp CTA — merchant click-to-chat (WHATSAPP_PUBLIC_CTA_SPEC) */}
               {whatsappCtaNumber && (
-                <PublicWhatsAppCta number={whatsappCtaNumber} surface="storefront" businessName={businessName} />
+                <PublicWhatsAppCta number={whatsappCtaNumber} surface="storefront" businessName={businessName} onTrack={() => trackStorefrontClick(tenantId, 'whatsapp')} />
               )}
 
               {/* Directory actions */}

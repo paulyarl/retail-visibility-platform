@@ -17,6 +17,11 @@ export const dynamic = 'force-dynamic';
 export default function HoursSettingsPage({ params }: { params: Promise<{ tenantId: string }> }) {
   const { tenantId } = use(params);
   const [currentTimezone, setCurrentTimezone] = useState<string | undefined>();
+  // Live draft state lifted from the editors so the preview reflects unsaved
+  // edits instead of the API's cached status.
+  const [draftPeriods, setDraftPeriods] = useState<any[] | null>(null);
+  const [draftTimezone, setDraftTimezone] = useState<string | undefined>();
+  const [draftSpecials, setDraftSpecials] = useState<any[] | null>(null);
 
   return (
     <div className="p-8 max-w-7xl mx-auto">
@@ -69,9 +74,11 @@ export default function HoursSettingsPage({ params }: { params: Promise<{ tenant
               <p className="text-sm text-gray-600 mt-1">Set your weekly operating schedule</p>
             </div>
             <div className="p-6">
-              <HoursEditor 
-                tenantId={tenantId} 
+              <HoursEditor
+                tenantId={tenantId}
                 timezone={currentTimezone}
+                specials={draftSpecials}
+                onDraftChange={(p, tz) => { setDraftPeriods(p); setDraftTimezone(tz); }}
               />
             </div>
           </div>
@@ -83,14 +90,19 @@ export default function HoursSettingsPage({ params }: { params: Promise<{ tenant
               <p className="text-sm text-gray-600 mt-1">Manage holiday and exception hours</p>
             </div>
             <div className="p-6">
-              <SpecialHoursCalendar tenantId={tenantId} />
+              <SpecialHoursCalendar tenantId={tenantId} onOverridesChange={setDraftSpecials} />
             </div>
           </div>
         </div>
 
         {/* Right Column: Live Preview (1/3 width, sticky) */}
         <div className="lg:col-span-1">
-          <HoursPreview tenantId={tenantId} />
+          <HoursPreview
+            tenantId={tenantId}
+            timezone={draftTimezone || currentTimezone}
+            periods={draftPeriods}
+            specials={draftSpecials}
+          />
         </div>
       </div>
     </div>

@@ -608,6 +608,81 @@ export async function trackStorefrontView(tenantId: string, categoriesViewed: st
 }
 
 /**
+ * Storefront click lane — interaction events on /tenant/[id] surfaces land in
+ * user_behavior_simple as page_type='storefront' rows marked
+ * context.event='click', keeping them queryable as a distinct stream without
+ * polluting view counts (entity_type stays 'store'/'product', so LastViewed
+ * dedup and co-view ranking see one entity, not a phantom new entity).
+ * Rollup: WHERE page_type='storefront' AND context->>'event'='click'.
+ */
+export function trackStorefrontClick(
+  tenantId: string,
+  clickTarget: string,
+  clickDetail?: string
+): void {
+  trackBehaviorClient({
+    entityType: 'store',
+    entityId: tenantId,
+    context: {
+      is_storefront: true,
+      event: 'click',
+      click_target: clickTarget,
+      ...(clickDetail ? { click_detail: clickDetail } : {}),
+    },
+    pageType: 'storefront'
+  });
+}
+
+/**
+ * Product-level click inside the storefront lane — entityType 'product' (same
+ * vocabulary as ProductCardTracker) with the 'click' lane marker so the rollup
+ * above picks it up alongside store-level exits.
+ */
+export function trackStorefrontProductClick(
+  product: { id: string; name?: string; categoryName?: string | null; featuredType?: string | null; tenantId?: string },
+  tenantId: string,
+  position?: number
+): void {
+  trackBehaviorClient({
+    entityType: 'product',
+    entityId: product.id,
+    entityName: product.name,
+    context: {
+      is_storefront: true,
+      event: 'click',
+      click_target: 'product',
+      tenant_id: product.tenantId || tenantId,
+      product_name: product.name,
+      category: product.categoryName,
+      featured_type: product.featuredType,
+      position,
+      source: 'storefront',
+    },
+    pageType: 'storefront'
+  });
+}
+
+/**
+ * Capture-phase click guard for product-card render sites — fires the
+ * storefront-lane product click only when the click actually landed on an
+ * anchor navigating to /products/ (ignores quick-add/wishlist buttons and
+ * non-product anchors inside the card). Use on a `contents` wrapper so grid
+ * layout is untouched.
+ */
+export function storefrontCardClickCapture(
+  product: { id: string; name?: string; categoryName?: string | null; featuredType?: string | null; tenantId?: string },
+  tenantId: string
+) {
+  return (e: { target: unknown }) => {
+    const el = e.target as HTMLElement | null;
+    const anchor = el?.closest?.('a[href]');
+    if (anchor && (anchor as HTMLAnchorElement).getAttribute('href')?.includes('/products/')) {
+      trackStorefrontProductClick(product, tenantId);
+    }
+  };
+}
+
+/**
  * Get user location server-side (with IP geolocation)
  * Uses unique cache keys with user context to prevent cross-contamination
  */
