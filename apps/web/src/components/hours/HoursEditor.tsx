@@ -218,6 +218,19 @@ export default function HoursEditor({ tenantId, timezone: externalTimezone, spec
   }, [tenantId]);
 
   const add = () => setPeriods([...periods, { day: "MONDAY", open: "09:00", close: "17:00" }]);
+  const WEEK_DAYS = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
+  const nextDayOf = (day: string) => {
+    const idx = WEEK_DAYS.indexOf(day);
+    return WEEK_DAYS[(idx === -1 ? 0 : idx + 1) % WEEK_DAYS.length];
+  };
+  const duplicateToNextDay = (i: number) => {
+    const source = periods[i];
+    if (!source) return;
+    const copy: Period = { day: nextDayOf(source.day), open: source.open, close: source.close };
+    const next = periods.slice();
+    next.splice(i + 1, 0, copy);
+    setPeriods(next);
+  };
   const update = (i: number, k: keyof Period, v: string) => {
     const next = periods.slice();
     // Convert 12-hour input to 24-hour for storage
@@ -393,9 +406,20 @@ export default function HoursEditor({ tenantId, timezone: externalTimezone, spec
                   )}
                   <button
                     type="button"
+                    aria-label={`Duplicate to ${nextDayOf(p.day).charAt(0) + nextDayOf(p.day).slice(1).toLowerCase()}`}
+                    title={`Duplicate to ${nextDayOf(p.day).charAt(0) + nextDayOf(p.day).slice(1).toLowerCase()}`}
+                    className="h-9 w-9 inline-flex items-center justify-center text-tz-muted hover:text-tz-ink hover:bg-tz-paper active:translate-y-px focus-visible:outline-2 focus-visible:outline-tz-accent rounded-none transition-colors cursor-pointer"
+                    onClick={() => duplicateToNextDay(i)}
+                  >
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
+                      <path strokeLinecap="square" strokeLinejoin="miter" d="M8 8h12v12H8zM16 8V4H4v12h4" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
                     aria-label="Remove period"
                     title="Remove"
-                    className="h-9 w-9 inline-flex items-center justify-center text-tz-muted hover:text-tz-accent hover:bg-tz-accent-soft/60 active:translate-y-px rounded-none transition-colors cursor-pointer"
+                    className="h-9 w-9 inline-flex items-center justify-center text-tz-muted hover:text-tz-accent hover:bg-tz-accent-soft/60 active:translate-y-px focus-visible:outline-2 focus-visible:outline-tz-accent rounded-none transition-colors cursor-pointer"
                     onClick={() => remove(i)}
                   >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
