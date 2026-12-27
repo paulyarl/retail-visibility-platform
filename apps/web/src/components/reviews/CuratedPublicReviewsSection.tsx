@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Star, MessageSquare, ExternalLink, Quote, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Star, MessageSquare, ExternalLink, Quote, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import curatedPublicReviewsService, {
   CuratedPublicReviewsData,
   CuratedReviewSurface,
@@ -37,7 +37,10 @@ export function CuratedPublicReviewsSection({
 }: CuratedPublicReviewsSectionProps) {
   const [data, setData] = useState<CuratedPublicReviewsData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [paused, setPaused] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
+  const hoverRef = useRef(false);
+  const reviewCount = data?.reviews.length ?? 0;
 
   useEffect(() => {
     let cancelled = false;
@@ -48,6 +51,19 @@ export function CuratedPublicReviewsSection({
     });
     return () => { cancelled = true; };
   }, [slug, surface]);
+
+  useEffect(() => {
+    if (paused || reviewCount <= 1) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = window.setInterval(() => {
+      if (hoverRef.current) return;
+      const el = trackRef.current;
+      if (!el) return;
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
+      el.scrollTo({ left: atEnd ? 0 : el.scrollLeft + el.clientWidth, behavior: 'smooth' });
+    }, 8000);
+    return () => window.clearInterval(id);
+  }, [paused, reviewCount]);
 
   if (loading || !data || !data.enabled || data.reviews.length === 0) {
     return null;
@@ -72,6 +88,15 @@ export function CuratedPublicReviewsSection({
           <div className="flex items-center gap-1">
             <button
               type="button"
+              onClick={() => setPaused((p) => !p)}
+              aria-label={paused ? 'Resume auto-scroll' : 'Pause auto-scroll'}
+              aria-pressed={paused}
+              className="p-1.5 rounded border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+            >
+              {paused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+            </button>
+            <button
+              type="button"
               onClick={() => scrollBy(-1)}
               aria-label="Previous reviews"
               className="p-1.5 rounded border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
@@ -92,12 +117,14 @@ export function CuratedPublicReviewsSection({
 
       <div
         ref={trackRef}
+        onMouseEnter={() => { hoverRef.current = true; }}
+        onMouseLeave={() => { hoverRef.current = false; }}
         className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {data.reviews.map((review) => (
           <article
             key={review.id}
-            className="snap-start shrink-0 w-full sm:w-[calc(50%-8px)] lg:w-[calc(33.333%-11px)] bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 flex flex-col"
+            className="snap-start shrink-0 w-full sm:w-[calc(50%-8px)] bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 flex flex-col"
           >
             <div className="flex items-start justify-between mb-3">
               <Quote className="w-6 h-6 text-blue-700 dark:text-blue-400 fill-blue-700 dark:fill-blue-400" />

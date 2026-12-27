@@ -148,6 +148,37 @@
   box-shadow: none !important;
 }
 
+/* Classic entry hero: the full-bleed blue band becomes a paper title plate —
+   the same conversion the place module gives its violet heroes (paper ground,
+   ink type, 2px ink rule under the band). */
+.vs-classic [class*="from-blue-600"] {
+  background: var(--vs-cl-paper) !important;
+  color: var(--vs-cl-ink) !important;
+  border-bottom: 2px solid var(--vs-cl-ink) !important;
+}
+.vs-classic [class*="from-blue-600"] .opacity-20,
+.vs-classic [class*="from-blue-600"] .blur-3xl {
+  display: none !important;
+}
+.vs-classic [class*="from-blue-600"] [class*="text-white"],
+.vs-classic [class*="from-blue-600"] [class*="text-blue-100"],
+.vs-classic [class*="from-blue-600"] [class*="text-blue-200"] {
+  color: var(--vs-cl-muted) !important;
+}
+.vs-classic [class*="from-blue-600"] h1,
+.vs-classic [class*="from-blue-600"] strong {
+  color: var(--vs-cl-ink) !important;
+}
+.vs-classic [class*="from-blue-600"] [class*="border-white"] {
+  border-color: var(--vs-cl-ink) !important;
+}
+.vs-classic [class*="from-blue-600"] [class*="border-green-500"] {
+  border-color: var(--vs-cl-green) !important;
+}
+.vs-classic [class*="from-blue-600"] a {
+  color: var(--vs-cl-blue) !important;
+}
+
 /* hero chips on the color band become white plates via the pill rule above —
    their white-translucent labels then sit white-on-white. Place-module parity:
    forced ink label (icons inherit currentColor), paper tint on hover. */

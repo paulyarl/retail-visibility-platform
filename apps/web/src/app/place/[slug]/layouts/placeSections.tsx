@@ -169,7 +169,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
   ),
 
   coupons: (c) => (
-    <section className="max-w-6xl mx-auto px-6 -mt-4 relative z-20 mb-4">
+    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-4 relative z-20 mb-4">
       <CouponSpotlight tenantId={c.tenantId} variant="banner" />
     </section>
   ),
@@ -180,7 +180,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
 
   'unclaimed-banner': (c) =>
     !c.listing.isClaimed && (
-      <section className="max-w-6xl mx-auto px-6 relative z-20 mb-4">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 mb-4">
         <UnclaimedDirectoryBanner businessName={c.listing.businessName} />
       </section>
     ),
@@ -263,7 +263,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
   ),
 
   provenance: (c) => (
-    <div className="max-w-6xl mx-auto px-6 -mt-8 relative z-20">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
       <section className="bg-white rounded-xl p-6 border border-neutral-200 shadow-sm">
         <h2 className="text-2xl font-bold text-neutral-900 mb-3">About this listing</h2>
         {/* Narrative source resolution (migration 383): owner-chosen copy
@@ -294,7 +294,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
   // shopper-facing shelf-siblings rail (SHELF_TRAFFIC_GROWTH_SPEC P1).
   'claim-card': (c) =>
     (!c.listing.isClaimed || c.showsQr) && (
-      <div className="max-w-6xl mx-auto px-6 mb-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
         <section className="bg-white rounded-xl p-6 border border-neutral-200 shadow-sm">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
             <div className="flex flex-col items-center sm:items-start gap-3">
@@ -340,7 +340,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
     ),
 
   'shelf-slots': (c) => (
-    <div className="max-w-6xl mx-auto px-6 mb-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
       <div className="bg-blue-50 dark:bg-blue-950/30 rounded-xl p-8 border border-blue-100 dark:border-blue-900/30">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
           <div>
@@ -373,7 +373,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
 
   'market-intel': (c) =>
     isUnclaimedSeedListing(c.listing) && !c.listing.isClaimed && (
-      <div className="max-w-6xl mx-auto px-6 mb-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
         <MarketIntelSidebar
           slug={c.slug}
           initialTeaser={c.marketIntelTeaser}

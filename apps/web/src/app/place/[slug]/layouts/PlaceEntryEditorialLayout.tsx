@@ -87,7 +87,7 @@ export default function PlaceEntryEditorialLayout(props: PlaceEntryEditorialLayo
           <div className="absolute inset-0 opacity-20">
             <div className="w-full h-full bg-gradient-to-br from-violet-400 to-indigo-600" />
           </div>
-          <div className="relative max-w-5xl mx-auto px-6 py-16 sm:py-24">
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
             <div className="flex items-center justify-between gap-4 mb-8">
               <Link
                 href={referrerShelf?.href || '/directory'}
@@ -114,7 +114,7 @@ export default function PlaceEntryEditorialLayout(props: PlaceEntryEditorialLayo
         <PlaceSections sections={zones.top} ctx={ctx} />
 
         {/* Balanced content grid — main col (location+contact) + sidebar (hours scan path) */}
-        <div className="max-w-6xl mx-auto px-6 py-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-7 space-y-8">
               <PlaceSections sections={zones.main} ctx={ctx} />

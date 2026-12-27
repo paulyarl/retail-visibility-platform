@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Globe, MapPin, ShieldCheck, Tag } from 'lucide-react';
 
 import ShelfSlotsPreview from '@/components/place/ShelfSlotsPreview';
+import CouponSpotlight from '@/components/storefront/CouponSpotlight';
 import { CuratedPublicReviewsSection } from '@/components/reviews/CuratedPublicReviewsSection';
 
 import { LocalBusinessStructuredData, BreadcrumbStructuredData } from '@/components/directory/StructuredData';
@@ -67,6 +68,14 @@ function mapShelfItems(
 /** Place-mannered hero + reviews anchor; the rest inherits editorial surfaces. */
 const CLASSIC_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?: Record<string, unknown>) => React.ReactNode> = {
   ...EDITORIAL_ENTRY_RENDERERS,
+
+  // Editorial's coupons strip is max-w-6xl — classic rides the page's
+  // max-w-7xl rail so every zone's edges line up.
+  coupons: (c) => (
+    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-20 mb-8">
+      <CouponSpotlight tenantId={c.listing.tenantId} variant="banner" />
+    </section>
+  ),
 
   'entry-header': (c) => {
     const cats = [...(c.listing.categories || [])].sort((a: any, b: any) => {
@@ -225,7 +234,7 @@ export default function DirectoryEntryClassicLayout(props: DirectoryEntryLayoutP
           <div className="absolute inset-0 opacity-20">
             <div className="w-full h-full bg-gradient-to-br from-blue-400 to-indigo-600" />
           </div>
-          <div className="relative max-w-5xl mx-auto px-6 py-16 sm:py-24">
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
             <div className="flex items-center justify-between gap-4 mb-8">
               <Link href="/directory" className="inline-flex items-center text-sm text-white/70 hover:text-white transition-colors">
                 <ArrowLeft className="w-4 h-4 mr-2" /> Back to Directory
@@ -254,7 +263,7 @@ export default function DirectoryEntryClassicLayout(props: DirectoryEntryLayoutP
 
         {/* Content grid — left gallery/map/contact/inquiry + right
             hours/attributes/qr, mirroring the place-entry column split */}
-        <div className="max-w-6xl mx-auto px-6 py-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-7 space-y-8">
               <EntrySections sections={main} ctx={ctx} renderers={CLASSIC_ENTRY_RENDERERS} />
@@ -306,7 +315,7 @@ export default function DirectoryEntryClassicLayout(props: DirectoryEntryLayoutP
         </div>
 
         {/* Full-width funnel — about, products, reviews, faq, keywords */}
-        <div className="max-w-6xl mx-auto px-6 pb-12 space-y-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-10">
           <EntrySections sections={zones.full} ctx={ctx} renderers={CLASSIC_ENTRY_RENDERERS} />
         </div>
 
