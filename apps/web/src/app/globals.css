@@ -513,7 +513,8 @@ form label {
 
 /* Reduced motion: badges keep state color/emoji, lose pulse/ping/bounce/twinkle */
 @media (prefers-reduced-motion: reduce) {
-  .vs-hours-badge {
+  .vs-hours-badge,
+  .vs-shelf-lamp {
     animation: none !important;
   }
 }

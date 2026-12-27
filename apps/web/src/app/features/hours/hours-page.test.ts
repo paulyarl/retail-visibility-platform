@@ -7,7 +7,7 @@ const sections = readFileSync(join(process.cwd(), 'src/components/features/hours
 const hub = readFileSync(join(process.cwd(), 'src/app/features/FeaturesPageClient.tsx'), 'utf8');
 const subnav = readFileSync(join(process.cwd(), 'src/components/features/FeatureSubnav.tsx'), 'utf8');
 const home = readFileSync(join(process.cwd(), 'src/app/(platform)/page.tsx'), 'utf8');
-const homeSignal = readFileSync(join(process.cwd(), 'src/components/landing/HoursSignalBand.tsx'), 'utf8');
+const homeSignal = readFileSync(join(process.cwd(), 'src/components/landing/ShelfAvailability.tsx'), 'utf8');
 
 describe('/features/hours canonical depth page', () => {
   it('uses the shared feature-page shell and metadata', () => {
@@ -55,9 +55,14 @@ describe('/features/hours canonical depth page', () => {
     expect(subnav).toContain("{ href: '/features/hours', label: 'Hours' }");
   });
 
-  it('gives platform home a compact signal instead of another full section', () => {
-    expect(home).toContain('<HoursSignalBand />');
-    expect(homeSignal).toContain('Your hours are not a static line');
+  it('projects the time dimension after the layer strip and proof, not mid-flow', () => {
+    expect(home).toContain('<ShelfAvailability />');
+    expect(home).toContain('<ServiceLayerStrip showStatusExamples />');
+    expect(home).not.toContain('<HoursSignalBand />');
+    const signalIndex = home.indexOf('<ShelfAvailability />');
+    expect(signalIndex).toBeGreaterThan(home.indexOf('<ServiceLayerStrip'));
+    expect(signalIndex).toBeGreaterThan(home.indexOf('<MerchantProofSection />'));
+    expect(homeSignal).toContain('Your hours are a state, not a string');
     expect(homeSignal).toContain('href="/features/hours"');
     expect(homeSignal).toContain('Illustrative states from the shared status engine');
   });

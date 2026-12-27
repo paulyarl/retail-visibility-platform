@@ -6,6 +6,8 @@ import { Button } from '@mantine/core';
 import { generateQrDataUrl } from '@/lib/qr-engine';
 import { platformSettingsService } from '@/services/PlatformSettingsSingletonService';
 import { trackBehaviorClient } from '@/utils/behaviorTracking';
+import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
+import { useStoreStatus } from '@/hooks/useStoreStatus';
 
 /**
  * Storefront demo panel — "Same store, three addresses."
@@ -54,6 +56,8 @@ const DOORS: DemoDoor[] = [
 export function StorefrontDemoPanel() {
   const [qrs, setQrs] = useState<Record<string, string>>({});
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  // Real demo tenant's computed state — renders only when status data exists.
+  const { status: demoStatus } = useStoreStatus(DEMO_TENANT_ID, true);
 
   // Platform logo resolves like the QR designer's default — the uploaded
   // platform_settings logo, not a static icon path.
@@ -116,9 +120,12 @@ export function StorefrontDemoPanel() {
 
         <div className="relative z-10">
           <div className="text-center mb-8">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/20 rounded-full text-white text-sm font-semibold mb-4">
-              <span className="w-2 h-2 bg-emerald-300 rounded-full animate-pulse"></span>
-              Live demo
+            <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/20 rounded-full text-white text-sm font-semibold">
+                <span className="w-2 h-2 bg-emerald-300 rounded-full animate-pulse"></span>
+                Live demo
+              </div>
+              {demoStatus && <HoursStatusBadge status={demoStatus} size="sm" />}
             </div>
             <h2 className="text-3xl md:text-4xl font-bold text-white mb-3">
               One store, three addresses

@@ -7,7 +7,7 @@ import PlatformSummaryBand from './PlatformSummaryBand';
 import PlatformHomeClient from './PlatformHomeClient';
 import ServiceLayerStrip from '@/components/merchant/ServiceLayerStrip';
 import MerchantProofSection from '@/components/merchant/MerchantProofSection';
-import HoursSignalBand from '@/components/landing/HoursSignalBand';
+import ShelfAvailability from '@/components/landing/ShelfAvailability';
 
 export const metadata: Metadata = {
   // Self-canonical — the apex is the canonical host (www 301s here), so any
@@ -71,7 +71,6 @@ export default async function PlatformHomePage() {
       {!signedIn && <LandingHero businessCount={businessCount} />}
       {!signedIn && <PlatformSummaryBand />}
       {!signedIn && <NarrativeSpineBand />}
-      {!signedIn && <HoursSignalBand />}
       {/* Capability layers + real-merchant proof (merchant-comm pivot §11;
           proof renders only when published merchant_proof_list rows exist).
           The neutral band + extra breathing room is the pattern interrupt:
@@ -81,11 +80,14 @@ export default async function PlatformHomePage() {
       {!signedIn && (
         <section className="bg-neutral-50 border-t-2 border-neutral-900">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-            <ServiceLayerStrip />
+            <ServiceLayerStrip showStatusExamples />
           </div>
         </section>
       )}
       {!signedIn && <MerchantProofSection />}
+      {/* Time dimension — the hours state projected onto the shelf after the
+          layers and proof, per docs/HOURS_DISPLAY_MANAGEMENT_PAINPOINT_SPEC.md. */}
+      {!signedIn && <ShelfAvailability />}
       <PlatformHomeClient introRendered={!signedIn} />
     </>
   );

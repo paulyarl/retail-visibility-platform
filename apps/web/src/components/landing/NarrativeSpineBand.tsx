@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SurfacePolicyFootnote } from '@/components/policy/SurfacePolicyFootnote';
+import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 
 /**
  * Narrative spine band — the six-stage visibility model as an interactive
@@ -22,7 +23,20 @@ import { SurfacePolicyFootnote } from '@/components/policy/SurfacePolicyFootnote
  *  sentence copy (~20 words) before the next stage replaces it. */
 const CYCLE_MS = 8000;
 
-const STAGES = [
+interface StageTime {
+  note: string;
+  status?: { status: 'open' | 'closed' | 'opening-soon' | 'closing-soon'; label: string };
+}
+
+interface Stage {
+  label: string;
+  headline: string;
+  copy: string;
+  /** Time dimension thread — the shelf state at the stages it touches. */
+  time?: StageTime;
+}
+
+export const STAGES: readonly Stage[] = [
   {
     label: 'Found',
     headline: 'Found from public evidence.',
@@ -32,6 +46,9 @@ const STAGES = [
     label: 'Claimed',
     headline: 'Claimed by you.',
     copy: 'You verify your hours, address, and phone — then you control what shoppers see. Claiming stays free on Get Found.',
+    time: {
+      note: 'You verify the schedule once — it feeds the state on supported surfaces.',
+    },
   },
   {
     label: 'Connected',
@@ -42,18 +59,25 @@ const STAGES = [
     label: 'Visible',
     headline: 'Visible where nearby shoppers search.',
     copy: 'Nearby shoppers find your products in the directory and on your own storefront, plus Google Search, Shopping, and Maps.*',
+    time: {
+      status: { status: 'open', label: 'Open now • Closes at 9:00 PM EST' },
+      note: 'The same open or closed state projects onto supported cards and storefronts.',
+    },
   },
   {
     label: 'Chosen',
     headline: 'Chosen at your counter.',
     copy: 'Shoppers find what they need online, then walk in and pick it up at your counter.',
+    time: {
+      note: 'Shoppers see the state before they drive over.',
+    },
   },
   {
     label: 'Measured',
     headline: 'Measured as demand.',
     copy: 'You can see what nearby shoppers searched for and did next — and spot what is in demand on your shelves.',
   },
-] as const;
+];
 
 export function NarrativeSpineBand() {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -231,16 +255,27 @@ export function NarrativeSpineBand() {
         {/* Stage Copy with Animation */}
         <div className="min-h-[6rem] sm:min-h-[4rem]">
           <AnimatePresence mode="wait">
-            <motion.p
+            <motion.div
               key={activeIndex}
               initial={{ opacity: 0, x: 10 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -10 }}
               transition={{ duration: 0.3 }}
-              className="text-base sm:text-lg text-neutral-600 leading-relaxed max-w-2xl"
             >
-              {STAGES[activeIndex].copy}
-            </motion.p>
+              <p className="text-base sm:text-lg text-neutral-600 leading-relaxed max-w-2xl">
+                {STAGES[activeIndex].copy}
+              </p>
+              {STAGES[activeIndex].time && (
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  {STAGES[activeIndex].time?.status && (
+                    <HoursStatusBadge status={STAGES[activeIndex].time.status} size="sm" />
+                  )}
+                  <span className="text-xs sm:text-sm text-neutral-500">
+                    {STAGES[activeIndex].time?.note}
+                  </span>
+                </div>
+              )}
+            </motion.div>
           </AnimatePresence>
           {/* §3.3 — the Google-surface claim in step 04 carries the shared
               footnote for every visitor, not just regulated tenants. */}
