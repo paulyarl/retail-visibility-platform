@@ -118,6 +118,11 @@ export interface DirectoryConsolidated {
     tenantId: string;
     businessName: string;
     business_name: string; // For StructuredData compatibility
+    /** Chain members only — "Name — City, ST" so sibling listings produce
+     *  distinct H1s/title tags. Falls back to businessName when absent. */
+    displayName?: string;
+    /** Set when the tenant belongs to a multi-location organization. */
+    organizationId?: string | null;
     slug: string;
     description?: string;
     address?: string;

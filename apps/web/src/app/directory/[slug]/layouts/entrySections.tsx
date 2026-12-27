@@ -124,7 +124,7 @@ export const ENTRY_SECTION_RENDERERS: Record<string, (c: EntrySectionCtx, props?
           )}
           <div className="flex-1">
             <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-2 flex-wrap">
-              {c.listing.businessName}
+              {c.listing.displayName || c.listing.businessName}
               <DemoBadge isDemo={c.isDemo} demoExpiresAt={c.demoExpiresAt} size="md" />
             </h1>
             {c.tenantInfo && c.listing.categories && c.listing.categories.length > 0 && (

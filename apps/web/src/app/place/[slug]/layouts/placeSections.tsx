@@ -90,7 +90,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
             <img src={c.listing.logoUrl} alt={c.listing.businessName} className="w-20 h-20 rounded-xl object-cover border-2 border-white/20" />
           )}
           <div>
-            <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">{c.listing.businessName}</h1>
+            <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">{c.listing.displayName || c.listing.businessName}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-3">
               {c.displayCategory && (
                 <p className="text-white/80 text-lg">{c.displayCategory}</p>

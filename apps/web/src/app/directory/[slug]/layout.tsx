@@ -25,13 +25,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     }
 
     const businessName = listing.businessName || 'Local Business';
+    // Chain members carry a location-qualified displayName ("Name — City, ST")
+    // so sibling listings don't compete under identical title tags. A merchant-
+    // or seed-authored metaTitle still wins outright.
+    const displayName = listing.displayName || businessName;
     const description =
       listing.description ||
       listing.publicDisclaimer ||
-      `Visit ${businessName} on VisibleShelf to browse products, hours, and contact information.`;
+      `Visit ${displayName} on VisibleShelf to browse products, hours, and contact information.`;
     const baseUrl = process.env.NEXT_PUBLIC_WEB_URL || process.env.NEXT_PUBLIC_APP_ORIGIN || process.env.WEB_URL || 'http://localhost:3000';
     const image = listing.logoUrl || `${baseUrl}/favicon.ico`;
-    const title = listing.metaTitle || `${businessName} - VisibleShelf Directory`;
+    const title = listing.metaTitle || `${displayName} - VisibleShelf Directory`;
     const canonicalUrl = `${baseUrl}/directory/${listing.slug || slug}`;
     // listing.keywords may carry key:value annotations (neighborhood:, origin_country:) —
     // strip the prefix so the meta tag stays human-legible.
@@ -48,7 +52,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       keywords,
       alternates: { canonical: canonicalUrl },
       openGraph: {
-        title: businessName,
+        title: displayName,
         description,
         type: 'website',
         url: canonicalUrl,
@@ -56,7 +60,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       },
       twitter: {
         card: 'summary_large_image',
-        title: businessName,
+        title: displayName,
         description,
         images: [image],
       },

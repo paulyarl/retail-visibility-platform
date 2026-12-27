@@ -58,7 +58,7 @@ export const PREMIUM_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <Crown className="w-5 h-5 text-amber-400" />
-            <h1 className="text-3xl font-light tracking-wide">{c.listing.businessName}</h1>
+            <h1 className="text-3xl font-light tracking-wide">{c.listing.displayName || c.listing.businessName}</h1>
             <DemoBadge isDemo={c.isDemo} demoExpiresAt={c.demoExpiresAt} size="md" />
           </div>
           {c.listing.categories && c.listing.categories.length > 0 && (

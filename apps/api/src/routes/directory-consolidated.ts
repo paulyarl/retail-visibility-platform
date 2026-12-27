@@ -88,6 +88,7 @@ router.get('/consolidated/:slug', async (req: Request, res: Response) => {
           dll.same_as,
           t.is_demo,
           t.demo_expires_at,
+          t.organization_id,
           dll.listing_origin,
           dll.public_disclaimer,
           dll.attributes,
@@ -430,12 +431,26 @@ router.get('/consolidated/:slug', async (req: Request, res: Response) => {
       }
     }
 
+    // Chain members get a location-qualified display name — "Name — City, ST" —
+    // so same-named sibling listings produce distinct H1s and title tags.
+    // businessName stays canonical (schema, share text, analytics keys).
+    const displayName = (() => {
+      const name = listing?.business_name;
+      if (!listing?.organization_id || !name) return name;
+      const city = listing.city?.trim();
+      if (!city || name.toLowerCase().includes(city.toLowerCase())) return name;
+      const state = listing.state?.trim();
+      return `${name} — ${state ? `${city}, ${state}` : city}`;
+    })();
+
     // Transform the listing to match expected response format
     const transformedListing = listing ? {
       id: listing.id,
       seedId: (listing as any).seed_id || null,
       tenantId: listing.tenant_id,
       businessName: listing.business_name,
+      displayName,
+      organizationId: (listing as any).organization_id || null,
       slug: listing.slug,
       address: listing.address,
       city: listing.city,

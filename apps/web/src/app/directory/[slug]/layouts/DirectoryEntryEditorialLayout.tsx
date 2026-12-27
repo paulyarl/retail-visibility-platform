@@ -56,7 +56,7 @@ export const EDITORIAL_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, prop
         )}
         <div>
           <h1 className="text-4xl sm:text-5xl font-bold tracking-tight flex items-center gap-2 flex-wrap">
-            {c.listing.businessName}
+            {c.listing.displayName || c.listing.businessName}
             <DemoBadge isDemo={c.isDemo} demoExpiresAt={c.demoExpiresAt} size="md" />
           </h1>
           {c.listing.categories && c.listing.categories.length > 0 && (
