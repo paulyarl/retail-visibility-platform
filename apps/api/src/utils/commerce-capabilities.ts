@@ -72,6 +72,7 @@ export const COMMERCE_TRIAL_BASE_TIERS: Record<string, string> = {
   'trial_chain_starter': 'chain_starter',
   'trial_chain_professional': 'chain_professional',
   'trial_chain_enterprise': 'chain_enterprise',
+  'trial_chain_directory_presence': 'chain_directory_presence',
 };
 
 /**

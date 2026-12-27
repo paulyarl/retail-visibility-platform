@@ -34,6 +34,9 @@ export interface Tenant {
   data_policy_accepted?: boolean;
   metadata?: any;
   isHeroLocation?: boolean;
+  addressLine1?: string | null;
+  city?: string | null;
+  state?: string | null;
   organization?: {
     id: string;
     name: string;

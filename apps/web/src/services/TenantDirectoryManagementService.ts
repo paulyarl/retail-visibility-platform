@@ -408,7 +408,10 @@ export class TenantDirectoryManagementService extends TenantApiSingleton {
 
     if (!result.success) {
       clientLogger.error('[TenantDirectoryManagement] Failed to update directory entry options:', { detail: result.error });
-      throw new Error(typeof result.error === 'string' ? result.error : 'Failed to update directory entry options');
+      const message = typeof result.error === 'string'
+        ? result.error
+        : result.error?.message || 'Failed to update directory entry options';
+      throw new Error(message);
     }
 
     return result.data;

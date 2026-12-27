@@ -36,6 +36,7 @@ export const FEATURE_TRIAL_BASE_TIERS: Record<string, string> = {
   'trial_chain_starter': 'chain_starter',
   'trial_chain_professional': 'chain_professional',
   'trial_chain_enterprise': 'chain_enterprise',
+  'trial_chain_directory_presence': 'chain_directory_presence',
   // expired_trial is deprecated — new downgrades go to 'directory_presence'
   // (Get Found, free baseline). Kept for backward compatibility with
   // existing expired_trial tenants.

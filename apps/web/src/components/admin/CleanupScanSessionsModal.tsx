@@ -14,8 +14,8 @@ interface CleanupScanSessionsModalProps {
 interface Tenant {
   id: string;
   name: string;
-  city?: string;
-  state?: string;
+  city?: string | null;
+  state?: string | null;
 }
 
 export default function CleanupScanSessionsModal({ isOpen, onClose }: CleanupScanSessionsModalProps) {

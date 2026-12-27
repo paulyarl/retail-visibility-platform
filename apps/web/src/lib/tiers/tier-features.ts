@@ -121,6 +121,10 @@ export const TIER_FEATURES = {
     'api_access',
   ],
   // Chain tiers (similar to individual but multi-location)
+  // Free org rung for claimed directory chains — pure mirror of
+  // directory_presence via TIER_HIERARCHY; org feature keys are the paid
+  // Get Chain (Bronze/Silver/Gold) differentiator.
+  chain_directory_presence: [],
   chain_starter: [
     'storefront',
     'product_search',
@@ -168,6 +172,7 @@ export const TIER_HIERARCHY: Record<string, string[]> = {
   professional: ['omnichannel', 'deposits', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
   enterprise: ['professional', 'omnichannel', 'deposits', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
   organization: ['professional', 'omnichannel', 'deposits', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
+  chain_directory_presence: ['directory_presence'],
   chain_starter: ['starter', 'google_only', 'directory_presence'],
   chain_professional: ['professional', 'omnichannel', 'deposits', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
   chain_enterprise: ['enterprise', 'professional', 'omnichannel', 'deposits', 'commitment', 'ecommerce', 'storefront', 'discovery', 'google_only', 'directory_presence'],
@@ -254,6 +259,7 @@ export const TIER_DISPLAY_NAMES: Record<string, string> = {
   professional: 'Get Scale',
   enterprise: 'Enterprise',
   organization: 'Organization',
+  chain_directory_presence: 'Get Found Chain',
   chain_starter: 'Chain Starter',
   chain_professional: 'Chain Professional',
   chain_enterprise: 'Chain Enterprise',
@@ -404,6 +410,7 @@ export const TIER_PRICING: Record<string, number> = {
   professional: 199,
   enterprise: 499,  // V2 pricing
   organization: 499, // V2 pricing
+  chain_directory_presence: 0,
   chain_starter: 199,
   chain_professional: 1999,
   chain_enterprise: 4999,

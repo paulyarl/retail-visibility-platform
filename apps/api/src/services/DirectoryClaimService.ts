@@ -2023,6 +2023,12 @@ Accept or reject each proposal at the seed's Owner Verification section.`,
           id: generateOrganizationId(ownerUserId ?? tenantId),
           name: orgName,
           owner_id: ownerUserId ?? tenantId,
+          // Free claimed chains land on the org Get Found rung — the column
+          // default is chain_starter (a paid metal) which would leak its
+          // flexible capability bag into every member tenant. 'active' like
+          // the tenant claim path: free-forever gateway, not a trial.
+          subscription_tier: 'chain_directory_presence',
+          subscription_status: 'active',
           updated_at: new Date(),
         },
       });

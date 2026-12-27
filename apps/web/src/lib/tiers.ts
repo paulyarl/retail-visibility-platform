@@ -15,8 +15,8 @@
 import { DEFAULT_TIER } from './tiers/tier-defaults';
 
 export type SubscriptionTier =
-  | 'directory_presence' | 'google_only' | 'presence' | 'starter' | 'discovery' | 'storefront' | 'commitment' | 'ecommerce' | 'deposits' | 'omnichannel' | 'professional' | 'enterprise' | 'organization' | 'seed_preview' | 'chain_starter'
-  | 'trial_google_only' | 'trial_directory_presence' | 'trial_presence' | 'trial_starter' | 'trial_discovery' | 'trial_storefront' | 'trial_commitment' | 'trial_ecommerce' | 'trial_deposits' | 'trial_omnichannel' | 'trial_professional' | 'trial_organization' | 'trial_enterprise' | 'trial_chain_starter'
+  | 'directory_presence' | 'google_only' | 'presence' | 'starter' | 'discovery' | 'storefront' | 'commitment' | 'ecommerce' | 'deposits' | 'omnichannel' | 'professional' | 'enterprise' | 'organization' | 'seed_preview' | 'chain_directory_presence' | 'chain_starter'
+  | 'trial_google_only' | 'trial_directory_presence' | 'trial_presence' | 'trial_starter' | 'trial_discovery' | 'trial_storefront' | 'trial_commitment' | 'trial_ecommerce' | 'trial_deposits' | 'trial_omnichannel' | 'trial_professional' | 'trial_organization' | 'trial_enterprise' | 'trial_chain_starter' | 'trial_chain_directory_presence'
   | 'expired_trial';
 
 export interface TierLimits {
@@ -235,6 +235,25 @@ const BASE_TIERS: Record<Exclude<SubscriptionTier, `trial_${string}` | 'expired_
     ],
     color: 'bg-orange-100 text-orange-900',
   },
+  // Free org rung for claimed directory chains — org-scope mirror of
+  // directory_presence. Feature bag is the Get Found claim surface;
+  // location/SKU numbers mirror the member-tenant envelope.
+  chain_directory_presence: {
+    name: 'Get Found Chain',
+    price: 'Free',
+    pricePerMonth: 0,
+    maxSkus: 5,
+    maxLocations: 5,
+    description: 'Free organization rung for claimed directory chains',
+    features: [
+      'Up to 5 claimed locations',
+      'Directory listings (classic layout)',
+      'Hours, map, contact, QR sections',
+      'Organization dashboard',
+      'Upgrade path to Get Chain tiers',
+    ],
+    color: 'bg-gray-100 text-gray-900',
+  },
   chain_starter: {
     name: 'Chain Starter',
     price: '$329/month',
@@ -319,6 +338,7 @@ const TRIAL_DEFS: Array<{ key: `trial_${string}`; target: Exclude<SubscriptionTi
   { key: 'trial_organization', target: 'organization', border: 'border-emerald-500' },
   { key: 'trial_enterprise', target: 'enterprise', border: 'border-amber-500' },
   { key: 'trial_chain_starter', target: 'chain_starter', border: 'border-amber-500' },
+  { key: 'trial_chain_directory_presence', target: 'chain_directory_presence', border: 'border-gray-500' },
 ];
 
 const TRIAL_TIERS = Object.fromEntries(

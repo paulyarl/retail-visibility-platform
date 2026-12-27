@@ -3,7 +3,7 @@
  * For multi-location businesses, chains, and organizations
  */
 
-export type ChainTier = 'chain_starter' | 'chain_professional' | 'chain_enterprise';
+export type ChainTier = 'chain_directory_presence' | 'chain_starter' | 'chain_professional' | 'chain_enterprise';
 
 export interface ChainTierLimits {
   name: string;
@@ -18,6 +18,26 @@ export interface ChainTierLimits {
 }
 
 export const CHAIN_TIERS: Record<ChainTier, ChainTierLimits> = {
+  // Free org rung for claimed directory chains — org-scope mirror of
+  // directory_presence (the Get Found gateway). Not a public purchase rung;
+  // it exists so a claimed chain's org doesn't land on the paid Bronze floor.
+  chain_directory_presence: {
+    name: 'Get Found Chain',
+    description: 'Claimed directory chain — free org shell',
+    price: 'Free',
+    pricePerMonth: 0,
+    maxLocations: 5,
+    maxTotalSKUs: 5,
+    maxSkus: 5,
+    features: [
+      'Up to 5 claimed locations',
+      'Directory listings (classic layout)',
+      'Hours, map, contact, QR sections',
+      'Organization dashboard',
+      'Upgrade path to Get Chain tiers',
+    ],
+    color: 'bg-gray-100 text-gray-800',
+  },
   // Org package realignment (docs/ORG_PACKAGE_REALIGNMENT_SPEC.md): display
   // names are the metal rungs; numbers mirror subscription_tiers_list
   // (migration 444 — caps are data, copy stays number-free elsewhere).

@@ -17,6 +17,7 @@ import {
   formatTierDisplay,
   getTenantTierKey,
   getStatusDotClass,
+  tenantLocationLabel,
   type TenantItem,
 } from './types';
 
@@ -167,6 +168,11 @@ export function TenantCardV2({
               {tenant.name}
             </button>
           </h3>
+        )}
+        {!editing && tenantLocationLabel(tenant) && (
+          <p className="truncate text-xs text-neutral-400 dark:text-neutral-500">
+            {tenantLocationLabel(tenant)}
+          </p>
         )}
 
         {/* Tier badge */}

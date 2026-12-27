@@ -1,36 +1,143 @@
 'use client';
 
+import React from 'react';
 import Link from 'next/link';
-import { Globe, ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Globe, MapPin, ShieldCheck, Tag } from 'lucide-react';
 
 import { LocalBusinessStructuredData, BreadcrumbStructuredData } from '@/components/directory/StructuredData';
 import StoreViewTracker from '@/components/tracking/StoreViewTracker';
 import { StorefrontStatusPanel } from '@/components/storefront/StorefrontStatusPanel';
 import { PoweredByFooter } from '@/components/PoweredByFooter';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
+import DemoBadge from '@/components/shared/DemoBadge';
+import DirectoryActions from '@/components/directory/DirectoryActions';
+import StoreRatingsSection from '@/components/directory/StoreRatingsSection';
+import { getCategoryUrl, getCityUrl } from '@/utils/slug';
 
-import { EntrySections, useEntryPageSetup } from './entrySections';
+import {
+  EntrySections,
+  EntrySectionCtx,
+  EntryZoneSpec,
+  useEntryPageSetup,
+} from './entrySections';
+import { EDITORIAL_ENTRY_RENDERERS } from './DirectoryEntryEditorialLayout';
 import type { DirectoryEntryLayoutProps } from './types';
 
-export default function DirectoryEntryClassicLayout(props: DirectoryEntryLayoutProps) {
-  const {
-    tenantId,
-    listing,
-    tenantInfo,
-    slugForRelated,
-    showStatusPanel,
-    hoursStatus,
-    showsHours,
-    currentUrl,
-    baseUrl,
-    actualProductCount,
-    storefrontCategories,
-    isStorefrontEnabled,
-  } = props;
+/**
+ * Classic entry layout — adopts the place-entry skeleton so the unclaimed →
+ * claimed transition keeps the same frame: gradient hero band (the directory
+ * module compresses from-blue-600 heroes into compact title plates), top
+ * strips, a 7/5 content grid (gallery/map/contact/inquiry left; hours,
+ * attributes, qr-share right), then the full-width funnel (about, products,
+ * reviews, faq, keywords) and trailing strips. The seed-only place
+ * sections — intel reports, shelf rails, claim panels — are dropped; the
+ * claimed listing renders its real sections in their place.
+ */
+const CLASSIC_ZONE_SPEC: EntryZoneSpec = {
+  hero: ['entry-header'],
+  top: ['coupons', 'flyer'],
+  main: ['gallery', 'map', 'contact', 'inquiry'],
+  sidebar: ['hours', 'attributes', 'qr-share'],
+  trailing: ['chain-locations', 'related-stores', 'last-viewed'],
+  rest: 'full',
+};
 
-  const { ctx, zones, nav } = useEntryPageSetup(props);
+/** Place-mannered hero + reviews anchor; the rest inherits editorial surfaces. */
+const CLASSIC_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?: Record<string, unknown>) => React.ReactNode> = {
+  ...EDITORIAL_ENTRY_RENDERERS,
+
+  'entry-header': (c) => {
+    const cats = [...(c.listing.categories || [])].sort((a: any, b: any) => {
+      if (a.isPrimary && !b.isPrimary) return -1;
+      if (!a.isPrimary && b.isPrimary) return 1;
+      return (a.name || '').localeCompare(b.name || '');
+    });
+    const primary = cats.find((x: any) => x.isPrimary)?.name || cats[0]?.name;
+    const productCount = c.actualProductCount > 0 ? c.actualProductCount : (c.listing.productCount ?? 0);
+    return (
+      <>
+        <div className="-mt-4 space-y-6">
+          <div className="flex items-center gap-4">
+            {c.listing.logoUrl && c.canShowLogo && (
+              <img src={c.listing.logoUrl} alt={c.listing.businessName}
+                className="w-20 h-20 rounded-xl object-cover border-2 border-white/20" />
+            )}
+            <div>
+              <h1 className="text-4xl sm:text-5xl font-bold tracking-tight flex items-center gap-2 flex-wrap">
+                {c.listing.businessName}
+                <DemoBadge isDemo={c.isDemo} demoExpiresAt={c.demoExpiresAt} size="md" />
+              </h1>
+              <div className="mt-2 flex flex-wrap items-center gap-3">
+                {primary && <p className="text-white/80 text-lg">{primary}</p>}
+                {c.listing.isClaimed !== false && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-500/20 border border-green-500/40 text-sm font-medium text-green-300">
+                    <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                    Claimed
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+          {c.isStorefrontEnabled && productCount > 0 && (
+            <p className="text-white/80 text-lg max-w-2xl leading-relaxed">
+              Browse {productCount} products and shop directly from their online storefront.
+            </p>
+          )}
+          <div className="flex flex-wrap items-center gap-4">
+            {c.isStorefrontEnabled && (
+              <Link href={`/tenant/${c.slugForRelated || c.listing.tenantId}`}
+                onClick={c.trackStorefrontClick}
+                className="inline-flex items-center gap-2 px-6 py-3 bg-white text-neutral-900 rounded-lg hover:bg-neutral-100 transition-colors font-semibold">
+                <Globe className="w-5 h-5" /> Visit Storefront
+              </Link>
+            )}
+            {c.showsHours && (
+              <HoursStatusBadge status={c.hoursStatus} size="lg" animate={true} />
+            )}
+            <DirectoryActions
+              listing={{ business_name: c.listing.businessName, slug: c.listing.slug, tenantId: c.listing.tenantId, id: c.listing.id }}
+              currentUrl={c.currentUrl} />
+          </div>
+        </div>
+        {(cats.length > 0 || (c.listing.city && c.listing.state)) && (
+          <div className="mt-8 text-sm">
+            <span className="text-white/60">Browse:</span>
+            <div className="mt-1.5 flex flex-wrap items-center gap-2">
+              {cats.map((cat: any, i: number) => (
+                <Link key={cat.id || i} href={getCategoryUrl(cat)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 font-medium text-white/90 hover:text-white transition-colors">
+                  <Tag className="w-4 h-4" />
+                  {cat.name}
+                </Link>
+              ))}
+              {c.listing.city && c.listing.state && (
+                <Link href={getCityUrl(c.listing.city, c.listing.state)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 font-medium text-white/90 hover:text-white transition-colors">
+                  <MapPin className="w-4 h-4" />
+                  {c.listing.city}, {c.listing.state}
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
+      </>
+    );
+  },
+
+  // Keep the #reviews-section anchor — DirectoryActions scrolls to it.
+  reviews: (c) =>
+    !c.showStatusPanel && (
+      <div id="reviews-section" className="w-full">
+        <StoreRatingsSection tenantId={c.listing.tenantId} showWriteReview={true} />
+      </div>
+    ),
+};
+
+export default function DirectoryEntryClassicLayout(props: DirectoryEntryLayoutProps) {
+  const { tenantId, listing, tenantInfo, showStatusPanel, currentUrl, baseUrl } = props;
+
+  const { ctx, zones, nav } = useEntryPageSetup(props, CLASSIC_ZONE_SPEC);
   const primaryColor = ctx.primaryColor;
-  const trackStorefrontClick = ctx.trackStorefrontClick;
 
   return (
     <>
@@ -52,86 +159,64 @@ export default function DirectoryEntryClassicLayout(props: DirectoryEntryLayoutP
       />
       <StoreViewTracker tenantId={tenantId} storeName={listing.businessName} categories={listing.categories} listingOrigin="claimed" surface="directory" />
 
-      <div className="vs-classic min-h-screen bg-gray-50">
-        <div className="bg-white border-b">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-            <Link href="/directory" className="inline-flex items-center text-sm text-gray-600 hover:text-gray-900 mb-4">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Directory
-            </Link>
-            {/* Sub-page Navigation — enabled pages from the section registry */}
-            {nav.length > 1 && (
-              <nav className="flex items-center gap-5 text-sm font-medium overflow-x-auto mb-4" aria-label="Listing pages">
-                {nav.map((item) => (
-                  <a key={item.href} href={item.href} className="text-neutral-600 hover:text-primary-600 transition-colors whitespace-nowrap">
-                    {item.label}
-                  </a>
-                ))}
-              </nav>
-            )}
+      <div className="vs-classic min-h-screen bg-white">
+        {/* Hero band — place-entry shape in cool directory colors; the
+            module compresses the from-blue-600 band into a title plate. */}
+        <div
+          className="relative text-white overflow-hidden bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800"
+          style={primaryColor ? { background: `linear-gradient(135deg, ${primaryColor} 0%, ${primaryColor}88 50%, ${primaryColor}33 100%)` } : undefined}
+        >
+          <div className="absolute inset-0 opacity-20">
+            <div className="w-full h-full bg-gradient-to-br from-blue-400 to-indigo-600" />
+          </div>
+          <div className="relative max-w-5xl mx-auto px-6 py-16 sm:py-24">
+            <div className="flex items-center justify-between gap-4 mb-8">
+              <Link href="/directory" className="inline-flex items-center text-sm text-white/70 hover:text-white transition-colors">
+                <ArrowLeft className="w-4 h-4 mr-2" /> Back to Directory
+              </Link>
+              {/* Sub-page Navigation — enabled pages from the section registry */}
+              {nav.length > 1 && (
+                <nav className="flex items-center gap-2 text-sm font-medium overflow-x-auto" aria-label="Listing pages">
+                  {nav.map((item) => (
+                    <a key={item.href} href={item.href} className="px-3 py-1.5 border border-white/30 text-white/70 hover:text-white hover:border-white/60 transition-colors whitespace-nowrap">
+                      {item.label}
+                    </a>
+                  ))}
+                </nav>
+              )}
+            </div>
             {showStatusPanel && tenantInfo ? (
-              <div className="mt-4"><StorefrontStatusPanel tenantInfo={tenantInfo} /></div>
+              <StorefrontStatusPanel tenantInfo={tenantInfo} />
             ) : (
-              <div
-                className="mt-4 overflow-hidden border-2 border-neutral-900"
-                style={{ backgroundColor: primaryColor || '#1d4ed8', boxShadow: '6px 6px 0 #d4d4d4' }}
-              >
-                {isStorefrontEnabled ? (
-                  <div className="px-6 py-8 sm:px-8 sm:py-10 text-center">
-                    <h2 className="text-2xl sm:text-3xl font-bold text-white mb-3">Shop {listing.businessName}</h2>
-                    {(actualProductCount > 0 ? actualProductCount : (listing.productCount ?? 0)) > 0 && (
-                      <p className="text-white/90 mb-6 text-sm sm:text-base max-w-2xl mx-auto">
-                        Browse {actualProductCount > 0 ? actualProductCount : (listing.productCount ?? 0)} products and shop directly from their online storefront
-                      </p>
-                    )}
-                    <Link href={`${slugForRelated ? `/tenant/${slugForRelated}` : `/tenant/${listing.tenantId}`}`}
-                      onClick={trackStorefrontClick}
-                      className="inline-flex items-center gap-2 px-8 py-3 bg-white font-semibold text-lg border-2 border-neutral-900 transition-transform active:translate-x-0.5 active:translate-y-0.5"
-                      style={{ color: primaryColor || '#1d4ed8', boxShadow: '4px 4px 0 #171717' }}
-                    >
-                      <Globe className="w-5 h-5" /> Visit Storefront
-                    </Link>
-                    {storefrontCategories.categories.length > 0 && (
-                      <div className="mt-4">
-                        <span className="inline-flex items-center px-3 py-1 text-sm font-semibold bg-white/95 text-green-800 border border-neutral-900">
-                          <svg aria-hidden="true" className="w-4 h-4 mr-1.5 text-green-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                          </svg>
-                          {actualProductCount > 0 ? actualProductCount : (listing.productCount || 0)} products available
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                ) : null}
-                <div className="px-4 py-4 lg:px-4 lg:py-4 text-center">
-                  {showsHours && (
-                    <HoursStatusBadge status={hoursStatus} size="lg" animate={true} />
-                  )}
-                </div>
-              </div>
+              <EntrySections sections={zones.hero} ctx={ctx} renderers={CLASSIC_ENTRY_RENDERERS} />
             )}
           </div>
         </div>
 
-        {/* Top-zone sections (coupons, flyer) */}
-        <EntrySections sections={zones.top} ctx={ctx} />
+        {/* Top-zone strips (coupons, flyer) */}
+        <EntrySections sections={zones.top} ctx={ctx} renderers={CLASSIC_ENTRY_RENDERERS} />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="space-y-6">
-            <div className="space-y-6">
-              {/* Main-zone sections — ordered by the page/section config */}
-              <EntrySections sections={zones.main} ctx={ctx} />
+        {/* Content grid — left gallery/map/contact/inquiry + right
+            hours/attributes/qr, mirroring the place-entry column split */}
+        <div className="max-w-6xl mx-auto px-6 py-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div className="lg:col-span-7 space-y-8">
+              <EntrySections sections={zones.main} ctx={ctx} renderers={CLASSIC_ENTRY_RENDERERS} />
+            </div>
+            <div className="lg:col-span-5 space-y-8">
+              <EntrySections sections={zones.sidebar} ctx={ctx} renderers={CLASSIC_ENTRY_RENDERERS} />
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Trailing strips share the classic surface language */}
-      <div className="vs-classic">
-      <EntrySections sections={zones.trailing} ctx={ctx} />
+        {/* Full-width funnel — about, products, reviews, faq, keywords */}
+        <div className="max-w-6xl mx-auto px-6 pb-12 space-y-10">
+          <EntrySections sections={zones.full} ctx={ctx} renderers={CLASSIC_ENTRY_RENDERERS} />
+        </div>
 
-      {/* Footer */}
-      <PoweredByFooter tenantId={tenantId} />
+        {/* Trailing strips + footer */}
+        <EntrySections sections={zones.trailing} ctx={ctx} renderers={CLASSIC_ENTRY_RENDERERS} />
+        <PoweredByFooter tenantId={tenantId} />
       </div>
     </>
   );

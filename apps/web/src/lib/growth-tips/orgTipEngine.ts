@@ -72,7 +72,7 @@ interface OrgTipDefinition {
 
 // Exported for the tier-contract guard (sprint plan 4.4): intended-subset —
 // the org/chain rungs only. Relative order must match the fixture order.
-export const ORG_TIER_ORDER = ['chain_starter', 'chain_professional', 'chain_enterprise', 'custom'];
+export const ORG_TIER_ORDER = ['chain_directory_presence', 'chain_starter', 'chain_professional', 'chain_enterprise', 'custom'];
 
 function orgTierIndex(tier: string): number {
   const idx = ORG_TIER_ORDER.indexOf(tier);
@@ -95,11 +95,13 @@ function isChainEnterprise(tier: string): boolean {
 // current tier belong to the Get Chain package. Merchant-facing copy
 // names the package, never the internal chain rung.
 const ORG_NEXT_TIER: Record<string, string> = {
+  chain_directory_presence: 'chain_starter',
   chain_starter: 'chain_professional',
   chain_professional: 'chain_enterprise',
 };
 
 const ORG_TIER_PACKAGE: Record<string, string> = {
+  chain_directory_presence: 'Get Found Chain',
   chain_starter: 'Get Chain Bronze',
   chain_professional: 'Get Chain Silver',
   chain_enterprise: 'Get Chain Gold',

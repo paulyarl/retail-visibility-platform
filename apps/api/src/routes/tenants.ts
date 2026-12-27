@@ -116,6 +116,9 @@ router.get('/', authenticateToken, async (req: Request, res: Response) => {
           tenant_business_profiles_list: {
             select: {
               logo_url: true,
+              address_line1: true,
+              city: true,
+              state: true,
             },
           },
           _count: {
@@ -166,6 +169,9 @@ router.get('/', authenticateToken, async (req: Request, res: Response) => {
               tenant_business_profiles_list: {
                 select: {
                   logo_url: true,
+                  address_line1: true,
+                  city: true,
+                  state: true,
                 },
               },
               _count: {
@@ -224,6 +230,9 @@ router.get('/', authenticateToken, async (req: Request, res: Response) => {
         orgStandingMode: (tenant as any).org_standing_mode ?? null,
         seedStatus: (tenant as any).directory_presence_seeds?.status ?? null,
         tenantLogo: (tenant as any).tenant_business_profiles_list?.logo_url || null,
+        addressLine1: (tenant as any).tenant_business_profiles_list?.address_line1 || null,
+        city: (tenant as any).tenant_business_profiles_list?.city || null,
+        state: (tenant as any).tenant_business_profiles_list?.state || null,
         isHeroLocation: (tenant as any).metadata?.isHeroLocation === true,
         // hasPublishedDirectory: hasPublishedDirectory,
         organization: (tenant as any).organizations_list ? {

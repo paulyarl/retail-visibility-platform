@@ -10,7 +10,7 @@ import { clientLogger } from '@/lib/client-logger';
 interface AdminTenantFeaturedManagementProps {
   selectedTenant: string;
   setSelectedTenant: (tenantId: string) => void;
-  pendingTenants?: Array<{id: string, name: string, featured_access_approved?: boolean, subscription_status?: string, subscription_tier?: string, city?: string, state?: string}>;
+  pendingTenants?: Array<{id: string, name: string, featured_access_approved?: boolean, subscription_status?: string, subscription_tier?: string, city?: string | null, state?: string | null}>;
 }
 
 interface Tenant {
@@ -18,8 +18,8 @@ interface Tenant {
   name: string;
   subscription_tier?: string;
   subscription_status?: string;
-  city?: string;
-  state?: string;
+  city?: string | null;
+  state?: string | null;
 }
 
 function SimpleTierBadge({ tier }: { tier: string }) {

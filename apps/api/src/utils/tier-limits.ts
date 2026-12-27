@@ -51,6 +51,7 @@ export const LIMIT_TRIAL_BASE_TIERS: Record<string, SubscriptionTier> = {
   'trial_chain_starter': 'starter', // Use starter as base for chain trial
   'trial_chain_professional': 'professional',
   'trial_chain_enterprise': 'enterprise',
+  'trial_chain_directory_presence': 'directory_presence',
   'expired_trial': 'directory_presence', // Deprecated — repointed to directory_presence 2026-12-11 (pivot patch 0.5.1): expired trials revert to the free baseline
 };
 

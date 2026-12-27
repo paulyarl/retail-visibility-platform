@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T18:01:08.500Z",
+  "generated_at": "2026-12-27T12:28:27.703Z",
   "env": "prd",
   "tiers": [
     {
@@ -35,6 +35,18 @@
       "sort_order": 2,
       "tier_type": "individual",
       "max_skus": 250,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": null
+    },
+    {
+      "tier_key": "chain_directory_presence",
+      "display_name": "Get Found Chain",
+      "name": "Get Found Chain",
+      "price_monthly": 0,
+      "is_active": true,
+      "sort_order": 6,
+      "tier_type": "organization",
+      "max_skus": 5,
       "pos_ingress_max_skus": null,
       "gmc_egress_max_skus": null
     },
@@ -327,6 +339,18 @@
       "gmc_egress_max_skus": null
     },
     {
+      "tier_key": "trial_chain_directory_presence",
+      "display_name": "Trial: Get Found Chain",
+      "name": "Trial: Get Found Chain",
+      "price_monthly": 0,
+      "is_active": false,
+      "sort_order": 116,
+      "tier_type": "organization",
+      "max_skus": 5,
+      "pos_ingress_max_skus": null,
+      "gmc_egress_max_skus": null
+    },
+    {
       "tier_key": "seed_preview",
       "display_name": "Seed Preview",
       "name": "Seed Preview",
@@ -340,6 +364,708 @@
     }
   ],
   "tier_features": {
+    "chain_directory_presence": [
+      {
+        "feature_key": "crm_contact_import",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "crm_contact_management",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "crm_contact_sync",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "crm_customer_tickets",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "crm_dashboard_analytics",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "crm_disabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "crm_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "crm_flexible",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "crm_inquiry_anonymous",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "crm_inquiry_assignment",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "crm_inquiry_auto_response",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "crm_inquiry_customer",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "crm_inquiry_directory_enabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "crm_inquiry_directory_on",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "crm_inquiry_product_enabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "crm_inquiry_product_on",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "crm_inquiry_storefront_enabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "crm_inquiry_storefront_on",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "crm_message_attachments",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "crm_message_rich_text",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "crm_message_templates",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "crm_requests_hub",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "crm_ticket_assignment",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "crm_ticket_escalation",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "crm_ticket_priority",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "crm_ticket_templates",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "directory_entry_about_on",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "directory_entry_contact_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "directory_entry_contact_on",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "directory_entry_disabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "directory_entry_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "directory_entry_external_link",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "directory_entry_flexible",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "directory_entry_gallery_enabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "directory_entry_gallery_on",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "directory_entry_hours_animated",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "directory_entry_hours_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "directory_entry_hours_on",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "directory_entry_hours_status",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "directory_entry_layout_classic",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "directory_entry_layout_editorial",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "directory_entry_layout_enabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "directory_entry_layout_immersive",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "directory_entry_layout_on",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "directory_entry_layout_premium",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "directory_entry_logo_on",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "directory_entry_map_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "directory_entry_map_on",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "directory_entry_qr_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "directory_entry_qr_on",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "directory_entry_seo_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "directory_entry_seo_on",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "directory_entry_social_enabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "directory_entry_social_on",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "directory_entry_whatsapp_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "directory_entry_whatsapp_on",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "directory_promotion_disabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "directory_promotion_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "directory_promotion_flexible",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "directory_promotion_level_basic",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "directory_promotion_level_featured",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "directory_promotion_level_premium",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "directory_visibility_attributes",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "directory_visibility_snap_ebt",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "faq_chatbot_knowledge_base",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_disabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_display_bot_handoff",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_display_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "faq_display_feedback",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_display_on",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "faq_display_product_accordion",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_display_storefront_accordion",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "faq_flexible",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_kb_auto_sync",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_kb_coverage_metrics",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_kb_enabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_kb_on",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_management_bulk_actions",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_management_enabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_management_hub",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_management_import",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_management_on",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_management_reorder",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_management_search",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_preview_bot",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_preview_enabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_preview_gap_report",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_preview_on",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_product_enabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_product_on",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_storefront_enabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_storefront_on",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_templates_enabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "faq_templates_on",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "hero_location",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "organization_dashboard",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "product_options_creation_disabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_options_creation_enabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_options_creation_gallery",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_options_creation_off",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_options_creation_on",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_options_creation_supplier_catalog",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_options_creation_variants",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_options_creation_video",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_options_disabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_options_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "product_options_flexible",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_options_layout_classic",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "product_options_layout_disabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_options_layout_editorial",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "product_options_layout_enabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_options_layout_immersive",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_options_layout_off",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_options_layout_on",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_options_sections_categories",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "product_options_sections_disabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_options_sections_enabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_options_sections_enhanced_seo",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "product_options_sections_fulfillment",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_options_sections_hours_display",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_options_sections_location_availability",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "product_options_sections_location_display",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_options_sections_map_display",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_options_sections_off",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_options_sections_on",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_options_sections_qr_codes",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "product_options_sections_qr_logo",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_options_sections_recently_viewed",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "product_options_sections_recommended",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "product_options_sections_reviews",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_types_digital",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_types_disabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_types_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "product_types_flexible",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_types_hybrid",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "product_types_physical",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "product_types_service",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "quickstart_ai_enabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "quickstart_ai_gemini",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "quickstart_ai_on",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "quickstart_ai_openai",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "quickstart_category_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "quickstart_category_generator",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "quickstart_category_on",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "quickstart_disabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "quickstart_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "quickstart_flexible",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "quickstart_image_gen",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "quickstart_image_hd",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "quickstart_product_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "quickstart_product_on",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "quickstart_wizard",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "quickstart_wizard_ai",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "storefront_domains_custom_domain",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "storefront_domains_disabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "storefront_domains_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "storefront_domains_flexible",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "storefront_domains_platform_subdomain",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "storefront_enabled",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "storefront_opt_category_product",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "storefront_opt_category_store",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "storefront_opt_enabled",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "storefront_opt_enhanced_seo",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "storefront_opt_flexible",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "storefront_opt_info",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "storefront_opt_layout",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "storefront_opt_recently_viewed",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "storefront_opt_recommend_products",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "storefront_opt_recommend_store",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "storefront_opt_storefront_actions",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "storefront_opt_storefront_contact",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "storefront_opt_storefront_social_media",
+        "is_enabled": false
+      },
+      {
+        "feature_key": "storefront_retail",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "testimonial_display",
+        "is_enabled": true
+      }
+    ],
     "chain_enterprise": [
       {
         "feature_key": "advanced_analytics",

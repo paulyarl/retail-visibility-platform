@@ -50,10 +50,11 @@ Scale            professional | organization | enterprise
 | 10 | `professional` | Get Scale | $199 | Scale | active |
 | 11 | `organization` | Organization | $499 | Scale | active |
 | 12 | `enterprise` | Enterprise | $499 | Scale | active |
-| 13 | `chain_starter` | Chain Starter | — | — | inactive legacy |
-| 14 | `chain_professional` | Chain Professional | — | — | inactive legacy |
-| 15 | `chain_enterprise` | Chain Enterprise | — | — | inactive legacy |
-| 16 | `custom` | — | — | — | inactive legacy |
+| 13 | `chain_directory_presence` | Get Found Chain | $0 | Gateway | active |
+| 14 | `chain_starter` | Chain Starter | — | — | inactive legacy |
+| 15 | `chain_professional` | Chain Professional | — | — | inactive legacy |
+| 16 | `chain_enterprise` | Chain Enterprise | — | — | inactive legacy |
+| 17 | `custom` | — | — | — | inactive legacy |
 
 _Price `—` = unpinned (0.4 dormant-price decision pending) or never-priced. Display `—` = no catalog-facing name by rule._
 <!-- END tier-contract:tier-order-table -->
@@ -78,8 +79,8 @@ Prefer this ordering for `tierIndex()`-style compares:
 ```
 ['directory_presence', 'google_only', 'presence', 'starter', 'discovery',
  'storefront', 'commitment', 'ecommerce', 'deposits', 'omnichannel',
- 'professional', 'organization', 'enterprise', 'chain_starter', 'chain_professional',
- 'chain_enterprise', 'custom'
+ 'professional', 'organization', 'enterprise', 'chain_directory_presence', 'chain_starter',
+ 'chain_professional', 'chain_enterprise', 'custom'
 ]
 ```
 <!-- END tier-contract:tier-order-array -->

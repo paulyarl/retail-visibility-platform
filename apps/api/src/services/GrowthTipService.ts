@@ -145,7 +145,7 @@ function hasIntegrations(ctx: TipContext): boolean {
 export const TIER_ORDER: string[] = [
   'directory_presence', 'google_only', 'presence', 'starter', 'discovery', 'storefront', 'commitment',
   'ecommerce', 'deposits', 'omnichannel', 'professional', 'organization', 'enterprise',
-  'chain_starter', 'chain_professional', 'chain_enterprise', 'custom',
+  'chain_directory_presence', 'chain_starter', 'chain_professional', 'chain_enterprise', 'custom',
 ];
 
 function tierIndex(key: string): number {
@@ -210,6 +210,8 @@ function packageKeyForTier(key: string): string | null {
       return 'get_franchised';
     // Org realignment: the metals are the chain ladder; the organization
     // tier is the franchise umbrella.
+    case 'chain_directory_presence':
+      return 'get_found';
     case 'chain_starter':
       return 'get_chain_bronze';
     case 'chain_professional':

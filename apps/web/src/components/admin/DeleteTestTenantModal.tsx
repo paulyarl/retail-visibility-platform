@@ -13,8 +13,8 @@ interface DeleteTestTenantModalProps {
 interface Tenant {
   id: string;
   name: string;
-  city?: string;
-  state?: string;
+  city?: string | null;
+  state?: string | null;
 }
 
 export default function DeleteTestTenantModal({ onClose }: DeleteTestTenantModalProps) {

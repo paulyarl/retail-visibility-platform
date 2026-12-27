@@ -14,6 +14,7 @@ import {
   formatTierDisplay,
   getTenantTierKey,
   getStatusDotClass,
+  locationLabels,
   type TenantItem,
 } from './types';
 
@@ -133,6 +134,9 @@ export function TenantDetailDrawer({
   const sortedOrgLocations = [...orgLocations].sort((a, b) =>
     a.name.localeCompare(b.name),
   );
+  // Same-named siblings get a "City, ST" suffix (org naming pattern),
+  // street address added when name + city still collide.
+  const orgLocationLabels = locationLabels(sortedOrgLocations);
 
   return (
     <>
@@ -257,6 +261,7 @@ export function TenantDetailDrawer({
               <ul className="mt-3 divide-y divide-neutral-100 rounded-lg border border-neutral-200 dark:divide-neutral-800 dark:border-neutral-800">
                 {sortedOrgLocations.map((location) => {
                   const isCurrent = location.id === tenant.id;
+                  const label = orgLocationLabels.get(location.id);
                   const locationStatus =
                     location.locationStatus ||
                     location.subscriptionStatus ||
@@ -275,8 +280,16 @@ export function TenantDetailDrawer({
                           <span
                             className={`h-2 w-2 shrink-0 rounded-full ${getStatusDotClass(locationStatus)}`}
                           />
-                          <span className="truncate text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                          <span
+                            className="truncate text-sm font-medium text-neutral-900 dark:text-neutral-100"
+                            title={label ? `${location.name} — ${label}` : undefined}
+                          >
                             {location.name}
+                            {label && (
+                              <span className="font-normal text-neutral-400 dark:text-neutral-500">
+                                {' '}— {label}
+                              </span>
+                            )}
                           </span>
                           <span className="shrink-0 text-xs text-blue-700 dark:text-blue-400">
                             This location
@@ -291,8 +304,16 @@ export function TenantDetailDrawer({
                           <span
                             className={`h-2 w-2 shrink-0 rounded-full ${getStatusDotClass(locationStatus)}`}
                           />
-                          <span className="truncate text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                          <span
+                            className="truncate text-sm font-medium text-neutral-900 dark:text-neutral-100"
+                            title={label ? `${location.name} — ${label}` : undefined}
+                          >
                             {location.name}
+                            {label && (
+                              <span className="font-normal text-neutral-400 dark:text-neutral-500">
+                                {' '}— {label}
+                              </span>
+                            )}
                           </span>
                         </button>
                       )}

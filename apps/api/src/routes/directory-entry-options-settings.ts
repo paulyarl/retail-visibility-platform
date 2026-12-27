@@ -2,9 +2,10 @@ import { Router } from 'express';
 import { prisma } from '../prisma';
 import { authenticateToken, checkTenantAccess } from '../middleware/auth';
 import { z } from 'zod';
-import { resolveDirectoryEntryOptions } from '../services/resolvers/DirectoryEntryOptionsResolver';
-import { invalidateEffectiveCapabilities } from '../services/EffectiveCapabilityResolver';
-import { getTierFeatures } from '../services/TierService';
+import {
+  invalidateEffectiveCapabilities,
+  resolveEffectiveCapabilities,
+} from '../services/EffectiveCapabilityResolver';
 import { generateDirectoryEntrySettingsId } from '../lib/id-generator';
 import { sanitizeSectionsConfig } from '../lib/surface-section-keys';
 import { logger } from '../logger';
@@ -88,20 +89,13 @@ router.get('/:tenantId/directory-entry-options', authenticateToken, checkTenantA
       }
     }
 
-    // Resolve tier-gated layout options
-    const tenant = await prisma.tenants.findUnique({
-      where: { id: tenantId },
-      select: { subscription_tier: true },
-    });
-    const tierKey = tenant?.subscription_tier || 'starter';
-    const tierFeatureKeys = await getTierFeatures(tierKey);
-    const tierFeatures = Object.fromEntries(tierFeatureKeys.map((k) => [k, true]));
-
-    const tierState = await resolveDirectoryEntryOptions(
-      tierFeatures,
-      settings || null
-    );
-    const allowedLayouts = tierState.enabled ? tierState.allowed_layouts : [];
+    // Resolve the layout gate from the effective capability contract — the
+    // same bag the unified capabilities endpoint serves the settings UI
+    // (tier + inheritance + purchases + overrides + vetoes). Resolving from
+    // raw tier features here let the picker offer layouts the PUT rejects.
+    const eff = await resolveEffectiveCapabilities(tenantId);
+    const dirState = eff?.effective.directory_entry;
+    const allowedLayouts = dirState?.enabled ? dirState.allowed_layouts : [];
     const rawLayout = (settings?.directory_entry_layout as string) || 'classic';
     const effectiveLayout: 'classic' | 'editorial' | 'immersive' | 'premium' =
       allowedLayouts.includes(rawLayout as any)
@@ -180,21 +174,13 @@ router.put('/:tenantId/directory-entry-options', authenticateToken, checkTenantA
       data.sections = result.config;
     }
 
-    // Enforce tier gate for layout selection
+    // Enforce the capability gate for layout selection against the same
+    // effective contract the settings UI reads — so a layout the picker
+    // offered (via purchase, override, or org/inherited tier) never 403s.
     if (data.directory_entry_layout) {
-      const tenant = await prisma.tenants.findUnique({
-        where: { id: tenantId },
-        select: { subscription_tier: true },
-      });
-      const tierKey = tenant?.subscription_tier || 'starter';
-      const tierFeatureKeys = await getTierFeatures(tierKey);
-      const tierFeatures = Object.fromEntries(tierFeatureKeys.map((k) => [k, true]));
-
-      const tierState = await resolveDirectoryEntryOptions(
-        tierFeatures,
-        { directory_entry_opt_enabled: true, directory_entry_layout: data.directory_entry_layout }
-      );
-      if (!tierState.enabled || !tierState.allowed_layouts.includes(data.directory_entry_layout)) {
+      const eff = await resolveEffectiveCapabilities(tenantId);
+      const dirState = eff?.effective.directory_entry;
+      if (!dirState?.enabled || !dirState.allowed_layouts.includes(data.directory_entry_layout)) {
         return res.status(403).json({
           success: false,
           error: 'tier_restricted',

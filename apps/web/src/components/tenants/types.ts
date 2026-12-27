@@ -75,6 +75,9 @@ export interface TenantItem {
   /** Seed lifecycle status when the tenant backs a directory seed. */
   seedStatus?: string | null;
   isHeroLocation?: boolean;
+  addressLine1?: string | null;
+  city?: string | null;
+  state?: string | null;
   organization?: {
     id: string;
     name: string;
@@ -99,6 +102,8 @@ export const TIER_BADGE_CLASSES: Record<string, string> = {
     'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300',
   professional:
     'bg-violet-50 dark:bg-violet-900/20 text-violet-700 dark:text-violet-300',
+  chain_directory_presence:
+    'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400',
   chain_starter:
     'bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300',
   chain_professional:
@@ -129,6 +134,7 @@ export const TENANT_TIER_DISPLAY_NAMES: Record<string, string> = {
   professional: 'Get Scale',
   organization: 'Organization',
   enterprise: 'Enterprise',
+  chain_directory_presence: 'Get Found Chain',
   chain_starter: 'Chain Starter',
   chain_professional: 'Chain Professional',
   chain_enterprise: 'Chain Enterprise',
@@ -149,6 +155,45 @@ export function formatTierDisplay(tierKey?: string): string {
     TENANT_TIER_DISPLAY_NAMES[tierKey] ??
     tierKey.charAt(0).toUpperCase() + tierKey.slice(1)
   );
+}
+
+// ─── Location-aware labels ─────────────────────────────────────────
+// Chain siblings often share one store name ("Kloudz Smoke Shop" ×2).
+// Labels mirror the organization naming pattern — "City, ST" — and add
+// the street address when name + city still collide (two stores in one
+// city). Returns null when the business profile carries no geography.
+
+export function tenantCityState(tenant: TenantItem): string | null {
+  const city = tenant.city?.trim();
+  const state = tenant.state?.trim();
+  if (city) return state ? `${city}, ${state}` : city;
+  return state || null;
+}
+
+export function tenantLocationLabel(tenant: TenantItem): string | null {
+  return tenantCityState(tenant) || tenant.addressLine1?.trim() || null;
+}
+
+export function locationLabels(locations: TenantItem[]): Map<string, string> {
+  const labels = new Map<string, string>();
+  const base = new Map(
+    locations.map((l) => [l.id, tenantLocationLabel(l)] as const),
+  );
+  for (const location of locations) {
+    let label = base.get(location.id) ?? null;
+    if (label) {
+      const stillAmbiguous = locations.some(
+        (other) =>
+          other.id !== location.id &&
+          other.name === location.name &&
+          base.get(other.id) === label,
+      );
+      const street = location.addressLine1?.trim();
+      if (stillAmbiguous && street) label = `${street} · ${label}`;
+    }
+    if (label) labels.set(location.id, label);
+  }
+  return labels;
 }
 
 // ─── Status Dot Colors ─────────────────────────────────────────────

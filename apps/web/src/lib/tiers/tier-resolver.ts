@@ -28,7 +28,7 @@ export interface TierLimits {
 export interface TierInfo {
   id: string;
   name: string;
-  level: 'directory_presence' | 'google_only' | 'presence' | 'starter' | 'discovery' | 'storefront' | 'commitment' | 'ecommerce' | 'deposits' | 'omnichannel' | 'professional' | 'enterprise' | 'organization' | 'custom' | 'chain_starter' | 'chain_professional' | 'chain_enterprise';
+  level: 'directory_presence' | 'google_only' | 'presence' | 'starter' | 'discovery' | 'storefront' | 'commitment' | 'ecommerce' | 'deposits' | 'omnichannel' | 'professional' | 'enterprise' | 'organization' | 'custom' | 'chain_directory_presence' | 'chain_starter' | 'chain_professional' | 'chain_enterprise';
   source: 'organization' | 'tenant';
   features: TierFeature[];
   limits: TierLimits;
@@ -83,6 +83,7 @@ export function resolveTier(
       case 'professional': return 'professional';
       case 'enterprise': return 'enterprise';
       case 'organization': return 'organization';
+      case 'chain_directory_presence': return 'chain_directory_presence';
       case 'chain_starter': return 'chain_starter';
       case 'chain_professional': return 'chain_professional';
       case 'chain_enterprise': return 'chain_enterprise';

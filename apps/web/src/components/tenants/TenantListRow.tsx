@@ -14,6 +14,7 @@ import {
   formatTierDisplay,
   getTenantTierKey,
   getStatusDotClass,
+  tenantLocationLabel,
   type TenantItem,
 } from './types';
 
@@ -126,6 +127,11 @@ export function TenantListRow({
                     className="max-w-full truncate rounded text-left text-sm font-medium text-neutral-900 transition-colors hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:text-blue-800 dark:text-neutral-100 dark:hover:text-blue-400"
                   >
                     {tenant.name}
+                    {tenantLocationLabel(tenant) && (
+                      <span className="font-normal text-neutral-400 dark:text-neutral-500">
+                        {' '}— {tenantLocationLabel(tenant)}
+                      </span>
+                    )}
                   </button>
                   {tenant.organization && (
                     <NextLink

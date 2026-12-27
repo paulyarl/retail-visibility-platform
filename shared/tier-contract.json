@@ -16,6 +16,7 @@
     "professional",
     "organization",
     "enterprise",
+    "chain_directory_presence",
     "chain_starter",
     "chain_professional",
     "chain_enterprise",
@@ -32,7 +33,8 @@
       "omnichannel",
       "professional",
       "organization",
-      "enterprise"
+      "enterprise",
+      "chain_directory_presence"
     ],
     "inactive_legacy": [
       "google_only",
@@ -63,13 +65,15 @@
       "trial_enterprise",
       "trial_chain_starter",
       "trial_chain_professional",
-      "trial_chain_enterprise"
+      "trial_chain_enterprise",
+      "trial_chain_directory_presence"
     ]
   },
   "$pseudo_tiers_note": "Deliberately NOT in tier_order — a trial wrapper is a state, not a rung. `expired_trial` is deprecated (presentation returns it unmapped; limits proxy it to `directory_presence` — repointed from `presence` in the 2026-12-11 pivot, patch 0.5.1). See H2 in the sprint plan.",
   "pricing": {
     "$comment": "0.4 is unresolved: the doc table lacks the `chain_*` / `google_only` / `trial` / `starter` rows that exist in code, and Phase 5.1's doc generation is gated on that decision. Only the documented active-tier prices are pinned here; the dormant rows are deliberately absent until 0.4 rules. Pivot amendment 2026-12-11 (D1): storefront repriced 59→49 ('Get Seen'); presence/commitment/ecommerce demoted to inactive_legacy but prices retained — one live ecommerce tenant still bills $99.",
     "directory_presence": 0,
+    "chain_directory_presence": 0,
     "presence": 29,
     "discovery": 29,
     "storefront": 49,
@@ -85,6 +89,7 @@
     "$comment": "Canonical TIER_DISPLAY_NAMES (web tier-features.ts is the reference copy). `custom` is absent by rule — the assigned tier has no catalog-facing name. Pivot renames 2026-12-11 (D1/D4, MERCHANT_COMMUNICATION_PIVOT_EXECUTION_PLAN): the published ladder is a uniform 'Get X' set — directory_presence 'Get Found', discovery 'Get Nearby', storefront 'Get Seen', omnichannel 'Get Sales', professional 'Get Scale'. Demoted tiers (presence/commitment/ecommerce) keep historical names for legacy rendering. `starter` keeps 'Starter' as the legacy-only holder.",
     "google_only": "Google-Only",
     "directory_presence": "Get Found",
+    "chain_directory_presence": "Get Found Chain",
     "presence": "Storefront",
     "starter": "Starter",
     "discovery": "Get Nearby",
@@ -110,7 +115,8 @@
   "tier_layers": {
     "$comment": "V3 layer model for the active tiers (tier-hierarchy.md 'Layer model'). Rendered into the generated tier-order table. Inactive-legacy and pseudo tiers carry no layer. Pivot 2026-12-11: presence/commitment/ecommerce removed on demotion to inactive_legacy.",
     "gateway": [
-      "directory_presence"
+      "directory_presence",
+      "chain_directory_presence"
     ],
     "entry_presence": [
       "discovery",
@@ -168,7 +174,8 @@
       "professional",
       "enterprise"
     ],
-    "directory_presence_before": "presence"
+    "directory_presence_before": "presence",
+    "chain_directory_presence_before": "chain_starter"
   },
   "index_fallback": {
     "$comment": "Every copy's tierIndex returns 0 for an unknown key (`idx >= 0 ? idx : 0`), so a missing tier compares as `directory_presence` — the LOWEST rung. This is why omissions are silent under-gates rather than crashes. Pinned so a future refactor to -1 (which would flip every unknown tier to 'above everything') fails a test.",
@@ -178,6 +185,10 @@
   "default_tier": "directory_presence",
   "$default_tier_note": "Phase 1.7 (decided): ONE shared answer for 'tenant with no/unknown tier' — the free gateway, least privilege. Replaces five divergent silent defaults (starter/discovery/professional across mapTierLevel, hasFeature, getRequiredTier, getSKULimit, getEffectiveTier). BLAST RADIUS per the plan: `getRequiredTier` moving professional → directory_presence LOOSENS the unknown-feature gate (unlisted feature keys now pass for every tier instead of requiring professional+) — accepted because 'premium by omission' was never defensible, but it is a live-gate change and this key ships as its own commit.",
   "chain_mirrors": [
+    {
+      "chain": "chain_directory_presence",
+      "base": "directory_presence"
+    },
     {
       "chain": "chain_starter",
       "base": "starter"
@@ -196,6 +207,9 @@
     "$comment": "Phase 2 — canonical parent CLOSURE, not just direct parents. The resolvers do exactly ONE hop (web checkTierFeature/getTierFeatures, api checkTierAccess fallback), so each array IS the transitive closure by contract: a refactor that stores only direct parents passes 'acyclic' while silently stripping every inherited feature — the closure assertion exists to fail on that. Reference copy: web tier-features.ts. The api tier-access.ts copy had silently diverged (discovery lost google_only; professional/enterprise/organization lost the entire commerce chain; ecommerce/omnichannel had NO edges; chain_* wrongly carried commitment) — aligned to this 2026-10-16.",
     "edges": {
       "directory_presence": [],
+      "chain_directory_presence": [
+        "directory_presence"
+      ],
       "google_only": [
         "directory_presence"
       ],
@@ -387,7 +401,8 @@
       "trial_organization": "organization",
       "trial_chain_starter": "chain_starter",
       "trial_chain_professional": "chain_professional",
-      "trial_chain_enterprise": "chain_enterprise"
+      "trial_chain_enterprise": "chain_enterprise",
+      "trial_chain_directory_presence": "chain_directory_presence"
     },
     "site_exceptions": {
       "$comment": "Deliberate per-site overrides — a map that answers a different question, documented in H2 of the sprint plan. Absence of a site means it has none.",
@@ -395,6 +410,7 @@
         "trial_chain_starter": "starter",
         "trial_chain_professional": "professional",
         "trial_chain_enterprise": "enterprise",
+        "trial_chain_directory_presence": "directory_presence",
         "expired_trial": "directory_presence",
         "$reason": "TIER_LIMITS has no chain_* rows — resolving a chain trial to its chain_* key would fall through to the 'discovery' 75-SKU default, so chain trials proxy to the display-twin's limits row. `expired_trial` proxies to `directory_presence` for LIMITS only (maxSkus 5 — repointed from `presence` 2026-12-11, pivot patch 0.5.1: expired trials revert to the free read-only baseline, matching 'Free. No cost, always.'); presentation sites deliberately leave it unmapped so an expired trial presents as itself, not a claimable free tier."
       },
@@ -554,7 +570,7 @@
     }
   },
   "capability_modules": {
-    "$comment": "Generated from the DB witness (scripts/sync-fixture-modules.cjs — do NOT hand-edit). Source: shared/tier-contract-db-witness.json (env=prd, generated_at=2026-12-25T18:01:08.500Z). tier-db-witness.test.ts asserts this block === witness.capability_features.",
+    "$comment": "Generated from the DB witness (scripts/sync-fixture-modules.cjs — do NOT hand-edit). Source: shared/tier-contract-db-witness.json (env=prd, generated_at=2026-12-27T12:28:27.703Z). tier-db-witness.test.ts asserts this block === witness.capability_features.",
     "barcode_scan_options": [
       "barcode_camera",
       "barcode_disabled",

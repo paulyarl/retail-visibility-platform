@@ -175,7 +175,7 @@ function needsFulfillmentMethodSelection(ctx: LinkContext): boolean {
 export const TIER_ORDER: string[] = [
   'directory_presence', 'google_only', 'presence', 'starter', 'discovery', 'storefront',
   'commitment', 'ecommerce', 'deposits', 'omnichannel', 'professional', 'organization', 'enterprise',
-  'chain_starter', 'chain_professional', 'chain_enterprise', 'custom',
+  'chain_directory_presence', 'chain_starter', 'chain_professional', 'chain_enterprise', 'custom',
 ];
 
 function tierIndex(key: string): number {
