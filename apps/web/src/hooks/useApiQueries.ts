@@ -90,6 +90,9 @@ interface OrganizationData {
     tenantName: string;
     skuCount: number;
     metadata?: any;
+    addressLine1?: string | null;
+    city?: string | null;
+    state?: string | null;
   }>;
   /** True when organizations_list.metadata.type === 'agency'. */
   isAgency?: boolean;

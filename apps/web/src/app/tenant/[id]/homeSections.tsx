@@ -17,6 +17,9 @@ import { ServiceSection } from '@/components/storefront/sections/ServiceSection'
 import { SocialProofSection } from '@/components/storefront/sections/SocialProofSection';
 import { StoreAboutSection, StoreInfoSection } from '@/components/storefront/sections/StoreInfoSection';
 import { SectionInstance } from '@/lib/page-sections/types';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import ShelfSlotsPreview from '@/components/place/ShelfSlotsPreview';
 import { StorefrontRecommendations } from './StorefrontClient';
 
 /**
@@ -128,7 +131,41 @@ export const HOME_SECTION_RENDERERS: Record<string, (c: HomeSectionCtx) => React
       </div>
     ),
 
-  'products': (c) => (
+  'products': (c) =>
+    c.totalItems <= 0 && c.physicalProducts.length === 0 && !c.storefrontStatus.shouldShowPanel ? (
+      /* Claimed store with an empty catalog — the place-entry slot filler:
+         nudge the merchant to fill the five free product slots. Real
+         products replace it. */
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+        <div className="bg-blue-50 rounded-xl p-6 border border-blue-100">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+            <div>
+              <h3 className="text-lg font-bold text-neutral-900 mb-2">
+                Your five free product slots are still open.
+              </h3>
+              <p className="text-sm text-neutral-600 leading-relaxed">
+                Pick the 5 signature products customers constantly call to ask about —
+                the specialty items chain supermarkets never stock. They go on the
+                public product map, and when nearby shoppers search for them, your
+                store appears with actual prices and an{' '}
+                <strong>&quot;In-Stock at Store&quot;</strong> badge, pointing them
+                straight to your register.
+              </p>
+              <Link href={`/t/${c.tenantId}/items/create`}
+                className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700 underline mt-3">
+                Add your first product <ArrowRight className="w-3 h-3" />
+              </Link>
+            </div>
+            <div className="flex justify-center">
+              <ShelfSlotsPreview
+                className="w-full max-w-sm"
+                framing={{ heading: 'Example shelf — fill it to make it yours', badge: 'Illustrative preview' }}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    ) : (
     <ProductSection
       tenantId={c.tenantId}
       tenant={c.tenant}
@@ -165,7 +202,7 @@ export const HOME_SECTION_RENDERERS: Record<string, (c: HomeSectionCtx) => React
       isSocialStore={c.isSocialStore}
       socialCommerceFlags={c.socialCommerceFlags}
     />
-  ),
+    ),
 
   'services': (c) =>
     c.showServices && c.serviceProducts.length > 0 && !c.storefrontStatus.shouldShowPanel && (
@@ -321,11 +358,13 @@ export const HOME_SECTION_RENDERERS: Record<string, (c: HomeSectionCtx) => React
 
   'curated-reviews': (c) =>
     !c.storefrontStatus.shouldShowPanel && c.tenantId && (
-      <CuratedPublicReviewsSection
-        slug={c.tenantId}
-        surface="storefront"
-        businessName={c.businessName}
-      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <CuratedPublicReviewsSection
+          slug={c.tenantId}
+          surface="storefront"
+          businessName={c.businessName}
+        />
+      </div>
     ),
 
   'recommendations': (c) =>

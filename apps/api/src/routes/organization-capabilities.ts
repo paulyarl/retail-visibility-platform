@@ -277,7 +277,13 @@ router.get('/:orgId/capability-rollup', authenticateToken, async (req: Request, 
         id: true,
         name: true,
         tenants: {
-          select: { id: true, name: true },
+          select: {
+            id: true,
+            name: true,
+            tenant_business_profiles_list: {
+              select: { address_line1: true, city: true, state: true },
+            },
+          },
         },
       },
     });
@@ -310,12 +316,20 @@ router.get('/:orgId/capability-rollup', authenticateToken, async (req: Request, 
     const locations: Array<{
       tenantId: string;
       tenantName: string;
+      addressLine1: string | null;
+      city: string | null;
+      state: string | null;
       domains: Record<string, boolean>;
     }> = [];
 
     for (let i = 0; i < results.length; i++) {
       const result = results[i];
       const tenant = org.tenants[i];
+      const geo = {
+        addressLine1: tenant.tenant_business_profiles_list?.address_line1 ?? null,
+        city: tenant.tenant_business_profiles_list?.city ?? null,
+        state: tenant.tenant_business_profiles_list?.state ?? null,
+      };
       if (result.status === 'fulfilled' && result.value.caps) {
         const domains: Record<string, boolean> = {};
         for (const domain of CAPABILITY_DOMAINS) {
@@ -325,6 +339,7 @@ router.get('/:orgId/capability-rollup', authenticateToken, async (req: Request, 
         locations.push({
           tenantId: tenant.id,
           tenantName: tenant.name,
+          ...geo,
           domains,
         });
       } else {
@@ -336,6 +351,7 @@ router.get('/:orgId/capability-rollup', authenticateToken, async (req: Request, 
         locations.push({
           tenantId: tenant.id,
           tenantName: tenant.name,
+          ...geo,
           domains,
         });
       }
@@ -455,7 +471,15 @@ router.get('/:orgId/bot-status', authenticateToken, async (req: Request, res: Re
       select: {
         id: true,
         name: true,
-        tenants: { select: { id: true, name: true } },
+        tenants: {
+          select: {
+            id: true,
+            name: true,
+            tenant_business_profiles_list: {
+              select: { address_line1: true, city: true, state: true },
+            },
+          },
+        },
       },
     });
 
@@ -487,6 +511,9 @@ router.get('/:orgId/bot-status', authenticateToken, async (req: Request, res: Re
         return {
           tenantId: tenant.id,
           tenantName: tenant.name,
+          addressLine1: tenant.tenant_business_profiles_list?.address_line1 ?? null,
+          city: tenant.tenant_business_profiles_list?.city ?? null,
+          state: tenant.tenant_business_profiles_list?.state ?? null,
           botActive: config.status === 'active',
           conversationCount: stats.totalConversations,
           activeConversations: stats.activeConversations,
@@ -504,6 +531,9 @@ router.get('/:orgId/bot-status', authenticateToken, async (req: Request, res: Re
       return {
         tenantId: tenant.id,
         tenantName: tenant.name,
+        addressLine1: tenant.tenant_business_profiles_list?.address_line1 ?? null,
+        city: tenant.tenant_business_profiles_list?.city ?? null,
+        state: tenant.tenant_business_profiles_list?.state ?? null,
         botActive: false,
         conversationCount: 0,
         activeConversations: 0,

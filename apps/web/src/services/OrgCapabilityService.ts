@@ -67,6 +67,9 @@ export interface CapabilityDomainSummary {
 export interface CapabilityLocationSummary {
   tenantId: string;
   tenantName: string;
+  addressLine1?: string | null;
+  city?: string | null;
+  state?: string | null;
   domains: Record<string, boolean>;
 }
 
@@ -83,6 +86,9 @@ export interface OrgCapabilityRollup {
 export interface ProductTypeLocationState {
   tenantId: string;
   tenantName: string;
+  addressLine1?: string | null;
+  city?: string | null;
+  state?: string | null;
   enabled: boolean;
   type: string;
   isFlexible: boolean;
@@ -117,6 +123,9 @@ export interface OrgProductMix {
   perLocation: Array<{
     tenantId: string;
     tenantName: string;
+    addressLine1?: string | null;
+    city?: string | null;
+    state?: string | null;
     totalItems: number;
     mix: ProductMixEntry[];
   }>;
@@ -129,6 +138,9 @@ export interface OrgProductMix {
 export interface BotLocationStatus {
   tenantId: string;
   tenantName: string;
+  addressLine1?: string | null;
+  city?: string | null;
+  state?: string | null;
   botActive: boolean;
   conversationCount: number;
   activeConversations: number;

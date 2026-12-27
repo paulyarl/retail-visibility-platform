@@ -2,6 +2,7 @@
 
 import { Package, Download, Layers, Wrench, AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
 import type { OrgProductTypeRollup as OrgProductTypeRollupData, ProductTypeLocationState } from "@/services/OrgCapabilityService";
+import { orgLocationLabels } from "./types";
 
 interface OrgProductTypeRollupProps {
   data: OrgProductTypeRollupData | undefined;
@@ -54,6 +55,7 @@ export default function OrgProductTypeRollup({ data, loading }: OrgProductTypeRo
   }
 
   const { locations, summary } = data;
+  const labels = orgLocationLabels(locations);
 
   return (
     <div>
@@ -98,6 +100,11 @@ export default function OrgProductTypeRollup({ data, loading }: OrgProductTypeRo
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
                     {loc.tenantName}
+                    {labels.get(loc.tenantId) && (
+                      <span className="font-normal text-gray-400 dark:text-gray-500">
+                        {" "}— {labels.get(loc.tenantId)}
+                      </span>
+                    )}
                   </p>
                   <div className="flex items-center gap-1.5 mt-1">
                     {loc.enabled ? (

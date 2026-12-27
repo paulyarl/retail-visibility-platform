@@ -3,6 +3,7 @@
 import { Crown, Package, ArrowRight } from "lucide-react";
 import { Button } from "@mantine/core";
 import type { OrganizationData } from "./types";
+import { tenantLocationLabel } from "../tenants/types";
 
 interface OrgHeroLocationBannerProps {
   heroLocation?: OrganizationData["locationBreakdown"][0];
@@ -37,7 +38,14 @@ export default function OrgHeroLocationBanner({
         <span className="vs-org-strip__label">
           <Crown className="w-3.5 h-3.5 text-amber-500" /> Hero location
         </span>
-        <span className="vs-org-strip__value">{heroLocation.tenantName}</span>
+        <span className="vs-org-strip__value">
+          {heroLocation.tenantName}
+          {tenantLocationLabel(heroLocation) && (
+            <span className="font-normal text-gray-400 dark:text-gray-500">
+              {" "}— {tenantLocationLabel(heroLocation)}
+            </span>
+          )}
+        </span>
       </div>
 
       <div className="vs-org-strip__cell">

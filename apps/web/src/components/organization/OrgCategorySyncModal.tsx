@@ -3,6 +3,7 @@
 import { Globe, Info } from "lucide-react";
 import { Button } from "@mantine/core";
 import type { OrganizationData } from "./types";
+import { orgLocationLabels } from "./types";
 
 interface OrgCategorySyncModalProps {
   open: boolean;
@@ -30,6 +31,8 @@ export default function OrgCategorySyncModal({
   readOnly,
 }: OrgCategorySyncModalProps) {
   if (!open) return null;
+
+  const labels = orgLocationLabels(locations);
 
   return (
     <div
@@ -108,7 +111,10 @@ export default function OrgCategorySyncModal({
                 <option value="">Choose a location…</option>
                 {locations.map((location) => (
                   <option key={location.tenantId} value={location.tenantId}>
-                    {location.tenantName} ({location.skuCount} SKUs)
+                    {location.tenantName}
+                    {labels.get(location.tenantId) &&
+                      ` — ${labels.get(location.tenantId)}`}{" "}
+                    ({location.skuCount} SKUs)
                   </option>
                 ))}
               </select>

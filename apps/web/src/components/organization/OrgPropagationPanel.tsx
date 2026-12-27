@@ -8,6 +8,7 @@ import {
 import { Button } from "@mantine/core";
 import { Badge } from "@/components/ui/Badge";
 import type { OrganizationData } from "./types";
+import { orgLocationLabels } from "./types";
 import type { OrgProductTypeRollup, OrgPropagationType } from "@/services/OrgCapabilityService";
 import { Lock } from "lucide-react";
 
@@ -162,6 +163,9 @@ export default function OrgPropagationPanel({
   isPropagationAllowed,
 }: OrgPropagationPanelProps) {
   const heroId = heroLocation?.tenantId;
+  const locationLabels = productTypeRollup
+    ? orgLocationLabels(productTypeRollup.locations)
+    : undefined;
   const isAllowed = (type: OrgPropagationType): boolean =>
     !isPropagationAllowed || isPropagationAllowed(type);
 
@@ -212,7 +216,11 @@ export default function OrgPropagationPanel({
                           : "All product types allowed"
                     }
                   >
-                    <span className="font-medium">{loc.tenantName}</span>
+                    <span className="font-medium">
+                      {loc.tenantName}
+                      {locationLabels?.get(loc.tenantId) &&
+                        ` — ${locationLabels.get(loc.tenantId)}`}
+                    </span>
                     {isDisabled ? (
                       <span className="ml-1.5">disabled</span>
                     ) : hasRestrictions ? (

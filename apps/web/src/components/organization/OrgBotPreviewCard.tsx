@@ -9,6 +9,7 @@ import {
 import SkillCardRenderer from "@/components/bot/SkillCardRenderer";
 import { orgCapabilityService } from "@/services/OrgCapabilityService";
 import type { OrgBotStatus } from "@/services/OrgCapabilityService";
+import { orgLocationLabels } from "./types";
 
 interface OrgBotPreviewCardProps {
   data: OrgBotStatus | undefined;
@@ -149,6 +150,7 @@ export default function OrgBotPreviewCard({
 
   const allActive = data.totalActive === data.totalLocations;
   const noneActive = data.totalActive === 0;
+  const labels = orgLocationLabels(data.locations);
 
   return (
     <div>
@@ -184,6 +186,8 @@ export default function OrgBotPreviewCard({
                 />
                 <span className="text-sm text-gray-700 dark:text-gray-300 truncate flex-1">
                   {loc.tenantName}
+                  {labels.get(loc.tenantId) &&
+                    ` — ${labels.get(loc.tenantId)}`}
                 </span>
                 <Link
                   href={`/t/${loc.tenantId}/bot`}

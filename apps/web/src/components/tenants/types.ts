@@ -162,19 +162,29 @@ export function formatTierDisplay(tierKey?: string): string {
 // Labels mirror the organization naming pattern — "City, ST" — and add
 // the street address when name + city still collide (two stores in one
 // city). Returns null when the business profile carries no geography.
+// LocationGeo is structural so org locationBreakdown rows
+// ({tenantId, tenantName, city, …}) satisfy it too.
 
-export function tenantCityState(tenant: TenantItem): string | null {
-  const city = tenant.city?.trim();
-  const state = tenant.state?.trim();
+export interface LocationGeo {
+  addressLine1?: string | null;
+  city?: string | null;
+  state?: string | null;
+}
+
+export function tenantCityState(geo: LocationGeo): string | null {
+  const city = geo.city?.trim();
+  const state = geo.state?.trim();
   if (city) return state ? `${city}, ${state}` : city;
   return state || null;
 }
 
-export function tenantLocationLabel(tenant: TenantItem): string | null {
-  return tenantCityState(tenant) || tenant.addressLine1?.trim() || null;
+export function tenantLocationLabel(geo: LocationGeo): string | null {
+  return tenantCityState(geo) || geo.addressLine1?.trim() || null;
 }
 
-export function locationLabels(locations: TenantItem[]): Map<string, string> {
+export function locationLabels(
+  locations: Array<{ id: string; name: string } & LocationGeo>,
+): Map<string, string> {
   const labels = new Map<string, string>();
   const base = new Map(
     locations.map((l) => [l.id, tenantLocationLabel(l)] as const),

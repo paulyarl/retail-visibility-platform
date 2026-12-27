@@ -4,6 +4,7 @@ import { Crown, ChevronRight, Check } from "lucide-react";
 import { Button } from "@mantine/core";
 import { Badge } from "@/components/ui/Badge";
 import type { OrganizationData } from "./types";
+import { orgLocationLabels } from "./types";
 
 interface OrgHeroLocationModalProps {
   open: boolean;
@@ -25,6 +26,8 @@ export default function OrgHeroLocationModal({
   readOnly,
 }: OrgHeroLocationModalProps) {
   if (!open) return null;
+
+  const labels = orgLocationLabels(locations);
 
   return (
     <div
@@ -65,6 +68,11 @@ export default function OrgHeroLocationModal({
                     <div className="flex items-center gap-2">
                       <h3 className="font-semibold text-gray-900 dark:text-white">
                         {location.tenantName}
+                        {labels.get(location.tenantId) && (
+                          <span className="font-normal text-gray-400 dark:text-gray-500">
+                            {" "}— {labels.get(location.tenantId)}
+                          </span>
+                        )}
                       </h3>
                       {isCurrent && (
                         <Badge variant="warning" className="text-xs">

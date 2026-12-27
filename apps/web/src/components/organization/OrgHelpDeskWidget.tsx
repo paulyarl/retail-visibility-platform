@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { crmAdminService } from "@/services/crm/CrmAdminService";
 import type { OrganizationData } from "./types";
+import { orgLocationLabels } from "./types";
 
 interface OrgHelpDeskWidgetProps {
   organizationId: string;
@@ -38,6 +39,7 @@ export default function OrgHelpDeskWidget({
   const [submitting, setSubmitting] = useState(false);
 
   const tenantIds = locations.map((l) => l.tenantId);
+  const labels = orgLocationLabels(locations);
 
   const { data, isLoading } = useQuery({
     queryKey: ["org-help-desk", organizationId],
@@ -174,7 +176,10 @@ export default function OrgHelpDeskWidget({
                     }`} />
                     <p className="text-sm truncate text-gray-700 dark:text-gray-300">{t.title}</p>
                   </div>
-                  <p className="text-[10px] text-gray-400 mt-0.5 truncate">{t.tenantName}</p>
+                  <p className="text-[10px] text-gray-400 mt-0.5 truncate">
+                    {t.tenantName}
+                    {labels.get(t.tenantId) && ` — ${labels.get(t.tenantId)}`}
+                  </p>
                 </div>
                 <span className={`inline-flex px-1.5 py-0.5 rounded-full text-[10px] font-medium ml-2 flex-shrink-0 self-center ${
                   t.status === "open" ? "bg-blue-100 text-blue-800" : "bg-amber-100 text-amber-800"
@@ -203,7 +208,10 @@ export default function OrgHelpDeskWidget({
                   href={`/settings/admin/crm/tenants/${l.tenantId}`}
                   className="flex items-center justify-between py-1.5 px-2 -mx-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
                 >
-                  <span className="text-sm text-gray-700 dark:text-gray-300 truncate">{l.tenantName}</span>
+                  <span className="text-sm text-gray-700 dark:text-gray-300 truncate">
+                    {l.tenantName}
+                    {labels.get(l.tenantId) && ` — ${labels.get(l.tenantId)}`}
+                  </span>
                   <span className="text-sm font-bold text-gray-900 dark:text-white">{l.openCount}</span>
                 </Link>
               ))}
@@ -234,6 +242,8 @@ export default function OrgHelpDeskWidget({
               <h3 className="text-lg font-semibold mb-1">New Support Ticket</h3>
               <p className="text-xs text-gray-500 mb-4">
                 Will be created for {locations[0]?.tenantName || "hero location"}
+                {locations[0] && labels.get(locations[0].tenantId) &&
+                  ` — ${labels.get(locations[0].tenantId)}`}
               </p>
               <div className="space-y-3">
                 <input

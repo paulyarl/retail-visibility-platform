@@ -172,6 +172,13 @@ router.get('/organization/billing/counters', requireAuth, async (req, res) => {
             id: true,
             name: true,
             metadata: true,
+            tenant_business_profiles_list: {
+              select: {
+                address_line1: true,
+                city: true,
+                state: true,
+              },
+            },
             _count: {
               select: {
                 inventory_items: true,
@@ -194,6 +201,9 @@ router.get('/organization/billing/counters', requireAuth, async (req, res) => {
       tenantName: t.name,
       skuCount: t._count.inventory_items,
       metadata: t.metadata,
+      addressLine1: t.tenant_business_profiles_list?.address_line1 ?? null,
+      city: t.tenant_business_profiles_list?.city ?? null,
+      state: t.tenant_business_profiles_list?.state ?? null,
     }));
 
     // Calculate status

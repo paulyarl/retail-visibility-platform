@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Crown, ChevronLeft, ChevronRight, Package, Download, Layers, Wrench, MapPin, LayoutDashboard, Handshake } from "lucide-react";
 import { Button } from "@mantine/core";
 import type { OrganizationData } from "./types";
+import { orgLocationLabels } from "./types";
 import type { OrgProductMix } from "@/services/OrgCapabilityService";
 
 interface OrgLocationTableProps {
@@ -39,6 +40,7 @@ export default function OrgLocationTable({
   isAgency,
 }: OrgLocationTableProps) {
   const sorted = [...locations].sort((a, b) => b.skuCount - a.skuCount);
+  const labels = orgLocationLabels(locations);
   const totalPages = Math.ceil(sorted.length / locationsPerPage);
   const paginated = sorted.slice((currentPage - 1) * locationsPerPage, currentPage * locationsPerPage);
 
@@ -84,8 +86,18 @@ export default function OrgLocationTable({
                     <tr key={location.tenantId}>
                       <td>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-semibold text-gray-900 dark:text-white">
+                          <span
+                            className="font-semibold text-gray-900 dark:text-white"
+                            title={labels.get(location.tenantId)
+                              ? `${location.tenantName} — ${labels.get(location.tenantId)}`
+                              : undefined}
+                          >
                             {location.tenantName}
+                            {labels.get(location.tenantId) && (
+                              <span className="font-normal text-gray-400 dark:text-gray-500">
+                                {" "}— {labels.get(location.tenantId)}
+                              </span>
+                            )}
                           </span>
                           {isHero && (
                             <span className="vs-org-chip vs-org-chip--amber">

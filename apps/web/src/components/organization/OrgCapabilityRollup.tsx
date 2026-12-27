@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChevronDown, ChevronRight, Check, X, Building2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { OrgCapabilityRollup as RollupData } from "@/services/OrgCapabilityService";
+import { orgLocationLabels } from "./types";
 
 interface OrgCapabilityRollupProps {
   data: RollupData | undefined;
@@ -37,6 +38,7 @@ export default function OrgCapabilityRollup({ data, loading }: OrgCapabilityRoll
   }
 
   const selectedLoc = data.locations.find((l) => l.tenantId === selectedLocation);
+  const labels = orgLocationLabels(data.locations);
 
   return (
     <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">
@@ -116,6 +118,8 @@ export default function OrgCapabilityRollup({ data, loading }: OrgCapabilityRoll
                             >
                               <span className="text-xs text-gray-600 dark:text-gray-400 flex-1 truncate">
                                 {loc.tenantName}
+                                {labels.get(loc.tenantId) &&
+                                  ` — ${labels.get(loc.tenantId)}`}
                               </span>
                               {isEnabled ? (
                                 <span className="inline-flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400">
@@ -147,7 +151,9 @@ export default function OrgCapabilityRollup({ data, loading }: OrgCapabilityRoll
           <div>
             <div className="px-6 py-4 bg-blue-50/50 dark:bg-blue-950/10">
               <h4 className="text-xs font-semibold text-gray-400 dark:text-gray-500 mb-2">
-                All capabilities ({selectedLoc.tenantName})
+                All capabilities ({selectedLoc.tenantName}
+                {labels.get(selectedLoc.tenantId) &&
+                  ` — ${labels.get(selectedLoc.tenantId)}`})
               </h4>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {data.domains.map((domain) => {

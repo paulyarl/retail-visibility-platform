@@ -7,6 +7,7 @@ import { Button } from "@mantine/core";
 import { Badge } from "@/components/ui/Badge";
 import { tenantInfoService } from "@/services/TenantInfoService";
 import type { OrganizationData } from "./types";
+import { orgLocationLabels } from "./types";
 import { clientLogger } from '@/lib/client-logger';
 
 interface OrgTeamOverviewProps {
@@ -25,6 +26,7 @@ export default function OrgTeamOverview({ locations, tenantId }: OrgTeamOverview
   const heroLocation = locations.find((loc) => loc.metadata?.isHeroLocation);
   const orgTenantId = heroLocation?.tenantId || locations[0]?.tenantId || tenantId;
   const [teamData, setTeamData] = useState<TeamData[]>([]);
+  const labels = orgLocationLabels(locations);
   const [orgUsers, setOrgUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -211,7 +213,14 @@ export default function OrgTeamOverview({ locations, tenantId }: OrgTeamOverview
             return (
               <div>
                 <div className="flex-1 min-w-0">
-                  <h4 className="font-semibold text-gray-900 dark:text-white">{td.tenantName}</h4>
+                  <h4 className="font-semibold text-gray-900 dark:text-white">
+                    {td.tenantName}
+                    {labels.get(td.tenantId) && (
+                      <span className="font-normal text-gray-400 dark:text-gray-500">
+                        {" "}— {labels.get(td.tenantId)}
+                      </span>
+                    )}
+                  </h4>
                   <div className="flex items-center gap-2 mt-1 flex-wrap">
                     <span className="text-xs text-gray-400">{td.users.length} member{td.users.length !== 1 ? "s" : ""}</span>
                     {Object.entries(roleBreakdown).map(([role, count]) => (
@@ -263,7 +272,10 @@ export default function OrgTeamOverview({ locations, tenantId }: OrgTeamOverview
                           {inv.email}
                         </div>
                         <div className="text-xs text-gray-400">
-                          {td.tenantName} • {inv.role || "Member"}
+                          {td.tenantName}
+                          {labels.get(td.tenantId) &&
+                            ` — ${labels.get(td.tenantId)}`}{" "}
+                          • {inv.role || "Member"}
                         </div>
                       </div>
                     </div>

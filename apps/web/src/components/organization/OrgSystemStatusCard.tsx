@@ -5,6 +5,7 @@ import {
   Store, Ticket, Globe, Package, type LucideIcon,
 } from "lucide-react";
 import type { OrganizationData } from "./types";
+import { tenantLocationLabel } from "../tenants/types";
 
 interface OrgSystemStatusCardProps {
   orgData: OrganizationData;
@@ -31,7 +32,9 @@ export default function OrgSystemStatusCard({
       icon: RefreshCw,
       label: "Hero Location Sync",
       status: heroLocation ? "ok" : "warning",
-      detail: heroLocation ? `${heroLocation.tenantName} is hero` : "No hero set",
+      detail: heroLocation
+        ? `${heroLocation.tenantName}${tenantLocationLabel(heroLocation) ? ` — ${tenantLocationLabel(heroLocation)}` : ""} is hero`
+        : "No hero set",
     },
     {
       icon: Package,

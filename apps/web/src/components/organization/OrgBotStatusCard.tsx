@@ -3,6 +3,7 @@
 import { MessageSquare, Bot, FileQuestion, Package, Link2 } from "lucide-react";
 import Link from "next/link";
 import type { OrgBotStatus } from "@/services/OrgCapabilityService";
+import { orgLocationLabels } from "./types";
 
 interface OrgBotStatusCardProps {
   data: OrgBotStatus | undefined;
@@ -30,6 +31,7 @@ export default function OrgBotStatusCard({ data, loading }: OrgBotStatusCardProp
 
   const allActive = data.totalActive === data.totalLocations;
   const noneActive = data.totalActive === 0;
+  const labels = orgLocationLabels(data.locations);
 
   return (
     <div>
@@ -67,6 +69,8 @@ export default function OrgBotStatusCard({ data, loading }: OrgBotStatusCardProp
                 />
                 <span className="text-sm text-gray-700 dark:text-gray-300 truncate flex-1">
                   {loc.tenantName}
+                  {labels.get(loc.tenantId) &&
+                    ` — ${labels.get(loc.tenantId)}`}
                 </span>
                 <Link
                   href={`/t/${loc.tenantId}/bot`}

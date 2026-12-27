@@ -14,6 +14,9 @@ import ProductTypeService, { ProductType } from './ProductTypeService';
 export interface OrgProductTypeLocationState {
   tenantId: string;
   tenantName: string;
+  addressLine1?: string | null;
+  city?: string | null;
+  state?: string | null;
   enabled: boolean;
   type: ProductType;
   isFlexible: boolean;
@@ -44,6 +47,9 @@ export interface OrgProductMix {
   perLocation: Array<{
     tenantId: string;
     tenantName: string;
+    addressLine1?: string | null;
+    city?: string | null;
+    state?: string | null;
     totalItems: number;
     mix: ProductMixEntry[];
   }>;
@@ -69,7 +75,15 @@ class OrgProductTypeService {
       where: { id: orgId },
       select: {
         id: true,
-        tenants: { select: { id: true, name: true } },
+        tenants: {
+          select: {
+            id: true,
+            name: true,
+            tenant_business_profiles_list: {
+              select: { address_line1: true, city: true, state: true },
+            },
+          },
+        },
       },
     });
 
@@ -118,6 +132,9 @@ class OrgProductTypeService {
         return {
           tenantId: tenant.id,
           tenantName: tenant.name,
+          addressLine1: tenant.tenant_business_profiles_list?.address_line1 ?? null,
+          city: tenant.tenant_business_profiles_list?.city ?? null,
+          state: tenant.tenant_business_profiles_list?.state ?? null,
           enabled: state.enabled,
           type: state.type,
           isFlexible: state.isFlexible,
@@ -135,6 +152,9 @@ class OrgProductTypeService {
       return {
         tenantId: tenant.id,
         tenantName: tenant.name,
+        addressLine1: tenant.tenant_business_profiles_list?.address_line1 ?? null,
+        city: tenant.tenant_business_profiles_list?.city ?? null,
+        state: tenant.tenant_business_profiles_list?.state ?? null,
         enabled: false,
         type: 'none' as ProductType,
         isFlexible: false,
@@ -179,7 +199,15 @@ class OrgProductTypeService {
       where: { id: orgId },
       select: {
         id: true,
-        tenants: { select: { id: true, name: true } },
+        tenants: {
+          select: {
+            id: true,
+            name: true,
+            tenant_business_profiles_list: {
+              select: { address_line1: true, city: true, state: true },
+            },
+          },
+        },
       },
     });
 
@@ -228,6 +256,9 @@ class OrgProductTypeService {
         return {
           tenantId: tenant.id,
           tenantName: tenant.name,
+          addressLine1: tenant.tenant_business_profiles_list?.address_line1 ?? null,
+          city: tenant.tenant_business_profiles_list?.city ?? null,
+          state: tenant.tenant_business_profiles_list?.state ?? null,
           totalItems: locTotal,
           mix: locMix,
         };

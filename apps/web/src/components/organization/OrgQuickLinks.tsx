@@ -6,6 +6,7 @@ import {
   Zap, LayoutDashboard, LifeBuoy, Compass, ArrowRight, type LucideIcon,
 } from "lucide-react";
 import type { OrganizationData } from "./types";
+import { tenantLocationLabel } from "../tenants/types";
 
 interface OrgQuickLinksProps {
   organizationId: string;
@@ -29,6 +30,10 @@ export default function OrgQuickLinks({
   onNavigate,
 }: OrgQuickLinksProps) {
   const heroId = heroLocation?.tenantId;
+  const heroLabel = heroLocation ? tenantLocationLabel(heroLocation) : null;
+  const heroDisplay = heroLocation
+    ? `${heroLocation.tenantName}${heroLabel ? ` — ${heroLabel}` : ""}`
+    : "Hero location";
 
   const adminLinks: QuickLink[] = isPlatformAdmin ? [
     { icon: Shield, label: "Admin CRM", subLabel: "Tickets & tasks", href: "/settings/admin/crm" },
@@ -45,7 +50,7 @@ export default function OrgQuickLinks({
   ];
 
   const perLocationLinks: QuickLink[] = heroId ? [
-    { icon: LayoutDashboard, label: "Hero Dashboard", subLabel: heroLocation?.tenantName || "Hero location", href: `/t/${heroId}/dashboard` },
+    { icon: LayoutDashboard, label: "Hero Dashboard", subLabel: heroDisplay, href: `/t/${heroId}/dashboard` },
     { icon: LifeBuoy, label: "Hero Support", subLabel: "Tickets & help", href: `/t/${heroId}/support` },
     { icon: Building2, label: "Hero Settings", subLabel: "Location config", href: `/t/${heroId}/settings` },
   ] : [];

@@ -76,6 +76,8 @@ function ClassicSocialProof({
   const meta = tenant?.metadata || {};
   const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
   const showShareButtons = !!(socialCommerceFlags?.enabled && socialCommerceFlags?.canUseShareButtons);
+  const hasPlatforms = !!(meta.instagram || meta.facebook || meta.tiktok || meta.twitter || meta.x);
+  if (!hasPlatforms && !showShareButtons) return null;
 
   return (
     <section className="bg-white dark:bg-neutral-900 border-t border-neutral-200 dark:border-neutral-800" aria-label="Social proof">
