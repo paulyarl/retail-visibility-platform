@@ -208,14 +208,13 @@ export async function resolveSeedLocationScope(
       state: string | null;
       seed_city: string | null;
       seed_state_col: string | null;
-      seed_address: string | null;
     }>
   >`
     SELECT l.campaign_id, l.seed_id, l.link_role,
-           c.scope,
+           c.scope, dps.status AS seed_status,
            c.address_line1, c.address_city, c.address_state, c.address_zip,
            c.city, c.state,
-           s.city AS seed_city, s.state AS seed_state_col, s.address AS seed_address
+           s.city AS seed_city, s.state AS seed_state_col
     FROM directory_seed_campaign_links l
     JOIN mkt_campaigns_list c ON c.id = l.campaign_id
     JOIN directory_presence_seeds dps ON dps.id = l.seed_id
@@ -236,7 +235,6 @@ export async function resolveSeedLocationScope(
     state: string | null;
     seed_city: string | null;
     seed_state_col: string | null;
-    seed_address: string | null;
   }>;
 
   const primaryHere = new Set(chain.primaryLinkedCampaignIds);
