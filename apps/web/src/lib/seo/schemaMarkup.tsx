@@ -164,7 +164,7 @@ function getSchemaAvailability(
  * @param hours - Hours object (day -> time string)
  * @returns Array of OpeningHoursSpecification objects
  */
-function formatOpeningHours(hours: Record<string, string>): any[] {
+function formatOpeningHours(hours: Record<string, unknown>): any[] {
   const dayMap: Record<string, string> = {
     monday: 'Monday',
     tuesday: 'Tuesday',
@@ -176,7 +176,10 @@ function formatOpeningHours(hours: Record<string, string>): any[] {
   };
 
   return Object.entries(hours)
-    .filter(([_, time]) => time && time !== 'closed')
+    .filter((entry): entry is [string, string] => {
+      const [_, time] = entry;
+      return typeof time === 'string' && time.trim() !== '' && time !== 'closed';
+    })
     .map(([day, time]) => ({
       '@type': 'OpeningHoursSpecification',
       dayOfWeek: dayMap[day.toLowerCase()] || day,
