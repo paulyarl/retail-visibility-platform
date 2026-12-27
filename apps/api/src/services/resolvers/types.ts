@@ -260,6 +260,8 @@ export interface DirectoryEntryMerchantSettings {
   whatsapp_number?: string | null;
   cta_display?: boolean | null;
   cta_destination?: string | null;
+  /** Contact-panel per-channel switch — false hides the listing email row. */
+  email_display?: boolean | null;
 }
 
 export type DirectoryEntryLayoutType = 'classic' | 'editorial' | 'immersive' | 'premium';

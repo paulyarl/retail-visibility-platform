@@ -471,6 +471,7 @@ interface BackendEffectiveDirectoryEntryMerchantPrefs {
   whatsapp_number?: string | null;
   cta_display?: boolean | null;
   cta_destination?: 'storefront' | 'website' | null;
+  email_display?: boolean | null;
   sections?: Record<string, any> | null;
 }
 
@@ -974,6 +975,7 @@ function mapDirectoryEntry(b: BackendEffectiveDirectoryEntry): DirectoryEntryOpt
       whatsapp_number: b.merchant_preferences.whatsapp_number,
       cta_display: b.merchant_preferences.cta_display,
       cta_destination: b.merchant_preferences.cta_destination,
+      email_display: b.merchant_preferences.email_display,
       sections: b.merchant_preferences.sections,
     },
     features: {},

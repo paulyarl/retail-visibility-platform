@@ -422,7 +422,9 @@ router.get('/tenant/:tenantId/business-hours/status',
         open: sh.open,
         close: sh.close,
         isClosed: sh.isClosed,
-        note: sh.note
+        note: sh.note,
+        holidayKey: sh.holiday_key,
+        occasionLabel: sh.occasion_label
       }))
     }
 
@@ -518,7 +520,9 @@ router.get('/business-hours/status/:tenantId',
         open: sh.open,
         close: sh.close,
         isClosed: sh.isClosed,
-        note: sh.note
+        note: sh.note,
+        holidayKey: sh.holiday_key,
+        occasionLabel: sh.occasion_label
       }))
     }
 

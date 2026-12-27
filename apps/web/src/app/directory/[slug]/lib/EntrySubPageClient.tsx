@@ -136,6 +136,10 @@ export default function EntrySubPageClient({
     ? (directoryEntryOptions?.whatsappCtaNumber ?? null)
     : null;
   const attributesVisible = directoryEntryOptions?.attributesVisible ?? false;
+  const showContactEmail = directoryEntryOptions?.merchantPreferences?.email_display !== false;
+  const contactWebsiteUrl = directoryEntryOptions?.externalLinkEnabled
+    ? (listing?.website ?? null)
+    : null;
   const profileDescription = businessProfile?.business_description || businessProfile?.businessDescription || null;
   const showProfileDescription =
     !!profileDescription && profileDescription.trim() !== (listing.description || '').trim();
@@ -198,6 +202,8 @@ export default function EntrySubPageClient({
     canShowSocial,
     canShowContact,
     whatsappCtaNumber,
+    showContactEmail,
+    contactWebsiteUrl,
     attributesVisible,
     profileDescription,
     showProfileDescription,

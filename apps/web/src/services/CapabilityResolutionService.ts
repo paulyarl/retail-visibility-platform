@@ -408,6 +408,8 @@ export interface DirectoryEntryOptionsState {
     whatsapp_number?: string | null;
     cta_display?: boolean | null;
     cta_destination?: 'storefront' | 'website' | null;
+    /** Contact-panel per-channel switch — false hides the listing email row. */
+    email_display?: boolean | null;
     /** Page/section registry config (P5) — page-keyed SectionsConfig map */
     sections?: Record<string, any> | null;
   };

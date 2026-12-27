@@ -355,6 +355,7 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
         whatsapp_number: rawSettings.whatsapp_number || null,
         cta_display: rawSettings.cta_display,
         cta_destination: rawSettings.cta_destination || 'storefront',
+        email_display: rawSettings.email_display,
         sections: rawSettings.sections ?? undefined,
       });
 
@@ -1082,6 +1083,24 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
                           <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-300 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
                         </label>
                       </div>
+                      {/* Email — per-channel switch inside the contact panel */}
+                      {!!rawSettings.storefront_contact && (
+                        <div className="flex items-center justify-between pl-3 ml-1 border-l-2 border-gray-100 dark:border-gray-700">
+                          <div>
+                            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Email address</span>
+                            <p className="text-xs text-gray-500 dark:text-gray-400">Show your email in the Contact Us panel — hide it to cut spam and use the inquiry form instead</p>
+                          </div>
+                          <label className="relative inline-flex items-center cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={rawSettings.email_display !== false}
+                              onChange={(e) => toggleRaw('email_display', e.target.checked)}
+                              className="sr-only peer"
+                            />
+                            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-300 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600"></div>
+                          </label>
+                        </div>
+                      )}
                       {/* Location */}
                       <div className="flex items-center justify-between">
                         <div>
@@ -1227,8 +1246,8 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
                                 <p className="font-medium">My website</p>
                                 <p className={`text-sm ${rawSettings.cta_destination === 'website' ? 'text-blue-100' : 'text-gray-500 dark:text-gray-400'}`}>
                                   {capState?.canUseCtaWebsite
-                                    ? ((listing as any)?.website
-                                        ? `Send visitors to your own site — ${(listing as any).website}`
+                                    ? (listing?.website
+                                        ? `Send visitors to your own site — ${listing.website}`
                                         : 'Send visitors to your own site — no website on file yet; the button stays on your storefront until you add one')
                                     : (
                                       <Link href={`/t/${tenantId}/settings/tiers`} className="text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 font-medium">

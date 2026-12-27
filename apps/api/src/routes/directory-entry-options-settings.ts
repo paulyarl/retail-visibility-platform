@@ -30,6 +30,7 @@ const directoryEntryOptionsSchema = z.object({
   whatsapp_number: z.string().regex(/^\+?[0-9]{8,15}$/, 'WhatsApp number must be E.164 digits').max(32).nullable().optional(),
   cta_display: z.boolean().nullable().optional(),
   cta_destination: z.enum(['storefront', 'website']).nullable().optional(),
+  email_display: z.boolean().nullable().optional(),
   // Page-keyed SectionsConfig (page/section registry, spec §2.5)
   sections: z.any().optional(),
 });
@@ -52,6 +53,7 @@ export const DEFAULT_DIRECTORY_ENTRY_SETTINGS = {
   whatsapp_number: null as string | null,
   cta_display: true as boolean | null,
   cta_destination: 'storefront' as string | null,
+  email_display: null as boolean | null,
 };
 
 // Get directory entry options settings for a tenant
@@ -87,6 +89,7 @@ router.get('/:tenantId/directory-entry-options', authenticateToken, checkTenantA
           attributes_display: (oldSettings as any).attributes_display ?? null,
           whatsapp_display: null,
           whatsapp_number: null,
+          email_display: null,
           created_at: oldSettings.created_at,
           updated_at: oldSettings.updated_at,
         } as any;
@@ -135,6 +138,7 @@ router.get('/:tenantId/directory-entry-options', authenticateToken, checkTenantA
         whatsapp_number: (settings as any).whatsapp_number ?? null,
         cta_display: (settings as any).cta_display ?? true,
         cta_destination: (settings as any).cta_destination || 'storefront',
+        email_display: (settings as any).email_display ?? null,
         sections: (settings as any).sections ?? null,
       },
     });
@@ -230,6 +234,7 @@ router.put('/:tenantId/directory-entry-options', authenticateToken, checkTenantA
         whatsapp_number: (settings as any).whatsapp_number ?? null,
         cta_display: (settings as any).cta_display ?? true,
         cta_destination: (settings as any).cta_destination || 'storefront',
+        email_display: (settings as any).email_display ?? null,
         sections: (settings as any).sections ?? null,
       },
     });

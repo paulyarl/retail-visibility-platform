@@ -120,7 +120,9 @@ router.get('/api/public/tenant/:tenantId/business-hours/status', async (req, res
         open: sh.open,
         close: sh.close,
         isClosed: sh.isClosed,
-        note: sh.note
+        note: sh.note,
+        holidayKey: sh.holiday_key,
+        occasionLabel: sh.occasion_label
       }));
     }
 

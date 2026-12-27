@@ -189,16 +189,20 @@ router.get('/:id/directory/listing', authenticateToken, checkTenantAccess, async
     let actualSlug = settings.slug;
     let listingOrigin: string | null = null;
     let publicDisclaimer: string | null = null;
+    // The website the public listing actually links to (dll.website, filled by
+    // sync-profile); the profile column is the fallback for unpublished rows.
+    let listingWebsite: string | null = null;
     if (settings.is_published) {
       const pool = getDirectPool();
       const publishedListing = await pool.query(
-        'SELECT slug, listing_origin, public_disclaimer FROM directory_listings_list WHERE tenant_id = $1 AND is_published = true LIMIT 1',
+        'SELECT slug, listing_origin, public_disclaimer, website FROM directory_listings_list WHERE tenant_id = $1 AND is_published = true LIMIT 1',
         [tenantId]
       );
       if (publishedListing.rows.length > 0) {
         actualSlug = publishedListing.rows[0].slug;
         listingOrigin = publishedListing.rows[0].listing_origin;
         publicDisclaimer = publishedListing.rows[0].public_disclaimer;
+        listingWebsite = publishedListing.rows[0].website;
       }
     }
 
@@ -248,6 +252,9 @@ router.get('/:id/directory/listing', authenticateToken, checkTenantAccess, async
       primaryCategory: settings.primary_category,
       secondaryCategories: settings.secondary_categories,
       slug: actualSlug,
+      // Website on file — the published listing's URL wins (it is what the CTA
+      // and contact panel link to); the business profile covers unpublished listings.
+      website: listingWebsite || businessProfile?.website || null,
       createdAt: settings.created_at,
       updatedAt: settings.updated_at,
       isFeatured: !!activeFeatured,

@@ -28,6 +28,7 @@ export interface DirectoryEntrySettings {
   whatsapp_number?: string | null;
   cta_display?: boolean | null;
   cta_destination?: 'storefront' | 'website' | null;
+  email_display?: boolean | null;
   sections?: import('@/lib/page-sections/types').SectionsConfig | null;
 }
 

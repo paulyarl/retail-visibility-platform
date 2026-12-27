@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronUp, Mail, MapPin, Phone } from "lucide-react";
+import { ChevronDown, ChevronUp, Globe, Mail, MapPin, Phone } from "lucide-react";
 import WhatsAppCtaButton from "./WhatsAppCtaButton";
 
 
@@ -20,28 +20,41 @@ interface ContactInformationCollapsibleProps {
   isRetailStore?: boolean;
   showMap?: boolean;
   whatsappCtaNumber?: string | null;
+  /** Merchant's external website — pass the resolved URL only when the
+   *  directory_entry external-link gate (tier + merchant pref) allows it. */
+  websiteUrl?: string | null;
+  /** Per-channel email switch (email_display pref) — default shows the row. */
+  showEmail?: boolean;
   /** Optional click hook for engagement tracking (e.g. Layer 3 call_clicked). */
   onPhoneClick?: () => void;
   /** Optional click hook for the mailto row (Layer 3 email_clicked). */
   onEmailClick?: () => void;
   /** Optional click hook for the WhatsApp CTA (Layer 3 external_link_clicked). */
   onWhatsappClick?: () => void;
+  /** Optional click hook for the website row (external_link_clicked, 'website'). */
+  onWebsiteClick?: () => void;
 
 }
 
 
 export default function ContactInformationCollapsible({
-  tenant, fullAddress, initialExpanded = false, isRetailStore = true, showMap = true, whatsappCtaNumber = null, onPhoneClick, onEmailClick, onWhatsappClick
+  tenant, fullAddress, initialExpanded = false, isRetailStore = true, showMap = true, whatsappCtaNumber = null, websiteUrl = null, showEmail = true, onPhoneClick, onEmailClick, onWhatsappClick, onWebsiteClick
 }: ContactInformationCollapsibleProps) {
   const [isExpanded, setIsExpanded] = useState(initialExpanded);
   // console.log(`[ContactInformationCollapsible] tenant:`, tenant);
   // console.log(`[ContactInformationCollapsible] fullAddress:`, fullAddress);
+  // Profile-entered URLs may carry no scheme — a bare domain must not render
+  // as a relative link.
+  const websiteHref = websiteUrl && !/^https?:\/\//i.test(websiteUrl)
+    ? `https://${websiteUrl}`
+    : websiteUrl;
   // Count available contact methods
   const contactCount = [
     tenant?.phone,
-    tenant?.email,
+    showEmail && tenant?.email,
     tenant?.address,
     fullAddress?.fullAddress,
+    websiteUrl,
     whatsappCtaNumber
   ].filter(Boolean).length;
 
@@ -89,7 +102,7 @@ export default function ContactInformationCollapsible({
               </a>
             </div>
           )}
-          {tenant?.email && (
+          {showEmail && tenant?.email && (
             <div className="flex items-center gap-2 mb-3">
               <Mail className="w-4 h-4 text-gray-500 flex-shrink-0" />
               <a
@@ -99,6 +112,20 @@ export default function ContactInformationCollapsible({
                 suppressHydrationWarning
               >
                 {tenant.email}
+              </a>
+            </div>
+          )}
+          {websiteHref && (
+            <div className="flex items-center gap-2 mb-3">
+              <Globe className="w-4 h-4 text-gray-500 flex-shrink-0" />
+              <a
+                href={websiteHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={onWebsiteClick}
+                className="text-sm text-blue-600 hover:text-blue-700 break-all"
+              >
+                {websiteHref.replace(/^https?:\/\//i, '')}
               </a>
             </div>
           )}

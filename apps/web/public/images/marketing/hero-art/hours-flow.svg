@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="1040" viewBox="590 40 370 520">
+  <g fill="none" stroke="#171717" opacity=".85" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="612" y="220" width="138" height="168"/>
+    <circle cx="681" cy="285" r="44"/>
+    <path d="M681 258v29l20 12 M636 346h90 M636 360h68"/>
+    <path d="M750 262h24q12 0 12-12v-82q0-12 12-12h28 M750 306h40q12 0 12-12v-22q0-12 12-12h12 M750 344h40q12 0 12 12v26q0 12 12 12h12 M750 372h24q12 0 12 12v86q0 12 12 12h28"/>
+    <rect x="826" y="56" width="134" height="96"/>
+    <path d="M850 82h86 M850 100h58 M850 118h72 M850 136h44"/>
+    <rect x="826" y="186" width="134" height="96"/>
+    <path d="M850 210h12v12h-12z M874 212h66 M874 222h44 M850 238h12v12h-12z M874 240h66 M874 250h44"/>
+    <rect x="826" y="318" width="134" height="96"/>
+    <path d="M850 350h86 M850 366h86 M850 382h86 M850 398h62 M866 338v72 M892 338v72 M918 338v72"/>
+    <rect x="826" y="448" width="134" height="96"/>
+    <circle cx="893" cy="493" r="24"/>
+    <path d="M893 476v18l12 8 M850 530h86"/>
+  </g>
+</svg>

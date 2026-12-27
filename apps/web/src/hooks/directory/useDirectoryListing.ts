@@ -22,6 +22,8 @@ export interface DirectoryListing {
   isFeatured: boolean;
   featuredUntil?: string;
   slug?: string;
+  /** Website the public listing links to — dll.website, profile fallback. */
+  website?: string | null;
   createdAt: string;
   updatedAt: string;
   subscriptionTier?: string | null;

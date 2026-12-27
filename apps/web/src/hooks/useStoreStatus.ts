@@ -4,12 +4,9 @@ import { useState, useEffect, useRef } from 'react';
 import { hoursStatusService } from '@/services/HoursStatusService';
 import { tenantManagementService } from '@/services/TenantManagementService';
 import { clientLogger } from '@/lib/client-logger';
+import type { StoreStatus } from '@/lib/store-status';
 
-export interface StoreStatus {
-  isOpen: boolean;
-  status: 'open' | 'closed' | 'opening-soon' | 'closing-soon';
-  label: string;
-}
+export type { StoreStatus };
 
 export function useStoreStatus(tenantId?: string, isPublic: boolean = false) {
   const [status, setStatus] = useState<StoreStatus | null>(null);

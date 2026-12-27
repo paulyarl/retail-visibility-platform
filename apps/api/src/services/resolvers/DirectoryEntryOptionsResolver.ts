@@ -80,6 +80,9 @@ export function resolveDirectoryEntryOptions(
     directory_entry_layout: merchantPrefs?.directory_entry_layout || 'classic',
     external_link_enabled: merchantPrefs?.external_link_enabled === true,
     cta_display: merchantPrefs?.cta_display !== false,
+    // Contact-panel per-channel switch (migration 452): NULL = show the email
+    // row — the master contact switch keeps working for tenants who never set it.
+    email_display: merchantPrefs?.email_display !== false,
     cta_destination: ctaDestination,
     // Page/section registry config (P5) — page-keyed map; null → defaults
     sections: (merchantPrefs as any)?.sections ?? null,

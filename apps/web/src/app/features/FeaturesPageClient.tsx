@@ -181,6 +181,11 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
               <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Local Visibility</h3>
               <p className="relative text-sm text-neutral-700">Google Search, Shopping, and Maps surfaces, Business Profile sync, directory presence, and QR codes, so shoppers find you where they search.</p>
             </Link>
+            <Link href="/features/hours" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/hours' })} className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
+              <img src="/images/marketing/hero-art/hours-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-hours" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
+              <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Live Hours</h3>
+              <p className="relative text-sm text-neutral-700">Four-state open status, split and overnight schedules, holiday-aware badges, and special hours projected across the shopper journey.</p>
+            </Link>
             <Link href="/features/website" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/website' })} className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
               <img src="/images/marketing/hero-art/website-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-website" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
               <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Designed Website</h3>

@@ -7,6 +7,7 @@ import PlatformSummaryBand from './PlatformSummaryBand';
 import PlatformHomeClient from './PlatformHomeClient';
 import ServiceLayerStrip from '@/components/merchant/ServiceLayerStrip';
 import MerchantProofSection from '@/components/merchant/MerchantProofSection';
+import HoursSignalBand from '@/components/landing/HoursSignalBand';
 
 export const metadata: Metadata = {
   // Self-canonical — the apex is the canonical host (www 301s here), so any
@@ -70,6 +71,7 @@ export default async function PlatformHomePage() {
       {!signedIn && <LandingHero businessCount={businessCount} />}
       {!signedIn && <PlatformSummaryBand />}
       {!signedIn && <NarrativeSpineBand />}
+      {!signedIn && <HoursSignalBand />}
       {/* Capability layers + real-merchant proof (merchant-comm pivot §11;
           proof renders only when published merchant_proof_list rows exist).
           The neutral band + extra breathing room is the pattern interrupt:

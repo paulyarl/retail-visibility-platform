@@ -37,34 +37,37 @@ function minutesToLabel(mins: number, timeZone?: string): string {
   return `${hour12}:${mmStr} ${period}`;
 }
 
-export function computeStoreStatus(hours: any): { isOpen: boolean; status: 'open' | 'closed' | 'opening-soon' | 'closing-soon'; label: string } | null {
+export interface StoreStatusOccasion {
+  key?: string;
+  label?: string;
+}
+
+export function computeStoreStatus(
+  hours: any,
+  now: Date = new Date()
+): { isOpen: boolean; status: 'open' | 'closed' | 'opening-soon' | 'closing-soon'; label: string; occasion?: StoreStatusOccasion } | null {
   if (!hours || typeof hours !== 'object') return null;
-  const now = new Date();
   const locale = 'en-US';
   const timeZone: string | undefined = typeof hours.timezone === 'string' ? hours.timezone : undefined;
   const weekday = (d: Date) => d.toLocaleDateString(locale, { weekday: 'long', timeZone });
   const todayName = weekday(now);
 
-  // Check for special hours (they can override or extend regular hours)
   const todayDate = now.toLocaleDateString('en-CA', { timeZone }); // YYYY-MM-DD format
   const specialHours = hours.special as any[] | undefined;
   const todaySpecials = specialHours?.filter((sh: any) => sh.date === todayDate) || [];
 
-  // console.log('[StoreStatus] Checking hours for tenant:', {
-  //   todayDate,
-  //   todayName,
-  //   specialHoursCount: specialHours?.length || 0,
-  //   todaySpecialsCount: todaySpecials.length,
-  //   todaySpecials: todaySpecials.map(sh => ({ date: sh.date, isClosed: sh.isClosed, note: sh.note }))
-  // });
-
-  // If any special hour is marked as closed, the store is closed all day
-  const closedSpecial = todaySpecials.find((sh: any) => sh.isClosed);
-  if (closedSpecial) {
-    const note = closedSpecial.note ? ` (${closedSpecial.note})` : '';
-    // console.log('[StoreStatus] Store closed due to special hours:', closedSpecial);
-    return { isOpen: false, status: 'closed', label: `Closed today (special hours)${note}` };
+  const specialsByDate = new Map<string, any[]>();
+  for (const sh of specialHours || []) {
+    if (!sh?.date) continue;
+    const list = specialsByDate.get(sh.date) || [];
+    list.push(sh);
+    specialsByDate.set(sh.date, list);
   }
+
+  const occasionOf = (sh: any): StoreStatusOccasion | undefined =>
+    sh?.holidayKey || sh?.occasionLabel
+      ? { key: sh.holidayKey || undefined, label: sh.occasionLabel || undefined }
+      : undefined;
 
   // Compute "now" in target timezone
   const fmt = new Intl.DateTimeFormat('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', timeZone: timeZone });
@@ -95,16 +98,16 @@ export function computeStoreStatus(hours: any): { isOpen: boolean; status: 'open
   const minutesUntilClose = (r: { openM: number; closeM: number }, carried: boolean) =>
     (carried || !isOvernight(r) ? r.closeM : r.closeM + 1440) - currentMins;
 
-  const openStatus = (range: { openM: number; closeM: number }, carried: boolean, noteText = '', suffix = '') => {
-    const untilClose = minutesUntilClose(range, carried);
-    if (untilClose <= 30) {
-      return { isOpen: true, status: 'closing-soon' as const, label: `Closing soon${noteText} • Closes at ${minutesToLabel(range.closeM, timeZone)}${suffix}` };
-    }
-    return { isOpen: true, status: 'open' as const, label: `Open now${noteText} • Closes at ${minutesToLabel(range.closeM, timeZone)}${suffix}` };
-  };
+  // An effective range for a service date — specials carry note/occasion.
+  interface DayEntry {
+    range: { openM: number; closeM: number };
+    note?: string;
+    occasion?: StoreStatusOccasion;
+    isSpecial?: boolean;
+  }
 
-  // Check both regular and special hours for today
-  // Support both old format (hours.Monday = {open, close}) and new format (hours.periods array)
+  // Support both old format (hours.Monday = {open, close}) and new format
+  // (hours.periods array). Declared before effectiveDayRanges, which calls it.
   const rangesForDay = (name: string): { openM: number; closeM: number }[] => {
     if (hours.periods && Array.isArray(hours.periods)) {
       // New format: periods array
@@ -120,79 +123,96 @@ export function computeStoreStatus(hours: any): { isOpen: boolean; status: 'open
     return range ? [range] : [];
   };
 
+  // Precedence: a non-empty special set for a service date replaces that
+  // date's regular schedule entirely (all-closed dates resolve to []); when
+  // no specials exist for the date the regular schedule applies.
+  const effectiveDayRanges = (dateStr: string, name: string): DayEntry[] => {
+    const specials = specialsByDate.get(dateStr) || [];
+    if (specials.length > 0) {
+      return specials
+        .filter(sp => !sp.isClosed)
+        .map(sp => ({ range: parseRange(sp)!, note: sp.note, occasion: occasionOf(sp), isSpecial: true }))
+        .filter(e => e.range !== null);
+    }
+    return rangesForDay(name).map(range => ({ range }));
+  };
+
   const yesterday = new Date(now);
   yesterday.setDate(now.getDate() - 1);
   const yesterdayDate = yesterday.toLocaleDateString('en-CA', { timeZone });
 
-  const regularRanges = rangesForDay(todayName);
-  const yesterdayRegularRanges = rangesForDay(weekday(yesterday));
+  const todayRanges = effectiveDayRanges(todayDate, todayName);
+  const yesterdayRanges = effectiveDayRanges(yesterdayDate, weekday(yesterday));
 
-  const specialRanges = todaySpecials.map(sp => ({ range: parseRange(sp), note: sp.note })).filter(sr => sr.range !== null);
-  const yesterdaySpecialRanges = (specialHours?.filter((sh: any) => sh.date === yesterdayDate && !sh.isClosed) || [])
-    .map(sp => ({ range: parseRange(sp), note: sp.note }))
-    .filter(sr => sr.range !== null);
-
-  // Check if currently open in regular hours (today's window, then the
-  // post-midnight tail of yesterday's overnight window)
-  for (const range of regularRanges) {
-    if (coversNow(range)) return openStatus(range, false);
-  }
-  for (const range of yesterdayRegularRanges) {
-    if (carriesIntoNow(range)) return openStatus(range, true);
-  }
-
-  // Check if currently open in any special hours (same overnight split)
-  for (const { range, note } of specialRanges) {
-    if (range && coversNow(range)) {
-      return openStatus(range, false, note ? ` (${note})` : '', ' (special hours)');
-    }
-  }
-  for (const { range, note } of yesterdaySpecialRanges) {
-    if (range && carriesIntoNow(range)) {
-      return openStatus(range, true, note ? ` (${note})` : '', ' (special hours)');
-    }
-  }
-
-  // Not currently open - check when we open next today
-  // Priority: Special hours first, then regular hours
-  for (const { range, note } of specialRanges) {
-    if (range && currentMins < range.openM) {
-      const noteText = note ? ` (${note})` : '';
-      // Check if opening soon (within 30 minutes)
-      const minutesUntilOpen = range.openM - currentMins;
-      if (minutesUntilOpen <= 30) {
-        return { isOpen: false, status: 'opening-soon', label: `Opening soon${noteText} • Opens at ${minutesToLabel(range.openM, timeZone)} (special hours)` };
+  // Next opening from `startI` days ahead — special precedence applies to
+  // each candidate date, so holiday-closed days are skipped correctly.
+  const findNextOpen = (startI = 1): { dayLabel: string; openM: number } | null => {
+    for (let i = startI; i <= 7; i++) {
+      const d = new Date(now);
+      d.setDate(now.getDate() + i);
+      const dateStr = d.toLocaleDateString('en-CA', { timeZone });
+      const dayRanges = effectiveDayRanges(dateStr, weekday(d));
+      if (dayRanges.length > 0) {
+        const dayLabel = i === 1 ? 'tomorrow' : weekday(d);
+        return { dayLabel, openM: Math.min(...dayRanges.map(r => r.range.openM)) };
       }
-      return { isOpen: false, status: 'closed', label: `Closed • Opens today at ${minutesToLabel(range.openM, timeZone)}${noteText} (special hours)` };
     }
+    return null;
+  };
+
+  const openStatus = (entry: DayEntry, carried: boolean) => {
+    const noteText = entry.note ? ` (${entry.note})` : '';
+    const suffix = entry.isSpecial ? ' (special hours)' : '';
+    const occasion = entry.occasion ? { occasion: entry.occasion } : {};
+    const untilClose = minutesUntilClose(entry.range, carried);
+    if (untilClose <= 30) {
+      return { isOpen: true, status: 'closing-soon' as const, label: `Closing soon${noteText} • Closes at ${minutesToLabel(entry.range.closeM, timeZone)}${suffix}`, ...occasion };
+    }
+    return { isOpen: true, status: 'open' as const, label: `Open now${noteText} • Closes at ${minutesToLabel(entry.range.closeM, timeZone)}${suffix}`, ...occasion };
+  };
+
+  // If any special hour is marked as closed, the store is closed all day.
+  // Occasion-keyed closures (holiday_key / occasion_label) name the holiday;
+  // every closed-special day also reports the next real opening.
+  const closedSpecial = todaySpecials.find((sh: any) => sh.isClosed);
+  if (closedSpecial) {
+    const note = closedSpecial.note ? ` (${closedSpecial.note})` : '';
+    const occasion = occasionOf(closedSpecial);
+    const next = findNextOpen(1);
+    const reopens = next ? ` • Reopens ${next.dayLabel} at ${minutesToLabel(next.openM, timeZone)}` : '';
+    const label = occasion?.label
+      ? `Closed for ${occasion.label}${note}${reopens}`
+      : `Closed today (special hours)${note}${reopens}`;
+    return { isOpen: false, status: 'closed', label, ...(occasion ? { occasion } : {}) };
   }
 
-  // Check regular hours if no special hours apply
-  for (const range of regularRanges) {
-    if (currentMins < range.openM) {
-      // Check if opening soon (within 30 minutes)
-      const minutesUntilOpen = range.openM - currentMins;
+  // Check if currently open (today's effective window, then the
+  // post-midnight tail of yesterday's effective overnight window)
+  for (const entry of todayRanges) {
+    if (coversNow(entry.range)) return openStatus(entry, false);
+  }
+  for (const entry of yesterdayRanges) {
+    if (carriesIntoNow(entry.range)) return openStatus(entry, true);
+  }
+
+  // Not currently open — check the next opening later today (earliest first)
+  for (const entry of [...todayRanges].sort((a, b) => a.range.openM - b.range.openM)) {
+    if (currentMins < entry.range.openM) {
+      const noteText = entry.note ? ` (${entry.note})` : '';
+      const suffix = entry.isSpecial ? ' (special hours)' : '';
+      const occasion = entry.occasion ? { occasion: entry.occasion } : {};
+      const minutesUntilOpen = entry.range.openM - currentMins;
       if (minutesUntilOpen <= 30) {
-        return { isOpen: false, status: 'opening-soon', label: `Opening soon • Opens at ${minutesToLabel(range.openM, timeZone)}` };
+        return { isOpen: false, status: 'opening-soon', label: `Opening soon${noteText} • Opens at ${minutesToLabel(entry.range.openM, timeZone)}${suffix}`, ...occasion };
       }
-      return { isOpen: false, status: 'closed', label: `Closed • Opens today at ${minutesToLabel(range.openM, timeZone)}` };
+      return { isOpen: false, status: 'closed', label: `Closed • Opens today at ${minutesToLabel(entry.range.openM, timeZone)}${noteText}${suffix}`, ...occasion };
     }
   }
 
-  // After both regular and special hours close, find next open day
-  // Find next open day within next 7 days
-  for (let i = 1; i <= 7; i++) {
-    const d = new Date(now);
-    d.setDate(now.getDate() + i);
-    const name = weekday(d);
-
-    const dayRanges = rangesForDay(name);
-
-    if (dayRanges.length > 0) {
-      const dayLabel = i === 1 ? 'tomorrow' : name;
-      const earliestOpen = Math.min(...dayRanges.map(r => r.openM));
-      return { isOpen: false, status: 'closed', label: `Closed • Opens ${dayLabel} at ${minutesToLabel(earliestOpen, timeZone)}` };
-    }
+  // After today's effective ranges, find the next open day within 7 days
+  const next = findNextOpen(1);
+  if (next) {
+    return { isOpen: false, status: 'closed', label: `Closed • Opens ${next.dayLabel} at ${minutesToLabel(next.openM, timeZone)}` };
   }
 
   // If no hours found in next 7 days, check if any hours are set at all

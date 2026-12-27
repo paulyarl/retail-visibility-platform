@@ -50,6 +50,10 @@ export interface EntrySectionCtx extends DirectoryEntryLayoutProps {
   canShowSocial: boolean;
   canShowContact: boolean;
   whatsappCtaNumber: string | null;
+  /** email_display pref — per-channel switch inside the contact panel. */
+  showContactEmail: boolean;
+  /** External-link gate + listing website — the contact panel's website row. */
+  contactWebsiteUrl: string | null;
   attributesVisible: boolean;
   profileDescription: string | null;
   showProfileDescription: boolean;
@@ -193,7 +197,7 @@ export const ENTRY_SECTION_RENDERERS: Record<string, (c: EntrySectionCtx, props?
       <div className="bg-white rounded-lg shadow-sm p-6">
         <h2 className="text-lg font-semibold text-gray-900 mb-4">Contact</h2>
         {c.canShowContact ? (
-          <ContactInformationCollapsible tenant={c.listing} fullAddress={c.showsLocation ? c.fullAddress : ''} initialExpanded={true} isRetailStore={true} whatsappCtaNumber={c.whatsappCtaNumber} onPhoneClick={c.trackCallClick} onEmailClick={c.trackEmailClick} onWhatsappClick={() => c.trackExternalClick('whatsapp')} />
+          <ContactInformationCollapsible tenant={c.listing} fullAddress={c.showsLocation ? c.fullAddress : ''} initialExpanded={true} isRetailStore={true} whatsappCtaNumber={c.whatsappCtaNumber} websiteUrl={c.contactWebsiteUrl} showEmail={c.showContactEmail} onPhoneClick={c.trackCallClick} onEmailClick={c.trackEmailClick} onWhatsappClick={() => c.trackExternalClick('whatsapp')} onWebsiteClick={() => c.trackExternalClick('website')} />
         ) : (
           c.whatsappCtaNumber && <WhatsAppCtaButton number={c.whatsappCtaNumber} businessName={c.listing.businessName} onTrack={() => c.trackExternalClick('whatsapp')} />
         )}
@@ -507,6 +511,13 @@ export function useEntryPageSetup(props: DirectoryEntryLayoutProps, spec?: Entry
     ? (directoryEntryOptions?.whatsappCtaNumber ?? null)
     : null;
   const attributesVisible = directoryEntryOptions?.attributesVisible ?? false;
+  // Per-channel contact rows — email_display is the merchant's switch
+  // (default on); the website row needs the effective external-link gate
+  // (tier + merchant pref) AND a website on the listing.
+  const showContactEmail = directoryEntryOptions?.merchantPreferences?.email_display !== false;
+  const contactWebsiteUrl = directoryEntryOptions?.externalLinkEnabled
+    ? (listing?.website ?? null)
+    : null;
 
   const profileDescription =
     props.businessProfile?.business_description || props.businessProfile?.businessDescription || null;
@@ -532,6 +543,8 @@ export function useEntryPageSetup(props: DirectoryEntryLayoutProps, spec?: Entry
     canShowSocial,
     canShowContact,
     whatsappCtaNumber,
+    showContactEmail,
+    contactWebsiteUrl,
     attributesVisible,
     profileDescription,
     showProfileDescription,

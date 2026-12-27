@@ -2,13 +2,9 @@ import { PublicApiSingleton } from '../base/PublicApiSingleton';
 import { SingletonCacheOptions } from '../base/FlexibleApiSingleton';
 import { hoursStatusService } from '@/services/HoursStatusService';
 import { clientLogger } from '@/lib/client-logger';
+import type { StoreStatus } from '@/lib/store-status';
 
-// TypeScript interfaces for hours status
-export interface StoreStatus {
-  isOpen: boolean;
-  status: 'open' | 'closed' | 'opening-soon' | 'closing-soon';
-  label: string;
-}
+export type { StoreStatus };
 
 export interface HoursStatusData {
   [tenantId: string]: StoreStatus;

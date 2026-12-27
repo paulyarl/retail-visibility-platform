@@ -1,0 +1,287 @@
+{
+  "version": 1,
+  "description": "Parity corpus for computeStoreStatus — both the API engine (apps/api/src/lib/hours-utils.ts) and the web mirror (apps/web/src/lib/hours-utils.ts) must produce identical {isOpen,status,label,occasion} for every fixture at the given fixed clock. Covers the §9.1 matrix subset + holiday/occasion states. Times are tenant-local; timezone is America/New_York (EST in all fixtures).",
+  "fixtures": [
+    {
+      "name": "regular-open-monday",
+      "now": "2026-12-21T12:00:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [
+          { "day": "MONDAY", "open": "09:00", "close": "17:00" },
+          { "day": "TUESDAY", "open": "09:00", "close": "17:00" },
+          { "day": "WEDNESDAY", "open": "09:00", "close": "17:00" },
+          { "day": "THURSDAY", "open": "09:00", "close": "17:00" },
+          { "day": "FRIDAY", "open": "09:00", "close": "17:00" }
+        ]
+      },
+      "expected": { "isOpen": true, "status": "open", "label": "Open now • Closes at 5:00 PM EST" }
+    },
+    {
+      "name": "closing-before-threshold",
+      "now": "2026-12-21T16:29:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [{ "day": "MONDAY", "open": "09:00", "close": "17:00" }]
+      },
+      "expected": { "isOpen": true, "status": "open", "label": "Open now • Closes at 5:00 PM EST" }
+    },
+    {
+      "name": "closing-at-threshold",
+      "now": "2026-12-21T16:30:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [{ "day": "MONDAY", "open": "09:00", "close": "17:00" }]
+      },
+      "expected": { "isOpen": true, "status": "closing-soon", "label": "Closing soon • Closes at 5:00 PM EST" }
+    },
+    {
+      "name": "opening-before-threshold",
+      "now": "2026-12-22T08:29:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [{ "day": "TUESDAY", "open": "09:00", "close": "17:00" }]
+      },
+      "expected": { "isOpen": false, "status": "closed", "label": "Closed • Opens today at 9:00 AM EST" }
+    },
+    {
+      "name": "opening-at-threshold",
+      "now": "2026-12-22T08:30:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [{ "day": "TUESDAY", "open": "09:00", "close": "17:00" }]
+      },
+      "expected": { "isOpen": false, "status": "opening-soon", "label": "Opening soon • Opens at 9:00 AM EST" }
+    },
+    {
+      "name": "split-shift-gap",
+      "now": "2026-12-23T15:00:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [
+          { "day": "WEDNESDAY", "open": "09:00", "close": "14:00" },
+          { "day": "WEDNESDAY", "open": "17:00", "close": "21:00" }
+        ]
+      },
+      "expected": { "isOpen": false, "status": "closed", "label": "Closed • Opens today at 5:00 PM EST" }
+    },
+    {
+      "name": "split-shift-opening-soon",
+      "now": "2026-12-23T16:45:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [
+          { "day": "WEDNESDAY", "open": "09:00", "close": "14:00" },
+          { "day": "WEDNESDAY", "open": "17:00", "close": "21:00" }
+        ]
+      },
+      "expected": { "isOpen": false, "status": "opening-soon", "label": "Opening soon • Opens at 5:00 PM EST" }
+    },
+    {
+      "name": "split-shift-closing-soon",
+      "now": "2026-12-23T20:45:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [
+          { "day": "WEDNESDAY", "open": "09:00", "close": "14:00" },
+          { "day": "WEDNESDAY", "open": "17:00", "close": "21:00" }
+        ]
+      },
+      "expected": { "isOpen": true, "status": "closing-soon", "label": "Closing soon • Closes at 9:00 PM EST" }
+    },
+    {
+      "name": "overnight-tail-open",
+      "now": "2026-12-26T01:00:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [
+          { "day": "FRIDAY", "open": "18:00", "close": "02:00" },
+          { "day": "MONDAY", "open": "09:00", "close": "17:00" }
+        ]
+      },
+      "expected": { "isOpen": true, "status": "open", "label": "Open now • Closes at 2:00 AM EST" }
+    },
+    {
+      "name": "overnight-after-tail",
+      "now": "2026-12-26T02:30:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [
+          { "day": "FRIDAY", "open": "18:00", "close": "02:00" },
+          { "day": "MONDAY", "open": "09:00", "close": "17:00" }
+        ]
+      },
+      "expected": { "isOpen": false, "status": "closed", "label": "Closed • Opens Monday at 9:00 AM EST" }
+    },
+    {
+      "name": "special-shorter-open",
+      "now": "2026-12-21T12:00:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [
+          { "day": "MONDAY", "open": "09:00", "close": "21:00" },
+          { "day": "TUESDAY", "open": "09:00", "close": "21:00" }
+        ],
+        "special": [
+          { "date": "2026-12-21", "open": "11:00", "close": "15:00", "isClosed": false }
+        ]
+      },
+      "expected": { "isOpen": true, "status": "open", "label": "Open now • Closes at 3:00 PM EST (special hours)" }
+    },
+    {
+      "name": "special-shorter-before",
+      "now": "2026-12-21T10:00:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [
+          { "day": "MONDAY", "open": "09:00", "close": "21:00" },
+          { "day": "TUESDAY", "open": "09:00", "close": "21:00" }
+        ],
+        "special": [
+          { "date": "2026-12-21", "open": "11:00", "close": "15:00", "isClosed": false }
+        ]
+      },
+      "expected": { "isOpen": false, "status": "closed", "label": "Closed • Opens today at 11:00 AM EST (special hours)" }
+    },
+    {
+      "name": "special-shorter-after",
+      "now": "2026-12-21T16:00:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [
+          { "day": "MONDAY", "open": "09:00", "close": "21:00" },
+          { "day": "TUESDAY", "open": "09:00", "close": "21:00" }
+        ],
+        "special": [
+          { "date": "2026-12-21", "open": "11:00", "close": "15:00", "isClosed": false }
+        ]
+      },
+      "expected": { "isOpen": false, "status": "closed", "label": "Closed • Opens tomorrow at 9:00 AM EST" }
+    },
+    {
+      "name": "special-closed-note",
+      "now": "2026-12-21T12:00:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [
+          { "day": "MONDAY", "open": "09:00", "close": "17:00" },
+          { "day": "TUESDAY", "open": "09:00", "close": "17:00" }
+        ],
+        "special": [
+          { "date": "2026-12-21", "isClosed": true, "note": "Staff training" }
+        ]
+      },
+      "expected": { "isOpen": false, "status": "closed", "label": "Closed today (special hours) (Staff training) • Reopens tomorrow at 9:00 AM EST" }
+    },
+    {
+      "name": "holiday-closed-occasion",
+      "now": "2026-11-26T11:00:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [
+          { "day": "MONDAY", "open": "09:00", "close": "17:00" },
+          { "day": "TUESDAY", "open": "09:00", "close": "17:00" },
+          { "day": "WEDNESDAY", "open": "09:00", "close": "17:00" },
+          { "day": "THURSDAY", "open": "09:00", "close": "17:00" },
+          { "day": "FRIDAY", "open": "09:00", "close": "17:00" }
+        ],
+        "special": [
+          { "date": "2026-11-26", "isClosed": true, "holidayKey": "thanksgiving", "occasionLabel": "Thanksgiving" }
+        ]
+      },
+      "expected": { "isOpen": false, "status": "closed", "label": "Closed for Thanksgiving • Reopens tomorrow at 9:00 AM EST", "occasionKey": "thanksgiving", "occasionLabel": "Thanksgiving" }
+    },
+    {
+      "name": "holiday-open-occasion",
+      "now": "2026-11-27T09:00:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [
+          { "day": "MONDAY", "open": "09:00", "close": "17:00" },
+          { "day": "TUESDAY", "open": "09:00", "close": "17:00" },
+          { "day": "WEDNESDAY", "open": "09:00", "close": "17:00" },
+          { "day": "THURSDAY", "open": "09:00", "close": "17:00" },
+          { "day": "FRIDAY", "open": "09:00", "close": "17:00" },
+          { "day": "SATURDAY", "open": "09:00", "close": "17:00" }
+        ],
+        "special": [
+          { "date": "2026-11-27", "open": "08:00", "close": "14:00", "isClosed": false, "holidayKey": "black_friday", "occasionLabel": "Black Friday" }
+        ]
+      },
+      "expected": { "isOpen": true, "status": "open", "label": "Open now • Closes at 2:00 PM EST (special hours)", "occasionKey": "black_friday", "occasionLabel": "Black Friday" }
+    },
+    {
+      "name": "holiday-closed-weekend-gap",
+      "now": "2026-12-25T12:00:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [
+          { "day": "MONDAY", "open": "09:00", "close": "17:00" },
+          { "day": "TUESDAY", "open": "09:00", "close": "17:00" },
+          { "day": "WEDNESDAY", "open": "09:00", "close": "17:00" },
+          { "day": "THURSDAY", "open": "09:00", "close": "17:00" },
+          { "day": "FRIDAY", "open": "09:00", "close": "17:00" }
+        ],
+        "special": [
+          { "date": "2026-12-25", "isClosed": true, "holidayKey": "christmas_day", "occasionLabel": "Christmas Day" }
+        ]
+      },
+      "expected": { "isOpen": false, "status": "closed", "label": "Closed for Christmas Day • Reopens Monday at 9:00 AM EST", "occasionKey": "christmas_day", "occasionLabel": "Christmas Day" }
+    },
+    {
+      "name": "special-overnight-tail",
+      "now": "2026-12-27T01:00:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [
+          { "day": "SUNDAY", "open": "09:00", "close": "12:00" },
+          { "day": "MONDAY", "open": "09:00", "close": "17:00" }
+        ],
+        "special": [
+          { "date": "2026-12-26", "open": "20:00", "close": "02:00", "isClosed": false }
+        ]
+      },
+      "expected": { "isOpen": true, "status": "open", "label": "Open now • Closes at 2:00 AM EST (special hours)" }
+    },
+    {
+      "name": "special-overnight-next",
+      "now": "2026-12-27T03:00:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [
+          { "day": "SUNDAY", "open": "09:00", "close": "12:00" },
+          { "day": "MONDAY", "open": "09:00", "close": "17:00" }
+        ],
+        "special": [
+          { "date": "2026-12-26", "open": "20:00", "close": "02:00", "isClosed": false }
+        ]
+      },
+      "expected": { "isOpen": false, "status": "closed", "label": "Closed • Opens today at 9:00 AM EST" }
+    },
+    {
+      "name": "no-hours",
+      "now": "2026-12-21T12:00:00-05:00",
+      "hours": { "timezone": "America/New_York", "periods": [] },
+      "expected": { "isOpen": false, "status": "closed", "label": "Closed" }
+    },
+    {
+      "name": "legacy-day-map",
+      "now": "2026-12-21T12:00:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "monday": { "open": "09:00", "close": "17:00" }
+      },
+      "expected": { "isOpen": true, "status": "open", "label": "Open now • Closes at 5:00 PM EST" }
+    },
+    {
+      "name": "periods-beat-day-map",
+      "now": "2026-12-21T12:00:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "monday": { "open": "09:00", "close": "17:00" },
+        "periods": [{ "day": "MONDAY", "open": "10:00", "close": "18:00" }]
+      },
+      "expected": { "isOpen": true, "status": "open", "label": "Open now • Closes at 6:00 PM EST" }
+    }
+  ]
+}
