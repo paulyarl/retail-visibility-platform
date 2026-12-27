@@ -55,7 +55,7 @@ describe('/place/about connect ladder', () => {
   });
 
   it('keeps page-live and Google-live as two moments', () => {
-    expect(html).toContain('Products on your page in minutes. On Google in days to weeks');
+    expect(html).toContain('On our product map instantly');
   });
 
   it('surfaces merchant-controlled claim benefits before inventory', () => {

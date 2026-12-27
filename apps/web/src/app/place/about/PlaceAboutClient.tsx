@@ -136,6 +136,12 @@ const CLAIM_CONTROL_BENEFITS = [
     description:
       'Choose your primary category, then confirm, correct, or remove the secondary categories already assigned to your listing. The right shelves make your store easier to browse.',
   },
+  {
+    icon: MapPin,
+    title: 'Pick your web address',
+    description:
+      'Choose a suggested pattern like your-store or your-store-city — or type any name you like. It becomes the public link shoppers share.',
+  },
 ];
 
 const CONNECT_PREVIEW_STEPS = [
@@ -246,8 +252,8 @@ export default function PlaceAboutClient() {
             <li>
               <div className="vs-place-about-step-heading"><span className="vs-place-about-step-number" aria-hidden="true">3</span><h3>See it live</h3></div>
               <p>
-                Products on your page in minutes. On Google in days to weeks — Google sets that clock,
-                not us.
+                On your page in minutes. On our product map instantly — shoppers already browse it.
+                On Google in days to weeks — Google sets that clock, not us.
               </p>
             </li>
           </ol>
@@ -258,9 +264,9 @@ export default function PlaceAboutClient() {
             correct the record, and control the details shoppers rely on — categories, product lines or
             staples, store features, and the public description. When ready, connect inventory whichever
             way fits: Clover, Square, an NRS pricebook, the item wizard, or a CSV you build yourself.
-            Those products can appear first on your page, then in the directory, on Google, and on your
-            storefront. A shopper can call, visit, ask, reserve, buy, or pick up — and you can review
-            what followed.
+            Those products can appear first on your page and instantly on the product map, then on
+            Google, and on your storefront. A shopper can call, visit, ask, reserve, buy, or pick up —
+            and you can review what followed.
           </p>
         </div>
       </section>
