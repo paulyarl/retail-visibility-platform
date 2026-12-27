@@ -13,10 +13,12 @@ describe('/features/hours canonical depth page', () => {
   it('uses the shared feature-page shell and metadata', () => {
     expect(page).toContain('FeatureSubnav current="/features/hours"');
     expect(page).toContain('<HoursSections />');
-    expect(page).toContain('<ServiceLayerStrip />');
+    expect(page).toContain('<ServiceLayerStrip showStatusExamples />');
     expect(page).toContain('<MerchantProofSection />');
     expect(page).toContain('<PackageSelector source="/features/hours" />');
-    expect(page).toContain('Your hours, computed live');
+    expect(page).toContain('Your hours are a state, not a string');
+    expect(page).toContain('Also appears in');
+    expect(page).toContain('Claimed → Visible → Chosen');
     expect(page).toContain('data-artifact-slot="hero-hours"');
   });
 
@@ -26,17 +28,45 @@ describe('/features/hours canonical depth page', () => {
       'The schedule behind the badge',
       'Holiday hours become part of the answer',
       'One state, projected across the journey',
-      'What is live, and what depends on setup',
+      'What shoppers see, and what depends on setup',
     ]) {
       expect(sections).toContain(heading);
     }
     expect(sections).toContain('christmas_day');
     expect(sections).toContain('Closed for Christmas Day');
-    expect(sections).toContain('The next-opening search skips a holiday-closed date.');
-    expect(sections).toContain('Google write-back');
-    expect(sections).toContain('Assistant hours knowledge');
-    expect(sections).toContain('Directory QR');
-    expect(sections).toContain('Franchise lock');
+    expect(sections).toContain("When you're closed for a holiday, the next opening skips that date.");
+    expect(sections).toContain('Google listing hours');
+    expect(sections).toContain('Assistant answers');
+    expect(sections).toContain('Directory QR code');
+    expect(sections).toContain('Multi-location lock');
+    expect(sections).toContain('Temporary closure');
+    expect(sections).toContain('QR logo and style');
+    expect(sections).toContain('Your timezone');
+  });
+
+  it('speaks in the merchant voice, not implementation jargon', () => {
+    for (const moment of [
+      'Should I wait, or come back shortly?',
+      'Can I go now?',
+      'Can I still make it?',
+      'When can I come?',
+    ]) {
+      expect(sections).toContain(moment);
+    }
+    for (const jargon of [
+      'isOpen stays false',
+      'status union',
+      'write-back',
+      'Franchise lock',
+      '403',
+      'endpoints',
+      'enqueues',
+      'source=qr',
+      'tenant',
+      'status model',
+    ]) {
+      expect(sections).not.toContain(jargon);
+    }
   });
 
   it('renders the real shared badge states and occasion treatment', () => {

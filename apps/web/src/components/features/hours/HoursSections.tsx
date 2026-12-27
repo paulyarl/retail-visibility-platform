@@ -5,9 +5,10 @@
  *
  * Uses the same Hallmark feature-page grammar as the other capability
  * chapters: ruled sections, hard-edged artifacts, real product states, and
- * conditional claims. The status examples render the shared status
- * vocabulary/config; the schedule is explicitly illustrative, not a tenant
- * claim or a fabricated case study.
+ * conditional claims. Copy follows MERCHANT_VOICE_GUIDE.md — merchant
+ * vocabulary, customer moments first, no implementation jargon. The status
+ * examples render the shared status vocabulary/config; the schedule is
+ * explicitly illustrative, not a live store claim or a fabricated case study.
  */
 import Link from 'next/link';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
@@ -15,33 +16,37 @@ import { CheckMark } from '@/components/features/shared';
 
 const STATUS_EXAMPLES = [
   {
+    status: 'opening-soon' as const,
+    label: 'Opening soon • Opens at 9:00 AM EST',
+    moment: 'Should I wait, or come back shortly?',
+    title: 'Opening soon',
+    body: 'Your opening is inside the next 30 minutes. The store still reads closed until then.',
+  },
+  {
     status: 'open' as const,
     label: 'Open now • Closes at 9:00 PM EST',
+    moment: 'Can I go now?',
     title: 'Open now',
-    body: 'A regular schedule, split shift, or post-midnight tail can resolve to open.',
+    body: 'A regular day, a split shift, or a late-night window can put you here.',
   },
   {
     status: 'closing-soon' as const,
     label: 'Closing soon • Closes at 9:00 PM EST',
+    moment: 'Can I still make it?',
     title: 'Closing soon',
-    body: 'The engine enters this state within 30 minutes of the configured close.',
-  },
-  {
-    status: 'opening-soon' as const,
-    label: 'Opening soon • Opens at 9:00 AM EST',
-    title: 'Opening soon',
-    body: 'The next opening is inside the 30-minute window; isOpen stays false.',
+    body: "You're still open, and closing is inside the next 30 minutes — a real closing time, not a countdown.",
   },
   {
     status: 'closed' as const,
     label: 'Closed • Opens tomorrow at 9:00 AM EST',
+    moment: 'When can I come?',
     title: 'Closed, with a next step',
-    body: 'Regular closed states can carry the next opening instead of ending the answer.',
+    body: 'When your schedule has a next opening, the closed answer can name it instead of ending there.',
   },
 ];
 
 // Explicit fixtures for the product-state examples. These are not a live
-// tenant, a Kloudz claim, or a measure of merchant outcomes.
+// store, a Kloudz claim, or a measure of merchant outcomes.
 const WEEK = [
   ['Monday', '9:00 AM – 6:00 PM'],
   ['Tuesday', '9:00 AM – 6:00 PM'],
@@ -55,37 +60,37 @@ const WEEK = [
 const SURFACES = [
   {
     title: 'Directory cards',
-    body: 'Supported directory cards fetch the computed state and show a short badge before the shopper clicks.',
+    body: 'Supported directory cards show a short badge before a shopper clicks through.',
     href: '/features/visibility',
-    cta: 'See visibility surfaces',
+    cta: 'See where you show up',
   },
   {
-    title: 'Product surfaces',
-    body: 'Product cards and product pages can carry the same store state beside the item a shopper is considering.',
+    title: 'Product cards and pages',
+    body: 'Product cards and product pages can show the same open or closed state beside the item a shopper is considering.',
     href: '/features/storefront',
     cta: 'See the storefront',
   },
   {
     title: 'Storefront header and hours',
-    body: 'The full label can render beside the badge, with a weekly grid and special-hours blocks below.',
+    body: 'The full sentence can appear beside the badge, with your weekly hours and special dates below.',
     href: '/features/storefront',
-    cta: 'See the owned surface',
+    cta: 'See storefront hours',
   },
   {
     title: 'QR destination',
-    body: 'When directory QR is enabled, the downloaded code points at the live entry with source=qr attribution.',
+    body: 'When you turn on the QR option for your listing, the code opens your live listing with your current hours — not a frozen screenshot.',
     href: '/features/visibility#qr',
     cta: 'See QR sharing',
   },
   {
-    title: 'Google and assistant knowledge',
-    body: 'Eligible linked profiles can receive regular and special-hours updates; assistant hours knowledge refreshes asynchronously.',
+    title: 'Google and the assistant',
+    body: "When your Google listing is linked and eligible, saving hours can update it too — and the assistant's answers refresh in the background.",
     href: '/features/visibility',
-    cta: 'See the visibility loop',
+    cta: 'See Google and directory results',
   },
   {
-    title: 'Organization governance',
-    body: 'Org lock mode makes the regular and special-hours write paths organization-owned for member locations.',
+    title: 'Multi-location control',
+    body: 'For organizations, lock mode lets the organization own regular and special hours for its locations.',
     href: '/features/multi-location',
     cta: 'See multi-location control',
   },
@@ -97,18 +102,19 @@ export default function HoursSections() {
       <section className="border-b border-neutral-200 bg-white py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <p className="text-sm font-semibold text-neutral-500">Product-state examples</p>
+            <p className="text-sm font-semibold text-neutral-500">What shoppers see</p>
             <h2 className="mt-2 text-3xl font-bold text-neutral-900 md:text-4xl">Four states. One live answer.</h2>
             <p className="mt-4 text-lg leading-relaxed text-neutral-600">
-              The engine returns a state and a human-readable label. Surfaces can render the short badge,
-              the full sentence, or both. These are the actual shared badge configurations.
+              Your schedule resolves to one of four answers. Supported cards and storefronts can show the
+              short badge, the full sentence, or both — these are the real badges.
             </p>
           </div>
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
             {STATUS_EXAMPLES.map((example) => (
               <article key={example.status} className="border-2 border-neutral-900 bg-neutral-50 p-6">
                 <HoursStatusBadge status={{ status: example.status, label: example.label }} size="lg" />
-                <h3 className="mt-5 text-lg font-bold text-neutral-900">{example.title}</h3>
+                <p className="mt-5 text-sm font-semibold text-neutral-900">{example.moment}</p>
+                <h3 className="mt-1 text-lg font-bold text-neutral-900">{example.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-neutral-700">{example.body}</p>
                 <p className="mt-4 border-t border-neutral-200 pt-3 text-xs leading-relaxed text-neutral-600">
                   {example.label}
@@ -117,8 +123,8 @@ export default function HoursSections() {
             ))}
           </div>
           <p className="mt-6 max-w-3xl text-sm leading-relaxed text-neutral-600">
-            “Soon” is a 30-minute engine threshold. The exact moment a visitor sees a transition also
-            depends on the surface’s fetch and cache path; it is not a promise of second-by-second updates.
+            “Soon” means within 30 minutes of opening or closing. When a shopper sees the change also
+            depends on how often that page refreshes — it is not second-by-second.
           </p>
         </div>
       </section>
@@ -129,15 +135,15 @@ export default function HoursSections() {
             <div>
               <h2 className="text-3xl font-bold text-neutral-900 md:text-4xl">The schedule behind the badge</h2>
               <p className="mt-4 text-lg leading-relaxed text-neutral-600">
-                Weekly periods can include split shifts and overnight closes. Special-date rows replace
-                the regular schedule for that date instead of being treated as a footnote.
+                Set your weekly hours once — split shifts and late-night closes included. Holiday and
+                special dates replace your regular hours for that date instead of being buried in a footnote.
               </p>
               <ul className="mt-6 space-y-3 text-neutral-700">
                 {[
-                  'Split shifts like 9–2 and 5–11 are separate periods.',
+                  'A split shift like 9–2 and 5–11 is two separate blocks.',
                   'A Saturday 11 AM–3 AM window stays open into Sunday morning.',
-                  'Special shorter, longer, split, and closed dates take precedence.',
-                  'The next-opening search skips a holiday-closed date.',
+                  'A special date — shorter, longer, split, or closed — replaces your regular hours for that day.',
+                  "When you're closed for a holiday, the next opening skips that date.",
                 ].map((item) => (
                   <li key={item} className="flex gap-2">
                     <CheckMark className="text-green-700" />
@@ -149,7 +155,7 @@ export default function HoursSections() {
             <div className="border-2 border-neutral-900 bg-white">
               <div className="border-b-2 border-neutral-900 p-4">
                 <h3 className="font-bold text-neutral-900">Illustrative weekly schedule</h3>
-                <p className="mt-1 text-xs text-neutral-500">America/New_York · merchant-configurable</p>
+                <p className="mt-1 text-xs text-neutral-500">Eastern Time · you set your timezone</p>
               </div>
               <dl>
                 {WEEK.map(([day, hours]) => (
@@ -170,23 +176,22 @@ export default function HoursSections() {
             <div>
               <h2 className="text-3xl font-bold text-neutral-900 md:text-4xl">Holiday hours become part of the answer</h2>
               <p className="mt-4 text-lg leading-relaxed text-neutral-600">
-                Holiday preset packs resolve dates for US federal, retail-season, and winter-season
-                occasions. The merchant chooses the hours and saves them; the status path carries the
-                occasion label and holiday key when that date arrives.
+                Pick from US federal, retail-season, and winter holiday dates. You choose the hours and
+                save them — when the date arrives, the badge names the holiday and shows your hours.
               </p>
               <div className="mt-8 space-y-4">
                 <div className="border-2 border-neutral-900 bg-neutral-50 p-5">
                   <p className="font-semibold text-neutral-900">Christmas Eve · 10:00 AM – 4:00 PM</p>
-                  <p className="mt-1 text-sm text-neutral-600">A special open range with an occasion-aware badge.</p>
+                  <p className="mt-1 text-sm text-neutral-600">A shorter day, still open — with the holiday on the badge.</p>
                 </div>
                 <div className="border-2 border-neutral-900 bg-neutral-50 p-5">
                   <p className="font-semibold text-neutral-900">Christmas Day · Closed</p>
-                  <p className="mt-1 text-sm text-neutral-600">A closed special can name the holiday and the next real opening.</p>
+                  <p className="mt-1 text-sm text-neutral-600">Closed for the holiday — with the next real opening when your schedule has one.</p>
                 </div>
               </div>
             </div>
             <div className="border-2 border-neutral-900 bg-neutral-50 p-8">
-              <p className="text-sm font-semibold text-neutral-900">Occasion-aware status</p>
+              <p className="text-sm font-semibold text-neutral-900">Holiday status</p>
               <div className="mt-5">
                 <HoursStatusBadge
                   status={{
@@ -199,13 +204,12 @@ export default function HoursSections() {
               </div>
               <p className="mt-5 text-lg font-bold text-neutral-900">Closed for Christmas Day</p>
               <p className="mt-2 text-sm leading-relaxed text-neutral-700">
-                The status union stays <code className="font-mono text-xs">closed</code>; the occasion
-                adds the holiday presentation and label. Custom occasions use the fallback treatment,
-                and note-only rows stay plain.
+                The answer is still closed — the holiday adds its name, icon, and color. Custom holidays
+                and plain notes get a simpler treatment.
               </p>
               <p className="mt-4 border-t border-neutral-200 pt-4 text-xs leading-relaxed text-neutral-600">
-                Holiday dates are resolved by the server. Annual recurrence still needs the merchant’s
-                next-year review/save workflow; the preset is not an automatic closure.
+                Holiday dates are filled in for you. You still review and save next year&apos;s dates — a
+                holiday is never closed automatically.
               </p>
             </div>
           </div>
@@ -217,8 +221,8 @@ export default function HoursSections() {
           <div className="max-w-3xl">
             <h2 className="text-3xl font-bold text-neutral-900 md:text-4xl">One state, projected across the journey</h2>
             <p className="mt-4 text-lg leading-relaxed text-neutral-600">
-              The value is not a badge sitting on one page. It is the same schedule and state model
-              reaching the surfaces where a shopper decides whether to visit.
+              The value is not a badge on one page. It is the same answer reaching the places a shopper
+              checks before deciding whether to visit — before they click, and before they drive over.
             </p>
           </div>
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -237,10 +241,10 @@ export default function HoursSections() {
 
       <section className="border-b-2 border-neutral-900 bg-white py-24">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-neutral-900 md:text-4xl">What is live, and what depends on setup</h2>
+          <h2 className="text-3xl font-bold text-neutral-900 md:text-4xl">What shoppers see, and what depends on setup</h2>
           <p className="mt-4 text-lg leading-relaxed text-neutral-600">
-            The hours model is shared; connected accounts, tenant settings, and surface configuration
-            determine what a particular shopper sees.
+            The same hours answer can appear in several places. What a shopper sees depends on your
+            connected accounts, your settings, and each card or storefront&apos;s setup.
           </p>
           <div className="mt-8 overflow-x-auto border-2 border-neutral-900">
             <table className="w-full min-w-[42rem] border-collapse bg-white text-left text-sm">
@@ -252,12 +256,15 @@ export default function HoursSections() {
               </thead>
               <tbody className="text-neutral-700">
                 {[
-                  ['Four-state status', 'Computed from weekly, overnight, special, and location-state inputs. Full labels appear only on surfaces that render them.'],
-                  ['Holiday-aware badges', 'Occasion-keyed special hours can theme the badge and name the holiday. The base status remains open, closed, opening-soon, or closing-soon.'],
-                  ['Google write-back', 'Conditional on a linked, capability-eligible Google Business Profile; saves fire asynchronous regular and special syncs.'],
-                  ['Assistant hours knowledge', 'An hours edit enqueues a refresh. Verify the resulting answer rather than assuming instant or perfect Q&A.'],
-                  ['Directory QR', 'Rendered only when the entry layout and directory QR option allow it. Scans measure source=qr landings, not proven store visits.'],
-                  ['Franchise lock', 'The regular and special-hours write endpoints reject member edits with 403 in org lock mode.'],
+                  ['Open, closing soon, opening soon, closed', 'Worked out from your weekly hours, overnight closes, special dates, and location status. The full sentence appears only where that card or storefront shows it.'],
+                  ['Your timezone', 'Open and closing times use the timezone you set for your store — check that it matches your address.'],
+                  ['Holiday badges', 'Holiday dates can add the holiday name, icon, and color to the badge. The answer underneath is still open, closing soon, opening soon, or closed.'],
+                  ['Temporary closure', 'A closed or inactive location shows Closed and can carry a reason and reopening date where that page displays them.'],
+                  ['Google listing hours', 'When your Google listing is linked and eligible, saving your hours can update it in the background — check the result in Google.'],
+                  ['Assistant answers', "Saving your hours updates the assistant's knowledge in the background. Check an answer before relying on it."],
+                  ['Directory QR code', 'Only shown when your listing and layout include the QR option. Scans count visits to your listing — not proven store visits.'],
+                  ['QR logo and style', 'When your package and settings include them, your logo, colors, and export size apply to the downloaded QR code.'],
+                  ['Multi-location lock', 'For organizations, lock mode stops location edits to regular and special hours — the organization sets them.'],
                 ].map(([capability, expectation]) => (
                   <tr key={capability}>
                     <th className="border-b border-neutral-200 p-4 align-top font-semibold text-neutral-900">{capability}</th>
