@@ -40,7 +40,7 @@ export default function SurfacePicker({ onPick }: { onPick: (tier: string) => vo
         <span className="vs-pick-gateway-body">
           <span className="vs-pick-name">{TIER_DISPLAY_NAMES.directory_presence} (Free)</span>
           <span className="vs-pick-desc whitespace-nowrap">
-            Already listed? Get 5 free product slots.
+            Already listed? Get 5 free product slots on the map and your own web address.
           </span>
         </span>
         <span className="vs-pick-gateway-cta">Claim your free listing</span>

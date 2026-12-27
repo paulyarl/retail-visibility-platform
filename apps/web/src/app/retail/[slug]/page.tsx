@@ -221,6 +221,14 @@ export default function RetailPreviewPage({ params }: RetailPreviewPageProps) {
               <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
               <span>Connect with shoppers on VisibleShelf</span>
             </div>
+            <div className="flex items-center gap-2 text-blue-900">
+              <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
+              <span>Put up to 5 products on the map, free</span>
+            </div>
+            <div className="flex items-center gap-2 text-blue-900">
+              <CheckCircle2 className="w-4 h-4 text-blue-600 flex-shrink-0" />
+              <span>Pick your own web address</span>
+            </div>
           </div>
         </div>
       </div>

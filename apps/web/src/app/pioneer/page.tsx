@@ -60,9 +60,11 @@ export default function PioneerLandingPage() {
         </h2>
         <p className="text-neutral-600 max-w-2xl mx-auto mb-8">
           Founding members shape what this platform becomes. Your listing is
-          free to claim — the partnership grows as your storefront does: pickup
-          orders, QR kits, coupons, customer inquiries, and a path to your own
-          domain name.
+          free to claim — pick your own web address, and its 5 product slots
+          put your items on the map where shoppers browse — and the
+          partnership grows as your storefront does:
+          pickup orders, QR kits, coupons, customer inquiries, and a path to
+          your own domain name.
         </p>
         <Link
           href="/auth/signup"

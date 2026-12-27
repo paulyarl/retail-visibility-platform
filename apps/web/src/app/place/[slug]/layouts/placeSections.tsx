@@ -203,7 +203,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
         />
         {isUnclaimedSeedListing(c.listing) && (
           <p className="mt-3 text-xs text-neutral-600 leading-relaxed">
-            Today this map pin only shows your store location. Claim your listing and connect Clover POS or your catalog to put your products on the map—on{' '}
+            Today this map pin only shows your store location. Claim your listing free — its 5 product slots put your items on the map right away — and connect Clover POS or your catalog to put your full catalog on{' '}
             <Link href="/directory/products" className="text-blue-600 hover:underline font-medium">
               VisibleShelf&apos;s directory map
             </Link>{' '}
@@ -349,7 +349,8 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
             </h3>
             <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
               Once you claim your listing, pick the 5 signature products customers constantly call to ask about — the
-              specialty items chain supermarkets never stock. When nearby shoppers search
+              specialty items chain supermarkets never stock. They go on the public product map,
+              and when nearby shoppers search
               for them, your store appears with actual prices and an{' '}
               <strong>&quot;In-Stock at Store&quot;</strong> badge, pointing them straight
               to your register.

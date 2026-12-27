@@ -83,7 +83,8 @@ class DirectoryClaimEmailService {
       <h3 style="margin: 0 0 12px; color: #111827; font-size: 15px;">What's included with your claim</h3>
       <ul style="margin: 0; padding-left: 20px; color: #374151;">
         <li>Your public directory listing — live now</li>
-        <li>Up to 5 free product slots so shoppers can browse your shelves</li>
+        <li>Up to 5 free product slots — items you add go on the map where shoppers browse products</li>
+        <li>Your own web address — pick a suggested pattern or type any name you like</li>
         <li>A printable flyer and storefront QR code — free for your first year</li>
         <li>Free market-intel access for your listing</li>
       </ul>
@@ -114,7 +115,8 @@ You've successfully claimed your listing for ${data.businessName}${location ? ` 
 
 What's included with your claim:
 - Your public directory listing — live now
-- Up to 5 free product slots so shoppers can browse your shelves
+- Up to 5 free product slots — items you add go on the map where shoppers browse products
+- Your own web address — pick a suggested pattern or type any name you like
 - A printable flyer and storefront QR code — free for your first year
 - Free market-intel access for your listing
 

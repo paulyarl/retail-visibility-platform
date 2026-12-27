@@ -50,7 +50,7 @@ const LAYERS = [
     at: 'Get Found',
     pricing: 'free',
     href: '/features/visibility',
-    detail: 'You claim your listing free and verify your hours, address, and phone. Shoppers find the right details first time.',
+    detail: 'You claim your listing free and verify your hours, address, and phone. Shoppers find the right details first time — you pick your own web address, and the 5 free product slots put your items on the map they browse.',
     accent: {
       chipIdle: 'bg-blue-50 text-blue-700',
       chipActive: 'bg-blue-600 text-white',

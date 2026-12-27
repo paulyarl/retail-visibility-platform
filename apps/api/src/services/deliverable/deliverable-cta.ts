@@ -16,6 +16,6 @@
  */
 export function buildClaimCta(claimUrl: string | null): string {
   return claimUrl
-    ? `Claim your listing and correct it here: ${claimUrl} — it takes about two minutes and there is no cost.`
-    : 'Ask your contact to claim this listing on your behalf — it takes about two minutes and there is no cost.';
+    ? `Claim your listing and correct it here: ${claimUrl} — it takes about two minutes, there is no cost, you pick your own web address, and the 5 free product slots put your items on the map where shoppers browse products.`
+    : 'Ask your contact to claim this listing on your behalf — it takes about two minutes, there is no cost, they pick the web address, and the 5 free product slots put your items on the map where shoppers browse products.';
 }

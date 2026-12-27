@@ -254,7 +254,7 @@ export default function PlaceCityClient({ citySlug: citySlugProp, marketIntelTea
               <div className="mb-10 space-y-4">
                 <div className="rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-950 flex flex-wrap items-center justify-between gap-2">
                   <span>
-                    Connected stores in {data.city} project live products directly on this map. Claim your listing and connect Clover POS or your catalog to project yours.
+                    Stores in {data.city} project products directly on this map. Claim your listing free — its 5 product slots put your items here, and connecting Clover POS or your catalog syncs the whole shelf.
                   </span>
                   <Link href="/place/about" className="font-semibold text-violet-700 hover:underline whitespace-nowrap">
                     See how it works

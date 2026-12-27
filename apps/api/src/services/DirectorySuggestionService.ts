@@ -1128,7 +1128,7 @@ Review at Settings → Directory → Suggestions.`,
       ${siblingHtml}
       ${covering?.noteHtml ?? ''}
       ${covering?.creditHtml ?? ''}
-      <p>Claiming is free and takes a few minutes. Your claim link expires in ${expiresInDays} days.</p>
+      <p>Claiming is free and takes a few minutes — you pick your own web address, and the 5 free product slots put your items on the map where shoppers browse products. Your claim link expires in ${expiresInDays} days.</p>
       <p>If you didn't submit this suggestion, please ignore this email.</p>
     `;
     const text =
@@ -1138,7 +1138,7 @@ Review at Settings → Directory → Suggestions.`,
       (reportUrl ? `\nFree visibility report preview: ${reportUrl} (claiming unlocks the full report).\n` : '') +
       siblingText +
       `\n\n${covering ? `${covering.noteText}\n\n` : ''}${covering?.creditText ? `${covering.creditText}\n\n` : ''}` +
-      `Claiming is free and takes a few minutes. Your claim link expires in ${expiresInDays} days.\n` +
+      `Claiming is free and takes a few minutes — you pick your own web address, and the 5 free product slots put your items on the map where shoppers browse products. Your claim link expires in ${expiresInDays} days.\n` +
       `If you didn't submit this suggestion, please ignore this email.`;
 
     const fragments: Array<{ key: string; label: string; text: string }> = [

@@ -568,7 +568,7 @@ export default function SignupWizardPage() {
             <div className="vs-note vs-note-accent">
               <h4 className="font-semibold mb-2">Your Store, Your Inventory, Your Customers</h4>
               <p className="text-sm mb-2">
-                A claimed directory listing with 5 free shelf slots is free. Paid tiers open with a 14-day trial.
+                A claimed directory listing with 5 free shelf slots on the map and your own web address is free. Paid tiers open with a 14-day trial.
               </p>
               <div className="text-xs font-medium space-y-1">
                 <p>No delivery fleet to manage.</p>

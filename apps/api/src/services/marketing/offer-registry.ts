@@ -386,7 +386,7 @@ export function resolveOfferLadderFromContext(ctx: ResolveOfferContext): OfferLa
       name: 'Get Found',
       price: { cents: 0, label: 'Free' },
       terms: 'free',
-      blurb: 'Claim your free listing — 5 product slots, hours, and contact info. No card required.',
+      blurb: 'Claim your free listing — 5 product slots on the map, your own web address, hours, and contact info. No card required.',
       postcardLine: () => 'Claim your free listing — no card required.',
       linkPath: '/directory',
     },

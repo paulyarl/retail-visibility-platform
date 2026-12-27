@@ -32,8 +32,9 @@ export default function UnclaimedDirectoryBanner({
     >
       <Text size="sm" c="blue.9">
         <strong>{businessName}</strong> is listed from public information and has not been claimed yet.
-        If this is your business, you can claim it free to verify the details and keep the
-        listing current.
+        If this is your business, you can claim it free to verify the details, keep the
+        listing current, pick your own web address, and put up to 5 products on the
+        map where shoppers browse.
       </Text>
     </Alert>
   );

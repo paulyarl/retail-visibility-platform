@@ -180,7 +180,7 @@ export class SeedOutreachTriggerService extends BaseService {
       messageParts.push(`Your listing is live at ${placeUrl}`);
     }
     if (claimUrl) {
-      messageParts.push(`Claim your listing: ${claimUrl}`);
+      messageParts.push(`Claim your listing: ${claimUrl}\n\nClaiming is free — you pick your own web address, and the 5 product slots that come with it put your items on the map where shoppers browse products.`);
     }
     const messageSnapshot = messageParts.join('\n\n');
 

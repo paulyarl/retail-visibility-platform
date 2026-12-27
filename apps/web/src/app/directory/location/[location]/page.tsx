@@ -360,8 +360,8 @@ export default async function LocationPage({ params, searchParams }: LocationPag
                 <p className="text-sm text-blue-700">
                   Businesses listed here are sourced from public information (address, phone,
                   and publicly available data). They are not claimed profiles. If you own one of
-                  these businesses, claim it free to fix your details, add photos, and showcase
-                  5 top sellers from your own dashboard.
+                  these businesses, claim it free to fix your details, add photos, pick your
+                  own web address, and put up to 5 top sellers on the map from your own dashboard.
                 </p>
               </div>
             </div>

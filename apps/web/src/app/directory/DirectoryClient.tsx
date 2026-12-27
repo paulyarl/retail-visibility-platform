@@ -808,7 +808,8 @@ export default function DirectoryClient() {
                 </h2>
                 <p className="text-neutral-600 dark:text-neutral-400 mb-6">
                   Your business may already be listed. Claim it free, correct the details,
-                  and help nearby customers find you.
+                  pick your own web address, and put up to 5 products on the map where
+                  nearby customers browse.
                 </p>
                 <a
                   href="/register"

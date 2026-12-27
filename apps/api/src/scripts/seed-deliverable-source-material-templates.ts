@@ -308,7 +308,8 @@ Business context:
 
 TASK
 Produce the shelf-visibility preview sections: the first five shelf slots as a
-mobile catalog (built around the high-velocity signature items and specialty
+mobile catalog — the same five items that go on the public product map where
+shoppers browse (built around the high-velocity signature items and specialty
 products customers call to verify — use observed products when supplied, never
 invented inventory), a GBP in-stock photo shot list + captions, an
 availability-inquiry flow, a counter-fulfillment pathway, and an

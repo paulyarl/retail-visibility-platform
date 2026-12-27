@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { TIER_DISPLAY_NAMES, TIER_PRICING } from '@/lib/tiers/tier-features';
 import MerchantAddOnsStrip from '@/components/merchant/AddOnsStrip';
+import MerchantProofSection from '@/components/merchant/MerchantProofSection';
 import TrialTermsCard from '@/components/merchant/TrialTermsCard';
 import { trackPublicEvent } from '@/lib/analytics';
 import { ASSEMBLED_START_LINE, CONNECT_CONNECTIVE_LINE, PACKAGE_ADDONS } from '@/lib/package-ladder';
@@ -190,7 +191,7 @@ export default function PlaceAboutClient() {
               </li>
               <li>
                 <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
-                <span>Start with five free product slots</span>
+                <span>Start with five free product slots — they go on the map, and you pick your own web address</span>
               </li>
               <li>
                 <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
@@ -615,6 +616,11 @@ export default function PlaceAboutClient() {
           </div>
         </div>
       </section>
+
+      {/* Real-merchant proof — silent until a published merchant_proof_list
+          row exists; composites fill in meanwhile (same §14.1 tail order as
+          the /features pages: proof before the trial-terms block) */}
+      <MerchantProofSection />
 
       {/* ─── How to Claim in 60 Seconds ─── */}
       <section className="vs-place-about-section vs-place-about-claim max-w-5xl mx-auto px-6 py-20">

@@ -174,7 +174,7 @@ Each rung has a **one-liner** (headline), **three bullets** (what you get), and 
 
 | Package | One-Liner | 3 Bullets | Upgrade Hook |
 |---------|-----------|-----------|--------------|
-| **Get Found** | Free. Your business, listed. | • Claim & verify your listing<br>• 5 product slots<br>• Basic hours & contact info | "Need more products or a storefront? Get Nearby — $29/mo." |
+| **Get Found** | Free. Your business, listed. | • Claim & verify your listing<br>• 5 product slots on the map<br>• Your own web address<br>• Basic hours & contact info | "Need more products or a storefront? Get Nearby — $29/mo." |
 | **Get Nearby** | Get found by nearby shoppers on Google. | • Everything in Get Found<br>• 75 product slots<br>• Your products synced to Google | "Want a designed storefront? Get Seen — $49/mo." |
 | **Get Seen** | A designed storefront that shows your work. | • Everything in Get Nearby<br>• Designed layouts, gallery & hours<br>• Your Visible Shelf address (`you.visibleshelf.com`) | "Ready to take deposits online? Get Deposits — $99/mo." |
 | **Get Deposits** | Take deposits online — reserve now, pay the rest at pickup. | • Everything in Get Seen<br>• Deposit checkout via Stripe<br>• Reserve-with-deposit orders | "Need full payments & QR ordering? Get Sales — $149/mo." |

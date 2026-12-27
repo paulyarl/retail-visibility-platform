@@ -183,14 +183,15 @@ export default function PlacesIndexClient({
               <p className="text-sm text-violet-700 dark:text-violet-300">
                 Places listed here are assembled from public information such as address,
                 phone, and publicly available business data. They are not claimed profiles.
-                If you own one of these businesses, you can claim the listing for free and
-                correct the details from your dashboard.
+                If you own one of these businesses, you can claim the listing for free —
+                correct the details and pick your own web address from your dashboard.
               </p>
               <p className="text-sm text-violet-700 dark:text-violet-300 mt-2">
-                Claiming does more than correct the details: connect your inventory — from
-                Clover POS or your catalog — and your products go on the map, literally.
-                They project onto VisibleShelf's public directory map and product shelves,
-                and onto Google Maps, Search, and Shopping, so nearby shoppers see what's
+                Claiming does more than correct the details: the 5 free product slots that
+                come with it put your items on the map right away — literally. They project
+                onto VisibleShelf's public directory map and product shelves, and connecting
+                your inventory — from Clover POS or your catalog — syncs the whole shelf to
+                Google Maps, Search, and Shopping, so nearby shoppers see what's
                 actually on your shelves.{' '}
                 <Link
                   href="/directory/products"

@@ -854,7 +854,9 @@ export class CallScriptService extends BaseService {
 
     const claimAsk = mergeText(
       'The snapshot is free — it\'s at {{report_url}}. If anything looks off, you can ' +
-      'claim the listing and correct it yourself at {{claim_url}} — it takes about two minutes.',
+      'claim the listing and correct it yourself at {{claim_url}} — it takes about two minutes, ' +
+      'and claiming lets you pick your own web address and puts up to 5 of your products ' +
+      'on the map where shoppers browse what\'s in stock.',
     );
 
     const close = mergeText(

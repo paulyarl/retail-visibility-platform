@@ -306,7 +306,7 @@ It shows how {{business}} appears across public sources and what was missing. If
 
 Google knows your building, but it has no idea what is on your shelves. When nearby shoppers search for items you actually carry — like {{signature_item}} — they get sent to Amazon or the big-box chains.
 
-We set up your store page with 5 free shelf slots so local searchers see what you have in stock and walk into your store to buy. Customers browse online and pick up at your counter — no delivery fees, no commissions.
+We set up your store page with 5 free shelf slots — items go on the map, so local searchers see what you have in stock and walk into your store to buy. Customers browse online and pick up at your counter — no delivery fees, no commissions.
 
 I put together a quick preview for {{business}} — want me to send it over?
 
@@ -375,7 +375,7 @@ I work with local {{category}} retailers in {{city}}. We ran a visibility scan o
 Quick question — when someone nearby searches for a specialty item you stock, how do they find out you have it today?
 
 [If they confirm the gap]
-We set up your listing with 5 free product slots so shoppers see your stock and walk through your door. Customers browse online, reserve, and pick up at your counter — no delivery fees, no commissions.
+We set up your listing with 5 free product slots — items go on the map, so shoppers see your stock and walk through your door. Customers browse online, reserve, and pick up at your counter — no delivery fees, no commissions.
 
 I can send you the preview first — it shows exactly what local shoppers see today. What is the best email — or I can text you the link?
 The claim link is here if you want to look now: {{claim_url}} (or scan the card I left — {{qr_url_walkin}}).

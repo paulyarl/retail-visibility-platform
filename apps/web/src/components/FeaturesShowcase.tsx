@@ -33,7 +33,7 @@ const businessJourney = [
     id: 'directory_presence',
     icon: <MapPin className="h-8 w-8" aria-hidden="true" />,
     title: 'A page that looks like a business',
-    description: 'Hours, address, phone, a photo and your category — the minimum a shopper needs before deciding to walk in. Built from public information, so it may already be live.',
+    description: 'Hours, address, phone, a photo and your category — the minimum a shopper needs before deciding to walk in. Built from public information, so it may already be live. Claim it and pick your own web address — the 5 free product slots put your items on the map shoppers browse.',
     subtext: 'The free gateway — no account, no card, no developer.',
     gradient: 'from-teal-500 to-emerald-600',
     badge: 'Get Found',

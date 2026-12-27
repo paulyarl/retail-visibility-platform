@@ -814,7 +814,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-neutral-900 text-sm sm:text-base">Already listed? It&apos;s yours</p>
-                        <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">We seed the directory from public business info — claim your listing free in a few minutes</p>
+                        <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">We seed the directory from public business info — claim your listing free in a few minutes, pick your own web address, and its 5 product slots put your first items on the map</p>
                       </div>
                     </div>
                     <div className="flex items-start gap-3">

@@ -28,6 +28,7 @@ import {
 } from '@tabler/icons-react';
 import { getCategoryUrl } from '@/utils/slug';
 import GoogleMapEmbed from '@/components/shared/GoogleMapEmbed';
+import MerchantProofSection from '@/components/merchant/MerchantProofSection';
 import SurfacePolicyNotice from '@/components/policy/SurfacePolicyNotice';
 import directoryClaimPublicService, {
   DirectoryClaimSummary,
@@ -449,11 +450,12 @@ export default function DirectoryClaimClient() {
     }
   };
 
-  const wrap = (children: ReactNode, lg = false) => (
+  const wrap = (children: ReactNode, lg = false, footer?: ReactNode) => (
     <div className="vs-claim">
       <div className={`vs-claim-wrap${lg ? ' vs-claim-wrap--lg' : ''}`}>
         <div className="vs-claim-card">{children}</div>
       </div>
+      {footer}
     </div>
   );
 
@@ -924,7 +926,9 @@ export default function DirectoryClaimClient() {
                 </p>
                 <p className="vs-claim-sub vs-claim-sub--xs" style={{ marginTop: '0.25rem' }}>
                   Add up to 5 signature products to your storefront — free with your claimed
-                  listing. Products on the free listing are display-only (no checkout).
+                  listing. Each one goes on the map: the public product list and store pin where
+                  shoppers searching for what you carry land on your store page. Products on the
+                  free listing are display-only (no checkout).
                   Confirmed product lines help shoppers find you before you manage inventory;
                   real products you add can later power richer Google product visibility,
                   including local inventory on Google Maps and Search where eligible. Upgrade to
@@ -1120,9 +1124,12 @@ export default function DirectoryClaimClient() {
           You&apos;re already listed on the {summary?.city} {summary?.category} directory from public
           information (address, phone, and SNAP where reported). Claim the listing to fix hours or
           phone, add a photo, manage the categories it appears under, and confirm the products or
-          staples shoppers search for. That carried-product confirmation is not live inventory — it
-          helps nearby shoppers find you now, and it becomes the bridge toward richer Google product
-          visibility, including local inventory on Google Maps and Search, when you add real products later.
+          staples shoppers search for. Pick your own web address — any pattern or name you like.
+          Your 5 free product slots put items on the map — shoppers
+          browsing products nearby land on your store page. That carried-product confirmation is not
+          live inventory — it helps nearby shoppers find you now, and it becomes the bridge toward
+          richer Google product visibility, including local inventory on Google Maps and Search,
+          when you add real products later.
         </span>
       </div>
 
@@ -1204,8 +1211,13 @@ export default function DirectoryClaimClient() {
               carried-product information from your dashboard.
             </li>
             <li>
-              Your listing is free forever — 5 free product slots to put your top
-              sellers in front of nearby shoppers. That&apos;s our{' '}
+              Your web address is yours to pick — a suggested pattern
+              like /directory/your-store or any name you type.
+            </li>
+            <li>
+              Your listing is free forever — 5 free product slots put your top
+              sellers on the map, where shoppers browsing products nearby land
+              on your store page. That&apos;s our{' '}
               <Link href="/place/about" style={{ color: 'inherit', textDecoration: 'underline' }}>
                 promise
               </Link>
@@ -1440,6 +1452,9 @@ export default function DirectoryClaimClient() {
       </div>
     </>,
     true,
+    // Merchant proof band under the claim card — social proof at the claim
+    // decision without crowding the narrow working form (silent when empty).
+    <MerchantProofSection />,
   );
 }
 

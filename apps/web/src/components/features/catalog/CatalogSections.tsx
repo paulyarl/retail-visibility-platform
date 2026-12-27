@@ -222,7 +222,7 @@ export default function CatalogSections() {
           </div>
 
           <p className="mt-6 text-center text-sm text-neutral-600">
-            Whichever path you choose, your first 5 product slots are free.
+            Whichever path you choose, your first 5 product slots are free — and they go on the map where shoppers browse.
           </p>
 
           <figure className="mt-10">

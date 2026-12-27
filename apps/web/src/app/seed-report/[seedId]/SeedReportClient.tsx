@@ -37,6 +37,7 @@ import {
   IconGauge,
 } from '@tabler/icons-react';
 import { Anchor, Badge, Button, Card, Group, Text, ThemeIcon, Alert, Loader, Center } from '@mantine/core';
+import MerchantProofSection from '@/components/merchant/MerchantProofSection';
 import { PublicApiSingleton } from '@/providers/base/PublicApiSingleton';
 import { AppContext, CacheIsolation } from '@/utils/contextCacheManager';
 import { clientLogger } from '@/lib/client-logger';
@@ -572,7 +573,8 @@ export default function SeedReportClient() {
         <>
           <Text size="sm" c="dimmed" mb="md">
             This listing is yours — claim it free. Fix what&apos;s wrong, add what&apos;s
-            missing, and put your top sellers in front of nearby shoppers.
+            missing, pick your own web address, and put your top sellers on the
+            map where nearby shoppers browse products.
           </Text>
           <ul className="mb-4 space-y-1">
             {report.claim_summary.claim_benefits.map((benefit, i) => (
@@ -1298,6 +1300,10 @@ export default function SeedReportClient() {
 
         {aboutReportCard}
       </div>
+
+      {/* Merchant proof — full-bleed band under the report column, right
+          after the claim CTA; silent until published proof rows exist. */}
+      <MerchantProofSection />
     </div>
   );
 }

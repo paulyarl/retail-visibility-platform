@@ -64,7 +64,7 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
               Make your physical shelves visible.
             </h1>
             <p className="text-xl text-neutral-600 mb-8 max-w-3xl mx-auto">
-              When nearby shoppers search for what you carry, they should find your store, not just a supermarket. Start with a free listing, connect your inventory — Clover, Square, NRS pricebook, or your own spreadsheet — to Google Search, Shopping, and Maps, and put your products on the map before pickup at your counter. From first listing to full local commerce.
+              When nearby shoppers search for what you carry, they should find your store, not just a supermarket. Start with a free listing — its 5 product slots put your first items on the map — then connect your inventory, Clover, Square, NRS pricebook, or your own spreadsheet, to Google Search, Shopping, and Maps, and put your whole catalog on the map before pickup at your counter. From first listing to full local commerce.
             </p>
             <div className="flex items-center justify-center gap-4">
               <a href={withUTM('/directory')} onClick={() => trackPublicEvent('cta_click', { page: '/features', label: 'claim_free_listing', destination: '/directory' })}>
@@ -92,7 +92,7 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
             <div className="border-2 border-neutral-900 bg-white p-6 vs-feature-hard-shadow">
               <h3 className="font-bold text-neutral-900 mb-2">We found you</h3>
               <p className="text-sm text-neutral-700 mb-4">
-                Your business may already be listed. Claim it free — your listing, your report, your upgrades.
+                Your business may already be listed. Claim it free — your listing, your report, your own web address, 5 product slots on the map, your upgrades.
               </p>
               <a href={withUTM('/directory')} onClick={() => trackPublicEvent('cta_click', { page: '/features', label: 'way_in_claim', destination: '/directory' })} className="text-sm font-semibold text-teal-700 underline-offset-4 hover:underline">
                 Find my business →
@@ -498,7 +498,7 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
             Ready to bring your physical shelves online?
           </h2>
           <p className="text-xl text-neutral-300 mb-8 max-w-2xl mx-auto">
-            Your store may already be listed in our directory. Claim it free in a few minutes, connect your inventory — Clover, Square, NRS pricebook, or your own spreadsheet — to Google Search, Shopping, and Maps, and put your products on the map for nearby shoppers.
+            Your store may already be listed in our directory. Claim it free in a few minutes — its 5 product slots put your first items on the map — then connect your inventory, Clover, Square, NRS pricebook, or your own spreadsheet, to Google Search, Shopping, and Maps, and put your whole catalog on the map for nearby shoppers.
           </p>
           <div className="flex items-center justify-center gap-4 flex-wrap">
             <a href={withUTM('/directory')}>

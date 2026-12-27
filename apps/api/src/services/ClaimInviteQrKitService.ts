@@ -350,7 +350,7 @@ export async function generateClaimInvitePostcard(
     kit.views30d > 0
       ? ` Shoppers have already viewed it ${kit.views30d.toLocaleString()} times in the last 30 days.`
       : '';
-  const body = `${kit.businessName} is on ${branding.platformName}.${trafficSentence} Scan the code below to claim your listing and start managing your presence.`;
+  const body = `${kit.businessName} is on ${branding.platformName}.${trafficSentence} Scan the code below to claim your listing — free — pick your own web address and put up to 5 of your products on the map where shoppers browse what's in stock.`;
   const bodyLines = doc.splitTextToSize(body, pageWidth - 2 * margin);
   doc.text(bodyLines, pageWidth / 2, yPos, { align: 'center' });
   yPos += bodyLines.length * 0.16 + 0.3;

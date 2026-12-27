@@ -49,7 +49,7 @@ class LeadIntakeEmailService {
       <h3 style="margin: 0 0 12px; color: #111827; font-size: 15px;">What happens next</h3>
       <ol style="margin: 0; padding-left: 20px; color: #374151;">
         <li><strong>We seed (or find) your listing</strong> — our team verifies your business and prepares a free listing on our marketplace. You'll receive a claim invite by email.</li>
-        <li><strong>Claim it free</strong> — one click takes control of your hours, photos, and details. Claiming also activates <strong>5 free product slots</strong> so shoppers can browse your shelf.</li>
+        <li><strong>Claim it free</strong> — one click takes control of your hours, photos, and details. You pick your own web address, and claiming also activates <strong>5 free product slots</strong> — items you add go on the map where shoppers browse products.</li>
         <li><strong>Your dashboard</strong> — after claiming you land in your store's dashboard: add products, manage the listing, and watch your storefront and directory surfaces go live.</li>
       </ol>
     </div>
@@ -58,7 +58,7 @@ class LeadIntakeEmailService {
       <h3 style="margin: 0 0 12px; color: #111827; font-size: 15px;">Two addresses worth knowing once you claim</h3>
       <ul style="margin: 0; padding-left: 20px; color: #374151;">
         <li><strong>Your dashboard address</strong> — where products, settings, and your storefront live: <code>visibleshelf.com/t/&lt;your-store&gt;</code>.</li>
-        <li><strong>Your listing slug</strong> — your store's public address shoppers see: <code>visibleshelf.com/directory/&lt;slug&gt;</code>. Claiming also gets you a storefront — the same store can live on a Visible Shelf address and your own domain too.</li>
+        <li><strong>Your listing slug</strong> — your store's public address shoppers see: <code>visibleshelf.com/directory/&lt;slug&gt;</code>. You choose it when you claim — a suggested pattern or any name you type. Claiming also gets you a storefront — the same store can live on a Visible Shelf address and your own domain too.</li>
       </ul>
     </div>
 
@@ -83,12 +83,12 @@ We received your message about ${data.businessName}. A member of the VisibleShel
 
 What happens next:
 1. We seed (or find) your listing — our team verifies your business and prepares a free listing on our marketplace. You'll receive a claim invite by email.
-2. Claim it free — one click takes control of your hours, photos, and details. Claiming also activates 5 free product slots so shoppers can browse your shelf.
+2. Claim it free — one click takes control of your hours, photos, and details. You pick your own web address, and claiming also activates 5 free product slots — items you add go on the map where shoppers browse products.
 3. Your dashboard — after claiming you land in your store's dashboard: add products, manage the listing, and watch your storefront and directory surfaces go live.
 
 Two addresses worth knowing once you claim:
 - Dashboard address — where products, settings, and your storefront live: visibleshelf.com/t/<your-store>.
-- Listing slug — your store's public address: visibleshelf.com/directory/<slug>. Claiming also gets you a storefront — the same store can live on a Visible Shelf address and your own domain.
+- Listing slug — your store's public address: visibleshelf.com/directory/<slug>. You choose it when you claim — a suggested pattern or any name you type. Claiming also gets you a storefront — the same store can live on a Visible Shelf address and your own domain.
 
 Find your store: ${directoryUrl}
 Create a free account: ${registerUrl}

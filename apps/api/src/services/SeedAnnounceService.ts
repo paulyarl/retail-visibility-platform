@@ -931,7 +931,7 @@ export class SeedAnnounceService extends BaseService {
           ...(auditRequestLine ? [auditRequestLine, ''] : []),
           ...(claimUrl
             ? [
-                `Claim it free (includes 5 free product slots) to post flyers/specials, correct your details, and connect your POS (such as Clover or Square) so your in-stock items show up on Google Maps:`,
+                `Claim it free (includes 5 free product slots — items you add go on the map where shoppers browse products — and your pick of the web address) to post flyers/specials, correct your details, and connect your POS (such as Clover or Square) so your in-stock items show up on Google Maps:`,
                 `  ${claimUrl}`,
               ]
             : []),
@@ -951,9 +951,9 @@ export class SeedAnnounceService extends BaseService {
             ? [`We put together a free report on what we found (claiming unlocks the full report):`, `  ${reportUrl}`, '']
             : []),
           ...(auditRequestLine ? [auditRequestLine, ''] : []),
-          ...(claimUrl ? [`Claim & manage your listing free (includes 5 free product slots):`, `  ${claimUrl}`] : []),
+          ...(claimUrl ? [`Claim & manage your listing free (includes 5 free product slots — items go on the map — plus your pick of the web address):`, `  ${claimUrl}`] : []),
           '',
-          `Once claimed, you can post flyers/specials publicly and connect your POS (such as Clover or Square) so your in-stock items show up on Google Maps.`,
+          `Once claimed, your web address is yours to pick and the 5 free product slots put your items on the map where shoppers browse products — and you can post flyers/specials publicly and connect your POS (such as Clover or Square) so your in-stock items show up on Google Maps.`,
           ...(shelvesLine ? [shelvesLine] : []),
           '',
           `Reply to this email anytime if you'd like a quick walkthrough.`,
@@ -982,7 +982,7 @@ export class SeedAnnounceService extends BaseService {
       fragments.push({ key: 'place_url', label: 'Listing link', text: `View your public listing:\n  ${placeUrl}` });
     }
     if (claimUrl) {
-      fragments.push({ key: 'claim_url', label: 'Claim link + free slots', text: `Claim & manage your listing free (includes 5 free product slots):\n  ${claimUrl}` });
+      fragments.push({ key: 'claim_url', label: 'Claim link + free slots', text: `Claim & manage your listing free (includes 5 free product slots — items go on the map — plus your pick of the web address):\n  ${claimUrl}` });
     }
     if (chain) {
       const withPlace = chain.members.filter((m) => m.placeUrl);
@@ -1023,7 +1023,7 @@ export class SeedAnnounceService extends BaseService {
     fragments.push({
       key: 'claim_benefits',
       label: isFollowUp ? 'Claim benefits (announce pitch)' : 'Claim benefits',
-      text: 'Once claimed, you can post flyers/specials publicly and connect your POS (such as Clover or Square) so your in-stock items show up on Google Maps.',
+      text: 'Once claimed, your web address is yours to pick and the 5 free product slots put your items on the map where shoppers browse products — and you can post flyers/specials publicly and connect your POS (such as Clover or Square) so your in-stock items show up on Google Maps.',
     });
     if (shelvesLine) {
       fragments.push({

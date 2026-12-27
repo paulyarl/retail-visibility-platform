@@ -34,8 +34,9 @@ export default function PlatformSummaryBand() {
           already be in the directory.
         </p>
         <p className="text-base sm:text-lg text-neutral-600 mb-6 sm:mb-8 leading-relaxed max-w-2xl">
-          Claim it, connect your inventory, from your register or spreadsheet to Google Search, Shopping, and
-          Maps, and put your products
+          Claim it free — its 5 product slots put your first items on the map. Then connect
+          your inventory, from your register or spreadsheet to Google Search, Shopping, and
+          Maps, to put your whole catalog
           on the map: on Google Maps, in the directory, and on your storefront, all pointing back
           to pickup or purchase at your counter. No developer, no enterprise budget, no months of
           setup.

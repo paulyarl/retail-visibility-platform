@@ -17,7 +17,7 @@ const STEPS = [
   {
     n: 1,
     title: 'Your listing is live',
-    body: 'Hours, address, phone, category — the page shoppers land on when they look for your store. You can edit every field.',
+    body: 'Hours, address, phone, category — the page shoppers land on when they look for your store. You can edit every field, pick your own web address, and your 5 free product slots put items on the map shoppers browse.',
   },
   {
     n: 2,

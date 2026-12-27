@@ -38,7 +38,9 @@ export default function DirectoryMerchantCtaBand({
             </h2>
             <p className="text-neutral-600 dark:text-neutral-400 mb-6">
               Your business may already be listed here. Search by name, claim it free,
-              and make sure neighbors see accurate details. Claiming usually
+              and make sure neighbors see accurate details — pick your own web
+              address, and the 5 free product slots put your items on the map
+              shoppers browse. Claiming usually
               takes only a few minutes.
             </p>
             <div className="flex justify-center">

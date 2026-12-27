@@ -244,7 +244,8 @@ export function publicPackage(key: PublicPackageKey): PublicPackage {
 export const PUBLIC_FEATURES: Record<PublicPackageKey, string[]> = {
   found: [
     'Claimed directory listing',
-    '5 product slots',
+    '5 product slots on the map',
+    'Your own web address',
     'Hours & contact info',
     'Free business intel report on request',
   ],
