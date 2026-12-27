@@ -463,11 +463,6 @@ export default function StoreDetailClient({
               </div>
             )}
             <GbpReviewsSection slug={identifier} />
-            <CuratedPublicReviewsSection
-              slug={identifier}
-              surface="directory"
-              businessName={listing.businessName}
-            />
             <GbpPostsSection slug={identifier} />
             <PlacePostsSection tenantId={listing.tenantId} />
             <GbpPhotoGallerySection slug={identifier} />

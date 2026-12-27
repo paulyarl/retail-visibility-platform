@@ -2,7 +2,10 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Globe, MapPin, ShieldCheck, Tag } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Globe, MapPin, ShieldCheck, Tag } from 'lucide-react';
+
+import ShelfSlotsPreview from '@/components/place/ShelfSlotsPreview';
+import { CuratedPublicReviewsSection } from '@/components/reviews/CuratedPublicReviewsSection';
 
 import { LocalBusinessStructuredData, BreadcrumbStructuredData } from '@/components/directory/StructuredData';
 import StoreViewTracker from '@/components/tracking/StoreViewTracker';
@@ -46,6 +49,20 @@ const CLASSIC_ZONE_SPEC: EntryZoneSpec = {
     place-entry column; the zone partition keeps stored config order, so the
     layout pins its own sequence here. */
 const CLASSIC_MAIN_ORDER = ['gallery', 'map', 'contact', 'inquiry', 'description'];
+
+/**
+ * Mirror of placeSections.mapShelfItems (private there): project any
+ * evidence-backed shelf items onto the preview card. Claimed listings
+ * normally carry none → the illustrative sample renders.
+ */
+function mapShelfItems(
+  shelfItems: Array<{ name: string; evidence?: string | null; observedOn?: string | null }> | null | undefined,
+): { name: string; tag: string; evidence?: string | null }[] | undefined {
+  if (!Array.isArray(shelfItems) || shelfItems.length === 0) return undefined;
+  const tagFor = (it: { observedOn?: string | null }) =>
+    it.observedOn === 'reviews' ? 'Shoppers mention' : 'Commonly carried';
+  return shelfItems.map((it) => ({ name: it.name, tag: tagFor(it), evidence: it.evidence ?? null }));
+}
 
 /** Place-mannered hero + reviews anchor; the rest inherits editorial surfaces. */
 const CLASSIC_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?: Record<string, unknown>) => React.ReactNode> = {
@@ -241,6 +258,46 @@ export default function DirectoryEntryClassicLayout(props: DirectoryEntryLayoutP
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-7 space-y-8">
               <EntrySections sections={main} ctx={ctx} renderers={CLASSIC_ENTRY_RENDERERS} />
+              {/* External curated reviews — fills the column when present,
+                  returns null when the source has none. */}
+              <CuratedPublicReviewsSection
+                slug={ctx.listing.slug || ctx.slugForRelated}
+                surface="directory"
+                businessName={ctx.listing.businessName}
+              />
+              {/* Free-slot filler (from the place entry): nudge a claimed
+                  merchant whose shelf is still empty. Real products replace
+                  it — hidden once any product exists. */}
+              {ctx.actualProductCount <= 0 && ctx.featuredProducts.length === 0 && (
+                <div className="bg-blue-50 rounded-xl p-6 border border-blue-100">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                    <div>
+                      <h3 className="text-lg font-bold text-neutral-900 mb-2">
+                        Your five free product slots are still open.
+                      </h3>
+                      <p className="text-sm text-neutral-600 leading-relaxed">
+                        Pick the 5 signature products customers constantly call to ask about —
+                        the specialty items chain supermarkets never stock. They go on the
+                        public product map, and when nearby shoppers search for them, your
+                        store appears with actual prices and an{' '}
+                        <strong>&quot;In-Stock at Store&quot;</strong> badge, pointing them
+                        straight to your register.
+                      </p>
+                      <Link href={`/t/${ctx.listing.tenantId}/items/create`}
+                        className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700 underline mt-3">
+                        Add your first product <ArrowRight className="w-3 h-3" />
+                      </Link>
+                    </div>
+                    <div className="flex justify-center">
+                      <ShelfSlotsPreview
+                        className="w-full max-w-sm"
+                        items={mapShelfItems(ctx.listing.shelfItems)}
+                        framing={{ heading: 'Example shelf — fill it to make it yours', badge: 'Illustrative preview' }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
             <div className="lg:col-span-5 space-y-8">
               <EntrySections sections={zones.sidebar} ctx={ctx} renderers={CLASSIC_ENTRY_RENDERERS} />
