@@ -63,16 +63,27 @@ export default function SyncStateBadge({ tenantId }: { tenantId: string }) {
     setTimeout(poll, 800);
   };
 
-  const cls = status?.in_sync ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800";
+  const cls = status?.in_sync
+    ? "bg-tz-paper border-tz-ink text-tz-ink"
+    : "bg-tz-accent-soft border-tz-accent text-tz-accent";
   const label = status?.in_sync ? "In Sync" : "Out of Sync";
 
   return (
-    <div className="flex items-center gap-3">
-      <span className={`px-2 py-1 rounded text-sm ${cls}`}>{label}</span>
-      <button disabled={busy} onClick={mirrorNow} className="text-blue-600 underline disabled:text-gray-400">
+    <div className="flex flex-wrap items-center gap-3">
+      <span className={`h-9 inline-flex items-center px-2.5 rounded-none border text-xs font-medium ${cls}`}>{label}</span>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={mirrorNow}
+        className="text-xs font-medium text-tz-ink underline underline-offset-4 decoration-tz-ink hover:text-tz-accent hover:decoration-tz-accent active:opacity-75 disabled:text-tz-faint disabled:decoration-tz-rule-mid cursor-pointer"
+      >
         {busy ? "Mirroring..." : "Mirror Now"}
       </button>
-      {status?.last_synced_at && <span className="text-xs text-gray-500">Last: {new Date(status.last_synced_at).toLocaleString()}</span>}
+      {status?.last_synced_at && (
+        <span className="text-xs text-tz-muted">
+          Last: <span className="font-mono tabular-nums">{new Date(status.last_synced_at).toLocaleString()}</span>
+        </span>
+      )}
     </div>
   );
 }

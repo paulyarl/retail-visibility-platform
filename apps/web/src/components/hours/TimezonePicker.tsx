@@ -79,35 +79,37 @@ export default function TimezonePicker({ tenantId, onTimezoneChange }: { tenantI
   ];
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 mb-6">
-      <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Timezone</h2>
+    <div className="bg-tz-plate rounded-none border border-tz-rule-mid mb-6">
+      <div className="px-5 py-3 border-b border-tz-rule-mid bg-tz-paper flex items-center justify-between">
+        <h2 className="text-sm font-semibold text-tz-ink">Timezone</h2>
         {loading ? (
-          <span className="text-sm text-gray-500">Loading…</span>
+          <span className="text-xs text-tz-muted">Loading…</span>
         ) : error ? (
-          <span className="text-sm text-red-600">{error}</span>
+          <span className="text-xs font-medium text-tz-accent">{error}</span>
         ) : null}
       </div>
-      <div className="p-6 flex flex-col sm:flex-row gap-3 sm:items-center">
-        <label className="text-sm text-gray-700">Store Timezone</label>
+      <div className="p-5 flex flex-col sm:flex-row gap-3 sm:items-center">
+        <label htmlFor="store-timezone" className="text-sm text-tz-muted shrink-0">Store Timezone</label>
         <select
+          id="store-timezone"
           value={timezone}
           onChange={(e) => setTimezone(e.target.value)}
-          className="border border-gray-300 rounded-md px-3 py-2 w-full sm:max-w-xs"
+          className="h-9 border border-tz-rule-strong rounded-none px-2.5 font-mono text-sm bg-tz-plate text-tz-ink w-full sm:max-w-xs hover:border-tz-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-tz-accent cursor-pointer"
         >
           {tzOptions.map((tz) => (
             <option key={tz} value={tz}>{tz}</option>
           ))}
         </select>
         <button
+          type="button"
           onClick={save}
           disabled={saving}
-          className="px-3 py-2 text-sm rounded-md bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60"
+          className="h-9 px-4 text-sm font-medium rounded-none bg-tz-ink text-tz-ink-soft hover:bg-tz-accent active:translate-y-px disabled:opacity-50 transition-colors cursor-pointer shrink-0"
         >
           {saving ? "Saving…" : "Save"}
         </button>
       </div>
-      <div className="px-6 pb-4 text-xs text-gray-500">
+      <div className="px-5 pb-4 text-xs text-tz-muted">
         Used to calculate open/closed status on your storefront.
       </div>
     </div>

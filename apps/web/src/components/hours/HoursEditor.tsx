@@ -304,31 +304,29 @@ export default function HoursEditor({ tenantId, timezone: externalTimezone, spec
   const statusMessage = draftStatus?.label || 'Closed';
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 text-tz-ink">
       {/* Current Status Badge */}
-      <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 border border-gray-200">
-        <span className={`inline-block w-3 h-3 rounded-full ${
-          statusType === 'open' ? 'bg-green-500' :
-          statusType === 'closed' ? 'bg-red-500' :
-          statusType === 'opening-soon' ? 'bg-yellow-500' :
-          statusType === 'closing-soon' ? 'bg-orange-500' :
-          'bg-gray-500' // fallback
-        }`}></span>
-        <span className="font-medium text-gray-900">
-          {statusMessage}
-        </span>
-      </div>
-
-      <div className="flex items-center gap-2 text-sm text-gray-600">
-        <span className="w-32">Timezone</span>
-        <span className="px-2 py-1 rounded bg-gray-50 border border-gray-200">{currentTimezone}</span>
-        <span className="ml-2 text-gray-500">Manage timezone above.</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-none bg-tz-paper border border-tz-rule-mid">
+        <div className="flex items-center gap-2.5">
+          <span
+            className={`inline-block w-2.5 h-2.5 shrink-0 ${
+              statusType === 'open' ? 'bg-green-600' :
+              statusType === 'closed' ? 'bg-tz-accent' :
+              statusType === 'opening-soon' ? 'bg-yellow-500' :
+              statusType === 'closing-soon' ? 'bg-orange-500' :
+              'bg-tz-faint'
+            }`}
+            aria-hidden="true"
+          />
+          <span className="text-sm font-medium text-tz-ink">{statusMessage}</span>
+        </div>
+        <span className="text-xs font-mono text-tz-muted">{currentTimezone}</span>
       </div>
 
       {/* Paste from Google Business Profile (same panel as the seed editor) */}
       <GoogleHoursPaste onApply={applyParsedHours} />
 
-      <div className="space-y-2">
+      <div className="border border-tz-rule-mid rounded-none bg-tz-plate divide-y divide-tz-rule">
         {periods.map((p, i) => {
           const isInvalid = p.open && p.close && p.open === p.close;
           const isOvernight = !isInvalid && p.open && p.close && p.open > p.close;
@@ -341,79 +339,98 @@ export default function HoursEditor({ tenantId, timezone: externalTimezone, spec
             if (i === j || p.day !== other.day) return false;
             return p.open < sameDayEnd(other) && other.open < sameDayEnd(p);
           });
-          
+
           const hasDuplicate = periods.filter((other, j) => i !== j && p.day === other.day).length > 0;
-          
+          const hasError = isInvalid || hasOverlap;
+
           return (
-            <div key={i} className={`flex gap-2 items-center flex-wrap p-2 rounded-lg dark:bg-neutral-600 ${isInvalid || hasOverlap ? 'bg-red-50 border border-red-200' : hasDuplicate ? 'bg-amber-50 border border-amber-200' : ''}`}>
-              <select 
-                className="border border-gray-300 px-3 py-2 rounded-lg w-40 font-medium dark:text-neutral-500 dark:bg-neutral-400" 
-                value={p.day} 
-                onChange={(e) => update(i, "day", e.target.value)}
-              >
-                {"SUNDAY,MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY,SATURDAY".split(",").map((d) => (
-                  <option key={d} value={d}>{d.charAt(0) + d.slice(1).toLowerCase()}</option>
-                ))}
-              </select>
-              <TimeInput
-                value={to12Hour(p.open)}
-                onChange={(val) => update(i, "open", val)}
-                placeholder="9:00 AM"
-              />
-              <span className="text-gray-400">to</span>
-              <TimeInput
-                value={to12Hour(p.close)}
-                onChange={(val) => update(i, "close", val)}
-                placeholder="5:00 PM"
-              />
-              {isInvalid && (
-                <span className="text-red-600 text-sm font-medium flex items-center gap-1">
-                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                  </svg>
-                  Invalid time range
-                </span>
-              )}
-              {isOvernight && (
-                <span className="text-indigo-600 text-sm font-medium">Closes next day</span>
-              )}
-              {!isInvalid && hasOverlap && (
-                <span className="text-red-600 text-sm font-medium flex items-center gap-1">
-                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                  </svg>
-                  Overlaps with another period
-                </span>
-              )}
-              {!isInvalid && !hasOverlap && hasDuplicate && (
-                <span className="text-amber-600 text-sm font-medium flex items-center gap-1">
-                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                  </svg>
-                  Multiple periods for same day
-                </span>
-              )}
-              <button 
-                className="text-red-600 hover:text-red-700 px-3 py-2 rounded-lg hover:bg-red-50" 
-                onClick={() => remove(i)}
-              >
-                Remove
-              </button>
+            <div
+              key={i}
+              className={`px-3 py-2.5 transition-colors ${
+                hasError
+                  ? 'bg-tz-accent-soft/60 border-l-[3px] border-l-tz-accent'
+                  : hasDuplicate
+                    ? 'bg-tz-paper/70'
+                    : 'bg-tz-plate'
+              }`}
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label="Day of week"
+                  className="h-9 border border-tz-rule-strong rounded-none px-2.5 bg-tz-plate text-sm font-medium text-tz-ink w-36 hover:border-tz-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-tz-accent cursor-pointer"
+                  value={p.day}
+                  onChange={(e) => update(i, "day", e.target.value)}
+                >
+                  {"SUNDAY,MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY,SATURDAY".split(",").map((d) => (
+                    <option key={d} value={d}>{d.charAt(0) + d.slice(1).toLowerCase()}</option>
+                  ))}
+                </select>
+                <div className="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+                  <TimeInput
+                    value={to12Hour(p.open)}
+                    onChange={(val) => update(i, "open", val)}
+                    placeholder="Open time"
+                  />
+                  <span className="text-tz-faint text-xs select-none" aria-hidden="true">to</span>
+                  <TimeInput
+                    value={to12Hour(p.close)}
+                    onChange={(val) => update(i, "close", val)}
+                    placeholder="Close time"
+                  />
+                </div>
+                <div className="ml-auto flex items-center gap-2 shrink-0">
+                  {isInvalid && (
+                    <span className="text-xs font-medium text-tz-accent">Invalid time range</span>
+                  )}
+                  {isOvernight && (
+                    <span className="text-xs font-medium text-tz-muted">Closes next day</span>
+                  )}
+                  {!isInvalid && hasOverlap && (
+                    <span className="text-xs font-medium text-tz-accent">Overlaps another period</span>
+                  )}
+                  {!isInvalid && !hasOverlap && hasDuplicate && (
+                    <span className="text-xs font-medium text-tz-muted">Multiple periods</span>
+                  )}
+                  <button
+                    type="button"
+                    aria-label="Remove period"
+                    title="Remove"
+                    className="h-9 w-9 inline-flex items-center justify-center text-tz-muted hover:text-tz-accent hover:bg-tz-accent-soft/60 active:translate-y-px rounded-none transition-colors cursor-pointer"
+                    onClick={() => remove(i)}
+                  >
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
+                      <path strokeLinecap="square" strokeLinejoin="miter" d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
             </div>
           );
         })}
-        <button className="text-blue-600 hover:text-blue-700 font-medium" onClick={add}>+ Add period</button>
       </div>
-      
-      <div className="flex items-center gap-3">
-        <button 
-          disabled={saving} 
-          className="bg-black text-white px-4 py-2 rounded-lg hover:bg-gray-800 disabled:opacity-50" 
+
+      <button
+        type="button"
+        className="w-full py-2.5 border border-dashed border-tz-rule-dash rounded-none bg-transparent text-sm font-medium text-tz-ink hover:border-tz-ink hover:bg-tz-paper active:translate-y-px transition-colors cursor-pointer"
+        onClick={add}
+      >
+        + Add period
+      </button>
+
+      <div className="flex items-center gap-3 pt-1">
+        <button
+          type="button"
+          disabled={saving}
+          className="h-10 bg-tz-ink text-tz-ink-soft px-5 rounded-none text-sm font-medium hover:bg-tz-accent active:translate-y-px disabled:opacity-50 transition-colors cursor-pointer"
           onClick={save}
         >
           {saving ? "Saving..." : "Save"}
         </button>
-        {msg && <span className={msg.includes("✓") ? "text-green-600" : "text-red-600"}>{msg}</span>}
+        {msg && (
+          <span className={`text-sm font-medium ${msg.includes("✓") ? "text-tz-ink" : "text-tz-accent"}`}>
+            {msg}
+          </span>
+        )}
       </div>
     </div>
   );
