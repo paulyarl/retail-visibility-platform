@@ -271,6 +271,7 @@ export const EDITORIAL_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, prop
         <div className="bg-neutral-50 rounded-xl p-6">
           <ClaimedReportCta
             seedId={c.listing.seedId}
+            shortCode={c.listing.reportShortCode}
             tenantId={c.listing.tenantId}
             baseUrl={c.baseUrl}
             downloadName={c.listing.businessName?.toLowerCase().replace(/[^a-z0-9]/g, '-')}

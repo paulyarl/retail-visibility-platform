@@ -427,6 +427,7 @@ export const ENTRY_SECTION_RENDERERS: Record<string, (c: EntrySectionCtx, props?
         <div className="bg-white rounded-lg shadow-sm p-4 mt-4">
           <ClaimedReportCta
             seedId={c.listing.seedId}
+            shortCode={c.listing.reportShortCode}
             tenantId={c.listing.tenantId}
             baseUrl={c.baseUrl}
             downloadName={c.listing.businessName?.toLowerCase().replace(/[^a-z0-9]/g, '-')}

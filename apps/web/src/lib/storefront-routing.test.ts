@@ -280,7 +280,7 @@ describe('surface classes (the shared inventory)', () => {
   it('every short-code redirector root is a reachable public surface', () => {
     const roots = [
       '/s', '/c', '/g', '/i', '/q', '/qr', '/qe', '/qs', '/qw',
-      '/r', '/re', '/rb', '/rp', '/rs', '/rt',
+      '/r', '/re', '/rb', '/rc', '/rp', '/rs', '/rt',
     ];
     for (const root of roots) {
       expect(surfaceClassForPath(root), root).toBe('public');

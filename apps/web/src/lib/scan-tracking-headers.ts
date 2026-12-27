@@ -1,7 +1,7 @@
 /**
  * Visitor-header forwarding for the server-side resolve + track calls.
  *
- * The short-URL redirect pages (/q/, /r/, /rb/, /r/pr/, /cf/, /i/, /r/seed/)
+ * The short-URL redirect pages (/q/, /r/, /rb/, /rc/, /r/pr/, /cf/, /i/, /r/seed/)
  * are Next.js server components that call the API's resolve+track endpoints
  * with a server-side fetch. Without forwarding, the API records the fetch's
  * own UA ("node") — every scan lands as device 'unknown', referrer null,

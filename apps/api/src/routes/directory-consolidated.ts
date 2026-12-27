@@ -113,6 +113,13 @@ router.get('/consolidated/:slug', async (req: Request, res: Response) => {
            WHERE dps2.listing_id = dll.id AND dct.consumed_at IS NULL AND dct.expires_at > now()
              AND dps2.seed_fidelity IS DISTINCT FROM 'misaligned'
            LIMIT 1) as active_claim,
+          -- Post-claim report short link (/rc/{code}): the code→seed mapping is
+          -- permanent — /r/report-scan resolves ignoring expiry/consumption — so
+          -- NO consumed/expiry filter here; a claimed seed's consumed-token code
+          -- still shortens /r/seed/{seedId}/claimed.
+          (SELECT dct.short_code FROM directory_claim_tokens dct
+           WHERE dct.seed_id = dps.id AND dct.short_code IS NOT NULL
+           ORDER BY dct.created_at DESC LIMIT 1) as report_short_code,
           tsqs.qr_dot_type, tsqs.qr_corner_type, tsqs.qr_corner_dot_type,
           tsqs.qr_dot_color, tsqs.qr_corner_color, tsqs.qr_corner_dot_color,
           tsqs.qr_bg_color, tsqs.qr_custom_colors_enabled,
@@ -475,6 +482,10 @@ router.get('/consolidated/:slug', async (req: Request, res: Response) => {
       snapEbtSourceName: (listing as any).snap_ebt_source_name || null,
       activeClaimToken: (listing as any).active_claim?.token || null,
       claimShortCode: (listing as any).active_claim?.short_code || null,
+      /** Latest claim-token short code for the seed regardless of token
+       *  state — powers the claimed-listing report CTA's /rc/{code} short URL
+       *  (unlike claimShortCode, which is null once the token is consumed). */
+      reportShortCode: (listing as any).report_short_code || null,
       isClaimed: (listing as any).seed_status === 'claimed',
       seedStatus: (listing as any).seed_status || null,
       /** §4.8 — false means the page is still public but not indexable. */

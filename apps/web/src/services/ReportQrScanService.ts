@@ -1,7 +1,7 @@
 /**
  * Report QR Scan Service
  *
- * Dedicated service for the /r/, /rt/, /re/, /rs/, /rp/, /rb/ short-URL redirect
+ * Dedicated service for the /r/, /rt/, /re/, /rs/, /rp/, /rb/, /rc/ short-URL redirect
  * pages. Calls the combined resolve + track API endpoint (GET
  * /api/public/r/report-scan/{shortCode}?surface={surface}) which resolves the
  * 6-char short code to the seed_id AND records a qr_scan_events row in one

@@ -2,7 +2,7 @@
  * Report QR short-URL redirect helper
  *
  * Shared resolve + track + redirect logic for the /r/, /rt/, /re/, /rs/,
- * /rp/, /rb/ short-URL pages and the /r/seed/{seedId}/{channel} seed-id
+ * /rp/, /rb/, /rc/ short-URL pages and the /r/seed/{seedId}/{channel} seed-id
  * variant. Each page is a thin wrapper that passes its delivery
  * surface; the surface is a typed `ReportQrSurface` so per-surface scan
  * tracking can never drift.

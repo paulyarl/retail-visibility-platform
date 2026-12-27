@@ -5,6 +5,10 @@ import { TenantQRCode } from '@/components/public/TenantQRCode';
 export interface ClaimedReportCtaProps {
   /** The originating seed — the report lives at /seed-report/{seedId}. */
   seedId: string;
+  /** The seed's claim-token short code (any token state — the code→seed
+   *  mapping is permanent). When present the tracked URL shortens to
+   *  /rc/{code}; otherwise the /r/seed/{seedId}/claimed fallback is used. */
+  shortCode?: string | null;
   /** Claimed tenant — its storefront_qr capabilities govern the QR render
    *  (styled variant, logo, gradients) per the resolved tier. */
   tenantId: string;
@@ -21,10 +25,11 @@ export interface ClaimedReportCtaProps {
  *
  * The prospect's second report (the claimed/published seed report) stays
  * reachable through the same tracked redirect family: the CTA + QR encode
- * /r/seed/{seedId}/claimed — the frontend redirect page that records a
- * `report_claimed` scan (its own surface, outside both the pre-claim
- * `report_banner` surface and the operator `report_delivery_*` funnel)
- * then redirects to the report.
+ * /rc/{shortCode} when the seed has a claim-token code — the short-URL
+ * redirect page that records a `report_claimed` scan (its own surface,
+ * outside both the pre-claim `report_banner` surface and the operator
+ * `report_delivery_*` funnel) then redirects to the report. Seeds claimed
+ * without a claim token fall back to /r/seed/{seedId}/claimed.
  *
  * The QR renders through TenantQRCode so the claimed tenant's storefront_qr
  * merchant preferences apply — including any design the operator persisted
@@ -33,13 +38,16 @@ export interface ClaimedReportCtaProps {
  */
 export function ClaimedReportCta({
   seedId,
+  shortCode,
   tenantId,
   baseUrl,
   downloadName,
   dark = false,
   className = '',
 }: ClaimedReportCtaProps) {
-  const trackedPath = `/r/seed/${seedId}/claimed`;
+  const trackedPath = shortCode
+    ? `/rc/${shortCode}`
+    : `/r/seed/${seedId}/claimed`;
 
   return (
     <div className={`flex flex-col items-center ${className}`}>

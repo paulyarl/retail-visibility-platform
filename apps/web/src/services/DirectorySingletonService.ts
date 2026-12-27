@@ -154,6 +154,10 @@ export interface DirectoryConsolidated {
     seedPublishable?: boolean;
     activeClaimToken?: string | null;
     claimShortCode?: string | null;
+    /** Latest claim-token short code for the seed regardless of token state
+     *  (claimShortCode is null once consumed) — the claimed report CTA's
+     *  /rc/{code} short URL. */
+    reportShortCode?: string | null;
     /** Operator-authored banner QR design (PersistedQrStyle, camelCase
      *  projection of tenant_storefront_qr_settings). */
     qrStyle?: import('@/lib/qr-engine').PersistedQrStyle | null;

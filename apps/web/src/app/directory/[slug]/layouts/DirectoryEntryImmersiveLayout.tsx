@@ -272,6 +272,7 @@ export const IMMERSIVE_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, prop
         <div className="bg-gray-900/50 rounded-2xl p-6 border border-gray-800">
           <ClaimedReportCta
             seedId={c.listing.seedId}
+            shortCode={c.listing.reportShortCode}
             tenantId={c.listing.tenantId}
             baseUrl={c.baseUrl}
             downloadName={c.listing.businessName?.toLowerCase().replace(/[^a-z0-9]/g, '-')}

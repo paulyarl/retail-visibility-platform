@@ -125,6 +125,7 @@ const SURFACE_ROOTS: Record<string, SurfaceClass> = {
   '/r': 'public',
   '/re': 'public',
   '/rb': 'public',
+  '/rc': 'public',
   '/rp': 'public',
   '/rs': 'public',
   '/rt': 'public',

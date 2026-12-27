@@ -73,6 +73,7 @@ import ClaimShortCodePage from './c/[shortCode]/page';
 import GalleryShortCodePage from './g/[shortCode]/page';
 import CouponShortCodePage from './s/[autoId]/page';
 import ReportQrSeedPage from './r/seed/[seedId]/[channel]/page';
+import ReportQrClaimedPage from './rc/[shortCode]/page';
 
 const PLATFORM = platformOrigin();
 
@@ -145,6 +146,14 @@ describe('short-code targets resolve on the platform origin', () => {
       }),
     ).rejects.toThrow('NEXT_NOT_FOUND');
     expect(mocks.reportSeedScan).not.toHaveBeenCalled();
+  });
+
+  it('claimed report short code → platform /seed-report/{seedId} under the claimed surface', async () => {
+    mocks.reportScan.mockResolvedValue('seed-9');
+    await expect(
+      ReportQrClaimedPage({ params: Promise.resolve({ shortCode: 'AB12CD' }) }),
+    ).rejects.toThrow(`NEXT_REDIRECT:${PLATFORM}/seed-report/seed-9`);
+    expect(mocks.reportScan).toHaveBeenCalledWith('AB12CD', 'claimed', expect.anything());
   });
 
   it('seed-id report redirect 404s an unknown seed', async () => {
