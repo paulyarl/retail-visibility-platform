@@ -20,6 +20,8 @@ export interface DirectoryProductItem {
   primaryCategory?: string | null;
   latitude?: number | null;
   longitude?: number | null;
+  /** Shelf Boost placement — renders the Promoted chip on public surfaces. */
+  boosted?: boolean;
 }
 
 export interface DirectoryProductsFilterParams {

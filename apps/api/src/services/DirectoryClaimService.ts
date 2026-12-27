@@ -284,6 +284,30 @@ export interface ClaimChainContext {
   isHero?: boolean;
 }
 
+/**
+ * §7.2 — assembled display label for a chain member: chain siblings routinely
+ * share one business_name ("Kloudz Smoke Shop" in two cities), so each name
+ * carries a location qualifier — city (+state) first, then state, zip, or
+ * address line 1. Live-assembled for claim surfaces; nothing is stored.
+ * Same "name — City, ST" convention as the grouped invite email.
+ */
+function chainMemberLabel(r: {
+  member_name: string | null;
+  member_city: string | null;
+  member_state: string | null;
+  member_zip: string | null;
+  member_address: string | null;
+}): string | null {
+  const name = r.member_name?.trim() || null;
+  const qualifier = r.member_city
+    ? r.member_state
+      ? `${r.member_city}, ${r.member_state}`
+      : r.member_city
+    : (r.member_state || r.member_zip || r.member_address?.split(',')[0]?.trim() || null);
+  if (!name) return qualifier;
+  return qualifier ? `${name} — ${qualifier}` : name;
+}
+
 /** An owner-typed category label held for operator acceptance (migration 274). */
 export interface OwnerProposedCategory {
   label: string;
@@ -1929,6 +1953,10 @@ Accept or reject each proposal at the seed's Owner Verification section.`,
              dcgm.seed_id AS member_seed_id, dcgm.tenant_id AS member_tenant_id,
              dps.status AS member_seed_status,
              dl.business_name AS member_name,
+             COALESCE(dl.city, dps.city) AS member_city,
+             COALESCE(dl.state, dps.state) AS member_state,
+             dl.zip_code AS member_zip,
+             dl.address AS member_address,
              t.organization_id AS member_org_id
       FROM directory_chain_group_members dcgm
       JOIN directory_chain_groups dcg ON dcg.id = dcgm.chain_group_id
@@ -1955,7 +1983,7 @@ Accept or reject each proposal at the seed's Owner Verification section.`,
       groupName: rows[0].display_name ?? rows[0].member_name ?? 'Chain group',
       memberCount: rows.length,
       claimedCount: rows.filter((r) => r.member_seed_status === 'claimed').length,
-      siblingNames: siblings.map((r) => r.member_name).filter(Boolean),
+      siblingNames: siblings.map(chainMemberLabel).filter((v): v is string => !!v),
       organizationId,
       memberTenantIds: rows.map((r) => r.member_tenant_id).filter(Boolean),
     };

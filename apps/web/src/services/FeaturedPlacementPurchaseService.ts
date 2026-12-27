@@ -316,6 +316,7 @@ class FeaturedPlacementPurchaseServiceClass extends TenantApiSingleton {
       storefront_spotlight: 'Storefront Spotlight',
       cross_tenant_shops: 'Shops Page',
       directory: 'Directory',
+      shelf_boost: 'Shelf Boost — public shelves',
     };
     return labels[surface] || surface;
   }

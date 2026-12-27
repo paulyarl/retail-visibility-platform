@@ -161,6 +161,7 @@ export const PACKAGE_ADDONS: UpgradeSolution[] = [
   { key: 'coupons', label: 'Coupons & QR deals', tagline: 'Print-ready offers that track redemptions' },
   { key: 'flyers', label: 'Weekly flyer', tagline: 'Publish specials as a shareable flyer' },
   { key: 'social', label: 'Social posting', tagline: 'Post products and specials to social channels' },
+  { key: 'shelf_boost', label: 'Shelf Boost', tagline: 'Put a product at the front of the public shelves shoppers browse' },
 ];
 
 // Workspace path where each solution is connected — appended to
@@ -172,6 +173,7 @@ export const SOLUTION_SETTINGS_PATH: Record<string, string> = {
   gbp_sync: '/settings/integrations/google',
   gmc_feed: '/settings/integrations/google',
   flyers: '/settings/flyers',
+  shelf_boost: '/settings/featured-store',
 };
 
 /** Primary (recommended) package first — mirrors the upgrade page's gateway sort. */

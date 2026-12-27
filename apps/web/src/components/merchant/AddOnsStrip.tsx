@@ -15,7 +15,7 @@
 import Link from 'next/link';
 import { PUBLIC_ADDONS } from '@/lib/tiers/public-pricing';
 import { useAuth } from '@/contexts/AuthContext';
-import { Rocket, ShieldCheck, Globe, Palette, Building2, PlusCircle, type LucideIcon } from 'lucide-react';
+import { Rocket, ShieldCheck, Globe, Palette, Building2, Zap, PlusCircle, type LucideIcon } from 'lucide-react';
 
 interface AddOnsStripProps {
   className?: string;
@@ -28,6 +28,7 @@ const ADDON_ICONS: Record<string, LucideIcon> = {
   custom_domain_addon: Globe,
   design_layouts_pack: Palette,
   multi_location: Building2,
+  shelf_boost: Zap,
 };
 
 /** Keys that render only for an owner with an active tenant (upgrade paths). */
@@ -48,7 +49,7 @@ export default function AddOnsStrip({ className = '' }: AddOnsStripProps) {
       <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
         Add it on — any package
       </h3>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {visibleAddons.map((addon) => {
           const Icon = ADDON_ICONS[addon.key] ?? PlusCircle;
           const isUpgradePath = addon.key === 'multi_location';

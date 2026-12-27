@@ -447,4 +447,204 @@ router.get('/products', async (req: Request, res: Response) => {
   }
 });
 
+// ====================
+// SHELF BOOST — paid product projection (docs/SHELF_BOOST_SPEC.md)
+// ====================
+
+/**
+ * Round-robin rotation across merchants so one store cannot flood a shelf.
+ * Same fairness primitive as directory-premium-featured's diversifyByMerchant.
+ */
+function diversifyBoostedByMerchant(products: any[], limit: number): any[] {
+  if (!products || products.length === 0) return [];
+
+  const merchantGroups = new Map<string, any[]>();
+  products.forEach(product => {
+    const merchantId = product.tenantId;
+    if (!merchantGroups.has(merchantId)) merchantGroups.set(merchantId, []);
+    merchantGroups.get(merchantId)!.push(product);
+  });
+
+  const merchantIds = Array.from(merchantGroups.keys());
+  for (let i = merchantIds.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [merchantIds[i], merchantIds[j]] = [merchantIds[j], merchantIds[i]];
+  }
+
+  const diversified: any[] = [];
+  let round = 0;
+  let remaining = true;
+  while (diversified.length < limit && remaining) {
+    remaining = false;
+    for (const merchantId of merchantIds) {
+      if (diversified.length >= limit) break;
+      const pool = merchantGroups.get(merchantId)!;
+      if (round < pool.length) {
+        diversified.push(pool[round]);
+        remaining = true;
+      }
+    }
+    round++;
+  }
+  return diversified.slice(0, limit);
+}
+
+/**
+ * GET /api/directory/products/boosted
+ *
+ * Active shelf_boost placements projected onto public shelf surfaces.
+ * Scope predicates mirror the organic products query so a boosted item only
+ * lands on shelves it legitimately belongs to (same store category / market).
+ *
+ * Params: category, city, state, limit (max 12), surface_key (impression rollup key —
+ * e.g. 'place', 'place_city:detroit-mi', 'place_category:smoke-shop', 'directory_products').
+ */
+router.get('/products/boosted', async (req: Request, res: Response) => {
+  try {
+    const { category, city, state, surface_key } = req.query as Record<string, string | undefined>;
+    const limit = Math.min(12, Math.max(1, parseInt((req.query.limit as string) || '6', 10) || 6));
+
+    const conditions: string[] = [
+      "fpp.surface = 'shelf_boost'",
+      "fpp.status = 'active'",
+      '(fpp.expires_at IS NULL OR fpp.expires_at > NOW())',
+      "ii.item_status = 'active'",
+      "ii.visibility = 'public'",
+      'dll.is_published = true',
+    ];
+    const params: any[] = [];
+    let paramIndex = 1;
+
+    if (category) {
+      conditions.push(`(dll.primary_category = $${paramIndex} OR ($${paramIndex} = ANY(dll.secondary_categories) AND t.org_standing_mode IS DISTINCT FROM 'directory_seed'))`);
+      params.push(category);
+      paramIndex++;
+    }
+    if (city) {
+      conditions.push(`dll.city ILIKE $${paramIndex}`);
+      params.push(`%${city}%`);
+      paramIndex++;
+    }
+    if (state) {
+      conditions.push(`dll.state = $${paramIndex}`);
+      params.push(state);
+      paramIndex++;
+    }
+
+    // Oversample for merchant diversification; RANDOM() rotates the pool per request.
+    const sql = `
+      SELECT
+        ii.id,
+        COALESCE(NULLIF(ii.title, ''), ii.name) as name,
+        ii.brand,
+        ii.description,
+        ii.price_cents as "priceCents",
+        ii.sale_price_cents as "salePriceCents",
+        TRIM(ii.currency) as currency,
+        ii.image_url as "imageUrl",
+        ii.availability::text as availability,
+        (ii.availability::text = 'in_stock' OR ii.stock > 0) as "inStock",
+        ii.product_slug as "productSlug",
+        fpp.tenant_id as "tenantId",
+        t.name as "businessName",
+        dsl.slug as "storeSlug",
+        dll.city,
+        dll.state,
+        dll.primary_category as "primaryCategory",
+        dll.latitude,
+        dll.longitude,
+        fpp.id as "purchaseId",
+        true as boosted
+      FROM featured_placement_purchases fpp
+      INNER JOIN inventory_items ii ON ii.id = fpp.inventory_item_id
+      INNER JOIN directory_settings_list dsl ON fpp.tenant_id = dsl.tenant_id
+      INNER JOIN tenants t ON fpp.tenant_id = t.id
+      LEFT JOIN directory_listings_list dll ON fpp.tenant_id = dll.tenant_id
+      WHERE ${conditions.join(' AND ')}
+      ORDER BY RANDOM()
+      LIMIT $${paramIndex}
+    `;
+    params.push(limit * 3);
+
+    const pool = getDirectPool();
+    const result = await pool.query(sql, params);
+    const products = diversifyBoostedByMerchant(result.rows, limit);
+
+    // Impressions rollup — the call is the projection event. Fire-and-forget:
+    // surfacing products must never be blocked by telemetry.
+    if (surface_key && products.length > 0) {
+      const rows = products.map((p: any) => ({ purchase_id: p.purchaseId, tenant_id: p.tenantId }));
+      pool.query(
+        `INSERT INTO featured_placement_impressions (id, purchase_id, tenant_id, surface_key, date, impressions)
+         SELECT gen_random_uuid()::text, r.purchase_id, r.tenant_id, $1, CURRENT_DATE, 1
+         FROM jsonb_to_recordset($2::jsonb) AS r(purchase_id text, tenant_id text)
+         ON CONFLICT (purchase_id, surface_key, date)
+         DO UPDATE SET impressions = featured_placement_impressions.impressions + 1`,
+        [surface_key, JSON.stringify(rows)],
+      ).catch((err: any) => {
+        logger.warn('[Directory Products Boosted] impressions upsert failed', undefined, { error: err?.message });
+      });
+    }
+
+    res.json({
+      success: true,
+      data: { products },
+    });
+  } catch (error) {
+    logger.error('[Directory Products Boosted] Error fetching boosted products:', undefined, {
+      error: {
+        name: (error as any)?.name || 'Error',
+        message: (error as any)?.message || String(error),
+        stack: (error as any)?.stack,
+      },
+    });
+    res.status(500).json({
+      success: false,
+      error: 'Failed to fetch boosted products',
+    });
+  }
+});
+
+/**
+ * POST /api/directory/products/boosted-click
+ *
+ * A shopper tapped a boosted card. Finds the item's active shelf_boost
+ * purchase and increments clicks on today's rollup row. Body: { itemId, surface_key? }.
+ */
+router.post('/products/boosted-click', async (req: Request, res: Response) => {
+  try {
+    const { itemId, surface_key } = req.body || {};
+    if (!itemId) {
+      return res.status(400).json({ success: false, error: 'itemId required' });
+    }
+
+    const pool = getDirectPool();
+    const purchase = await pool.query(
+      `SELECT id, tenant_id FROM featured_placement_purchases
+       WHERE inventory_item_id = $1 AND surface = 'shelf_boost' AND status = 'active'
+         AND (expires_at IS NULL OR expires_at > NOW())
+       LIMIT 1`,
+      [itemId],
+    );
+
+    const row = purchase.rows[0];
+    if (row) {
+      await pool.query(
+        `INSERT INTO featured_placement_impressions (id, purchase_id, tenant_id, surface_key, date, clicks)
+         VALUES (gen_random_uuid()::text, $1, $2, $3, CURRENT_DATE, 1)
+         ON CONFLICT (purchase_id, surface_key, date)
+         DO UPDATE SET clicks = featured_placement_impressions.clicks + 1`,
+        [row.id, row.tenant_id, surface_key || 'unknown'],
+      );
+    }
+
+    res.json({ success: true });
+  } catch (error) {
+    logger.error('[Directory Products Boosted] click record failed:', undefined, {
+      error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error) },
+    });
+    res.status(500).json({ success: false });
+  }
+});
+
 export default router;

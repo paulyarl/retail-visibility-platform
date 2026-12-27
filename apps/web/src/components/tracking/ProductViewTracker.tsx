@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { trackBehaviorClient } from '@/utils/behaviorTracking';
+import { recordBoostClick } from '@/lib/shelf-boost';
 
 interface ProductViewTrackerProps {
   productId: string;
@@ -23,6 +24,11 @@ export function ProductViewTracker({ productId, tenantId, productName, categoryI
       },
       pageType: 'product_page'
     });
+
+    // Shelf Boost attribution — a boosted card carries ?ref=boost on its link.
+    if (new URLSearchParams(window.location.search).get('ref') === 'boost') {
+      recordBoostClick(productId);
+    }
   }, [productId, tenantId, productName, categoryId]);
 
   return null; // This component doesn't render anything

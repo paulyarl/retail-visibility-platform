@@ -356,6 +356,20 @@ export default function ItemsList({
                   Enrich
                 </Button>
               )}
+              {tenantId && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => window.location.href = `/t/${tenantId}/settings/featured-store?item=${item.id}`}
+                  title="Pay to project this product onto the public shelf surfaces shoppers browse"
+                  className="border border-violet-300 text-violet-700 hover:bg-violet-50"
+                >
+                  <svg aria-hidden="true" className="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                  Boost
+                </Button>
+              )}
               <Button
                 size="sm"
                 variant="ghost"

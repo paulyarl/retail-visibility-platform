@@ -50,6 +50,10 @@ export const ADDON_PRICING = {
   established_storefront_annual: 99, // yearly
   custom_domain_addon: 10, // monthly (D9 — add-on below Scale; included on Get Scale via storefront_domains_flexible)
   design_layouts_pack: 10, // monthly (decision 2026-12-17 — Seen add-on; included on Sales/Scale via storefront_layouts_flexible)
+  // Shelf Boost (docs/SHELF_BOOST_SPEC.md) — mirrors `featured_placement_catalog`
+  // plan prices (placement durations, not bsaas modules).
+  shelf_boost_7day: 20, // one-time, 7-day placement
+  shelf_boost_30day: 60, // one-time, 30-day placement
 } as const;
 
 export type PublicPackageKey = 'found' | 'established' | 'nearby' | 'seen' | 'deposits' | 'sales' | 'scale' | 'chain_bronze' | 'chain_silver' | 'chain_gold' | 'franchised' | 'partner_certified';
@@ -227,6 +231,12 @@ export const PUBLIC_ADDONS = [
     displayName: 'Multi-Location',
     priceLabel: 'Per location',
     blurb: 'Org baseline + per-location upgrades, cross-location shopper search, brand control.',
+  },
+  {
+    key: 'shelf_boost',
+    displayName: 'Shelf Boost',
+    priceLabel: `From $${ADDON_PRICING.shelf_boost_7day}`,
+    blurb: 'Put one product at the front of the shelves shoppers browse — your category shelf, your city shelf. Paid placement, clearly marked.',
   },
 ] as const;
 

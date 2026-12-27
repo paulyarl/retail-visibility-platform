@@ -7,6 +7,7 @@ import PlaceNationalPanel from './PlaceNationalPanel';
 import PlaceProductsProofStrip from './PlaceProductsProofStrip';
 import PlacesIndexDirectory, { type PlacesIndexCityLink } from './PlacesIndexDirectory';
 import type { DirectoryProductItem } from '@/app/directory/products/seo';
+import { fetchBoostedProducts, mergeBoostedProducts } from '@/lib/shelf-boost';
 import { PoweredByFooter } from '@/components/PoweredByFooter';
 import { getPlaceCityShelfUrl } from '@/utils/slug';
 import { platformOrigin } from '@/lib/storefront-routing';
@@ -63,6 +64,14 @@ async function fetchProofStripProducts(): Promise<DirectoryProductItem[]> {
   }
 }
 
+async function fetchMergedProofStripProducts(): Promise<DirectoryProductItem[]> {
+  const [organic, boosted] = await Promise.all([
+    fetchProofStripProducts(),
+    fetchBoostedProducts({ surfaceKey: 'place' }),
+  ]);
+  return mergeBoostedProducts(organic, boosted);
+}
+
 export default async function PlacesIndexPage() {
   // National narratives: the location packet (coverage story) plus the roster
   // of national category packets (per-category framing for the cards below).
@@ -76,7 +85,7 @@ export default async function PlacesIndexPage() {
     // degrades to the category grid rather than erroring.
     placesBrowsePublicService.getAllPlacesResult(),
     // Live product projection proof — [] on failure, the strip renders nothing.
-    fetchProofStripProducts(),
+    fetchMergedProofStripProducts(),
   ]);
   const coverage = summarizePlaceCoverage(
     allPlaces.places,

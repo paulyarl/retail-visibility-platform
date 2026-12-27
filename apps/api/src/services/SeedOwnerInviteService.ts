@@ -36,6 +36,7 @@ interface SeedGateRow {
   owner_email: string | null;
   claimed_at: any;
   invite_email_sent_to: string | null;
+  secondary_categories?: unknown;
 }
 
 export class SeedOwnerInviteService extends BaseService {
@@ -56,7 +57,8 @@ export class SeedOwnerInviteService extends BaseService {
       SELECT dps.id, dps.tenant_id, dps.status,
              COALESCE(dl.business_name, 'your business') AS business_name,
              dps.category, dps.city, dps.state,
-             dps.owner_name, dps.owner_email, dps.claimed_at, dps.invite_email_sent_to
+             dps.owner_name, dps.owner_email, dps.claimed_at, dps.invite_email_sent_to,
+             dl.secondary_categories
       FROM directory_presence_seeds dps
       LEFT JOIN directory_listings_list dl ON dl.id = dps.listing_id
       WHERE dps.id = ${seedId} LIMIT 1
@@ -210,6 +212,15 @@ export class SeedOwnerInviteService extends BaseService {
           ? `Since it went live, shoppers have already viewed it ${views30d.toLocaleString()} time${views30d === 1 ? '' : 's'} in the last 30 days — before we ever reached out.`
           : null;
 
+      // Staged shelves — secondary categories go live on claim (same pitch
+      // as the announce draft): the filing is done, confirming it is free.
+      const secondaryShelves = Array.isArray(seed.secondary_categories)
+        ? seed.secondary_categories.filter((c): c is string => typeof c === 'string' && !!c.trim())
+        : [];
+      const shelvesLine = secondaryShelves.length
+        ? `Claiming also unlocks ${secondaryShelves.length} additional category ${secondaryShelves.length === 1 ? 'shelf' : 'shelves'} we've already staged — ${secondaryShelves.join(', ')} — and the final list is yours to shape once you're in. Shelf filing decides which searches you show up in.`
+        : null;
+
       // QR — inline CID attachment; providers without attachment support
       // omit it and the email still stands on the button + plaintext link.
       let attachments: any[] | undefined;
@@ -247,13 +258,15 @@ export class SeedOwnerInviteService extends BaseService {
     ${trafficLine ? `<p>${trafficLine}</p>` : ''}
     <p>Here's why that's mostly good news: a lot of what we found is genuinely flattering. But it all came from third-party sources, so some of it is probably wrong or out of date — old hours, a payment method you dropped, things a customer might act on before ever meeting you.</p>
     <p><strong>You're the only one who can say what's actually right.</strong></p>
-    <p>Claiming the page is free and takes a few minutes:</p>
+    <p>Claiming the page is free — and stays free — and takes a few minutes:</p>
     <ul>
       <li>Correct what's wrong, confirm what's right</li>
-      <li>Add your own photos, products, and store features</li>
+      <li>Add your own photos and store features — plus 5 free product slots for your top sellers</li>
+      <li>Post flyers and specials publicly; later you can connect your register (Clover, Square) so in-stock items show on Google Maps</li>
       <li>See what customers see first when they find you</li>
     </ul>
     <p>It goes from a page <em>about</em> you to a page that works <em>for</em> you.</p>
+    ${shelvesLine ? `<p>${shelvesLine}</p>` : ''}
     ${reportUrl ? `<p>We also wrote up what we found — sources checked, market signals, and where your business could be filed. The free preview is at <a href="${reportUrl}" style="color:${primaryColor};">${reportUrl}</a> — claiming unlocks the full report.</p>` : ''}
     ${market ? `<p>Where your market stands${market.scope ? ` in ${market.scope}` : ''}:</p>
     <ul>
@@ -276,7 +289,7 @@ export class SeedOwnerInviteService extends BaseService {
   <div class="footer">${platformName} · <a href="${supportUrl}">Support</a></div>
 </div></body></html>`;
 
-      const text = `${salutation} — we were mapping out ${category} shops${cityLine} and ${seed.business_name} kept coming up. We pulled together what's publicly out there and published it as a live listing.${trafficLine ? ` ${trafficLine}` : ''} Some of it may be wrong or out of date — you're the only one who can say what's actually right. Claiming is free and takes a few minutes: ${claimUrl}${reportUrl ? `\n\nWe also wrote up a free report on what we found — take a look: ${reportUrl} (claiming unlocks the full report).` : ''}${market ? `\n\nWhere your market stands${market.scope ? ` in ${market.scope}` : ''}:\n- ${market.mapped} ${category} shops mapped in our pipeline\n- ${market.live} live on the shelf — yours included\n- ${market.claimed} claimed by ${market.claimed === 1 ? 'an owner' : 'owners'} so far${market.shelfUrl ? `\n\nSee the whole market: ${market.shelfUrl}` : ''}\n\n${market.claimed === 0 ? 'Nobody in this market has claimed theirs yet — whoever claims first sets the listing everyone else gets compared against.' : market.claimed < market.live ? 'Some owners have already claimed theirs.' : 'Every other live listing in this market is already claimed.'}` : ''}\n\nQuestions? Just reply — a real person reads these. If this isn't your business, no follow-ups — this is the only email we'll send.\n\n— The ${platformName} team`;
+      const text = `${salutation} — we were mapping out ${category} shops${cityLine} and ${seed.business_name} kept coming up. We pulled together what's publicly out there and published it as a live listing.${trafficLine ? ` ${trafficLine}` : ''} Some of it may be wrong or out of date — you're the only one who can say what's actually right. Claiming is free (and stays free) and takes a few minutes — correct what's wrong, add photos and store features, post flyers and specials, and get 5 free product slots for your top sellers. Later you can connect your register (Clover, Square) so in-stock items show on Google Maps: ${claimUrl}${shelvesLine ? `\n\n${shelvesLine}` : ''}${reportUrl ? `\n\nWe also wrote up a free report on what we found — take a look: ${reportUrl} (claiming unlocks the full report).` : ''}${market ? `\n\nWhere your market stands${market.scope ? ` in ${market.scope}` : ''}:\n- ${market.mapped} ${category} shops mapped in our pipeline\n- ${market.live} live on the shelf — yours included\n- ${market.claimed} claimed by ${market.claimed === 1 ? 'an owner' : 'owners'} so far${market.shelfUrl ? `\n\nSee the whole market: ${market.shelfUrl}` : ''}\n\n${market.claimed === 0 ? 'Nobody in this market has claimed theirs yet — whoever claims first sets the listing everyone else gets compared against.' : market.claimed < market.live ? 'Some owners have already claimed theirs.' : 'Every other live listing in this market is already claimed.'}` : ''}\n\nQuestions? Just reply — a real person reads these. If this isn't your business, no follow-ups — this is the only email we'll send.\n\n— The ${platformName} team`;
 
       const result = await emailService.sendEmail({
         to: email,

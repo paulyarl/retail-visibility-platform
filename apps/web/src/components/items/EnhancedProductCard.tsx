@@ -473,6 +473,21 @@ export default function EnhancedProductCard({
                     QR Code
                   </Button>
 
+                  {tenantId && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => {
+                        setShowMoreActions(false);
+                        window.location.href = `/t/${tenantId}/settings/featured-store?item=${item.id}`;
+                      }}
+                      className="w-full justify-start text-xs text-violet-600 hover:text-violet-700 hover:bg-violet-50"
+                    >
+                      <Eye className="w-3 h-3 mr-2" />
+                      Shelf Boost
+                    </Button>
+                  )}
+
                   <hr className="my-1 border-gray-200 dark:border-gray-700" />
 
                   {/* Show Restore/Purge for trashed items, Delete for others */}

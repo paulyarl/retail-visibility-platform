@@ -5,6 +5,7 @@ import placesBrowsePublicService from '@/services/PlacesBrowsePublicService';
 import marketIntelSurfaceService from '@/services/MarketIntelSurfaceService';
 import { platformOrigin } from '@/lib/storefront-routing';
 import type { DirectoryProductItem } from '@/app/directory/products/seo';
+import { fetchBoostedProducts, mergeBoostedProducts } from '@/lib/shelf-boost';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,6 +40,18 @@ async function fetchCategoryProofProducts(
   } catch {
     return [];
   }
+}
+
+async function fetchMergedCategoryProofProducts(
+  categoryName: string,
+  categorySlug: string,
+  city?: string,
+): Promise<DirectoryProductItem[]> {
+  const [organic, boosted] = await Promise.all([
+    fetchCategoryProofProducts(categoryName, city),
+    fetchBoostedProducts({ category: categoryName, city, surfaceKey: `place_category:${categorySlug}` }),
+  ]);
+  return mergeBoostedProducts(organic, boosted);
 }
 
 interface PageProps {
@@ -136,8 +149,9 @@ export default async function PlaceCategoryPage({ params, searchParams }: PagePr
       .getPlacesByCategory(resolvedParams.categorySlug, resolvedSearchParams.city)
       .catch(() => null),
     // Category-scoped projection proof — [] on failure, the strip renders nothing.
-    fetchCategoryProofProducts(
+    fetchMergedCategoryProofProducts(
       formatCategoryName(resolvedParams.categorySlug),
+      resolvedParams.categorySlug,
       resolvedSearchParams.city,
     ),
   ]);

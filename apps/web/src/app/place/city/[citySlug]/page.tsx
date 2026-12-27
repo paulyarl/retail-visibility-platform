@@ -14,6 +14,7 @@ import { parsePlaceCitySlug } from '@/utils/slug';
 import { platformOrigin } from '@/lib/storefront-routing';
 import PlaceProductsProofStrip from '@/app/place/PlaceProductsProofStrip';
 import type { DirectoryProductItem } from '@/app/directory/products/seo';
+import { fetchBoostedProducts, mergeBoostedProducts } from '@/lib/shelf-boost';
 
 /** Market-scoped projection proof — broader than the category strip (no
  *  category filter), and randomized: fetch a deep pool of the market's
@@ -44,6 +45,14 @@ async function fetchCityProofProducts(city: string, state?: string): Promise<Dir
   } catch {
     return [];
   }
+}
+
+async function fetchMergedCityProofProducts(city: string, state?: string): Promise<DirectoryProductItem[]> {
+  const [organic, boosted] = await Promise.all([
+    fetchCityProofProducts(city, state),
+    fetchBoostedProducts({ city, state, surfaceKey: `place_city:${city}` }),
+  ]);
+  return mergeBoostedProducts(organic, boosted);
 }
 
 /** Slug-derived display name — the DB spelling wins whenever it's available.
@@ -132,7 +141,7 @@ export default async function PlaceCityPage({ params }: { params: Promise<{ city
   const state = summary?.state ?? undefined;
 
   // Randomized market-wide projection proof — [] on failure, strip renders nothing.
-  const proofProducts = await fetchCityProofProducts(cityName, state);
+  const proofProducts = await fetchMergedCityProofProducts(cityName, state);
 
   return (
     <>

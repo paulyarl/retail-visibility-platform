@@ -64,8 +64,20 @@ export default function FeaturedStoreClient({ tenantId }: { tenantId: string }) 
       ]);
       setPlans(plansData);
       setPurchases(purchasesData);
-      setItems((itemsData as any)?.items || []);
+      const loadedItems = (itemsData as any)?.items || [];
+      setItems(loadedItems);
       setPaymentMethods(methodsData || []);
+
+      // Deep-link preselect — a "Shelf Boost" action on an item row lands here
+      // with ?item=<id>; jump straight to plan selection.
+      const preselectId = new URLSearchParams(window.location.search).get('item');
+      if (preselectId) {
+        const match = loadedItems.find((i: Item) => i.id === preselectId);
+        if (match) {
+          setSelectedItem(match);
+          setStep(2);
+        }
+      }
     } catch (err: any) {
       setError(err.message || 'Failed to load featured store');
     } finally {

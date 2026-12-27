@@ -93,7 +93,7 @@ export default function PlaceProductsProofStrip({
                 className="bg-neutral-50 dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 overflow-hidden hover:shadow-md hover:border-violet-300 dark:hover:border-violet-600 transition-shadow"
               >
                 <Link
-                  href={`/products/${product.id}`}
+                  href={`/products/${product.id}${product.boosted ? '?ref=boost' : ''}`}
                   className="block aspect-[4/3] bg-neutral-100 dark:bg-neutral-700 relative overflow-hidden"
                 >
                   {product.imageUrl ? (
@@ -110,6 +110,11 @@ export default function PlaceProductsProofStrip({
                   {product.inStock && (
                     <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-600 text-white">
                       In stock
+                    </span>
+                  )}
+                  {product.boosted && (
+                    <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-700/90 text-white">
+                      Promoted
                     </span>
                   )}
                 </Link>

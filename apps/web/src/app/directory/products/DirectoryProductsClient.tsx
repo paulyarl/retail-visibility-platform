@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Search, MapPin, Grid3x3, Map as MapIcon, Package, Store } from 'lucide-react';
 import { directorySingletonService } from '@/services/DirectorySingletonService';
 import { PoweredByFooter } from '@/components/PoweredByFooter';
+import ShelfBoostRow from './ShelfBoostRow';
 import type { DirectoryProductItem } from './seo';
 
 const DirectoryMapGoogle = dynamic(() => import('@/components/directory/DirectoryMapGoogle'), {
@@ -265,6 +266,10 @@ export default function DirectoryProductsClient({
 
       {/* Main Content */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <ShelfBoostRow
+          category={categoryParam || undefined}
+          city={cityParam || undefined}
+        />
         {viewMode === 'map' ? (
           <DirectoryMapGoogle
             listings={[]}

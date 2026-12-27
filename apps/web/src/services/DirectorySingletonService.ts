@@ -604,6 +604,37 @@ class DirectorySingletonService extends PublicApiSingleton {
   }
 
   /**
+   * Shelf Boost lane — active paid placements projected onto a public surface.
+   * Scoped by the same category/city predicates as getDirectoryProducts so a
+   * boosted item only lands on shelves it legitimately belongs to.
+   */
+  async getBoostedProducts(filters: {
+    category?: string;
+    city?: string;
+    state?: string;
+    limit?: number;
+    surfaceKey?: string;
+  } = {}): Promise<any[]> {
+    const params = new URLSearchParams();
+    if (filters.category) params.append('category', filters.category);
+    if (filters.city) params.append('city', filters.city);
+    if (filters.state) params.append('state', filters.state);
+    params.append('limit', String(filters.limit || 6));
+    if (filters.surfaceKey) params.append('surface_key', filters.surfaceKey);
+
+    const response = await super.makeDefaultRequest<any>(
+      `/api/directory/products/boosted?${params.toString()}`,
+      {},
+      undefined,
+      0
+    );
+
+    if (!response.success) return [];
+    const payload = response.data?.data ?? response.data ?? {};
+    return payload.products || [];
+  }
+
+  /**
    * Get all available locations
    * Now tenant-aware to prevent cross-tenant contamination
    */

@@ -140,13 +140,21 @@ things a customer might act on before ever meeting you.
 
 You're the only one who can say what's actually right.
 
-Claiming the page is free and takes a few minutes:
+Claiming the page is free — and stays free — and takes a few minutes:
 
   • Correct what's wrong, confirm what's right
-  • Add your own photos, products, and store features
+  • Add your own photos and store features — plus 5 free product
+    slots for your top sellers
+  • Post flyers and specials publicly; later you can connect your
+    register (Clover, Square) so in-stock items show on Google Maps
   • See what customers see first when they find you
 
 It goes from a page about you to a page that works for you.
+
+[conditional, when staged secondary shelves exist]
+Claiming also unlocks {N} additional category shelves we've already
+staged — {shelves} — and the final list is yours to shape once you're
+in. Shelf filing decides which searches you show up in.
 
 [CTA button: Take a look at your listing]   →  /qe/{shortCode}
 
