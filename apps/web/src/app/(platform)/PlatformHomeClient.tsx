@@ -1210,43 +1210,79 @@ function Home({ introRendered }: { introRendered: boolean }) {
           </div>
         )}
 
-        {/* Value Showcase - Only show to authenticated users with products */}
+        {/* Value Showcase - Only show to authenticated users with products.
+            Leads with the platform's own discovery surfaces (directory map,
+            storefronts); Google is framed as a syndication channel, not the
+            destination. */}
         {isAuthenticated && !loading && stats.total > 0 && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 mt-6 sm:mt-8">
-            {/* Storefront Status */}
+            {/* Directory & Map - the platform's product discovery surface */}
             <AnimatedCard delay={0.6} hover={false}>
               <div className="p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white flex-1 min-w-0">Your Storefront</h3>
+                  <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white flex-1 min-w-0">On the Map</h3>
                   <Badge variant="success" className="flex-shrink-0">Live</Badge>
                 </div>
                 <div className="space-y-3 sm:space-y-4">
                   <div className="flex items-center gap-3">
                     <div className="h-10 w-10 sm:h-12 sm:w-12 bg-primary-100 rounded-lg flex items-center justify-center flex-shrink-0">
                       <svg aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                       </svg>
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-neutral-900 text-sm sm:text-base">{stats.active} Products Live</p>
-                      <p className="text-xs sm:text-sm text-neutral-600">Visible to customers</p>
+                      <p className="font-semibold text-neutral-900 text-sm sm:text-base">{stats.active.toLocaleString()} Products on the Map</p>
+                      <p className="text-xs sm:text-sm text-neutral-600">Shoppers see what's in stores near them</p>
                     </div>
                   </div>
-                  {selectedTenantId && (
-                    <Link href={`/tenant/${selectedTenantId}`} target="_blank">
-                      <Button variant='gradient' style={{ color: 'white' }} className="w-full" size="md">
-                        View Storefront
-                      </Button>
-                    </Link>
-                  )}
+                  <Link
+                    href="/directory"
+                    onClick={() => trackBehaviorClient({ entityType: 'platform', entityId: 'home_value_directory', entityName: 'Home Value Card - Directory', pageType: 'platform_home' })}
+                  >
+                    <Button variant='gradient' style={{ color: 'white' }} className="w-full" size="md">
+                      Browse the Directory
+                    </Button>
+                  </Link>
                 </div>
               </div>
             </AnimatedCard>
 
-            {/* Google Integration Status */}
+            {/* Storefronts - the platform's own storefront network */}
             <AnimatedCard delay={0.7} hover={false}>
               <div className="p-6">
-                <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white mb-4">Google Integration</h3>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white flex-1 min-w-0">Live Storefronts</h3>
+                  <Badge variant="success" className="flex-shrink-0">{platformStats.storefrontsLiveFormatted}</Badge>
+                </div>
+                <div className="space-y-3 sm:space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 sm:h-12 sm:w-12 bg-primary-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <svg aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                      </svg>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-semibold text-neutral-900 text-sm sm:text-base">{platformStats.storefrontsLiveFormatted} Storefronts Live</p>
+                      <p className="text-xs sm:text-sm text-neutral-600">Each store's own shop — hours, catalog, directions</p>
+                    </div>
+                  </div>
+                  <Link
+                    href="/shops"
+                    onClick={() => trackBehaviorClient({ entityType: 'platform', entityId: 'home_value_storefronts', entityName: 'Home Value Card - Storefronts', pageType: 'platform_home' })}
+                  >
+                    <Button variant="gradient" className="w-full" size="md" style={{ color: 'white' }}>
+                      Browse Storefronts
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            </AnimatedCard>
+
+            {/* Google - a syndication channel, not the destination */}
+            <AnimatedCard delay={0.8} hover={false}>
+              <div className="p-6">
+                <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white mb-4">Also on Google</h3>
                 <div className="space-y-3 sm:space-y-4">
                   <div className="flex items-center gap-3">
                     <div className="h-10 w-10 sm:h-12 sm:w-12 bg-success rounded-lg flex items-center justify-center flex-shrink-0">
@@ -1255,58 +1291,18 @@ function Home({ introRendered }: { introRendered: boolean }) {
                       </svg>
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-neutral-900 text-sm sm:text-base">Google Shopping</p>
-                      <p className="text-xs sm:text-sm text-neutral-600">{stats.active} products synced</p>
+                      <p className="font-semibold text-neutral-900 text-sm sm:text-base">Google Shopping Syndication</p>
+                      <p className="text-xs sm:text-sm text-neutral-600">One catalog, pushed to Google too</p>
                     </div>
                   </div>
-                  <Link href={scopedLinks.settingsTenant}>
+                  <Link
+                    href={scopedLinks.settingsTenant}
+                    onClick={() => trackBehaviorClient({ entityType: 'platform', entityId: 'home_value_google', entityName: 'Home Value Card - Google', pageType: 'platform_home' })}
+                  >
                     <Button variant="gradient" className="w-full" size="md" style={{ color: 'white' }}>
-                      Manage Integration
+                      Manage Channels
                     </Button>
                   </Link>
-                </div>
-              </div>
-            </AnimatedCard>
-
-            {/* Actionable Insights */}
-            <AnimatedCard delay={0.8} hover={false}>
-              <div className="p-6">
-                <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white mb-4">Action Items</h3>
-                <div className="space-y-2 sm:space-y-3">
-                  {stats.syncIssues > 0 && (
-                    <div className="flex items-start gap-2 p-3 bg-warning-50 rounded-lg">
-                      <svg aria-hidden="true" className="h-5 w-5 text-warning mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                      </svg>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs sm:text-sm font-medium text-neutral-900">{stats.syncIssues} items need sync</p>
-                        <Link href={scopedLinks.items} className="text-xs text-primary-600 hover:underline block mt-1">
-                          Review sync status
-                        </Link>
-                      </div>
-                    </div>
-                  )}
-                  {stats.total - stats.active > 0 && (
-                    <div className="flex items-start gap-2 p-3 bg-info-50 rounded-lg">
-                      <svg aria-hidden="true" className="h-5 w-5 text-info mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs sm:text-sm font-medium text-neutral-900">{stats.total - stats.active} inactive products</p>
-                        <Link href={scopedLinks.items} className="text-xs text-primary-600 hover:underline block mt-1">
-                          Activate products
-                        </Link>
-                      </div>
-                    </div>
-                  )}
-                  {stats.syncIssues === 0 && stats.total === stats.active && (
-                    <div className="flex items-start gap-2 p-3 bg-success-50 rounded-lg">
-                      <svg aria-hidden="true" className="h-5 w-5 text-success mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                      <p className="text-xs sm:text-sm font-medium text-neutral-900">Everything looks good.</p>
-                    </div>
-                  )}
                 </div>
               </div>
             </AnimatedCard>
