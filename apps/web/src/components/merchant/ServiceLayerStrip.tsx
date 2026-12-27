@@ -6,6 +6,7 @@ import { MapPin, Package, Store, Star, CreditCard, Building2, ChevronRight, X, M
 import Link from 'next/link';
 import { ADDON_PRICING } from '@/lib/tiers/public-pricing';
 import { SurfacePolicyFootnote } from '@/components/policy/SurfacePolicyFootnote';
+import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 
 /**
  * ServiceLayerStrip — "what each layer does for you" cards
@@ -18,6 +19,8 @@ import { SurfacePolicyFootnote } from '@/components/policy/SurfacePolicyFootnote
 
 interface ServiceLayerStripProps {
   className?: string;
+  /** Show illustrative status chips on the Presence and Storefront layers. */
+  showStatusExamples?: boolean;
 }
 
 // Copy follows MERCHANT_VOICE_GUIDE.md: "register" not "POS", "your inventory"
@@ -50,6 +53,7 @@ const LAYERS = [
     at: 'Get Found',
     pricing: 'free',
     href: '/features/visibility',
+    statusExample: { status: 'open' as const, label: 'Open now • Closes at 9:00 PM EST' },
     detail: 'You claim your listing free and verify your hours, address, and phone. Shoppers find the right details first time — you pick your own web address, and the 5 free product slots put your items on the map they browse.',
     accent: {
       chipIdle: 'bg-blue-50 text-blue-700',
@@ -66,6 +70,7 @@ const LAYERS = [
     at: 'Get Established',
     pricing: 'once',
     href: '/features/website',
+    statusExample: null,
     detail: `We design and set up your website once — your hours, photos, and story. No catalog, no subscription — optional $${ADDON_PRICING.established_storefront_annual}/yr Site Care keeps it current.`,
     accent: {
       chipIdle: 'bg-violet-50 text-violet-700',
@@ -82,6 +87,7 @@ const LAYERS = [
     at: 'Get Nearby',
     pricing: 'subscription',
     href: '/features/catalog',
+    statusExample: null,
     detail: 'Connect your register (Clover, Square, NRS) or a spreadsheet — your inventory stays in sync automatically.',
     accent: {
       chipIdle: 'bg-indigo-50 text-indigo-700',
@@ -98,6 +104,7 @@ const LAYERS = [
     at: 'Get Seen',
     pricing: 'subscription',
     href: '/features/storefront',
+    statusExample: { status: 'closing-soon' as const, label: 'Closing soon • Closes at 9:00 PM EST' },
     detail: 'Your storefront at your Visible Shelf address (you.visibleshelf.com) — your hours, photos, and products in one place.',
     accent: {
       chipIdle: 'bg-sky-50 text-sky-700',
@@ -114,6 +121,7 @@ const LAYERS = [
     at: 'Get Seen (add-on) · Get Scale',
     pricing: 'subscription',
     href: '/features/reputation',
+    statusExample: null,
     detail: 'We monitor your Google reviews and draft responses for you, so you reply in seconds rather than after close.',
     accent: {
       chipIdle: 'bg-amber-50 text-amber-700',
@@ -130,6 +138,7 @@ const LAYERS = [
     at: 'Get Deposits · Get Sales',
     pricing: 'subscription',
     href: '/features/commerce',
+    statusExample: null,
     detail: 'Take deposits or full payments online, and let shoppers order with a QR code before picking up at your counter.',
     accent: {
       chipIdle: 'bg-green-50 text-green-700',
@@ -146,6 +155,7 @@ const LAYERS = [
     at: 'Get Chain — talk to us',
     pricing: 'assisted',
     href: '/features/multi-location',
+    statusExample: null,
     detail: 'Multiple locations, one operation — your inventory and listings for every store in one place.',
     accent: {
       chipIdle: 'bg-primary-50 text-primary-700',
@@ -157,7 +167,7 @@ const LAYERS = [
   },
 ] as const;
 
-export default function ServiceLayerStrip({ className = '' }: ServiceLayerStripProps) {
+export default function ServiceLayerStrip({ className = '', showStatusExamples = false }: ServiceLayerStripProps) {
   const [expandedLayer, setExpandedLayer] = useState<string | null>(null);
 
   const handleCardClick = (layer: string) => {
@@ -193,7 +203,7 @@ export default function ServiceLayerStrip({ className = '' }: ServiceLayerStripP
         </p>
       </div>
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 relative">
-        {LAYERS.map(({ icon: Icon, layer, does, at, pricing, detail, href, accent }) => {
+        {LAYERS.map(({ icon: Icon, layer, does, at, pricing, detail, href, accent, statusExample }) => {
           const isExpanded = expandedLayer === layer;
 
           return (
@@ -269,17 +279,27 @@ export default function ServiceLayerStrip({ className = '' }: ServiceLayerStripP
                     })()}
                     <span>{at}</span>
                   </p>
-                  {isExpanded ? (
-                    <X className="h-3 w-3 text-slate-400" aria-hidden="true" />
-                  ) : (
-                    <ChevronRight className="h-3 w-3 text-slate-300" aria-hidden="true" />
-                  )}
+                  <div className="flex items-center gap-1">
+                    {showStatusExamples && statusExample && (
+                      <HoursStatusBadge status={statusExample} showLabel={false} size="xs" />
+                    )}
+                    {isExpanded ? (
+                      <X className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                    ) : (
+                      <ChevronRight className="h-3 w-3 text-slate-300" aria-hidden="true" />
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
           );
         })}
       </div>
+      {showStatusExamples && (
+        <p className="mt-4 text-xs text-slate-500">
+          Status chips are illustrative examples from the shared status engine.
+        </p>
+      )}
       {/* §3.3 — the Catalog card's Google-sync claim carries the shared
           footnote for every visitor. */}
       <SurfacePolicyFootnote className="mt-6 text-slate-400" />

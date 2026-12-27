@@ -13,21 +13,21 @@ import PackageSelector from '@/components/merchant/PackageSelector';
 import AddOnsStrip from '@/components/merchant/AddOnsStrip';
 
 export const metadata: Metadata = {
-  title: 'Hours: Live Status, Schedules & Holiday Hours',
+  title: 'Store Hours & Holiday Hours — Open, Closing Soon, Closed',
   description:
-    'A computed four-state store status, weekly and special-hours schedule, holiday-aware badges, and projection across supported directory, product, storefront, QR, Google, and assistant surfaces.',
+    'One schedule sets your weekly and holiday hours — and tells shoppers whether you are open, closing soon, opening soon, or closed on supported directory cards, product pages, your storefront, QR codes, and Google.',
   openGraph: {
-    title: 'VisibleShelf Hours: Your Hours, Computed Live',
+    title: 'VisibleShelf Hours: Open, Closing Soon, or Closed',
     description:
-      'One schedule drives animated status, special-date hours, holiday-aware badges, and supported customer surfaces.',
+      'One schedule answers open, closing soon, opening soon, or closed on supported cards, storefronts, and QR codes.',
     type: 'website',
     images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'VisibleShelf' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'VisibleShelf Hours: Your Hours, Computed Live',
+    title: 'VisibleShelf Hours: Open, Closing Soon, or Closed',
     description:
-      'One schedule drives animated status, special-date hours, holiday-aware badges, and supported customer surfaces.',
+      'One schedule answers open, closing soon, opening soon, or closed on supported cards, storefronts, and QR codes.',
     images: ['/opengraph-image'],
   },
 };
@@ -52,26 +52,30 @@ export default function HoursFeaturePage() {
         <section className="relative flex min-h-[calc(100svh-11rem)] items-center overflow-hidden border-b-2 border-neutral-900 bg-white py-12">
           <img
             src="/images/marketing/hero-art/hours-hero.svg"
-            alt="Illustrative flow: a weekly schedule driving status and customer surfaces"
+            alt="Illustrative flow: a weekly schedule driving open or closed status across customer surfaces"
             data-artifact-slot="hero-hours"
             className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-auto select-none lg:block"
           />
           <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
               <h1 className="text-balance text-5xl font-bold tracking-tight text-neutral-900 sm:text-7xl">
-                Your hours, computed live
+                Your hours are a state, not a string
               </h1>
               <p className="mt-5 text-xl text-neutral-600">
-                One schedule drives open, opening-soon, closing-soon, and closed states across supported cards, storefronts, and sharing surfaces.
+                One schedule answers whether you&apos;re open — on supported cards and storefronts.
               </p>
-              <dl className="mt-8 grid max-w-xl grid-cols-2 border-2 border-neutral-900 bg-neutral-50 text-sm">
-                <div className="border-r border-neutral-300 p-3">
+              <dl className="mt-8 grid max-w-xl grid-cols-1 border-2 border-neutral-900 bg-neutral-50 text-sm sm:grid-cols-3">
+                <div className="border-b border-neutral-300 p-3 sm:border-b-0 sm:border-r">
                   <dt className="font-semibold text-neutral-900">Stage</dt>
                   <dd className="mt-1 text-neutral-600">Visible</dd>
                 </div>
+                <div className="border-b border-neutral-300 p-3 sm:border-b-0 sm:border-r">
+                  <dt className="font-semibold text-neutral-900">Also appears in</dt>
+                  <dd className="mt-1 text-neutral-600">Claimed → Visible → Chosen</dd>
+                </div>
                 <div className="p-3">
                   <dt className="font-semibold text-neutral-900">Inputs</dt>
-                  <dd className="mt-1 text-neutral-600">Weekly periods, special dates, location status</dd>
+                  <dd className="mt-1 text-neutral-600">Weekly hours, special dates, holidays, timezone</dd>
                 </div>
               </dl>
               <div className="vs-feature-hero-cta mt-8 flex flex-wrap items-center gap-4">
@@ -91,17 +95,17 @@ export default function HoursFeaturePage() {
 
         <FlowFigure
           src="/images/marketing/hero-art/hours-flow.svg"
-          alt="Diagram: weekly hours, special dates, and location state feeding a live status shown on directory, product, storefront, and QR surfaces"
+          alt="Diagram: weekly hours, special dates, and location status feeding one status shown on directory, product, storefront, and QR surfaces"
           heading="One schedule, every answer"
-          lead="Weekly periods, special dates, and location state feed the same status model that supported surfaces can render."
-          caption="Illustrative flow — supported surfaces and refresh timing depend on tenant and surface configuration."
+          lead="Weekly hours, special dates, and location status feed the same open-or-closed answer on supported cards and storefronts."
+          caption="Illustrative flow — what shoppers see depends on each surface's settings and refresh timing."
         />
 
         <HoursSections />
 
         <section className="border-t-2 border-neutral-900 bg-white py-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <ServiceLayerStrip />
+            <ServiceLayerStrip showStatusExamples />
           </div>
         </section>
 
@@ -126,10 +130,10 @@ export default function HoursFeaturePage() {
             <h2 className="mb-4 text-xl font-bold text-neutral-900">Related surfaces</h2>
             <ul className="space-y-2 text-blue-700">
               <li><Link className="hover:underline" href="/features/visibility">Visibility: Google, directory &amp; QR</Link></li>
-              <li><Link className="hover:underline" href="/features/storefront">Storefront: your owned product surface</Link></li>
+              <li><Link className="hover:underline" href="/features/storefront">Storefront: your products and hours in one place</Link></li>
               <li><Link className="hover:underline" href="/features/website">Website: your hours, photos, and story</Link></li>
-              <li><Link className="hover:underline" href="/features/multi-location">Multi-location governance</Link></li>
-              <li><Link className="hover:underline" href="/features#pricing">Plans and pricing</Link></li>
+              <li><Link className="hover:underline" href="/features/multi-location">Multi-location control</Link></li>
+              <li><Link className="hover:underline" href="/features#pricing">Packages and pricing</Link></li>
             </ul>
           </div>
         </section>
