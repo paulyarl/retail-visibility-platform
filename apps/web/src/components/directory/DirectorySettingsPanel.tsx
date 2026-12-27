@@ -26,8 +26,9 @@ import {
   AccordionTrigger,
   AccordionContent,
 } from '@/components/ui/Accordion';
-import { Tag, LayoutTemplate, FileText, Image as ImageIcon, ToggleRight } from 'lucide-react';
+import { Tag, LayoutTemplate, FileText, Image as ImageIcon, ToggleRight, Building2, Clock, Palette, ChevronRight } from 'lucide-react';
 import PagesSectionsEditor from '@/app/t/[tenantId]/settings/storefront-layouts/PagesSectionsEditor';
+import PageActionDrawer from '@/components/settings/PageActionDrawer';
 import { DIRECTORY_SECTION_META, DIRECTORY_EDITABLE_PAGES } from '@/lib/page-sections/meta';
 
 interface DirectorySettingsPanelProps {
@@ -35,7 +36,7 @@ interface DirectorySettingsPanelProps {
 }
 
 export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPanelProps) {
-  const { listing, loading, error, publish, unpublish, updateSettings, syncProfile } = useDirectoryListing(tenantId);
+  const { listing, loading, error, publish, unpublish, updateSettings, syncProfile, refresh } = useDirectoryListing(tenantId);
   
   const [seoDescription, setSeoDescription] = useState('');
   const [descriptionMode, setDescriptionMode] = useState<'auto' | 'owner'>('auto');
@@ -65,6 +66,7 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
   const [rawSettings, setRawSettings] = useState<Record<string, any>>({});
   const [sectionSaving, setSectionSaving] = useState(false);
   const [sectionSaveMessage, setSectionSaveMessage] = useState('');
+  const [drawer, setDrawer] = useState<{ href: string; title: string; subtitle: string } | null>(null);
 
   // Sync form state with listing data
   useEffect(() => {
@@ -240,6 +242,13 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
     } finally {
       setIsSaving(false);
     }
+  };
+
+  // Edits made inside the drawer (profile name/logo, hours, branding) land in
+  // the same settings store — refetch so the preview reflects them.
+  const closeDrawer = () => {
+    setDrawer(null);
+    refresh();
   };
 
   const handleSaveLayout = async () => {
@@ -1243,6 +1252,62 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
             </CardContent>
           </Card>
 
+          {/* Business details — name/contact/hours/branding live on the
+              profile surfaces; open them in a right-side drawer so the
+              merchant never leaves this page. */}
+          <Card>
+            <CardContent className="p-4">
+              <h4 className="text-sm font-medium text-gray-900 dark:text-white">
+                Business details
+              </h4>
+              <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                Your listing pulls name, logo, contact info, and hours from these settings — edit them in place.
+              </p>
+              <div className="mt-3 divide-y divide-gray-100 dark:divide-gray-700">
+                {[
+                  {
+                    key: 'profile',
+                    icon: Building2,
+                    tint: 'text-blue-600',
+                    title: 'Business Profile',
+                    desc: 'Name, address, phone, email, website & socials',
+                    href: `/t/${tenantId}/settings/tenant?modal=profile`,
+                  },
+                  {
+                    key: 'hours',
+                    icon: Clock,
+                    tint: 'text-teal-600',
+                    title: 'Business Hours',
+                    desc: 'Weekly schedule & special hours',
+                    href: `/t/${tenantId}/settings/hours`,
+                  },
+                  {
+                    key: 'branding',
+                    icon: Palette,
+                    tint: 'text-purple-600',
+                    title: 'Branding',
+                    desc: 'Logo, banner & brand colors',
+                    href: `/t/${tenantId}/settings/branding`,
+                  },
+                ].map((item) => (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => setDrawer({ href: item.href, title: item.title, subtitle: 'Directory settings' })}
+                    className="w-full flex items-center gap-3 py-2.5 text-left group"
+                  >
+                    <item.icon className={`h-5 w-5 ${item.tint}`} />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-gray-900 dark:text-white">{item.title}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">{item.desc}</p>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300" />
+                  </button>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
           {/* Profile Sync */}
           {listing.isPublished && (
             <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
@@ -1511,6 +1576,15 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
           </div>
         </div>
       </div>
+
+      {drawer && (
+        <PageActionDrawer
+          title={drawer.title}
+          subtitle={drawer.subtitle}
+          href={drawer.href}
+          onClose={closeDrawer}
+        />
+      )}
     </div>
   );
 }

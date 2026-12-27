@@ -27,8 +27,8 @@ import type { DirectoryEntryLayoutProps } from './types';
  * Classic entry layout — adopts the place-entry skeleton so the unclaimed →
  * claimed transition keeps the same frame: gradient hero band (the directory
  * module compresses from-blue-600 heroes into compact title plates), top
- * strips, a 7/5 content grid (gallery/map/contact/inquiry left; hours,
- * attributes, qr-share right), then the full-width funnel (about, products,
+ * strips, a 7/5 content grid (gallery/map/contact/inquiry/about left; hours,
+ * attributes, qr-share right), then the full-width funnel (products,
  * reviews, faq, keywords) and trailing strips. The seed-only place
  * sections — intel reports, shelf rails, claim panels — are dropped; the
  * claimed listing renders its real sections in their place.
@@ -36,11 +36,16 @@ import type { DirectoryEntryLayoutProps } from './types';
 const CLASSIC_ZONE_SPEC: EntryZoneSpec = {
   hero: ['entry-header'],
   top: ['coupons', 'flyer'],
-  main: ['gallery', 'map', 'contact', 'inquiry'],
+  main: ['gallery', 'map', 'contact', 'inquiry', 'description'],
   sidebar: ['hours', 'attributes', 'qr-share'],
   trailing: ['chain-locations', 'related-stores', 'last-viewed'],
   rest: 'full',
 };
+
+/** Left column reads gallery → map → contact → inquiry → about, matching the
+    place-entry column; the zone partition keeps stored config order, so the
+    layout pins its own sequence here. */
+const CLASSIC_MAIN_ORDER = ['gallery', 'map', 'contact', 'inquiry', 'description'];
 
 /** Place-mannered hero + reviews anchor; the rest inherits editorial surfaces. */
 const CLASSIC_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?: Record<string, unknown>) => React.ReactNode> = {
@@ -126,6 +131,22 @@ const CLASSIC_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?: Recor
     );
   },
 
+  // About renders inside the left column — same panel surface as its neighbors.
+  description: (c) =>
+    !c.showStatusPanel && c.canShowAbout && (c.listing.description || c.profileDescription) && (
+      <div className="bg-neutral-50 rounded-xl p-6">
+        <h3 className="text-lg font-semibold text-neutral-900 mb-4">About {c.listing.businessName}</h3>
+        {c.listing.description && (
+          <p className="text-neutral-700 leading-relaxed">{c.listing.description}</p>
+        )}
+        {c.showProfileDescription && (
+          <p className="text-neutral-600 leading-relaxed mt-3 whitespace-pre-wrap">
+            {c.profileDescription}
+          </p>
+        )}
+      </div>
+    ),
+
   // Keep the #reviews-section anchor — DirectoryActions scrolls to it.
   reviews: (c) =>
     !c.showStatusPanel && (
@@ -140,6 +161,9 @@ export default function DirectoryEntryClassicLayout(props: DirectoryEntryLayoutP
 
   const { ctx, zones, nav } = useEntryPageSetup(props, CLASSIC_ZONE_SPEC);
   const primaryColor = ctx.primaryColor;
+  const main = [...zones.main].sort(
+    (a, b) => CLASSIC_MAIN_ORDER.indexOf(a.key) - CLASSIC_MAIN_ORDER.indexOf(b.key),
+  );
 
   return (
     <>
@@ -203,7 +227,7 @@ export default function DirectoryEntryClassicLayout(props: DirectoryEntryLayoutP
         <div className="max-w-6xl mx-auto px-6 py-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-7 space-y-8">
-              <EntrySections sections={zones.main} ctx={ctx} renderers={CLASSIC_ENTRY_RENDERERS} />
+              <EntrySections sections={main} ctx={ctx} renderers={CLASSIC_ENTRY_RENDERERS} />
             </div>
             <div className="lg:col-span-5 space-y-8">
               <EntrySections sections={zones.sidebar} ctx={ctx} renderers={CLASSIC_ENTRY_RENDERERS} />

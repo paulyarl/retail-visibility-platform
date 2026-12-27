@@ -148,6 +148,24 @@
   box-shadow: none !important;
 }
 
+/* hero chips on the color band become white plates via the pill rule above —
+   their white-translucent labels then sit white-on-white. Place-module parity:
+   forced ink label (icons inherit currentColor), paper tint on hover. */
+.vs-classic [class*="from-blue-600"] a[class*="bg-white/10"],
+.vs-classic [class*="from-blue-600"] a[class*="bg-white/5"] {
+  color: var(--vs-cl-ink) !important;
+}
+.vs-classic [class*="from-blue-600"] a[class*="bg-white/10"]:hover,
+.vs-classic [class*="from-blue-600"] a[class*="bg-white/5"]:hover {
+  background: var(--vs-cl-paper) !important;
+}
+
+/* the Claimed pill's green-300 label fails contrast once the pill flattens to
+   a white plate — step it up to the semantic green */
+.vs-classic [class*="from-blue-600"] [class*="text-green-300"] {
+  color: var(--vs-cl-green) !important;
+}
+
 /* ── links: one accent, no social rainbow ────────────────────────────── */
 
 .vs-classic a[class*="text-pink-600"],

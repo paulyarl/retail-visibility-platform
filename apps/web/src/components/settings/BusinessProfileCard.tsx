@@ -11,6 +11,8 @@ import { Button } from '@mantine/core';
 // edit modal without duplicating the editor surface.
 export const EDIT_BUSINESS_PROFILE_EVENT = 'vs:edit-business-profile';
 
+const EDIT_PROFILE_TABS = new Set<ProfileTab>(['profile', 'address', 'url', 'socials', 'description']);
+
 interface BusinessProfileCardProps {
   profile: BusinessProfile | null;
   loading?: boolean;
@@ -33,6 +35,17 @@ export default function BusinessProfileCard({ profile, loading, onUpdate, tenant
       setIsEditModalOpen(true);
     };
     window.addEventListener(EDIT_BUSINESS_PROFILE_EVENT, open);
+
+    // ?modal=profile[&tab=…] — PageActionDrawer iframes this page for
+    // in-place editing (Directory settings opens the editor this way), so
+    // land straight on the modal instead of the summary card.
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('modal') === 'profile') {
+      const tab = params.get('tab') as ProfileTab | null;
+      setInitialTab(tab && EDIT_PROFILE_TABS.has(tab) ? tab : undefined);
+      setIsEditModalOpen(true);
+    }
+
     return () => window.removeEventListener(EDIT_BUSINESS_PROFILE_EVENT, open);
   }, []);
 
