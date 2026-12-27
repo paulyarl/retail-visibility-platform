@@ -13,109 +13,194 @@ const websiteRegex = /^https:\/\/.+\..+/;
 // to strings), so coerce numeric strings and treat blank values as absent.
 const coordinateSchema = (min: number, max: number) =>
   z.preprocess(
-    (v) => (typeof v === 'string' ? (v.trim() === '' ? undefined : Number(v)) : v),
+    (v) => {
+      if (v === null || v === undefined) return undefined;
+      if (typeof v === 'string') return v.trim() === '' ? undefined : Number(v);
+      return v;
+    },
     z.number().min(min).max(max).optional().nullable()
   );
 
+// Treat null/undefined/non-string values from legacy DB rows as empty strings
+// so users never see raw "expected string, received null/array" errors.
+const safeStringPreprocess = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+
+const optionalTrimmedString = (max: number, message: string) =>
+  z.preprocess(
+    (v) => (typeof v === 'string' ? v.trim() : ''),
+    z.string().max(max, message).optional().or(z.literal(''))
+  );
+
+const optionalWebsiteSchema = z.preprocess(
+  (v) => {
+    if (typeof v !== 'string') return '';
+    const trimmed = v.trim();
+    if (!trimmed) return '';
+    if (/^https:\/\//i.test(trimmed)) return 'https://' + trimmed.slice(8);
+    if (/^http:\/\//i.test(trimmed)) return 'https://' + trimmed.slice(7);
+    if (trimmed.startsWith('//')) return 'https:' + trimmed;
+    if (!/\s/.test(trimmed) && trimmed.includes('.')) return `https://${trimmed}`;
+    return trimmed;
+  },
+  z.string()
+    .refine(
+      (val) => val === '' || websiteRegex.test(val),
+      'Please enter a valid website URL (e.g., https://www.example.com)'
+    )
+    .optional()
+    .or(z.literal(''))
+);
+
+const optionalPhoneSchema = z.preprocess(
+  (v) => {
+    if (typeof v !== 'string') return '';
+    const trimmed = v.trim();
+    if (!trimmed) return '';
+    return normalizePhoneInput(trimmed);
+  },
+  z.string()
+    .refine(
+      (val) => val === '' || phoneRegex.test(val),
+      'Enter a valid phone number with country code (e.g., +1 317 555 0100)'
+    )
+    .optional()
+    .or(z.literal(''))
+);
+
+const optionalEmailSchema = (msg: string) =>
+  z.preprocess(
+    (v) => (typeof v === 'string' ? v.trim().toLowerCase() : ''),
+    z.string().refine((val) => val === '' || emailRegex.test(val), msg).optional().or(z.literal(''))
+  );
+
 export const businessProfileSchema = z.object({
-  business_name: z.string()
-    .min(2, 'Business name must be at least 2 characters')
-    .max(100, 'Business name must be less than 100 characters')
-    .trim(),
+  business_name: z.preprocess(
+    safeStringPreprocess,
+    z.string()
+      .min(2, 'Business name must be at least 2 characters')
+      .max(100, 'Business name must be less than 100 characters')
+  ),
   
-  address_line1: z.string()
-    .min(5, 'Address must be at least 5 characters')
-    .max(200, 'Address must be less than 200 characters')
-    .trim(),
+  address_line1: z.preprocess(
+    safeStringPreprocess,
+    z.string()
+      .min(5, 'Address must be at least 5 characters')
+      .max(200, 'Address must be less than 200 characters')
+  ),
   
-  address_line2: z.string()
-    .max(200, 'Address line 2 must be less than 200 characters')
-    .trim()
-    .optional()
-    .or(z.literal('')),
+  address_line2: optionalTrimmedString(200, 'Address line 2 must be less than 200 characters'),
   
-  city: z.string()
-    .min(2, 'City must be at least 2 characters')
-    .max(100, 'City must be less than 100 characters')
-    .trim(),
+  city: z.preprocess(
+    safeStringPreprocess,
+    z.string()
+      .min(2, 'City must be at least 2 characters')
+      .max(100, 'City must be less than 100 characters')
+  ),
   
-  state: z.string()
-    .max(100, 'State must be less than 100 characters')
-    .trim()
-    .optional()
-    .or(z.literal('')),
+  state: optionalTrimmedString(100, 'State must be less than 100 characters'),
   
-  postal_code: z.string()
-    .min(3, 'Postal code must be at least 3 characters')
-    .max(20, 'Postal code must be less than 20 characters')
-    .trim(),
+  postal_code: z.preprocess(
+    safeStringPreprocess,
+    z.string()
+      .min(3, 'Postal code must be at least 3 characters')
+      .max(20, 'Postal code must be less than 20 characters')
+  ),
   
-  country_code: z.string()
-    .length(2, 'Country code must be 2 characters (ISO 3166)')
-    .toUpperCase(),
+  country_code: z.preprocess(
+    (v) => (typeof v === 'string' ? v.trim().toUpperCase() : ''),
+    z.string().length(2, 'Please select a country')
+  ),
   
-  phone_number: z.string()
-    .regex(phoneRegex, 'Phone must be in E.164 format (e.g., +1 234 567 8900)')
-    .trim()
-    .optional()
-    .or(z.literal('')),
+  phone_number: optionalPhoneSchema,
   
-  email: z.string()
-    .regex(emailRegex, 'Please enter a valid email address')
-    .toLowerCase()
-    .trim()
-    .optional()
-    .or(z.literal('')),
+  email: optionalEmailSchema('Please enter a valid email address'),
   
-  website: z.string()
-    .regex(websiteRegex, 'Website must use HTTPS (e.g., https://www.example.com)')
-    .toLowerCase()
-    .trim()
-    .optional()
-    .or(z.literal('')),
+  website: optionalWebsiteSchema,
   
-  contact_person: z.string()
-    .min(2, 'Contact person name must be at least 2 characters')
-    .max(100, 'Contact person name must be less than 100 characters')
-    .trim()
-    .optional()
-    .or(z.literal('')),
+  contact_person: z.preprocess(
+    (v) => (typeof v === 'string' ? v.trim() : ''),
+    z.string()
+      .refine(
+        (val) => val === '' || val.length >= 2,
+        'Contact person name must be at least 2 characters'
+      )
+      .refine(
+        (val) => val.length <= 100,
+        'Contact person name must be less than 100 characters'
+      )
+      .optional()
+      .or(z.literal(''))
+  ),
   
-  admin_email: z.string()
-    .regex(emailRegex, 'Please enter a valid admin email address')
-    .toLowerCase()
-    .trim()
-    .optional()
-    .or(z.literal('')),
+  admin_email: optionalEmailSchema('Please enter a valid admin email address'),
   
-  logo_url: z.string()
-    .trim()
-    .refine((val) => val === '' || val.startsWith('http'), 'Logo must be a valid URL')
-    .optional()
-    .or(z.null().transform(() => ''))
-    .or(z.literal('')),
+  logo_url: z.preprocess(
+    (v) => (typeof v === 'string' ? v.trim() : ''),
+    z.string()
+      .refine((val) => val === '' || /^https?:\/\//i.test(val), 'Logo must be a valid http(s) URL')
+      .optional()
+      .or(z.literal(''))
+  ),
   
-  business_description: z.string()
-    .max(1000, 'Business description must be less than 1000 characters')
-    .trim()
-    .optional()
-    .or(z.null().transform(() => ''))
-    .or(z.literal('')),
+  business_description: optionalTrimmedString(1000, 'Business description must be less than 1000 characters'),
   
-  hours: z.record(z.string(), z.string()).optional().nullable(),
-  social_links: z.record(z.string(), z.string()).optional().nullable(),
-  seo_tags: z.array(z.string()).optional().nullable(),
+  // The stored hours blob mixes shapes — {monday:{open,close}}, special:[...],
+  // periods:[...], timezone — written by updateBusinessProfileHours. This form
+  // never edits hours (and PATCH strips it server-side), so accept whatever is
+  // stored rather than blocking the save on a field the user can't see.
+  hours: z.any().optional().nullable(),
+  // Accept legacy array or object shapes without failing validation on pass-through data.
+  social_links: z.preprocess(
+    (v) => {
+      if (!v || typeof v !== 'object') return undefined;
+      if (Array.isArray(v)) {
+        const out: Record<string, string> = {};
+        for (const entry of v) {
+          if (entry && typeof entry === 'object' && typeof (entry as any).platform === 'string' && typeof (entry as any).url === 'string') {
+            const url = (entry as any).url.trim();
+            if (url) out[(entry as any).platform] = url;
+          }
+        }
+        return Object.keys(out).length ? out : undefined;
+      }
+      const out: Record<string, string> = {};
+      for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
+        if (typeof val === 'string' && val.trim() !== '') out[k] = val.trim();
+      }
+      return Object.keys(out).length ? out : undefined;
+    },
+    z.record(z.string(), z.string()).optional().nullable()
+  ),
+  // Pass-through like hours (edited on the SEO page, stripped by the profile
+  // PATCH): keep string arrays, drop anything else instead of failing the save.
+  seo_tags: z.preprocess(
+    (v) => (Array.isArray(v) ? v.filter((t) => typeof t === 'string') : undefined),
+    z.array(z.string()).optional().nullable()
+  ),
   
   // Geocoding fields for map display
   latitude: coordinateSchema(-90, 90),
   longitude: coordinateSchema(-180, 180),
   
-  // Slug field for URL customization
-  slug: z.string()
-    .min(2, 'Slug must be at least 2 characters')
-    .max(100, 'Slug must be less than 100 characters')
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Slug must be lowercase letters, numbers, and hyphens only')
-    .optional(),
+  // Slug field for URL customization — onboarding merges can carry non-string
+  // shapes (e.g. a slug-suggestions array); drop them rather than fail the save.
+  slug: z.preprocess(
+    (v) => (typeof v === 'string' && v.trim() !== '' ? v.trim() : undefined),
+    z.string()
+      .min(2, 'Slug must be at least 2 characters')
+      .max(100, 'Slug must be less than 100 characters')
+      .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Slug must be lowercase letters, numbers, and hyphens only')
+      .optional()
+  ),
+});
+
+// Dedicated schema for the Edit Business Profile modal: only validates the
+// fields the modal actually renders and owns, so pass-through columns (hours,
+// seo_tags, banner_url, admin_email) can never block a save.
+export const businessProfileFormSchema = businessProfileSchema.omit({
+  hours: true,
+  seo_tags: true,
+  admin_email: true,
 });
 
 export type BusinessProfile = {
@@ -134,7 +219,7 @@ export type BusinessProfile = {
   logo_url?: string;
   banner_url?: string;
   business_description?: string;
-  hours?: Record<string, string> | null;
+  hours?: Record<string, unknown> | null;
   social_links?: Record<string, string> | null;
   seo_tags?: string[] | null;
   latitude?: number | null;
@@ -430,21 +515,28 @@ export function formatPhoneNumber(phone: string | null | undefined): string {
   return cleaned;
 }
 
-// Helper to normalize phone input
+// Helper to normalize phone input (E.164). Empty input stays empty instead of
+// turning into a bare "+".
 export function normalizePhoneInput(input: string): string {
-  // Remove all non-digit characters except +
-  let cleaned = input.replace(/[^\d+]/g, '');
-  
+  const cleanedRaw = input.replace(/[^\d+]/g, '');
+  if (!cleanedRaw || cleanedRaw === '+') return '';
+
+  // Keep only a leading '+'
+  let cleaned = cleanedRaw.startsWith('+')
+    ? '+' + cleanedRaw.slice(1).replace(/\+/g, '')
+    : cleanedRaw.replace(/\+/g, '');
+
   // Ensure it starts with +
   if (!cleaned.startsWith('+')) {
-    // If it looks like a US number (10 digits), add +1 prefix
+    // If it looks like a US/Canada number (10 digits), add +1 prefix
     if (cleaned.length === 10 && /^[2-9]/.test(cleaned)) {
       cleaned = '+1' + cleaned;
+    } else if (cleaned.length === 11 && cleaned.startsWith('1')) {
+      cleaned = '+' + cleaned;
     } else {
       cleaned = '+' + cleaned;
     }
   }
-  
-  console.log('[normalizePhoneInput] Input:', input, '-> Output:', cleaned);
+
   return cleaned;
 }

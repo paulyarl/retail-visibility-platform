@@ -114,26 +114,24 @@ export default function TenantBusinessProfilePage() {
   };
 
   const handleUpdate = async (updatedProfile: BusinessProfile) => {
-    //console.log('[TenantSettings] handleUpdate called with:', updatedProfile);
     try {
       const data = await platformHomeService.updateTenantProfile(tenantId, updatedProfile as any);
-      
+
       if (data) {
         setProfile(data as BusinessProfile);
-        setMergedProfile(data as BusinessProfile); // Update merged profile with saved data
-        
+        setMergedProfile(data as BusinessProfile);
+
         // Update localStorage to keep it in sync with database changes
         await onboardingStorageService.updateBusinessData(tenantId, data as BusinessProfile);
-        
+
         // Reload the profile data to ensure we have the latest from server
         loadProfile();
       } else {
-        clientLogger.error('Failed to update profile: No response data');
+        throw new Error('No response data returned while saving business profile.');
       }
     } catch (error) {
       clientLogger.error('Failed to update profile:', { detail: error });
-      setProfile(updatedProfile);
-      setMergedProfile(updatedProfile);
+      throw error;
     }
   };
 

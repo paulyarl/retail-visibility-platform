@@ -11,28 +11,52 @@ import { logger } from '../logger';
 const DEV = unifiedConfig.isDevelopment;
 const router = Router();
 
-// Re-declare tenantProfileSchema for PATCH (same as inline-tenant-profile.ts)
+// Re-declare tenantProfileSchema for PATCH (same as inline-tenant-profile.ts).
+// Accept null and blank strings cleanly on nullable columns so valid partial
+// saves from settings or onboarding never fail with opaque Zod type errors.
+const nullableOptionalString = z
+  .string()
+  .nullable()
+  .optional()
+  .transform((v) => (v === undefined ? undefined : v === null ? null : v.trim()));
+
+const optionalCoordinate = z.preprocess(
+  (v) => {
+    if (v === null || v === undefined) return v;
+    if (typeof v === 'string') return v.trim() === '' ? null : Number(v);
+    return v;
+  },
+  z.number().nullable().optional()
+);
+
 const tenantProfileSchema = z.object({
   tenant_id: z.string().min(1),
   business_name: z.string().min(1).optional(),
-  slug: z.string().optional().nullable().transform(v => v || undefined),
-  business_description: z.string().optional(),
+  slug: z.string().optional().nullable().transform(v => (typeof v === 'string' && v.trim() ? v.trim() : undefined)),
+  business_description: nullableOptionalString,
   seo_title: z.string().max(160).nullable().optional(),
-  address_line1: z.string().optional(),
-  address_line2: z.string().optional(),
-  city: z.string().optional(),
-  state: z.string().optional(),
-  postal_code: z.string().optional(),
-  country_code: z.string().optional(),
-  phone_number: z.string().optional(),
-  email: z.string().email().optional(),
-  website: z.string().optional(),
-  contact_person: z.string().optional(),
-  logo_url: z.string().optional(),
-  banner_url: z.string().optional(),
+  address_line1: nullableOptionalString,
+  address_line2: nullableOptionalString,
+  city: nullableOptionalString,
+  state: nullableOptionalString,
+  postal_code: nullableOptionalString,
+  country_code: nullableOptionalString,
+  phone_number: nullableOptionalString,
+  email: z
+    .string()
+    .nullable()
+    .optional()
+    .transform((v) => (typeof v === 'string' ? v.trim().toLowerCase() : v))
+    .refine((v) => v === undefined || v === null || v === '' || z.string().email().safeParse(v).success, {
+      message: 'Please enter a valid email address',
+    }),
+  website: nullableOptionalString,
+  contact_person: nullableOptionalString,
+  logo_url: nullableOptionalString,
+  banner_url: nullableOptionalString,
   social_links: z.record(z.string(), z.string()).nullable().optional(),
-  latitude: z.number().optional(),
-  longitude: z.number().optional(),
+  latitude: optionalCoordinate,
+  longitude: optionalCoordinate,
   display_map: z.boolean().optional(),
   map_privacy_mode: z.enum(["precise", "neighborhood"]).optional(),
   gbp_category_id: z.string().nullable().optional(),
@@ -68,7 +92,16 @@ const JSON_COLUMNS = new Set(['social_links', 'hours', 'seo_tags']);
 router.patch("/api/tenant/profile", authenticateToken, checkTenantAccess, async (req, res) => {
   console.log('[PATCH /tenant/profile] Request body:', JSON.stringify(req.body, null, 2));
   const parsed = tenantProfileUpdateSchema.safeParse(req.body ?? {});
-  if (!parsed.success) return res.status(400).json({ error: "invalid_payload", details: parsed.error.flatten() });
+  if (!parsed.success) {
+    const fieldMessages = parsed.error.issues
+      .map((i) => `${i.path.join('.') || 'payload'}: ${i.message}`)
+      .join('; ');
+    return res.status(400).json({
+      error: "invalid_payload",
+      message: fieldMessages || 'Invalid business profile payload',
+      details: parsed.error.flatten(),
+    });
+  }
   console.log('[PATCH /tenant/profile] Parsed data:', JSON.stringify(parsed.data, null, 2));
   try {
     const { tenant_id, ...delta } = parsed.data;
