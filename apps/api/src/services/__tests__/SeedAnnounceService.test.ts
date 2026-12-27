@@ -402,6 +402,114 @@ describe('SeedAnnounceService', () => {
       expect(draft?.claimUrl).toBe('https://example.com/place/claim/TOKEN');
     });
 
+    // Chain context — a seed in a confirmed location group exposes siblings
+    // (their listing/claim links) and the group's shared owner email as a
+    // recipient fallback between the snapshot and the campaign record.
+    const chainRows = [
+      {
+        group_id: 'dcg-1',
+        group_name: 'Kloudz Smoke',
+        member_seed_id: 'seed-001',
+        member_status: 'published',
+        claimed_at: null,
+        owner_email: null,
+        business_name: 'Kloudz Smoke Shop (Smoky Supplies)',
+        slug: 'kloudz-east-lansing',
+        city: 'East Lansing',
+        state: 'MI',
+      },
+      {
+        group_id: 'dcg-1',
+        group_name: 'Kloudz Smoke',
+        member_seed_id: 'seed-002',
+        member_status: 'invited',
+        claimed_at: null,
+        owner_email: 'owner@blazecore.com',
+        business_name: 'Kloudz Smoke Shop',
+        slug: 'kloudz-livonia',
+        city: 'Livonia',
+        state: 'MI',
+      },
+    ];
+
+    function chainDraftMock(row: any, members: any[] = chainRows) {
+      return (sql: any) => {
+        const s = sqlText(sql);
+        if (s.includes('directory_chain_group_members')) return Promise.resolve(members);
+        return Promise.resolve(s.includes('business_snapshot') ? [row] : []);
+      };
+    }
+
+    it('resolves the chain group — siblings, shared owner email, live claim links', async () => {
+      mockResolveClaimUrlForSeed.mockImplementation((seedId: string) =>
+        Promise.resolve(
+          seedId === 'seed-002'
+            ? 'https://example.com/c/SIBLING'
+            : 'https://example.com/place/claim/TOKEN',
+        ),
+      );
+      mockQueryRaw.mockImplementation(chainDraftMock(draftRow));
+
+      const draft = await announceService.getAnnounceEmailDraft('seed-001');
+
+      expect(draft?.chain).not.toBeNull();
+      expect(draft?.chain?.groupName).toBe('Kloudz Smoke');
+      expect(draft?.chain?.memberCount).toBe(2);
+      expect(draft?.chain?.sharedEmail).toBe('owner@blazecore.com');
+      const sibling = draft?.chain?.members.find((m) => m.seedId === 'seed-002');
+      expect(sibling?.placeUrl).toBe('https://example.com/place/kloudz-livonia');
+      expect(sibling?.claimUrl).toBe('https://example.com/c/SIBLING');
+      // The announce body names the sibling storefront.
+      expect(draft?.body).toContain('Kloudz Smoke Shop (Livonia, MI)');
+      // Fragments carry the sibling listing + claim links.
+      expect(draft?.fragments.some((f) => f.key === 'chain_locations')).toBe(true);
+      expect(
+        draft?.fragments.some((f) => f.key === 'chain_claim_seed-002' && f.text.includes('https://example.com/c/SIBLING')),
+      ).toBe(true);
+    });
+
+    it('falls back to the chain shared owner email ahead of the campaign email', async () => {
+      mockQueryRaw.mockImplementation(chainDraftMock(draftRow));
+
+      const draft = await announceService.getAnnounceEmailDraft('seed-001');
+
+      expect(draft?.to).toBe('owner@blazecore.com');
+      expect(draft?.contacts.email).toBe('owner@blazecore.com');
+    });
+
+    it('keeps the seed\'s own owner_email ahead of the chain email', async () => {
+      mockQueryRaw.mockImplementation(
+        chainDraftMock({ ...draftRow, owner_email: 'owner@hana.com' }),
+      );
+
+      const draft = await announceService.getAnnounceEmailDraft('seed-001');
+
+      expect(draft?.to).toBe('owner@hana.com');
+    });
+
+    it('treats two distinct member emails as ambiguous — no sharedEmail, no to fallback', async () => {
+      mockQueryRaw.mockImplementation(
+        chainDraftMock(draftRow, [
+          chainRows[0],
+          { ...chainRows[1], owner_email: 'other@blazecore.com' },
+          { ...chainRows[0], member_seed_id: 'seed-003', owner_email: 'first@blazecore.com' },
+        ]),
+      );
+
+      const draft = await announceService.getAnnounceEmailDraft('seed-001');
+
+      expect(draft?.chain?.sharedEmail).toBeNull();
+      expect(draft?.to).toBe('info@halalindy.com');
+    });
+
+    it('returns null chain for ungrouped seeds', async () => {
+      mockQueryRaw.mockImplementation(draftMock(draftRow));
+
+      const draft = await announceService.getAnnounceEmailDraft('seed-001');
+
+      expect(draft?.chain).toBeNull();
+    });
+
     it('keeps deterministic follow-up copy even when an announce_draft artifact exists', async () => {
       mockQueryRaw.mockImplementation((sql: any) => {
         const s = sqlText(sql);

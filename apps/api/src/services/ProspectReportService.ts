@@ -2917,52 +2917,125 @@ class ProspectReportService extends BaseService {
       })),
     };
 
-    // Per-location banner code: adopt the row this seed already minted,
-    // or a legacy subjectless row whose minting campaign primary-owns
-    // THIS seed — never another location's code (a shared code healed
-    // back and forth would ping-pong scopes on every page load). A stale
-    // adopted token self-heals in place; the code stays stable.
+    const link = await this.findOrMintSeedChannelLink({
+      seedId,
+      prospectId,
+      tier: 'free',
+      channel: 'banner',
+      includePagePlan: false,
+      chapters,
+      primaryCampaignIds: scope.primaryCampaignIds,
+      anchorCampaignId,
+      ctx,
+    });
+    if (!link) return null;
+    return { prospectId, campaignId: anchorCampaignId, chapters, code: link.code, url: link.url, painSummary };
+  }
+
+  /**
+   * Find-or-mint the seed's own link row for (prospect, channel, tier):
+   * adopt the row whose token already carries this seed, or a legacy
+   * subjectless row minted under this seed's primary campaign — never
+   * another location's code (a shared code healed back and forth would
+   * ping-pong scopes on every page load). Stale tokens self-heal in
+   * place; the code stays stable for printed QRs.
+   */
+  private async findOrMintSeedChannelLink(input: {
+    seedId: string;
+    prospectId: string;
+    tier: ProspectReportTier;
+    channel: string;
+    includePagePlan: boolean;
+    chapters: ProspectReportChapterId[];
+    primaryCampaignIds: readonly string[];
+    anchorCampaignId: string;
+    ctx?: RequestCtx;
+  }): Promise<{ code: string; url: string } | null> {
     const rows = (await this.prisma.mkt_prospect_report_links.findMany({
       where: {
-        business_prospect_id: prospectId,
-        channel: 'banner',
-        tier: 'free',
+        business_prospect_id: input.prospectId,
+        channel: input.channel,
+        tier: input.tier,
         preview: false,
       },
       orderBy: { created_at: 'asc' },
       select: { id: true, code: true, token: true, campaign_id: true, chapters: true },
     })) as any[];
     const want = {
-      prospectId,
-      tier: 'free' as ProspectReportTier,
-      chapters,
-      includePagePlan: false,
-      subjectSeedId: seedId,
+      prospectId: input.prospectId,
+      tier: input.tier,
+      chapters: input.chapters,
+      includePagePlan: input.includePagePlan,
+      subjectSeedId: input.seedId,
     };
-    const adopted = this.pickSubjectLinkRow(rows, seedId, scope.primaryCampaignIds);
+    const adopted = this.pickSubjectLinkRow(rows, input.seedId, input.primaryCampaignIds);
     if (adopted) {
-      const token = await this.refreshLinkToken(adopted, want, ctx);
-      if (token) {
-        return { prospectId, campaignId: anchorCampaignId, chapters, code: adopted.code, url: `/r/pr/${adopted.code}`, painSummary };
-      }
+      const token = await this.refreshLinkToken(adopted, want, input.ctx);
+      if (token) return { code: adopted.code, url: `/r/pr/${adopted.code}` };
     }
 
     const token = this.mintToken(want);
     if (!token) return null;
     const code = await this.mintLinkCode(
       {
-        prospectId,
-        campaignId: anchorCampaignId,
+        prospectId: input.prospectId,
+        campaignId: input.anchorCampaignId,
         token,
-        tier: 'free',
-        chapters,
-        channel: 'banner',
+        tier: input.tier,
+        chapters: input.chapters,
+        channel: input.channel,
         createdBy: null,
       },
-      ctx,
+      input.ctx,
     );
     if (!code) return null;
-    return { prospectId, campaignId: anchorCampaignId, chapters, code, url: `/r/pr/${code}`, painSummary };
+    return { code, url: `/r/pr/${code}` };
+  }
+
+  /**
+   * The seed's own /r/pr/ code inside its prospect — the dispatcher the
+   * /r/pr scan route uses when a code is activated with a `?seed=` hint
+   * that isn't the token's subject (a chain code landed on another
+   * location's surface): the hinted location's own link answers instead.
+   * Same channel + tier as the activated link. Null when the seed isn't
+   * in a prospect or no chapter can build.
+   */
+  async resolveSeedChannelCode(
+    seedId: string,
+    channel: string,
+    ctx?: RequestCtx,
+  ): Promise<{ prospectId: string; code: string; url: string } | null> {
+    const scope = await resolveSeedLocationScope(seedId, this.prisma);
+    const anchorCampaignId = scope?.anchorCampaignId;
+    if (!scope || !anchorCampaignId) return null;
+    const stamped = (await this.prisma.mkt_campaigns_list.findFirst({
+      where: {
+        id: { in: scope.campaignIds },
+        business_prospect_id: { not: null },
+      } as any,
+      orderBy: { created_at: 'asc' },
+      select: { business_prospect_id: true },
+    })) as any;
+    const prospectId =
+      (stamped?.business_prospect_id as string | null) ??
+      (await this.resolveProspectIdForCampaign(anchorCampaignId, ctx));
+    if (!prospectId) return null;
+    const tier: ProspectReportTier = channel === 'unlock' ? 'full' : 'free';
+    const includePagePlan = channel === 'unlock';
+    const chapters = await this.listAvailableChapters(prospectId, ctx, seedId);
+    if (chapters.length === 0) return null;
+    const link = await this.findOrMintSeedChannelLink({
+      seedId,
+      prospectId,
+      tier,
+      channel,
+      includePagePlan,
+      chapters,
+      primaryCampaignIds: scope.primaryCampaignIds,
+      anchorCampaignId,
+      ctx,
+    });
+    return link ? { prospectId, ...link } : null;
   }
 
   /**

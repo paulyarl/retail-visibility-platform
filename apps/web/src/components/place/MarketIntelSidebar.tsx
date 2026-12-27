@@ -140,7 +140,16 @@ export function MarketIntelSidebar({ slug, initialTeaser, activeClaimToken, seed
   // no target renders quiet rather than promising a dead end.
   const seedReportUrl =
     reportPromotable && seedId ? bannerReportTrackedPath(seedId, reportShortCode) : null;
-  const visibilityReportUrl = ownerReportOffer?.fullUrl ?? ownerReportOffer?.url ?? null;
+  // `?seed=` disambiguates the code server-side — if the link row ever
+  // binds a different chain location, the scan route reroutes to this
+  // seed's own code rather than serving the wrong location's report.
+  const withSeedHint = (url: string) =>
+    seedId ? `${url}${url.includes('?') ? '&' : '?'}seed=${encodeURIComponent(seedId)}` : url;
+  const visibilityReportUrl = ownerReportOffer?.fullUrl
+    ? withSeedHint(ownerReportOffer.fullUrl)
+    : ownerReportOffer?.url
+      ? withSeedHint(ownerReportOffer.url)
+      : null;
   const visibilityReportUnlocked = !!ownerReportOffer?.fullUrl;
 
   // Determine the content tier to render.

@@ -86,6 +86,9 @@ export default function SendAnnounceEmailModal({
     city: row.city ?? null,
     state: row.state ?? null,
   });
+  const [chain, setChain] = useState<
+    NonNullable<Awaited<ReturnType<typeof directoryPresenceAdminService.getAnnounceEmailDraft>>['chain']> | null
+  >(null);
   const [channelsSource, setChannelsSource] = useState(() =>
     resolveProspectChannels({
       listing_whatsapp_number: row.listingWhatsapp ?? null,
@@ -121,19 +124,37 @@ export default function SendAnnounceEmailModal({
           city: draft.city ?? row.city ?? null,
           state: draft.state ?? row.state ?? null,
         });
-        setChannelsSource(
-          resolveProspectChannels({
-            listing_whatsapp_number: draft.contacts.whatsapp ?? null,
-            business_snapshot: draft.contacts.business_snapshot ?? {
-              verified_nap: {
-                phone: draft.contacts.phone,
-                email: draft.contacts.email,
-                website: draft.contacts.website,
-                whatsapp: draft.contacts.whatsapp,
-              },
+        setChain(draft.chain ?? null);
+        // The draft's `contacts` are resolved server-side with listing-first
+        // precedence — keep them authoritative over the raw snapshot scrape
+        // (a snapshot's `website` can be a stale crawl URL while the listing
+        // carries the curated one). Snapshot still supplies socials/rungs.
+        const resolved = resolveProspectChannels({
+          listing_whatsapp_number: draft.contacts.whatsapp ?? null,
+          business_snapshot: draft.contacts.business_snapshot ?? {
+            verified_nap: {
+              phone: draft.contacts.phone,
+              email: draft.contacts.email,
+              website: draft.contacts.website,
+              whatsapp: draft.contacts.whatsapp,
             },
-          }),
-        );
+          },
+        });
+        setChannelsSource({
+          ...resolved,
+          phone: draft.contacts.phone ?? resolved.phone,
+          email: draft.contacts.email ?? resolved.email,
+          website: draft.contacts.website ?? resolved.website,
+          whatsapp: draft.contacts.whatsapp ?? resolved.whatsapp,
+          source:
+            resolved.source === 'none' &&
+            (draft.contacts.phone ||
+              draft.contacts.email ||
+              draft.contacts.website ||
+              draft.contacts.whatsapp)
+              ? 'snapshot'
+              : resolved.source,
+        });
       })
       .catch((err) => {
         if (!active) return;
@@ -208,6 +229,12 @@ export default function SendAnnounceEmailModal({
               {analystCopy && (
                 <p className="text-[10px] font-medium text-indigo-600 dark:text-indigo-400">
                   Analyst draft — subject &amp; body from the campaign's announce_draft artifact
+                </p>
+              )}
+              {chain && (
+                <p className="text-[10px] font-medium text-purple-600 dark:text-purple-400">
+                  Chain — {chain.groupName} · {chain.memberCount} locations
+                  {chain.sharedEmail ? ` · shared owner ${chain.sharedEmail}` : ''}
                 </p>
               )}
             </div>

@@ -49,6 +49,10 @@ interface OwnerReportOfferCardProps {
 }
 
 export function OwnerReportOfferCard({ offer, seedId, verifyHref }: OwnerReportOfferCardProps) {
+  // `?seed=` disambiguates the code server-side — a link row bound to a
+  // different chain location reroutes to this seed's own code.
+  const reportHref = (url: string) =>
+    seedId ? `${url}${url.includes('?') ? '&' : '?'}seed=${encodeURIComponent(seedId)}` : url;
   const [fixOpen, setFixOpen] = useState(false);
   if (!offer.available || !offer.url) return null;
   const chapters = offer.chapters ?? [];
@@ -167,7 +171,7 @@ export function OwnerReportOfferCard({ offer, seedId, verifyHref }: OwnerReportO
 
       {alreadyUnlocked ? (
         <a
-          href={offer.fullUrl!}
+          href={reportHref(offer.fullUrl!)}
           className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
         >
           Read your full report
@@ -176,7 +180,7 @@ export function OwnerReportOfferCard({ offer, seedId, verifyHref }: OwnerReportO
       ) : (
         <>
           <a
-            href={offer.url}
+            href={reportHref(offer.url)}
             className="mt-3 flex w-fit items-center gap-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
           >
             <Check className="w-4 h-4 shrink-0 text-emerald-500" />
@@ -186,7 +190,7 @@ export function OwnerReportOfferCard({ offer, seedId, verifyHref }: OwnerReportO
 
           {chapters.length > 1 && (
             <a
-              href={offer.url}
+              href={reportHref(offer.url)}
               className="mt-1 flex w-fit items-center gap-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 hover:underline"
             >
               <Lock className="w-3.5 h-3.5 shrink-0 text-gray-400" />

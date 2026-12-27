@@ -2120,6 +2120,36 @@ describe('location-scoped assembly + minting (chain-shared prospect)', () => {
     expect(prospectReportService.verifyToken(created.token)?.subjectSeedId).toBe('seed-el');
   });
 
+  it('resolveSeedChannelCode routes a foreign-code activation to the seed\'s own code', async () => {
+    // The ?seed= dispatcher: ME7H69-style code activated from East
+    // Lansing's surface returns EL's own code — never Lansing's row.
+    stageLocationScope(CHAIN_LINK_ROWS, CHAIN_SCOPE_ROWS);
+    mockCampaignFindFirst
+      .mockResolvedValueOnce({ business_prospect_id: 'bp_kloudz' })
+      .mockResolvedValue(null);
+    mockCampaignFindMany.mockResolvedValue([CHAIN_SIBLINGS[1]]);
+    mockAuditFindMany.mockResolvedValue(EL_AUDITS);
+    mockTriageFindMany.mockResolvedValue([]);
+    mockLinkFindMany.mockResolvedValue([
+      { id: 'lnk-lan', code: 'LAN123', token: null, campaign_id: 'cmp-lan', chapters: [] },
+    ]);
+    mockLinkFindFirst.mockResolvedValue(null); // collision probe
+    mockLinkCreate.mockResolvedValue({});
+
+    const own = await prospectReportService.resolveSeedChannelCode('seed-el', 'banner');
+    expect(own).not.toBeNull();
+    expect(own!.prospectId).toBe('bp_kloudz');
+    expect(own!.code).not.toBe('LAN123');
+    const created = (mockLinkCreate.mock.calls[0][0] as any).data;
+    expect(created.campaign_id).toBe('cmp-el');
+    expect(prospectReportService.verifyToken(created.token)?.subjectSeedId).toBe('seed-el');
+  });
+
+  it('resolveSeedChannelCode returns null for a seed with no prospect family', async () => {
+    mockQueryRaw.mockResolvedValue([]);
+    expect(await prospectReportService.resolveSeedChannelCode('seed-none', 'banner')).toBeNull();
+  });
+
   it('unlock link mints a distinct per-location code with a subject seed', async () => {
     stageLocationScope(CHAIN_LINK_ROWS, CHAIN_SCOPE_ROWS);
     mockCampaignFindMany.mockResolvedValue([CHAIN_SIBLINGS[1]]);

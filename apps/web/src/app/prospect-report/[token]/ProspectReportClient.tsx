@@ -149,7 +149,7 @@ export default function ProspectReportClient() {
                 You&apos;ve unlocked the full diagnostic.
               </p>
               <a
-                href={access!.fullUrl!}
+                href={`${access!.fullUrl!}${report.subject_seed_id ? `${access!.fullUrl!.includes('?') ? '&' : '?'}seed=${encodeURIComponent(report.subject_seed_id)}` : ''}`}
                 className="shrink-0 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-colors"
               >
                 View full report →

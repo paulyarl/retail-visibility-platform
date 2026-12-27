@@ -923,6 +923,7 @@ export class SeedAnnounceService extends BaseService {
           '',
           `A quick follow-up — the free local directory listing we published for ${businessName}${location} on ${platformName} is live and already in front of nearby shoppers.`,
           ...(placeUrl ? ['', `View your public listing:`, `  ${placeUrl}`] : []),
+          ...(chainLine ? ['', chainLine] : []),
           '',
           ...(reportUrl
             ? [`We put together a free report on what we found (claiming unlocks the full report):`, `  ${reportUrl}`, '']
@@ -944,6 +945,7 @@ export class SeedAnnounceService extends BaseService {
           '',
           `We published a free local directory listing for ${businessName}${location} on ${platformName} so nearby shoppers can find your store and what you carry.`,
           ...(placeUrl ? ['', `View your public listing:`, `  ${placeUrl}`] : []),
+          ...(chainLine ? ['', chainLine] : []),
           '',
           ...(reportUrl
             ? [`We put together a free report on what we found (claiming unlocks the full report):`, `  ${reportUrl}`, '']
@@ -981,6 +983,28 @@ export class SeedAnnounceService extends BaseService {
     }
     if (claimUrl) {
       fragments.push({ key: 'claim_url', label: 'Claim link + free slots', text: `Claim & manage your listing free (includes 5 free product slots):\n  ${claimUrl}` });
+    }
+    if (chain) {
+      const withPlace = chain.members.filter((m) => m.placeUrl);
+      if (withPlace.length > 1) {
+        fragments.push({
+          key: 'chain_locations',
+          label: `All ${chain.memberCount} locations`,
+          text: `Your ${chain.groupName} listings:\n${withPlace.map((m) => `- ${m.businessName}${m.city ? ` — ${m.city}${m.state ? `, ${m.state}` : ''}` : ''}: ${m.placeUrl}`).join('\n')}`,
+        });
+      }
+      for (const s of chainSiblings.filter((m) => m.claimUrl && !m.claimed)) {
+        fragments.push({
+          key: `chain_claim_${s.seedId}`,
+          label: `Sibling claim — ${s.city ?? s.businessName}`,
+          text: `Your ${s.city ?? s.businessName} store has its own claim link: ${s.claimUrl}`,
+        });
+      }
+      fragments.push({
+        key: 'chain_pitch',
+        label: 'Chain pitch',
+        text: 'Each location claims free and stays its own listing — claimed storefronts roll into one organization, so you manage every location from one account.',
+      });
     }
     for (const [i, c] of painCandidates.entries()) {
       fragments.push({
@@ -1040,6 +1064,7 @@ export class SeedAnnounceService extends BaseService {
         whatsapp: row.listing_whatsapp || snapWhatsapp || row.campaign_whatsapp || null,
         business_snapshot: snapshot,
       },
+      chain,
     };
   }
 

@@ -1665,6 +1665,27 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
       whatsapp: string | null;
       business_snapshot: Record<string, any> | null;
     };
+    /** The seed's confirmed location group — sibling storefronts, the
+     *  shared bound owner email, and live claim links (null when the
+     *  seed isn't grouped). */
+    chain?: {
+      groupId: string;
+      groupName: string;
+      memberCount: number;
+      sharedEmail: string | null;
+      members: Array<{
+        seedId: string;
+        businessName: string;
+        city: string | null;
+        state: string | null;
+        status: string;
+        claimed: boolean;
+        isSubject: boolean;
+        ownerEmail: string | null;
+        placeUrl: string | null;
+        claimUrl: string | null;
+      }>;
+    } | null;
   }> {
     const result = await this.makeDefaultRequest<any>(
       `/api/admin/directory-presence/presence-seeds/${encodeURIComponent(id)}/announce-email-draft`,

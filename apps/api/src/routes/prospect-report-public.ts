@@ -174,6 +174,28 @@ router.get('/r/pr-scan/:code', async (req: Request, res: Response) => {
     return res.status(404).json({ error: 'not_found' });
   }
 
+  // Location fan-out: `?seed=` names the activating surface's seed. When
+  // the code's token is bound to a different location in the same
+  // prospect (or to none — a legacy chain-shared code), the hint routes
+  // to that location's own /r/pr/ code instead of serving the wrong
+  // location's report. The scan above already attributed the activation
+  // to this code's channel; the follow-up scan on the location's code
+  // attributes the landing.
+  const hintedSeed = typeof req.query.seed === 'string' ? req.query.seed : null;
+  if (hintedSeed) {
+    try {
+      const subjectSeedId = prospectReportService.verifyToken(link.token)?.subjectSeedId;
+      if (subjectSeedId !== hintedSeed) {
+        const own = await prospectReportService.resolveSeedChannelCode(hintedSeed, link.channel);
+        if (own && own.prospectId === link.prospectId) {
+          return res.json({ success: true, url: own.url });
+        }
+      }
+    } catch {
+      // Fan-out failure — fall through to the code's own token
+    }
+  }
+
   res.json({ success: true, url: `/prospect-report/${link.token}` });
 });
 
