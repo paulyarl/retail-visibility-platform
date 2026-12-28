@@ -208,7 +208,7 @@ router.get('/consolidated/:slug', async (req: Request, res: Response) => {
       // Separate settled query so a DB without the chain tables degrades to
       // [] instead of failing the whole consolidated payload.
       pool.query(
-        `SELECT sib.slug, sib.business_name, sib.city, sib.state, sib.listing_origin, sibdps.status AS seed_status
+        `SELECT sib.slug, sib.business_name, sib.city, sib.state, sib.listing_origin, sib.tenant_id, sibdps.status AS seed_status
          FROM directory_presence_seeds self_dps
          JOIN directory_listings_list self_dl ON self_dl.id = self_dps.listing_id AND self_dl.slug = $1
          JOIN directory_chain_group_members self ON self.seed_id = self_dps.id
@@ -308,6 +308,7 @@ router.get('/consolidated/:slug', async (req: Request, res: Response) => {
           city: row.city,
           state: row.state,
           listingOrigin: row.listing_origin,
+          tenantId: row.tenant_id,
           // Claim state from the sibling's seed row — listing_origin is
           // provenance and misses volunteered-origin unclaimed seeds.
           seedStatus: row.seed_status,

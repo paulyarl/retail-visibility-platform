@@ -167,7 +167,7 @@ export default function HoursSections() {
               <div className="mt-5">
                 <HoursStatusBadge
                   status={{
-                    status: 'closed',
+                    status: 'unlisted',
                     label: 'Hours not listed yet',
                   }}
                   size="lg"
@@ -175,8 +175,8 @@ export default function HoursSections() {
               </div>
               <p className="mt-5 text-lg font-bold text-neutral-900">Hours not listed yet</p>
               <p className="mt-2 text-sm leading-relaxed text-neutral-700">
-                The answer doesn&apos;t pretend. A store without a schedule doesn&apos;t get a guessed
-                &ldquo;open&rdquo; — it gets an honest placeholder until the real one exists.
+                The answer doesn&apos;t pretend — no borrowed red &ldquo;Closed&rdquo; either. A store
+                without a schedule gets a neutral placeholder until the real one exists.
               </p>
               <p className="mt-4 border-t border-neutral-200 pt-4 text-xs leading-relaxed text-neutral-600">
                 The moment your first hours are saved, the same badge starts answering for real — and
@@ -364,6 +364,7 @@ export default function HoursSections() {
                 {[
                   ['Open, closing soon, opening soon, closed', 'Worked out from your weekly hours, overnight closes, special dates, and location status. The full sentence appears only where that card or storefront shows it.'],
                   ['Your timezone', 'Open and closing times use the timezone you set for your store — check that it matches your address.'],
+                  ['The schedule you share', 'The answer comes from the hours you set — not from the door itself. If the store closes unexpectedly, a temporary closure or a special date is how the answer learns.'],
                   ['Hours not set yet', "Until a store sets or imports hours, the answer is \"Hours not listed yet\" — not a guessed open or a wrong-looking closed. Setting them once turns it on."],
                   ['Holiday badges', 'Holiday dates can add the holiday name, icon, and color to the badge. The answer underneath is still open, closing soon, opening soon, or closed.'],
                   ['Multi-day events', "A special date can run continuously to an end date — a 48-hour event stays open all weekend; a closure can span several days. A linked Google listing receives it as each day's open-to-close."],

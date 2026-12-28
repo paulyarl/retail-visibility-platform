@@ -1,5 +1,9 @@
+'use client';
+
 import Link from 'next/link';
 import { MapPin } from 'lucide-react';
+import { useStoreStatus } from '@/hooks/useStoreStatus';
+import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 
 /**
  * "Also visit" strip — sibling locations in the same operator-linked chain
@@ -14,9 +18,28 @@ export interface ChainLocation {
   city: string | null;
   state: string | null;
   listingOrigin: string | null;
+  tenantId?: string | null;
   /** Claim state from the sibling's seed row — listingOrigin is provenance
    *  and misses volunteered-origin unclaimed seeds. */
   seedStatus?: string | null;
+}
+
+function ChainLocationChip({ loc }: { loc: ChainLocation }) {
+  const { status: hoursStatus } = useStoreStatus(loc.tenantId ?? undefined, true);
+  return (
+    <Link
+      href={(loc.seedStatus ? loc.seedStatus !== 'claimed' : loc.listingOrigin === 'directory_seed') ? `/place/${loc.slug}` : `/directory/${loc.slug}`}
+      className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-100 bg-white px-3 py-1.5 text-sm text-emerald-900 hover:border-emerald-300 hover:text-emerald-700 dark:border-emerald-900/40 dark:bg-neutral-900 dark:text-emerald-200"
+    >
+      <span className="font-medium">{loc.businessName || 'Location'}</span>
+      {(loc.city || loc.state) && (
+        <span className="text-xs text-emerald-700/70 dark:text-emerald-400/70">
+          — {[loc.city, loc.state].filter(Boolean).join(', ')}
+        </span>
+      )}
+      {hoursStatus && <HoursStatusBadge status={hoursStatus} showLabel={false} animate={false} />}
+    </Link>
+  );
 }
 
 export default function ChainLocationsStrip({ locations }: { locations: ChainLocation[] }) {
@@ -30,18 +53,7 @@ export default function ChainLocationsStrip({ locations }: { locations: ChainLoc
       </div>
       <div className="flex flex-wrap gap-2">
         {locations.map((loc) => (
-          <Link
-            key={loc.slug}
-            href={(loc.seedStatus ? loc.seedStatus !== 'claimed' : loc.listingOrigin === 'directory_seed') ? `/place/${loc.slug}` : `/directory/${loc.slug}`}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-100 bg-white px-3 py-1.5 text-sm text-emerald-900 hover:border-emerald-300 hover:text-emerald-700 dark:border-emerald-900/40 dark:bg-neutral-900 dark:text-emerald-200"
-          >
-            <span className="font-medium">{loc.businessName || 'Location'}</span>
-            {(loc.city || loc.state) && (
-              <span className="text-xs text-emerald-700/70 dark:text-emerald-400/70">
-                — {[loc.city, loc.state].filter(Boolean).join(', ')}
-              </span>
-            )}
-          </Link>
+          <ChainLocationChip key={loc.slug} loc={loc} />
         ))}
       </div>
     </div>

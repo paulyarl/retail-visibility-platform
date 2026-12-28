@@ -83,6 +83,7 @@ describe('/features/hours canonical depth page', () => {
     expect(sections).toContain("status: 'closing-soon'");
     expect(sections).toContain("status: 'opening-soon'");
     expect(sections).toContain("status: 'closed'");
+    expect(sections).toContain("status: 'unlisted'");
     expect(sections).toContain("occasion: { key: 'christmas_day', label: 'Christmas Day' }");
   });
 
