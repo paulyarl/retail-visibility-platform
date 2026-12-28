@@ -69,7 +69,7 @@ router.get("/api/public/features-showcase-config", async (req, res) => {
   try {
     // Return default config for now (can be extended to read from database later)
     const defaultConfig = {
-      mode: 'random',
+      mode: 'hybrid',
       rotationEnabled: true,
       rotationInterval: 24,
       enabledModes: ['hybrid', 'random', 'tabs', 'grid', 'slider', 'fixed']

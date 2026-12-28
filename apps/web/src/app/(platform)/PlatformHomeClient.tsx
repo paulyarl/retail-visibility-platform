@@ -86,7 +86,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
   });
   const [hoursInfo, setHoursInfo] = useState<{ hasHours: boolean; today?: string } | null>(null);
   const [tenantData, setTenantData] = useState<{ name: string; logoUrl?: string; bannerUrl?: string } | null>(null);
-  const [showcaseMode, setShowcaseMode] = useState<ShowcaseMode>('tabs');
+  const [showcaseMode, setShowcaseMode] = useState<ShowcaseMode>('hybrid');
   const [platformStats, setPlatformStats] = useState({
     activeRetailers: 0,
     activeRetailersFormatted: '0',
@@ -183,11 +183,11 @@ function Home({ introRendered }: { introRendered: boolean }) {
           'recent': 'slider',
           'trending': 'tabs'
         };
-        setShowcaseMode(modeMap[config.mode] || 'tabs');
+        setShowcaseMode(modeMap[config.mode] || 'hybrid');
       } catch (error) {
         // Silently fail - showcase config is non-critical, defaults to 'hybrid'
         clientLogger.warn('[Showcase Config] Failed to load config, using hybrid mode');
-        setShowcaseMode('tabs');
+        setShowcaseMode('hybrid');
       }
     };
     fetchShowcaseConfig();
