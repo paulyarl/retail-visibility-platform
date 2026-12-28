@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import PageHeader from '@/components/PageHeader';
@@ -874,6 +874,10 @@ function PresenceSeedDetailClient() {
   const [statusDraft, setStatusDraft] = useState('');
   const [savingStatus, setSavingStatus] = useState(false);
   const [savingTestClaim, setSavingTestClaim] = useState(false);
+  // True when THIS session's test-claim added the favorite star — the
+  // revert path only removes a star the switch set, never one the
+  // operator starred by hand.
+  const testClaimFavoritedRef = useRef(false);
   const [savingCommunityPick, setSavingCommunityPick] = useState(false);
   const [revokingTokenId, setRevokingTokenId] = useState<string | null>(null);
   const [generatingEnrichmentToken, setGeneratingEnrichmentToken] = useState(false);
@@ -952,6 +956,16 @@ function PresenceSeedDetailClient() {
     try {
       setSavingTestClaim(true);
       await directoryPresenceAdminService.setTestClaimed(seedId, claimed);
+      // Visibility: a test-claimed seed gets the favorite star so it
+      // doesn't drown in the seeds list. Reverting removes only a star
+      // the switch itself added.
+      if (claimed && !isFavorite('seed', seedId)) {
+        testClaimFavoritedRef.current = true;
+        await toggleFavorite('seed', seedId);
+      } else if (!claimed && testClaimFavoritedRef.current && isFavorite('seed', seedId)) {
+        testClaimFavoritedRef.current = false;
+        await toggleFavorite('seed', seedId);
+      }
       setActionSuccess(
         claimed
           ? 'Test claim applied — tenant now reads as claimed everywhere (testing only).'
