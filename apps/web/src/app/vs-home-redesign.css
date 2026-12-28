@@ -2096,8 +2096,8 @@ body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]
 
 .vs-directory-module .bg-white,
 .vs-place-module .bg-white,
-.vs-directory-module [class*="bg-white"],
-.vs-place-module [class*="bg-white"] {
+.vs-directory-module [class*="bg-white"]:not([class*="bg-white/"]),
+.vs-place-module [class*="bg-white"]:not([class*="bg-white/"]) {
   background-color: var(--vs-white) !important;
 }
 
