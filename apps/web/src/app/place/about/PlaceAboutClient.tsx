@@ -25,6 +25,7 @@ import {
   ToggleRight,
 } from 'lucide-react';
 import { TIER_DISPLAY_NAMES, TIER_PRICING } from '@/lib/tiers/tier-features';
+import { ADDON_PRICING } from '@/lib/tiers/public-pricing';
 import MerchantAddOnsStrip from '@/components/merchant/AddOnsStrip';
 import MerchantProofSection from '@/components/merchant/MerchantProofSection';
 import TrialTermsCard from '@/components/merchant/TrialTermsCard';
@@ -42,8 +43,50 @@ function tierPrice(key: string): string {
 // Entry Presence triad was retired; presence/commitment/ecommerce demoted).
 // Names and prices come from the tier ladder; the mode framing mirrors
 // GATEWAY_PACKAGE_RUNGS in DirectoryPresenceUpgradeOptionsService so a
-// claimed tenant sees the same packages here as on the claim screen.
+// claimed tenant sees the same packages here as on the claim screen —
+// plus the canonical Get Found (free) and Get Established (one-time)
+// cards from PUBLIC_PACKAGES so this list matches /features.
 const GATEWAY_PACKAGE_RUNGS = [
+  {
+    key: 'directory_presence',
+    surface: 'Visible Shelf directory',
+    image: '/assets/place/p02-google-visibility-hero.png',
+    primary: false,
+    badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800',
+    icon: MapPin,
+    title: 'Your business, listed',
+    description:
+      'Your free listing on the map shoppers already browse — your story, photos, hours, and contact details, claimed in minutes.',
+    features: [
+      'Claimed directory listing',
+      '5 product slots on the map',
+      'Your own web address',
+      'Hours & contact info',
+    ],
+    priceLabel: 'Free. No cost, always.',
+    ctaLabel: 'Claim your free listing',
+    ctaHref: '/directory',
+  },
+  {
+    key: 'established',
+    surface: 'Designed website',
+    image: '/assets/place/p01-clover-storefront-hero.png',
+    primary: false,
+    badgeColor: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800',
+    icon: Sparkles,
+    title: 'A designed website, done',
+    description:
+      'We design and set up your website once — layouts, gallery, your hours and story. No catalog, no subscription.',
+    features: [
+      'Editorial & immersive layouts (design service)',
+      'Gallery, hours & Visible Shelf address',
+      'No catalog, no checkout, no subscription',
+      `$${ADDON_PRICING.established_storefront_annual}/yr Site Care keeps it current`,
+    ],
+    priceLabel: `$${ADDON_PRICING.established_storefront} once`,
+    ctaLabel: 'Get a website',
+    ctaHref: '/auth/signup?package=established',
+  },
   {
     key: 'discovery',
     surface: 'Google Search, Shopping, and Maps',
@@ -79,6 +122,23 @@ const GATEWAY_PACKAGE_RUNGS = [
     ],
   },
   {
+    key: 'deposits',
+    surface: 'Storefront + deposit checkout',
+    image: '/assets/place/p03-deposit-commerce-hero-v2.png',
+    primary: false,
+    badgeColor: 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/40 dark:text-teal-300 dark:border-teal-800',
+    icon: TrendingUp,
+    title: 'Take deposits without the full checkout',
+    description:
+      'Everything in Get Seen, plus deposit checkout — shoppers reserve online with a deposit and pay the rest at your counter.',
+    features: [
+      'Everything in Get Seen',
+      'Deposit checkout (Stripe)',
+      'Reserve now, pay the rest at pickup',
+      'Full payments & QR ordering on Get Sales',
+    ],
+  },
+  {
     key: 'omnichannel',
     surface: 'Storefront + checkout',
     image: '/assets/place/p03-deposit-commerce-hero-v2.png',
@@ -111,6 +171,105 @@ const GATEWAY_PACKAGE_RUNGS = [
       'Google review management + AI-drafted responses',
       'Social posting & full design flexibility',
     ],
+  },
+  {
+    key: 'chain_directory_presence',
+    surface: 'Multi-location',
+    primary: false,
+    badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800',
+    icon: MapPin,
+    title: 'Every location, listed — free',
+    description:
+      'The free listing for every store in your chain — each location gets its own page with hours, map, and contact, under one organization. Chains are welcome to the free packages.',
+    features: [
+      'Up to 5 claimed locations',
+      'Directory listings (classic layout)',
+      'Hours, map, contact & QR sections',
+      'One organization, every store page',
+    ],
+    priceLabel: 'Free',
+    ctaLabel: 'Talk to us',
+    ctaHref: '/contact?topic=sales',
+  },
+  {
+    key: 'chain_bronze',
+    displayName: 'Get Chain Bronze',
+    surface: 'Multi-location',
+    primary: false,
+    badgeColor: 'bg-neutral-100 text-neutral-700 border-neutral-300 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-600',
+    icon: Building2,
+    title: 'Every location, same facts — hours, info, catalog',
+    description:
+      'Set the facts once and every store carries them — your chain stays accurate without copying work location by location.',
+    features: [
+      'Set hours once — every store gets them (holidays & special hours too)',
+      'Products & categories sync across stores',
+      'One dashboard for all your locations',
+      'Each location runs its own storefront',
+    ],
+    priceLabel: 'Per-location pricing',
+    ctaLabel: 'Talk to us',
+    ctaHref: '/contact?topic=sales',
+  },
+  {
+    key: 'chain_silver',
+    displayName: 'Get Chain Silver',
+    surface: 'Multi-location',
+    primary: false,
+    badgeColor: 'bg-neutral-100 text-neutral-700 border-neutral-300 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-600',
+    icon: Building2,
+    title: 'Your catalog, brand & team — set once, everywhere',
+    description:
+      'Bronze plus brand, profile, and team sync — shoppers search all your stores and checkout routes to the nearest stocked one.',
+    features: [
+      'Everything in Bronze',
+      'Brand, profile & team sync across stores',
+      'Shoppers search all your stores; checkout routes to the nearest stocked one',
+      'Google Business Profile sync per location',
+    ],
+    priceLabel: 'Per-location pricing',
+    ctaLabel: 'Talk to us',
+    ctaHref: '/contact?topic=sales',
+  },
+  {
+    key: 'chain_gold',
+    displayName: 'Get Chain Gold',
+    surface: 'Multi-location',
+    primary: false,
+    badgeColor: 'bg-neutral-100 text-neutral-700 border-neutral-300 dark:bg-neutral-800 dark:text-neutral-300 dark:border-neutral-600',
+    icon: Building2,
+    title: 'Governance-grade control for bigger chains',
+    description:
+      'Silver plus governance controls, advanced propagation, and dedicated account management for the whole chain.',
+    features: [
+      'Everything in Silver',
+      'Governance controls & advanced propagation',
+      'API access & dedicated account management',
+      'Priority support for your whole chain',
+    ],
+    priceLabel: 'Per-location pricing',
+    ctaLabel: 'Talk to us',
+    ctaHref: '/contact?topic=sales',
+  },
+  {
+    key: 'franchised',
+    displayName: 'Get Franchised',
+    surface: 'Franchise umbrella',
+    primary: false,
+    badgeColor: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800',
+    icon: Users,
+    title: 'Your brand, licensed locations — the franchise umbrella',
+    description:
+      'Push your brand book to every licensed location and run co-marketing with your operators under a white-label portal.',
+    features: [
+      'Brand book pushed to every location — lock, default or suggest per channel',
+      'White-label portal under your brand',
+      'Co-marketing with your operators',
+      'Each location runs its own storefront & checkout',
+    ],
+    priceLabel: 'Per-location pricing',
+    ctaLabel: 'Talk to us',
+    ctaHref: '/contact?topic=sales',
   },
 ];
 
@@ -478,7 +637,7 @@ export default function PlaceAboutClient() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {GATEWAY_PACKAGE_RUNGS.map((mode) => {
-            const name = TIER_DISPLAY_NAMES[mode.key];
+            const name = 'displayName' in mode && mode.displayName ? mode.displayName : TIER_DISPLAY_NAMES[mode.key];
             return (
               <div
                 key={mode.key}
@@ -489,11 +648,13 @@ export default function PlaceAboutClient() {
                 }`}
               >
                 <div>
-                  <img
-                    src={mode.image}
-                    alt={`${mode.title} preview`}
-                    className="w-full h-36 object-cover mb-4 border border-neutral-100 dark:border-neutral-800"
-                  />
+                  {'image' in mode && mode.image ? (
+                    <img
+                      src={mode.image}
+                      alt={`${mode.title} preview`}
+                      className="w-full h-36 object-cover mb-4 border border-neutral-100 dark:border-neutral-800"
+                    />
+                  ) : null}
                   <div className="flex items-start justify-between gap-2 mb-4">
                     <div className="flex flex-col items-end gap-1">
                       <span className={`text-xs font-semibold px-2.5 py-1 border ${mode.badgeColor}`}>
@@ -517,7 +678,7 @@ export default function PlaceAboutClient() {
                     {mode.description}
                   </p>
                   <p className="text-lg font-bold text-neutral-900 dark:text-white mb-6">
-                    {tierPrice(mode.key)}
+                    {'priceLabel' in mode && mode.priceLabel ? mode.priceLabel : tierPrice(mode.key)}
                   </p>
 
                   <div className="space-y-2.5 mb-8">
@@ -531,11 +692,11 @@ export default function PlaceAboutClient() {
                 </div>
 
                 <Link
-                  href={`/auth/signup?tier=${mode.key}`}
-                  onClick={() => trackPublicEvent('cta_click', { page: '/place/about', label: `choose_${mode.key}`, destination: '/auth/signup' })}
+                  href={'ctaHref' in mode && mode.ctaHref ? mode.ctaHref : `/auth/signup?tier=${mode.key}`}
+                  onClick={() => trackPublicEvent('cta_click', { page: '/place/about', label: `choose_${mode.key}`, destination: 'ctaHref' in mode && mode.ctaHref ? mode.ctaHref : '/auth/signup' })}
                   className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 vs-place-about-choice-button whitespace-nowrap font-semibold text-sm transition-colors"
                 >
-                  Choose {name} <ArrowRight className="w-4 h-4" />
+                  {'ctaLabel' in mode && mode.ctaLabel ? mode.ctaLabel : `Choose ${name}`} <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
             );
