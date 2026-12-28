@@ -67,9 +67,9 @@ export function Pagination({
   }
 
   return (
-    <div className="flex items-center justify-between px-4 py-3 bg-white border-t border-neutral-200">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 bg-white border-t border-neutral-200">
       {/* Items info and page size selector */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center flex-wrap gap-x-4 gap-y-1">
         <div className="text-sm font-medium text-neutral-900">
           Showing <span className="font-semibold">{startItem}</span> to{' '}
           <span className="font-semibold">{endItem}</span> of{' '}
