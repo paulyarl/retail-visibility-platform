@@ -33,6 +33,10 @@ export interface SuggestionRecord {
   /** Operator chain tag (migration 441) — on approve, the minted seed gets a
    *  'distinct_chain' verdict + joins this seed's chain group. */
   linkToSeedId?: string | null;
+  /** Submission group (migration 453) — siblings from one multi-location
+   *  submission, or same-email submissions associated on intake. The
+   *  "Approve as chain" cluster key. */
+  submissionGroup?: string | null;
   /** Prospect-queue back-link when the suggestion was parked via Queue/Verify. */
   queueEntryId?: string | null;
   queueEntryStatus?: string | null;

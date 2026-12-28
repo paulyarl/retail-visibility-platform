@@ -22,6 +22,15 @@ import { legalAcceptanceSchema, validateLegalAcceptance, buildLegalAcceptanceRec
 import { audit } from '../audit';
 import { z } from 'zod';
 
+const additionalLocationSchema = z.object({
+  businessName: z.string().max(255).optional(),
+  address: z.string().max(255).optional(),
+  city: z.string().max(100).optional(),
+  state: z.string().max(50).optional(),
+  zipCode: z.string().max(20).optional(),
+  phone: z.string().max(40).optional(),
+});
+
 export const suggestionInputSchema = z.object({
   businessName: z.string().min(1).max(255),
   address: z.string().max(255).optional(),
@@ -30,6 +39,10 @@ export const suggestionInputSchema = z.object({
   zipCode: z.string().max(20).optional(),
   phone: z.string().max(40).optional(),
   primaryCategory: z.string().max(120).optional(),
+  // A chain carries every location in ONE submission — each entry becomes a
+  // sibling suggestion row under a shared submission_group, so a chain never
+  // needs N submissions (and one rate-limit slot covers them all).
+  additionalLocations: z.array(additionalLocationSchema).max(24).optional(),
   submitterEmail: z.string().email().max(255).optional().or(z.literal('')),
   submitterComment: z.string().max(1000).optional(),
   // "OK to contact me about this" — false/absent = fire-and-forget; the
@@ -106,6 +119,10 @@ export interface SuggestionRecord {
   /** Operator chain tag (migration 441) — on approve, the new seed gets a
    *  'distinct_chain' verdict against this target + joins its group. */
   linkToSeedId?: string | null;
+  /** Submission group (migration 453) — sibling rows from one multi-location
+   *  submission, or same-email submissions associated on intake. The queue's
+   *  "Approve as chain" cluster key. */
+  submissionGroup?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -136,6 +153,8 @@ class DirectorySuggestionService {
    */
   async createSuggestion(input: SuggestionInput, submitterIp?: string): Promise<{
     suggestion?: SuggestionRecord;
+    siblings?: SuggestionRecord[];
+    skippedDuplicates?: DuplicateMatch[];
     duplicate?: DuplicateMatch;
     error?: string;
     statusCode: number;
@@ -155,72 +174,154 @@ class DirectorySuggestionService {
     const normalizedEmail = input.submitterEmail?.trim().toLowerCase() || null;
     const normalizedIp = this.normalizeIp(submitterIp);
 
-    // Rate limits: 5 per hour per IP, 3 per hour per email
+    // Rate limits: 5 per hour per IP, 3 per hour per email — counted per
+    // SUBMISSION, so a chain's multi-location payload uses one slot.
     const rateCheck = await this.checkRateLimits({ email: normalizedEmail, ip: normalizedIp });
     if (rateCheck.exceeded) {
       return { error: 'rate_limit_exceeded', statusCode: 429 };
     }
 
-    // Deduplicate only when city/state are provided (otherwise too fuzzy)
-    if (input.city && input.state) {
-      const duplicate = await this.findDuplicate(input.businessName, input.city, input.state);
-      if (duplicate) {
-        return { duplicate, statusCode: 409 };
+    // One submission may carry a chain's locations — every location becomes
+    // a sibling row so the queue can approve them as a chain. A location
+    // without its own name carries the chain's business name.
+    const entries = [
+      {
+        businessName: input.businessName,
+        address: input.address,
+        city: input.city,
+        state: input.state,
+        zipCode: input.zipCode,
+        phone: input.phone,
+      },
+      ...(input.additionalLocations ?? []).filter(
+        (l) => l.businessName || l.address || l.city || l.state || l.zipCode || l.phone,
+      ),
+    ];
+
+    // Deduplicate each location where city/state are provided (otherwise too
+    // fuzzy). An already-listed location is skipped, not fatal — the rest of
+    // the chain still lands. Everything duped = the old 409 behavior.
+    const kept: Array<{
+      businessName: string;
+      address?: string;
+      city?: string;
+      state?: string;
+      zipCode?: string;
+      phone?: string;
+    }> = [];
+    const skippedDuplicates: DuplicateMatch[] = [];
+    for (const entry of entries) {
+      const name = (entry.businessName || input.businessName).trim();
+      if (entry.city && entry.state) {
+        const duplicate = await this.findDuplicate(name, entry.city, entry.state);
+        if (duplicate) {
+          skippedDuplicates.push(duplicate);
+          continue;
+        }
       }
+      kept.push({ ...entry, businessName: name });
+    }
+    if (!kept.length) {
+      return { duplicate: skippedDuplicates[0], statusCode: 409 };
     }
 
-    const id = generateDirectoryPresenceSuggestionId();
+    // Same-submitter association (migration 453): pending suggestions from
+    // this email share a submission_group — a returning chain keeps landing
+    // in its own cluster. Reuse the existing group when one is stamped, and
+    // backfill older rows that predate the column.
+    let submissionGroup: string | null = null;
+    let priorGroupIds: string[] = [];
+    if (normalizedEmail) {
+      const prior = await prisma.$queryRaw<{ id: string; submission_group: string | null }[]>`
+        SELECT id, submission_group
+        FROM directory_presence_suggestions
+        WHERE lower(submitter_email) = lower(${normalizedEmail})
+          AND status IN ('submitted', 'under_review')
+      `;
+      priorGroupIds = prior.map((p) => p.id);
+      submissionGroup = prior.find((p) => p.submission_group)?.submission_group ?? null;
+    }
+    if (!submissionGroup && (kept.length > 1 || priorGroupIds.length > 0)) {
+      submissionGroup = `dsg-${generateDirectoryPresenceSuggestionId()}`;
+    }
 
-    const result = await prisma.$queryRaw<SuggestionRecord[]>`
-      INSERT INTO directory_presence_suggestions (
-        id, business_name, address, city, state, zip_code, phone,
-        primary_category, submitter_email, submitter_ip, submitter_comment, source_page,
-        contact_consent, legal_acceptance, status, created_at, updated_at
-      ) VALUES (
-        ${id},
-        ${input.businessName.trim()},
-        ${input.address?.trim() || null},
-        ${input.city?.trim() || null},
-        ${input.state?.trim() || null},
-        ${input.zipCode?.trim() || null},
-        ${input.phone?.trim() || null},
-        ${input.primaryCategory?.trim() || null},
-        ${normalizedEmail},
-        ${normalizedIp},
-        ${input.submitterComment?.trim() || null},
-        ${input.sourcePage?.trim() || null},
-        ${input.contactConsent === true},
-        ${input.legalAcceptance
-          ? JSON.stringify(buildLegalAcceptanceRecord(input.legalAcceptance, { ip: normalizedIp }))
-          : null}::jsonb,
-        'submitted',
-        NOW(),
-        NOW()
-      )
-      RETURNING
-        id, business_name as "businessName", address, city, state, zip_code as "zipCode",
-        phone, primary_category as "primaryCategory", submitter_email as "submitterEmail",
-        submitter_ip as "submitterIp", submitter_comment as "submitterComment",
-        source_page as "sourcePage", contact_consent as "contactConsent",
-        legal_acceptance as "legalAcceptance", status,
-        reviewed_by as "reviewedBy", reviewed_at as "reviewedAt",
-        seed_id as "seedId", link_to_seed_id as "linkToSeedId", created_at as "createdAt", updated_at as "updatedAt"
-    `;
+    const legalJson = input.legalAcceptance
+      ? JSON.stringify(buildLegalAcceptanceRecord(input.legalAcceptance, { ip: normalizedIp }))
+      : null;
 
-    const suggestion = result[0];
+    const created: SuggestionRecord[] = [];
+    for (const entry of kept) {
+      const id = generateDirectoryPresenceSuggestionId();
+      const result = await prisma.$queryRaw<SuggestionRecord[]>`
+        INSERT INTO directory_presence_suggestions (
+          id, business_name, address, city, state, zip_code, phone,
+          primary_category, submitter_email, submitter_ip, submitter_comment, source_page,
+          contact_consent, legal_acceptance, submission_group, status, created_at, updated_at
+        ) VALUES (
+          ${id},
+          ${entry.businessName.trim()},
+          ${entry.address?.trim() || null},
+          ${entry.city?.trim() || null},
+          ${entry.state?.trim() || null},
+          ${entry.zipCode?.trim() || null},
+          ${entry.phone?.trim() || null},
+          ${input.primaryCategory?.trim() || null},
+          ${normalizedEmail},
+          ${normalizedIp},
+          ${input.submitterComment?.trim() || null},
+          ${input.sourcePage?.trim() || null},
+          ${input.contactConsent === true},
+          ${legalJson}::jsonb,
+          ${submissionGroup},
+          'submitted',
+          NOW(),
+          NOW()
+        )
+        RETURNING
+          id, business_name as "businessName", address, city, state, zip_code as "zipCode",
+          phone, primary_category as "primaryCategory", submitter_email as "submitterEmail",
+          submitter_ip as "submitterIp", submitter_comment as "submitterComment",
+          source_page as "sourcePage", contact_consent as "contactConsent",
+          legal_acceptance as "legalAcceptance", status,
+          reviewed_by as "reviewedBy", reviewed_at as "reviewedAt",
+          seed_id as "seedId", link_to_seed_id as "linkToSeedId", submission_group as "submissionGroup",
+          created_at as "createdAt", updated_at as "updatedAt"
+      `;
+      created.push(result[0]);
+    }
+    const suggestion = created[0];
+    const siblings = created.slice(1);
+
+    // Backfill the group onto earlier same-email rows that predate it — one
+    // group per submitter keeps the queue cluster unambiguous.
+    if (submissionGroup && priorGroupIds.length) {
+      await prisma.$executeRaw`
+        UPDATE directory_presence_suggestions
+        SET submission_group = ${submissionGroup}, updated_at = NOW()
+        WHERE id = ANY(${priorGroupIds}::text[])
+          AND submission_group IS DISTINCT FROM ${submissionGroup}
+      `;
+    }
 
     logger.info('[DirectorySuggestionService] Public suggestion submitted', undefined, {
-      suggestionId: id,
+      suggestionId: suggestion.id,
       businessName: input.businessName,
       city: input.city,
       state: input.state,
       sourcePage: input.sourcePage,
+      locations: created.length,
+      submissionGroup,
+      skippedDuplicates: skippedDuplicates.length || undefined,
     });
 
-    await this.notifyNewSuggestion(suggestion);
-    await this.autoEnqueueSuggestion(suggestion);
+    // One intake ticket for the whole submission; each location still parks
+    // its own queue entry (they are separate prospects to graduate).
+    await this.notifyNewSuggestion(suggestion, created.length);
+    for (const row of created) {
+      await this.autoEnqueueSuggestion(row);
+    }
 
-    return { suggestion, statusCode: 201 };
+    return { suggestion, siblings, skippedDuplicates: skippedDuplicates.length ? skippedDuplicates : undefined, statusCode: 201 };
   }
 
   /**
@@ -290,12 +391,12 @@ class DirectorySuggestionService {
    * public-surface intake → platform-scope crm_support_tickets, see
    * AGENTS.md). Non-fatal: the suggestion row is already persisted.
    */
-  private async notifyNewSuggestion(suggestion: SuggestionRecord): Promise<void> {
+  private async notifyNewSuggestion(suggestion: SuggestionRecord, locationCount = 1): Promise<void> {
     try {
       const location = [suggestion.city, suggestion.state].filter(Boolean).join(', ');
       const ticket = await CrmTicketService.getInstance().create({
         project_id: PLATFORM_CRM_PROJECT_ID,
-        title: `Directory suggestion: ${suggestion.businessName}${location ? ` (${location})` : ''}`,
+        title: `Directory suggestion: ${suggestion.businessName}${location ? ` (${location})` : ''}${locationCount > 1 ? ` +${locationCount - 1} more` : ''}`,
         description: `A visitor suggested a missing business for the directory.
 
 Business: ${suggestion.businessName}
@@ -305,6 +406,7 @@ Category: ${suggestion.primaryCategory || '—'}
 Submitter email: ${suggestion.submitterEmail || '—'}
 OK to contact submitter: ${suggestion.contactConsent ? 'YES' : 'no — fire-and-forget'}
 Comment: ${suggestion.submitterComment || '—'}
+Locations in this submission: ${locationCount}${locationCount > 1 ? ' (sibling suggestions created for each — approve as chain)' : ''}
 Source: ${describeSourcePage(suggestion.sourcePage)}
 
 Review at Settings → Directory → Suggestions.`,
@@ -403,7 +505,8 @@ Review at Settings → Directory → Suggestions.`,
         s.source_page as "sourcePage", s.contact_consent as "contactConsent",
         s.legal_acceptance as "legalAcceptance", s.status,
         s.reviewed_by as "reviewedBy",
-        s.reviewed_at as "reviewedAt", s.seed_id as "seedId", s.link_to_seed_id as "linkToSeedId", s.created_at as "createdAt", s.updated_at as "updatedAt",
+        s.reviewed_at as "reviewedAt", s.seed_id as "seedId", s.link_to_seed_id as "linkToSeedId",
+        s.submission_group as "submissionGroup", s.created_at as "createdAt", s.updated_at as "updatedAt",
         q.id as "queueEntryId", q.status as "queueEntryStatus", q.processed_campaign_id as "queueCampaignId"
       FROM directory_presence_suggestions s
       LEFT JOIN LATERAL (
@@ -434,7 +537,8 @@ Review at Settings → Directory → Suggestions.`,
         submitter_ip as "submitterIp", submitter_comment as "submitterComment",
         source_page as "sourcePage", contact_consent as "contactConsent",
         legal_acceptance as "legalAcceptance", status, reviewed_by as "reviewedBy",
-        reviewed_at as "reviewedAt", seed_id as "seedId", link_to_seed_id as "linkToSeedId", created_at as "createdAt", updated_at as "updatedAt"
+        reviewed_at as "reviewedAt", seed_id as "seedId", link_to_seed_id as "linkToSeedId",
+        submission_group as "submissionGroup", created_at as "createdAt", updated_at as "updatedAt"
       FROM directory_presence_suggestions
       WHERE id = ${id}
       LIMIT 1
@@ -1427,7 +1531,8 @@ Review at Settings → Directory → Suggestions.`,
         phone, primary_category as "primaryCategory", submitter_email as "submitterEmail",
         submitter_ip as "submitterIp", submitter_comment as "submitterComment",
         source_page as "sourcePage", contact_consent as "contactConsent", status, reviewed_by as "reviewedBy",
-        reviewed_at as "reviewedAt", seed_id as "seedId", link_to_seed_id as "linkToSeedId", created_at as "createdAt", updated_at as "updatedAt"
+        reviewed_at as "reviewedAt", seed_id as "seedId", link_to_seed_id as "linkToSeedId",
+        submission_group as "submissionGroup", created_at as "createdAt", updated_at as "updatedAt"
     `;
     // Any status other than 'submitted' is an operator decision.
     if (status !== 'submitted') await this.resolveIntakeTicket(id);

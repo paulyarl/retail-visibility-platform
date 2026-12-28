@@ -133,6 +133,25 @@ const businessJourney = [
     upgradeTrigger: 'My listing is claimed — now I want a website that looks like my shop, without a monthly bill.',
   },
   {
+    // Free org rung — chain_directory_presence, the org-scope mirror of the
+    // Get Found gateway (chain_mirrors in tier-contract.json; CHAIN_TIERS in
+    // src/lib/chain-tiers.ts). Free listings for every store in the chain —
+    // chains are welcome to the free packages.
+    id: 'chain_found',
+    icon: <Network className="h-8 w-8" aria-hidden="true" />,
+    surface: 'Multi-location organization',
+    title: 'Every location, listed — free',
+    description: 'The free listing for every store in your chain — each location gets its own page with hours, map, and contact, under one organization. Up to 5 claimed locations.',
+    gradient: 'from-teal-500 to-emerald-600',
+    badge: 'Get Found Chain',
+    priority: 3,
+    price: 'Free',
+    // The suggest form carries a chain's locations in ONE submission —
+    // the API groups the siblings for the chain-approval gesture.
+    cta: { href: '/directory/suggest?source=/features', label: 'Suggest your chain' },
+    upgradeTrigger: 'My locations are listed for free — now I want them run as one business.',
+  },
+  {
     // Org-scope chain ladder (spec §2.4, realignment spec §3a) — the metals
     // (Bronze/Silver/Gold) bind to chain_* org tiers; caps are tier data,
     // never copy. Per-location pricing, sales-assisted.

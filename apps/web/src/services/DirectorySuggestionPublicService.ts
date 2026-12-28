@@ -6,6 +6,17 @@
  */
 import { PublicApiSingleton } from '../providers/base/PublicApiSingleton';
 
+export interface SuggestionLocation {
+  /** Defaults to the primary business name when omitted — the chain's
+   *  banner shared by every location. */
+  businessName?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  zipCode?: string;
+  phone?: string;
+}
+
 export interface SuggestionInput {
   businessName: string;
   address?: string;
@@ -14,6 +25,10 @@ export interface SuggestionInput {
   zipCode?: string;
   phone?: string;
   primaryCategory?: string;
+  /** A chain's other locations — the API fans one submission out into
+   *  sibling suggestions under a shared submission group (migration 453),
+   *  so a chain never files N submissions. */
+  additionalLocations?: SuggestionLocation[];
   submitterEmail?: string;
   submitterComment?: string;
   /** Submitter opted in to being contacted about the suggestion. */
@@ -33,6 +48,10 @@ export interface SuggestionInput {
 export interface SuggestionResult {
   success: boolean;
   suggestionId?: string;
+  /** All sibling suggestion ids + the count when a multi-location
+   *  submission fanned out (migration 453). */
+  suggestionIds?: string[];
+  locationCount?: number;
   error?: string;
   /** Populated when the backend detects an existing listing (409). */
   existing?: {
@@ -84,6 +103,8 @@ export class DirectorySuggestionPublicService extends PublicApiSingleton {
       return {
         success: data?.success ?? false,
         suggestionId: data?.suggestionId,
+        suggestionIds: data?.suggestionIds,
+        locationCount: data?.locationCount,
         error: data?.error,
       };
     } catch (err: any) {

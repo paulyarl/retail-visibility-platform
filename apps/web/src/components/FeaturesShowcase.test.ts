@@ -54,6 +54,12 @@ describe('FeaturesShowcase', () => {
     // Non-subscription published packages render as a second row.
     expect(html).toContain('Get Established');
     expect(html).toContain('$249 once');
+    // The free chain rung — chains are welcome to the free packages.
+    expect(html).toContain('Get Found Chain');
+    // Its CTA is the suggest form — one submission carries the whole chain.
+    expect(html).toContain('Suggest your chain');
+    expect(html).toContain('/directory/suggest?source=/features');
+    expect(html).toContain('Every location, listed — free');
     expect(html).toContain('Get Chain');
     expect(html).toContain('Get Franchised');
     expect(html).toContain('Per-location pricing');
@@ -64,11 +70,11 @@ describe('FeaturesShowcase', () => {
     const html = render('grid');
     // GridFeatureCard emits a "Mindset Shift" block per growth tier; the
     // packages render as TriadCard ("Retailer Growth Mindset") instead —
-    // The free gateway card + 5 subscription rungs + the 3 published
-    // non-subscription packages (Get Established, the Get Chain metals card,
-    // Get Franchised).
+    // The free gateway card + 5 subscription rungs + the 4 published
+    // non-subscription packages (Get Established, Get Found Chain, the Get
+    // Chain metals card, Get Franchised).
     expect(html.match(/Mindset Shift/g) ?? []).toHaveLength(0);
-    expect(html.match(/Retailer Growth Mindset/g)).toHaveLength(9);
+    expect(html.match(/Retailer Growth Mindset/g)).toHaveLength(10);
   });
 
   it('reads prices from TIER_PRICING rather than hardcoded strings', () => {

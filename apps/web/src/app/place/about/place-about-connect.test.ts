@@ -97,6 +97,10 @@ describe('/place/about connect ladder', () => {
     expect(html).toContain('$199/mo');
     expect(html).toContain('Claim your free listing');
     expect(html).toContain('Get Found Chain');
+    // The free chain rung's CTA is the suggest form — it carries all
+    // locations in one submission (migration 453 sibling grouping).
+    expect(html).toContain('Suggest your chain');
+    expect(html).toContain('/directory/suggest?source=/place/about');
     expect(html).toContain('Up to 5 claimed locations');
     expect(html).toContain('Chains are welcome to the free packages');
     expect(html).toContain('Get Chain Bronze');

@@ -188,8 +188,10 @@ const GATEWAY_PACKAGE_RUNGS = [
       'One organization, every store page',
     ],
     priceLabel: 'Free',
-    ctaLabel: 'Talk to us',
-    ctaHref: '/contact?topic=sales',
+    // The suggest form carries a chain's locations in ONE submission —
+    // the API groups the siblings for the chain-approval gesture.
+    ctaLabel: 'Suggest your chain',
+    ctaHref: '/directory/suggest?source=/place/about',
   },
   {
     key: 'chain_bronze',

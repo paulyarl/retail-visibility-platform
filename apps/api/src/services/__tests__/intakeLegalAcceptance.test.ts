@@ -185,16 +185,125 @@ describe('DirectorySuggestionService — legal consent gate (migration 404)', ()
   it('persists the consent snapshot on the suggestion row', async () => {
     const { default: DirectorySuggestionService } = await import('../DirectorySuggestionService');
     mockQueryRaw.mockResolvedValueOnce([]); // duplicate lookup
+    mockQueryRaw.mockResolvedValueOnce([]); // same-email prior siblings (migration 453)
     mockQueryRaw.mockResolvedValueOnce([{ id: 'dpsg-1' }]); // INSERT RETURNING
 
     const result = await DirectorySuggestionService.createSuggestion(suggestionInput(), '203.0.113.9');
 
     expect(result.suggestion?.id).toBe('dpsg-1');
-    const insert = mockQueryRaw.mock.calls[1];
+    const insert = mockQueryRaw.mock.calls[2];
     const sql = Array.isArray(insert[0]) ? insert[0].join('') : insert[0];
     expect(sql).toContain('legal_acceptance');
     const legalJson = insert.find((a: any) => typeof a === 'string' && a.includes('termsVersion'));
     expect(legalJson).toContain('"termsVersion":"terms-2027-01"');
     expect(legalJson).toContain('"ip":"203.0.113.9"');
+  });
+});
+
+describe('DirectorySuggestionService — submission groups (migration 453)', () => {
+  function chainInput(overrides: Record<string, any> = {}) {
+    return {
+      businessName: 'Kloudz',
+      address: '1 Main St',
+      city: 'Detroit',
+      state: 'MI',
+      submitterEmail: 'ops@kloudz.com',
+      contactConsent: true,
+      additionalLocations: [
+        { address: '9 Grand River Ave', city: 'Livonia', state: 'MI' },
+        { address: '500 Grand Ave', city: 'East Lansing', state: 'MI' },
+      ],
+      legalAcceptance: {
+        accepted: true,
+        termsVersion: CLAIM_LEGAL_DOCUMENTS.terms.version,
+        privacyVersion: CLAIM_LEGAL_DOCUMENTS.privacy.version,
+      },
+      ...overrides,
+    };
+  }
+
+  it('fans a multi-location submission out into grouped sibling rows', async () => {
+    const { default: DirectorySuggestionService } = await import('../DirectorySuggestionService');
+    mockQueryRaw
+      .mockResolvedValueOnce([]) // dedupe — primary location
+      .mockResolvedValueOnce([]) // dedupe — Livonia
+      .mockResolvedValueOnce([]) // dedupe — East Lansing
+      .mockResolvedValueOnce([]) // same-email prior siblings
+      .mockResolvedValueOnce([{ id: 'dpsg-1' }])
+      .mockResolvedValueOnce([{ id: 'dpsg-2' }])
+      .mockResolvedValueOnce([{ id: 'dpsg-3' }]);
+
+    const result = await DirectorySuggestionService.createSuggestion(chainInput(), '203.0.113.9');
+
+    expect(result.suggestion?.id).toBe('dpsg-1');
+    expect(result.siblings).toHaveLength(2);
+
+    // All three INSERTs carry one shared submission_group (dsg-*).
+    const inserts = mockQueryRaw.mock.calls.slice(4);
+    expect(inserts).toHaveLength(3);
+    const groups = new Set(
+      inserts.map((call) => call.find((a: any) => typeof a === 'string' && a.startsWith('dsg-'))),
+    );
+    expect(groups.size).toBe(1);
+    expect([...groups][0]).toMatch(/^dsg-dsug-/);
+
+    // Each location parks its own queue entry; the submission files one ticket.
+    expect(mockQueueAdd).toHaveBeenCalledTimes(3);
+    expect(mockTicketCreate).toHaveBeenCalledTimes(1);
+  });
+
+  it('associates a returning same-email submission with its pending cluster', async () => {
+    const { default: DirectorySuggestionService } = await import('../DirectorySuggestionService');
+    mockQueryRaw
+      .mockResolvedValueOnce([]) // dedupe
+      .mockResolvedValueOnce([{ id: 'dpsg-old', submission_group: 'dsg-existing' }]) // prior siblings
+      .mockResolvedValueOnce([{ id: 'dpsg-new' }]); // INSERT RETURNING
+
+    const result = await DirectorySuggestionService.createSuggestion(
+      chainInput({ additionalLocations: undefined }),
+      '203.0.113.9',
+    );
+
+    expect(result.suggestion?.id).toBe('dpsg-new');
+    // The new row's INSERT inherits the cluster's existing group id.
+    const insert = mockQueryRaw.mock.calls[2];
+    expect(insert).toContain('dsg-existing');
+  });
+
+  it('mints a group on lone prior rows when the same email returns', async () => {
+    const { default: DirectorySuggestionService } = await import('../DirectorySuggestionService');
+    mockQueryRaw
+      .mockResolvedValueOnce([]) // dedupe
+      .mockResolvedValueOnce([{ id: 'dpsg-old', submission_group: null }]) // prior, ungrouped
+      .mockResolvedValueOnce([{ id: 'dpsg-new' }]); // INSERT RETURNING
+
+    const result = await DirectorySuggestionService.createSuggestion(
+      chainInput({ additionalLocations: undefined }),
+      '203.0.113.9',
+    );
+
+    expect(result.suggestion?.id).toBe('dpsg-new');
+    const insert = mockQueryRaw.mock.calls[2];
+    expect(insert.some((a: any) => typeof a === 'string' && a.startsWith('dsg-'))).toBe(true);
+    // Backfill: the earlier row is stamped with the new group.
+    expect(mockExecuteRaw).toHaveBeenCalled();
+  });
+
+  it('skips an already-listed location but lands the rest of the chain', async () => {
+    const { default: DirectorySuggestionService } = await import('../DirectorySuggestionService');
+    mockQueryRaw
+      .mockResolvedValueOnce([]) // dedupe — primary
+      .mockResolvedValueOnce([{ id: 'dup-1', businessName: 'Kloudz', slug: 'kloudz-livonia' }]) // Livonia duped
+      .mockResolvedValueOnce([]) // dedupe — East Lansing
+      .mockResolvedValueOnce([]) // prior siblings
+      .mockResolvedValueOnce([{ id: 'dpsg-1' }])
+      .mockResolvedValueOnce([{ id: 'dpsg-3' }]);
+
+    const result = await DirectorySuggestionService.createSuggestion(chainInput(), '203.0.113.9');
+
+    expect(result.statusCode).toBe(201);
+    expect(result.siblings).toHaveLength(1);
+    expect(result.skippedDuplicates).toHaveLength(1);
+    expect(mockQueryRaw.mock.calls.filter((c) => String(c[0]).includes('INSERT'))).toHaveLength(2);
   });
 });

@@ -295,9 +295,12 @@ export default function SuggestionsQueueClient() {
   // link goes out — the only ordering that makes the grouped invite work.
   const isPending = (s: SuggestionRecord) => s.status === 'submitted' || s.status === 'under_review';
   const submitterKey = (s: SuggestionRecord) => (s.submitterEmail || '').trim().toLowerCase();
+  // Explicit group first (migration 453 — multi-location submissions and
+  // same-email associations), submitter email as the legacy fallback.
+  const clusterId = (s: SuggestionRecord) => s.submissionGroup || submitterKey(s);
   const clusters = new Map<string, SuggestionRecord[]>();
   for (const s of suggestions) {
-    const key = submitterKey(s);
+    const key = clusterId(s);
     if (!key || !isPending(s)) continue;
     const arr = clusters.get(key) || [];
     arr.push(s);
@@ -305,13 +308,13 @@ export default function SuggestionsQueueClient() {
   }
   const chainClusters = [...clusters.values()].filter((c) => c.length >= 2);
   const clusterKeyFor = (s: SuggestionRecord) => {
-    const key = submitterKey(s);
+    const key = clusterId(s);
     const c = key ? clusters.get(key) : undefined;
     return c && c.length >= 2 ? key : null;
   };
 
   const handleApproveAsChain = async (cluster: SuggestionRecord[]) => {
-    const key = `chain:${submitterKey(cluster[0])}`;
+    const key = `chain:${clusterId(cluster[0])}`;
     setActionBusy(key);
     setError(null);
     try {
@@ -484,7 +487,7 @@ export default function SuggestionsQueueClient() {
                         <div className="flex items-center gap-2 text-xs">
                           <Users className="w-3.5 h-3.5 text-indigo-600" />
                           <span className="font-semibold text-indigo-900 dark:text-indigo-200">
-                            {cluster.length} locations from {submitterKey(cluster[0])}
+                            {cluster.length} locations from {submitterKey(cluster[0]) || 'one submission'}
                           </span>
                           <span className="text-indigo-600 dark:text-indigo-300">
                             — one owner, several storefronts. Approving as a chain links them before any invite goes out.
