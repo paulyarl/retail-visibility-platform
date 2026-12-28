@@ -99,8 +99,8 @@ export function ProductBottomSections({
               {showsHours && hoursStatus && (
                 <p className="flex items-center gap-2">
                   <Clock className="w-4 h-4 flex-shrink-0 text-neutral-400" />
-                  <span className={hoursStatus.status === 'open' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}>
-                    {hoursStatus.status === 'open' ? 'Open now' : 'Closed'}
+                  <span className={hoursStatus.status === 'open' ? 'text-green-600 dark:text-green-400' : hoursStatus.status === 'unlisted' ? 'text-neutral-500 dark:text-neutral-400' : 'text-red-600 dark:text-red-400'}>
+                    {hoursStatus.status === 'open' ? 'Open now' : hoursStatus.status === 'unlisted' ? 'Hours not listed yet' : 'Closed'}
                   </span>
                 </p>
               )}

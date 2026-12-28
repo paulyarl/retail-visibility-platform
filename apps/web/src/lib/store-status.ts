@@ -5,7 +5,7 @@
  * from shared/holiday-presets.json (holiday_key) — a closed dictionary.
  */
 
-export type HoursStatus = 'open' | 'closed' | 'opening-soon' | 'closing-soon' | null;
+export type HoursStatus = 'open' | 'closed' | 'opening-soon' | 'closing-soon' | 'unlisted' | null;
 
 export interface StatusOccasion {
   key?: string;
@@ -14,7 +14,7 @@ export interface StatusOccasion {
 
 export interface StoreStatus {
   isOpen: boolean;
-  status: 'open' | 'closed' | 'opening-soon' | 'closing-soon';
+  status: 'open' | 'closed' | 'opening-soon' | 'closing-soon' | 'unlisted';
   label: string;
   occasion?: StatusOccasion;
 }
@@ -61,6 +61,13 @@ export const STATUS_CONFIG: Record<string, StatusVisualConfig> = {
     emoji: '🟡',
     defaultLabel: 'Closing',
     animation: 'vs-soon-ping-urgent',
+  },
+  unlisted: {
+    color: 'gray',
+    variant: 'light',
+    emoji: '⚪',
+    defaultLabel: 'No hours',
+    animation: '',
   },
 };
 

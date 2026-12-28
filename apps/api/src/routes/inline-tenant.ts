@@ -85,7 +85,7 @@ router.get('/api/public/tenant/:tenantId/business-hours/status', async (req, res
         success: true,
         data: {
           isOpen: false,
-          status: 'closed',
+          status: 'unlisted',
           label: 'Hours not listed yet'
         }
       };

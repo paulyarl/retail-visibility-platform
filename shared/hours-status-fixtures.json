@@ -262,7 +262,7 @@
       "name": "no-hours",
       "now": "2026-12-21T12:00:00-05:00",
       "hours": { "timezone": "America/New_York", "periods": [] },
-      "expected": { "isOpen": false, "status": "closed", "label": "Hours not listed yet" }
+      "expected": { "isOpen": false, "status": "unlisted", "label": "Hours not listed yet" }
     },
     {
       "name": "legacy-day-map",

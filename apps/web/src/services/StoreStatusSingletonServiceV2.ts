@@ -10,7 +10,7 @@ import { clientLogger } from '@/lib/client-logger';
 
 export interface StoreStatus {
   isOpen: boolean;
-  status: 'open' | 'closed' | 'opening-soon' | 'closing-soon';
+  status: 'open' | 'closed' | 'opening-soon' | 'closing-soon' | 'unlisted';
   label: string;
 }
 

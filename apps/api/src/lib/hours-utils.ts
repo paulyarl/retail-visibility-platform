@@ -45,7 +45,7 @@ export interface StoreStatusOccasion {
 export function computeStoreStatus(
   hours: any,
   now: Date = new Date()
-): { isOpen: boolean; status: 'open' | 'closed' | 'opening-soon' | 'closing-soon'; label: string; occasion?: StoreStatusOccasion } | null {
+): { isOpen: boolean; status: 'open' | 'closed' | 'opening-soon' | 'closing-soon' | 'unlisted'; label: string; occasion?: StoreStatusOccasion } | null {
   if (!hours || typeof hours !== 'object') return null;
   const locale = 'en-US';
   const timeZone: string | undefined = typeof hours.timezone === 'string' ? hours.timezone : undefined;
@@ -276,7 +276,7 @@ export function computeStoreStatus(
     return { isOpen: false, status: 'closed', label: 'Closed • Check hours for details' };
   }
 
-  return { isOpen: false, status: 'closed', label: 'Hours not listed yet' };
+  return { isOpen: false, status: 'unlisted', label: 'Hours not listed yet' };
 }
 
 /**

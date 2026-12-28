@@ -617,7 +617,6 @@ function PlaceCard({
 
         {/* Hours Badge - Status */}
         <HoursStatusBadge status={hoursStatus} />
-        <HoursStatusMessage status={hoursStatus} className="mb-3" />
 
         {place.description && (
           <p className="text-sm text-neutral-600 dark:text-neutral-400 line-clamp-2 mb-3">
@@ -645,6 +644,9 @@ function PlaceCard({
             </div>
           )}
         </div>
+
+        {/* Status message — bottom of the card, above the actions */}
+        <HoursStatusMessage status={hoursStatus} className="mt-4" />
 
         {/* Actions */}
         <div className="mt-4 pt-4 border-t border-neutral-100 dark:border-neutral-700 flex items-center justify-between">
