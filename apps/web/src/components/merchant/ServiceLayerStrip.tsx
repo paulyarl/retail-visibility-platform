@@ -19,7 +19,7 @@ import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 
 interface ServiceLayerStripProps {
   className?: string;
-  /** Show illustrative status chips on the Presence and Storefront layers. */
+  /** Show illustrative status chips on the Presence, Website, and Storefront layers. */
   showStatusExamples?: boolean;
 }
 
@@ -70,7 +70,7 @@ const LAYERS = [
     at: 'Get Established',
     pricing: 'once',
     href: '/features/website',
-    statusExample: null,
+    statusExample: { status: 'opening-soon' as const, label: 'Opening soon • Opens at 9:00 AM EST' },
     detail: `We design and set up your website once — your hours, photos, and story. No catalog, no subscription — optional $${ADDON_PRICING.established_storefront_annual}/yr Site Care keeps it current.`,
     accent: {
       chipIdle: 'bg-violet-50 text-violet-700',
