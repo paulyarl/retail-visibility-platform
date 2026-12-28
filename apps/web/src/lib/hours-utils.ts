@@ -62,15 +62,6 @@ export function computeStoreStatus(
 
   const todayDate = now.toLocaleDateString('en-CA', { timeZone }); // YYYY-MM-DD format
   const specialHours = hours.special as any[] | undefined;
-  const todaySpecials = specialHours?.filter((sh: any) => sh.date === todayDate) || [];
-
-  const specialsByDate = new Map<string, any[]>();
-  for (const sh of specialHours || []) {
-    if (!sh?.date) continue;
-    const list = specialsByDate.get(sh.date) || [];
-    list.push(sh);
-    specialsByDate.set(sh.date, list);
-  }
 
   const occasionOf = (sh: any): StoreStatusOccasion | undefined =>
     sh?.holidayKey || sh?.occasionLabel
@@ -106,12 +97,60 @@ export function computeStoreStatus(
   const minutesUntilClose = (r: { openM: number; closeM: number }, carried: boolean) =>
     (carried || !isOvernight(r) ? r.closeM : r.closeM + 1440) - currentMins;
 
+  // Multi-day specials (endDate > date) expand into synthetic per-date rows
+  // so the per-date precedence + minute-of-day logic below covers continuous
+  // intervals and multi-day closures: an open span [date@open, endDate@close)
+  // emits [open→24:00) on the start date, [00:00→24:00) on middle dates and
+  // [00:00→close) on the end date — each marked `continuous` so labels and
+  // until-close point at the real close; a closed span emits an isClosed row
+  // per covered date.
+  const nextDateStr = (ds: string) => {
+    const d = new Date(`${ds}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + 1);
+    return d.toISOString().slice(0, 10);
+  };
+  const daysBetweenDates = (a: string, b: string) =>
+    Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
+  const weekdayOfDate = (ds: string) =>
+    new Date(`${ds}T12:00:00Z`).toLocaleDateString(locale, { weekday: 'long', timeZone: 'UTC' });
+  const expandSpecial = (sh: any): any[] => {
+    const end = sh.endDate || sh.end_date;
+    if (typeof end !== 'string' || !end || end <= sh.date) return [sh];
+    if (sh.isClosed) {
+      const rows: any[] = [];
+      for (let d = sh.date; d <= end; d = nextDateStr(d)) rows.push({ ...sh, date: d });
+      return rows;
+    }
+    const parsed = parseRange(sh);
+    if (!parsed) return [sh];
+    const continuous = { endDate: end, closeM: parsed.closeM };
+    const rows: any[] = [{ ...sh, close: '24:00', continuous }];
+    for (let d = nextDateStr(sh.date); d < end; d = nextDateStr(d)) {
+      rows.push({ ...sh, date: d, open: '00:00', close: '24:00', continuous });
+    }
+    rows.push({ ...sh, date: end, open: '00:00', continuous });
+    return rows;
+  };
+
+  const specialsByDate = new Map<string, any[]>();
+  for (const sh of specialHours || []) {
+    if (!sh?.date) continue;
+    for (const row of expandSpecial(sh)) {
+      const list = specialsByDate.get(row.date) || [];
+      list.push(row);
+      specialsByDate.set(row.date, list);
+    }
+  }
+  const todaySpecials = specialsByDate.get(todayDate) || [];
+
   // An effective range for a service date — specials carry note/occasion.
   interface DayEntry {
     range: { openM: number; closeM: number };
     note?: string;
     occasion?: StoreStatusOccasion;
     isSpecial?: boolean;
+    /** Multi-day continuous span — the real close lives on endDate. */
+    continuous?: { endDate: string; closeM: number };
   }
 
   // Support both old format (hours.Monday = {open, close}) and new format
@@ -139,7 +178,7 @@ export function computeStoreStatus(
     if (specials.length > 0) {
       return specials
         .filter(sp => !sp.isClosed)
-        .map(sp => ({ range: parseRange(sp)!, note: sp.note, occasion: occasionOf(sp), isSpecial: true }))
+        .map(sp => ({ range: parseRange(sp)!, note: sp.note, occasion: occasionOf(sp), isSpecial: true, continuous: sp.continuous }))
         .filter(e => e.range !== null);
     }
     return rangesForDay(name).map(range => ({ range }));
@@ -172,11 +211,21 @@ export function computeStoreStatus(
     const noteText = entry.note ? ` (${entry.note})` : '';
     const suffix = entry.isSpecial ? ' (special hours)' : '';
     const occasion = entry.occasion ? { occasion: entry.occasion } : {};
-    const untilClose = minutesUntilClose(entry.range, carried);
+    // Continuous (multi-day) entries close on the span's end date — the
+    // synthetic per-day close (24:00) isn't the real close.
+    const cont = entry.continuous;
+    const closeM = cont ? cont.closeM : entry.range.closeM;
+    const endDays = cont ? daysBetweenDates(todayDate, cont.endDate) : 0;
+    const untilClose = cont
+      ? endDays * 1440 + closeM - currentMins
+      : minutesUntilClose(entry.range, carried);
+    const closeText = cont && endDays > 0
+      ? `Closes ${endDays === 1 ? 'tomorrow' : weekdayOfDate(cont.endDate)} at ${minutesToLabel(closeM, timeZone)}`
+      : `Closes at ${minutesToLabel(closeM, timeZone)}`;
     if (untilClose <= 30) {
-      return { isOpen: true, status: 'closing-soon' as const, label: `Closing soon${noteText} • Closes at ${minutesToLabel(entry.range.closeM, timeZone)}${suffix}`, ...occasion };
+      return { isOpen: true, status: 'closing-soon' as const, label: `Closing soon${noteText} • ${closeText}${suffix}`, ...occasion };
     }
-    return { isOpen: true, status: 'open' as const, label: `Open now${noteText} • Closes at ${minutesToLabel(entry.range.closeM, timeZone)}${suffix}`, ...occasion };
+    return { isOpen: true, status: 'open' as const, label: `Open now${noteText} • ${closeText}${suffix}`, ...occasion };
   };
 
   // If any special hour is marked as closed, the store is closed all day.
@@ -188,9 +237,15 @@ export function computeStoreStatus(
     const occasion = occasionOf(closedSpecial);
     const next = findNextOpen(1);
     const reopens = next ? ` • Reopens ${next.dayLabel} at ${minutesToLabel(next.openM, timeZone)}` : '';
+    const spanEnd = (closedSpecial.endDate || closedSpecial.end_date) as string | undefined;
+    const spanEndLabel = spanEnd && spanEnd > todayDate
+      ? (daysBetweenDates(todayDate, spanEnd) === 1 ? 'tomorrow' : weekdayOfDate(spanEnd))
+      : null;
     const label = occasion?.label
       ? `Closed for ${occasion.label}${note}${reopens}`
-      : `Closed today (special hours)${note}${reopens}`;
+      : spanEndLabel
+        ? `Closed through ${spanEndLabel} (special hours)${note}${reopens}`
+        : `Closed today (special hours)${note}${reopens}`;
     return { isOpen: false, status: 'closed', label, ...(occasion ? { occasion } : {}) };
   }
 
@@ -229,7 +284,7 @@ export function computeStoreStatus(
     return { isOpen: false, status: 'closed', label: 'Closed • Check hours for details' };
   }
 
-  return { isOpen: false, status: 'closed', label: 'Closed' };
+  return { isOpen: false, status: 'closed', label: 'Hours not listed yet' };
 }
 
 /**
@@ -238,6 +293,7 @@ export function computeStoreStatus(
  */
 export function getTodaySpecialHours(hours: any): Array<{
   date: string;
+  end_date?: string | null;
   open?: string;
   close?: string;
   isClosed: boolean;
@@ -246,42 +302,46 @@ export function getTodaySpecialHours(hours: any): Array<{
   daysAway?: number;
 }> {
   if (!hours || typeof hours !== 'object') return [];
-  
+
   const now = new Date();
   const timeZone: string | undefined = typeof hours.timezone === 'string' ? hours.timezone : undefined;
   const todayDate = now.toLocaleDateString('en-CA', { timeZone }); // YYYY-MM-DD format
-  
+
   // Calculate date 7 days from now
   const nextWeek = new Date(now);
   nextWeek.setDate(nextWeek.getDate() + 7);
   const nextWeekDate = nextWeek.toLocaleDateString('en-CA', { timeZone });
-  
+
   const specialHours = hours.special as any[] | undefined;
   if (!specialHours || !Array.isArray(specialHours)) return [];
-  
+
   return specialHours
     .filter((sh: any) => {
-      // Include today and next 7 days
-      return sh.date >= todayDate && sh.date <= nextWeekDate;
+      // Include today and next 7 days — a multi-day span counts for every
+      // date it covers, so an in-progress span (date < today ≤ end) is in.
+      const end = sh.end_date || sh.endDate || sh.date;
+      return end >= todayDate && sh.date <= nextWeekDate;
     })
     .map((sh: any) => {
-      const isToday = sh.date === todayDate;
-      
+      const end = sh.end_date || sh.endDate || sh.date;
+      const coversToday = sh.date <= todayDate && end >= todayDate;
+
       // Calculate days away for upcoming dates
       let daysAway: number | undefined;
-      if (!isToday) {
+      if (!coversToday) {
         const specialDate = new Date(sh.date + 'T00:00:00');
         const todayStart = new Date(todayDate + 'T00:00:00');
         daysAway = Math.ceil((specialDate.getTime() - todayStart.getTime()) / (1000 * 60 * 60 * 24));
       }
-      
+
       return {
         date: sh.date,
+        end_date: sh.end_date ?? sh.endDate ?? null,
         open: sh.open,
         close: sh.close,
         isClosed: sh.isClosed || false,
         note: sh.note,
-        label: isToday ? 'today' as const : 'upcoming' as const,
+        label: coversToday ? 'today' as const : 'upcoming' as const,
         daysAway,
       };
     })
@@ -294,6 +354,7 @@ export function getTodaySpecialHours(hours: any): Array<{
  */
 export interface SpecialHoursEntry {
   date: string; // YYYY-MM-DD
+  end_date?: string | null; // YYYY-MM-DD — set when the row spans multiple days
   open?: string | null;
   close?: string | null;
   isClosed: boolean;
@@ -341,8 +402,9 @@ export function getUpcomingOccasions(
   const special = hours.special as SpecialHoursEntry[] | undefined;
   if (!Array.isArray(special)) return empty;
 
+  // A multi-day span covering today counts as a today entry.
   const today = special
-    .filter(sh => sh.date === todayDate)
+    .filter(sh => sh.date <= todayDate && (sh.end_date ?? sh.date) >= todayDate)
     .sort((a, b) => (a.period_index ?? 0) - (b.period_index ?? 0));
 
   // label → Map<date, entries>; ungrouped rows keyed per-date so each stays

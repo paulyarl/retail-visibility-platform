@@ -32,7 +32,7 @@ export default function HoursPreview({ timezone, periods, specials }: HoursPrevi
     timezone,
     periods: periods ?? [],
     special: (specials ?? []).map((o: any) => ({
-      date: o.date, open: o.open, close: o.close, isClosed: o.isClosed, note: o.note,
+      date: o.date, endDate: o.end_date, open: o.open, close: o.close, isClosed: o.isClosed, note: o.note,
     })),
   }), [timezone, periods, specials]);
 
@@ -150,6 +150,16 @@ export default function HoursPreview({ timezone, periods, specials }: HoursPrevi
             return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
           };
 
+          // Multi-day span — "9:00 AM → Dec 28 at 6:00 PM" / "Closed through Dec 28".
+          const spanText = (e: { date: string; end_date?: string | null; isClosed?: boolean; open?: string | null; close?: string | null }): string => {
+            const end = e.end_date;
+            if (!end || end <= e.date) {
+              return e.isClosed ? 'Closed' : `${formatTime(e.open!)} to ${formatTime(e.close!)}`;
+            }
+            if (e.isClosed) return `Closed through ${formatDate(end)}`;
+            return `${formatTime(e.open!)} → ${formatDate(end)} at ${formatTime(e.close!)}`;
+          };
+
           return (
             <div className="pt-3 border-t border-tz-rule">
               <div className="text-xs font-medium text-tz-muted mb-2">Special Hours</div>
@@ -160,7 +170,7 @@ export default function HoursPreview({ timezone, periods, specials }: HoursPrevi
                     <div className="flex justify-between items-baseline gap-2 text-sm">
                       <span className="font-medium text-tz-ink">Today</span>
                       <span className="font-mono text-xs tabular-nums text-tz-ink shrink-0">
-                        {sh.isClosed ? 'Closed' : `${formatTime(sh.open!)} to ${formatTime(sh.close!)}`}
+                        {spanText(sh)}
                       </span>
                     </div>
                     {sh.note && (
@@ -182,7 +192,7 @@ export default function HoursPreview({ timezone, periods, specials }: HoursPrevi
                         ) : null}
                       </span>
                       <span className="font-mono text-xs tabular-nums text-tz-muted shrink-0">
-                        {sh.isClosed ? 'Closed' : `${formatTime(sh.open!)} to ${formatTime(sh.close!)}`}
+                        {spanText(sh)}
                       </span>
                     </div>
                     {sh.note && (

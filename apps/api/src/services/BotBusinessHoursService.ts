@@ -52,28 +52,40 @@ class BotBusinessHoursService {
       const timezone = regular.timezone || 'America/New_York';
       const now = new Date();
 
-      // Check special hours for today
+      // Check special hours for today — a multi-day row (end_date) covers
+      // today when date ≤ today ≤ end_date.
       const todayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const special = await prisma.business_hours_special_list.findFirst({
+      const specialsToday = await prisma.business_hours_special_list.findMany({
         where: {
           tenant_id: tenantId,
-          date: todayDate,
+          date: { lte: todayDate },
+          OR: [
+            { end_date: null, date: todayDate },
+            { end_date: { gte: todayDate } },
+          ],
         },
       });
 
+      const closedToday = specialsToday.find(s => s.isClosed);
+      if (closedToday) {
+        return { isOpen: false, timezone, nextOpenTime: null, reason: 'special_closed' };
+      }
+      const special = specialsToday.find(s => s.open && s.close);
       if (special) {
-        if (special.isClosed) {
-          return { isOpen: false, timezone, nextOpenTime: null, reason: 'special_closed' };
-        }
-        if (special.open && special.close) {
-          const isOpen = this.isWithinTimeWindow(now, special.open, special.close, timezone);
-          return {
-            isOpen,
-            timezone,
-            nextOpenTime: isOpen ? null : special.open,
-            reason: isOpen ? 'special_open' : 'special_closed',
-          };
-        }
+        // A spanning row's covered segment for today: [open,24:00) on its
+        // start day, [00:00,close) on its end day, all day in between.
+        const todayIso = todayDate.toISOString().slice(0, 10);
+        const startIso = special.date.toISOString().slice(0, 10);
+        const endIso = special.end_date ? special.end_date.toISOString().slice(0, 10) : null;
+        const openT = startIso === todayIso ? special.open! : '00:00';
+        const closeT = endIso === todayIso ? special.close! : '24:00';
+        const isOpen = this.isWithinTimeWindow(now, openT, closeT, timezone);
+        return {
+          isOpen,
+          timezone,
+          nextOpenTime: isOpen || openT === '00:00' ? null : openT,
+          reason: isOpen ? 'special_open' : 'special_closed',
+        };
       }
 
       // Yesterday's overnight special still covers the early hours of today

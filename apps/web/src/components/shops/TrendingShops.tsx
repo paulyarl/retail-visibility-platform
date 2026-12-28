@@ -23,6 +23,7 @@ import { Button } from '@mantine/core';
 import { Badge as MantineBadge } from '@mantine/core';
 import { useStoreStatus } from "@/hooks/useStoreStatus";
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
+import HoursStatusMessage from '@/components/storefront/HoursStatusMessage';
 
 
 interface TrendingShopsProps {
@@ -393,6 +394,7 @@ function TrendingShopCard({ shop, isActive, position, timeframe }: TrendingShopC
            <HoursStatusBadge status={hoursStatus} />
 			
             </div>
+            <HoursStatusMessage status={hoursStatus} />
 
             {/* Product Count */}
             {shop.productCount > 0 && (

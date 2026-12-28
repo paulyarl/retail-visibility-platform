@@ -86,7 +86,7 @@ router.get('/api/public/tenant/:tenantId/business-hours/status', async (req, res
         data: {
           isOpen: false,
           status: 'closed',
-          label: 'Closed'
+          label: 'Hours not listed yet'
         }
       };
       memoryCache.set(cacheKey, result, CACHE_TTL.BUSINESS_HOURS_STATUS);
@@ -117,6 +117,7 @@ router.get('/api/public/tenant/:tenantId/business-hours/status', async (req, res
     if (specialHours.length > 0) {
       hours.special = specialHours.map((sh: any) => ({
         date: sh.date.toISOString().slice(0, 10),
+        endDate: sh.end_date ? sh.end_date.toISOString().slice(0, 10) : null,
         open: sh.open,
         close: sh.close,
         isClosed: sh.isClosed,

@@ -568,33 +568,60 @@ export async function syncSpecialHours(tenantId: string): Promise<SyncResult> {
       return { success: true, field: 'specialHours', skipped: true, reason: 'No special hours configured' };
     }
 
-    // Convert to GBP format
-    const gbpSpecialPeriods = specialHours.map(s => {
+    // Convert to GBP format — multi-day rows (end_date) expand into per-day
+    // segments so Google renders concrete per-date ranges: a continuous open
+    // span emits [open→24:00) on the start day, 00:00→24:00 on middle days
+    // and 00:00→close on the end day; a closed span emits one isClosed period
+    // per covered date.
+    const nextIsoDay = (iso: string) => {
+      const d = new Date(`${iso}T00:00:00Z`);
+      d.setUTCDate(d.getUTCDate() + 1);
+      return d.toISOString().slice(0, 10);
+    };
+    const toGbpDate = (iso: string) => {
+      const [year, month, day] = iso.split('-').map(Number);
+      return { year, month, day };
+    };
+
+    const gbpSpecialPeriods: any[] = [];
+    for (const s of specialHours) {
       // date is stored UTC-midnight for the tenant-tz calendar date — read the
       // ISO slice, not server-local getters (off-by-one on non-UTC hosts).
       const iso = s.date.toISOString().slice(0, 10); // YYYY-MM-DD
-      const [year, month, day] = iso.split('-').map(Number);
-      const period: any = {
-        startDate: { year, month, day },
-      };
+      const endIso = s.end_date ? s.end_date.toISOString().slice(0, 10) : null;
+      const spansDays = !!endIso && endIso > iso;
+      const lastDay = spansDays ? endIso : iso;
 
       if (s.isClosed) {
-        // Closed for this special day
-        period.isClosed = true;
-      } else {
-        period.openTime = s.open || '00:00';
-        period.closeTime = s.close || '23:59';
+        for (let d = iso; d <= lastDay && gbpSpecialPeriods.length < 200; d = nextIsoDay(d)) {
+          gbpSpecialPeriods.push({ startDate: toGbpDate(d), isClosed: true });
+        }
+        continue;
+      }
+
+      if (!spansDays) {
+        const period: any = {
+          startDate: toGbpDate(iso),
+          openTime: s.open || '00:00',
+          closeTime: s.close || '23:59',
+        };
         // Overnight special (close earlier than open) — endDate rolls to the
         // next calendar date or GBP reads a backwards window.
         if (s.open && s.close && s.close <= s.open) {
-          const end = new Date(s.date.getTime() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-          const [ey, em, ed] = end.split('-').map(Number);
-          period.endDate = { year: ey, month: em, day: ed };
+          period.endDate = toGbpDate(nextIsoDay(iso));
         }
+        gbpSpecialPeriods.push(period);
+        continue;
       }
 
-      return period;
-    });
+      for (let d = iso; d <= lastDay && gbpSpecialPeriods.length < 200; d = nextIsoDay(d)) {
+        gbpSpecialPeriods.push({
+          startDate: toGbpDate(d),
+          openTime: d === iso ? (s.open || '00:00') : '00:00',
+          closeTime: d === lastDay ? (s.close || '23:59') : '24:00',
+        });
+      }
+    }
 
     const response = await gbpFetch(
       `${GBP_BUSINESS_INFORMATION_BASE}/locations/${locationId}?updateMask=specialHours`,

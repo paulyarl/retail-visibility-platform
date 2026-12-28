@@ -8,6 +8,7 @@ import { Card, Group, Text, ActionIcon, Button, Badge as MantineBadge } from '@m
 import { MapPin, Star, Package, ExternalLink, Heart, Phone, Store, Tag, Lightbulb } from 'lucide-react';
 import { useStoreStatus } from "@/hooks/useStoreStatus";
 import HoursStatusBadge from '../storefront/HoursStatusBadge';
+import HoursStatusMessage from '../storefront/HoursStatusMessage';
 import { DirectoryPromotionService } from '@/services/DirectoryPromotionService';
 import DemoBadge from '@/components/shared/DemoBadge';
 import ListingClaimBadge from '@/components/directory/ListingClaimBadge';
@@ -271,6 +272,7 @@ export function UnifiedStoreCard({
 
                       {/* Hours Badge - Status */}
                       <HoursStatusBadge status={hoursStatus} />
+                      <HoursStatusMessage status={hoursStatus} />
 
                       {/* Popular Categories - from enhanced stats */}
                       {categories.length > 0 && (
@@ -432,6 +434,7 @@ export function UnifiedStoreCard({
                 </Text>
                  <HoursStatusBadge status={hoursStatus} />
               </Group>
+              <HoursStatusMessage status={hoursStatus} className="mt-1" />
             </div>
             {!showLogo && isPromoted && (
               <MantineBadge

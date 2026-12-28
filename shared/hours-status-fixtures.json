@@ -262,7 +262,7 @@
       "name": "no-hours",
       "now": "2026-12-21T12:00:00-05:00",
       "hours": { "timezone": "America/New_York", "periods": [] },
-      "expected": { "isOpen": false, "status": "closed", "label": "Closed" }
+      "expected": { "isOpen": false, "status": "closed", "label": "Hours not listed yet" }
     },
     {
       "name": "legacy-day-map",
@@ -282,6 +282,138 @@
         "periods": [{ "day": "MONDAY", "open": "10:00", "close": "18:00" }]
       },
       "expected": { "isOpen": true, "status": "open", "label": "Open now • Closes at 6:00 PM EST" }
+    },
+    {
+      "name": "marathon-start-day-before-open",
+      "now": "2026-12-26T08:00:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [
+          { "day": "MONDAY", "open": "09:00", "close": "17:00" },
+          { "day": "TUESDAY", "open": "09:00", "close": "17:00" },
+          { "day": "WEDNESDAY", "open": "09:00", "close": "17:00" },
+          { "day": "THURSDAY", "open": "09:00", "close": "17:00" },
+          { "day": "FRIDAY", "open": "09:00", "close": "17:00" }
+        ],
+        "special": [
+          { "date": "2026-12-26", "endDate": "2026-12-28", "open": "09:00", "close": "18:00", "note": "48-hour marathon", "occasionLabel": "48-Hour Marathon" }
+        ]
+      },
+      "expected": { "isOpen": false, "status": "closed", "label": "Closed • Opens today at 9:00 AM EST (48-hour marathon) (special hours)", "occasionLabel": "48-Hour Marathon" }
+    },
+    {
+      "name": "marathon-opening-soon",
+      "now": "2026-12-26T08:45:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [{ "day": "SATURDAY", "open": "09:00", "close": "17:00" }],
+        "special": [
+          { "date": "2026-12-26", "endDate": "2026-12-28", "open": "09:00", "close": "18:00", "note": "48-hour marathon", "occasionLabel": "48-Hour Marathon" }
+        ]
+      },
+      "expected": { "isOpen": false, "status": "opening-soon", "label": "Opening soon (48-hour marathon) • Opens at 9:00 AM EST (special hours)", "occasionLabel": "48-Hour Marathon" }
+    },
+    {
+      "name": "marathon-start-day-open",
+      "now": "2026-12-26T12:00:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [{ "day": "SATURDAY", "open": "09:00", "close": "17:00" }],
+        "special": [
+          { "date": "2026-12-26", "endDate": "2026-12-28", "open": "09:00", "close": "18:00", "note": "48-hour marathon", "occasionLabel": "48-Hour Marathon" }
+        ]
+      },
+      "expected": { "isOpen": true, "status": "open", "label": "Open now (48-hour marathon) • Closes Monday at 6:00 PM EST (special hours)", "occasionLabel": "48-Hour Marathon" }
+    },
+    {
+      "name": "marathon-middle-day",
+      "now": "2026-12-27T15:00:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [{ "day": "SUNDAY", "open": "09:00", "close": "17:00" }],
+        "special": [
+          { "date": "2026-12-26", "endDate": "2026-12-28", "open": "09:00", "close": "18:00", "note": "48-hour marathon", "occasionLabel": "48-Hour Marathon" }
+        ]
+      },
+      "expected": { "isOpen": true, "status": "open", "label": "Open now (48-hour marathon) • Closes tomorrow at 6:00 PM EST (special hours)", "occasionLabel": "48-Hour Marathon" }
+    },
+    {
+      "name": "marathon-end-day-open",
+      "now": "2026-12-28T10:00:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [{ "day": "MONDAY", "open": "09:00", "close": "17:00" }],
+        "special": [
+          { "date": "2026-12-26", "endDate": "2026-12-28", "open": "09:00", "close": "18:00", "note": "48-hour marathon", "occasionLabel": "48-Hour Marathon" }
+        ]
+      },
+      "expected": { "isOpen": true, "status": "open", "label": "Open now (48-hour marathon) • Closes at 6:00 PM EST (special hours)", "occasionLabel": "48-Hour Marathon" }
+    },
+    {
+      "name": "marathon-end-day-closing-soon",
+      "now": "2026-12-28T17:45:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [{ "day": "MONDAY", "open": "09:00", "close": "17:00" }],
+        "special": [
+          { "date": "2026-12-26", "endDate": "2026-12-28", "open": "09:00", "close": "18:00", "note": "48-hour marathon", "occasionLabel": "48-Hour Marathon" }
+        ]
+      },
+      "expected": { "isOpen": true, "status": "closing-soon", "label": "Closing soon (48-hour marathon) • Closes at 6:00 PM EST (special hours)", "occasionLabel": "48-Hour Marathon" }
+    },
+    {
+      "name": "marathon-starts-tomorrow",
+      "now": "2026-12-25T20:00:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [{ "day": "FRIDAY", "open": "09:00", "close": "17:00" }],
+        "special": [
+          { "date": "2026-12-26", "endDate": "2026-12-28", "open": "09:00", "close": "18:00", "note": "48-hour marathon" }
+        ]
+      },
+      "expected": { "isOpen": false, "status": "closed", "label": "Closed • Opens tomorrow at 9:00 AM EST" }
+    },
+    {
+      "name": "closed-span-middle-day",
+      "now": "2026-12-25T12:00:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [
+          { "day": "MONDAY", "open": "09:00", "close": "17:00" },
+          { "day": "TUESDAY", "open": "09:00", "close": "17:00" },
+          { "day": "WEDNESDAY", "open": "09:00", "close": "17:00" },
+          { "day": "THURSDAY", "open": "09:00", "close": "17:00" },
+          { "day": "FRIDAY", "open": "09:00", "close": "17:00" }
+        ],
+        "special": [
+          { "date": "2026-12-24", "endDate": "2026-12-27", "isClosed": true }
+        ]
+      },
+      "expected": { "isOpen": false, "status": "closed", "label": "Closed through Sunday (special hours) • Reopens Monday at 9:00 AM EST" }
+    },
+    {
+      "name": "closed-span-last-day",
+      "now": "2026-12-27T12:00:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [{ "day": "MONDAY", "open": "09:00", "close": "17:00" }],
+        "special": [
+          { "date": "2026-12-24", "endDate": "2026-12-27", "isClosed": true }
+        ]
+      },
+      "expected": { "isOpen": false, "status": "closed", "label": "Closed today (special hours) • Reopens tomorrow at 9:00 AM EST" }
+    },
+    {
+      "name": "closed-span-occasion",
+      "now": "2026-12-25T12:00:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [{ "day": "MONDAY", "open": "09:00", "close": "17:00" }],
+        "special": [
+          { "date": "2026-12-24", "endDate": "2026-12-27", "isClosed": true, "occasionLabel": "Winter break" }
+        ]
+      },
+      "expected": { "isOpen": false, "status": "closed", "label": "Closed for Winter break • Reopens Monday at 9:00 AM EST", "occasionLabel": "Winter break" }
     }
   ]
 }

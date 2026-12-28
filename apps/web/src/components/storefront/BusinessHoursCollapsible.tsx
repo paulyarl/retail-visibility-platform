@@ -173,6 +173,18 @@ export default function BusinessHoursCollapsible({
                 return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
               };
 
+              // A row whose end_date exceeds its date is a continuous span —
+              // "9:00 AM → Dec 28 at 6:00 PM" for open runs, "Closed through
+              // Dec 28" for multi-day closures.
+              const spanText = (e: { date: string; end_date?: string | null; isClosed?: boolean; open?: string | null; close?: string | null }): string => {
+                const end = e.end_date;
+                if (!end || end <= e.date) {
+                  return e.isClosed ? 'Closed' : `${formatTime(e.open!)} - ${formatTime(e.close!)}`;
+                }
+                if (e.isClosed) return `Closed through ${formatDate(end)}`;
+                return `${formatTime(e.open!)} → ${formatDate(end)} at ${formatTime(e.close!)}`;
+              };
+
               return (
                 <div className="mt-6 pt-6 border-t border-neutral-200 dark:border-neutral-700">
                   <h3 className="text-lg font-semibold text-neutral-900 dark:text-white mb-4 flex items-center gap-2">
@@ -188,7 +200,7 @@ export default function BusinessHoursCollapsible({
                         <div className="flex justify-between items-start">
                           <span className="font-medium text-amber-900 dark:text-amber-100 flex-shrink-0">Today</span>
                           <span className="text-amber-800 dark:text-amber-200 whitespace-nowrap">
-                            {sh.isClosed ? 'Closed' : `${formatTime(sh.open!)} - ${formatTime(sh.close!)}`}
+                            {spanText(sh)}
                           </span>
                         </div>
                         {sh.note && (
@@ -200,7 +212,7 @@ export default function BusinessHoursCollapsible({
                     {/* Upcoming — grouped by occasion */}
                     {groups.map((g, gi) => {
                       const periodsFor = (d: typeof g.dates[number]) =>
-                        d.entries.map(e => e.isClosed ? 'Closed' : `${formatTime(e.open!)} - ${formatTime(e.close!)}`).join(', ');
+                        d.entries.map(e => spanText(e)).join(', ');
                       const noteFor = (d: typeof g.dates[number]) =>
                         d.entries.find(e => e.note)?.note;
 

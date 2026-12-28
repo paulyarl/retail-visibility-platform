@@ -133,6 +133,7 @@ router.get('/tenant/:tenantId/holiday-presets',
 
 const mapSpecialRow = (r: any) => ({
   date: r.date.toISOString().slice(0, 10),
+  end_date: r.end_date ? r.end_date.toISOString().slice(0, 10) : null,
   isClosed: r.isClosed,
   open: r.open,
   close: r.close,
@@ -194,11 +195,17 @@ router.put('/tenant/:tenantId/business-hours/special',
       while (used.has(periodIndex)) periodIndex++
       used.add(periodIndex)
       usedIndexes.set(dateStr, used)
+      // Multi-day span: end_date is only meaningful when it's strictly after
+      // the start date — anything else is stored as a single-day row.
+      const endDate = typeof o?.end_date === 'string' && o.end_date > dateStr
+        ? new Date(`${o.end_date}T00:00:00.000Z`)
+        : null
       await tx.business_hours_special_list.create({
         data: {
           id: generateSpecialHoursId(tenantId),
           tenant_id: tenantId,
           date,
+          end_date: endDate,
           period_index: periodIndex,
           holiday_key: o.holiday_key || null,
           occasion_label: o.occasion_label || null,
@@ -382,7 +389,7 @@ router.get('/tenant/:tenantId/business-hours/status',
         data: {
           isOpen: false,
           status: 'closed',
-          label: 'Closed'
+          label: 'Hours not listed yet'
         }
       }
       // Cache the result even for closed stores
@@ -419,6 +426,7 @@ router.get('/tenant/:tenantId/business-hours/status',
     if (specialHours.length > 0) {
       hours.special = specialHours.map((sh: any) => ({
         date: sh.date.toISOString().slice(0, 10),
+        endDate: sh.end_date ? sh.end_date.toISOString().slice(0, 10) : null,
         open: sh.open,
         close: sh.close,
         isClosed: sh.isClosed,
@@ -480,7 +488,7 @@ router.get('/business-hours/status/:tenantId',
         data: {
           isOpen: false,
           status: 'closed',
-          label: 'Closed'
+          label: 'Hours not listed yet'
         }
       }
       // Cache the result even for closed stores
@@ -517,6 +525,7 @@ router.get('/business-hours/status/:tenantId',
     if (specialHours.length > 0) {
       hours.special = specialHours.map((sh: any) => ({
         date: sh.date.toISOString().slice(0, 10),
+        endDate: sh.end_date ? sh.end_date.toISOString().slice(0, 10) : null,
         open: sh.open,
         close: sh.close,
         isClosed: sh.isClosed,
