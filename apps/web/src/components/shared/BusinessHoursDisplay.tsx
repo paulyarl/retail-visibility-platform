@@ -40,6 +40,17 @@ export default function BusinessHoursDisplay({ businessHours, className = '' }: 
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   };
 
+  // A row whose end_date exceeds its date is a continuous span — render
+  // "9:00 AM → Dec 28 at 6:00 PM" for open runs, "Closed through Dec 28".
+  const spanText = (e: { date: string; end_date?: string | null; isClosed?: boolean; open?: string | null; close?: string | null }): string => {
+    const end = e.end_date;
+    if (!end || end <= e.date) {
+      return e.isClosed ? 'Closed' : `${formatTime(e.open!)} - ${formatTime(e.close!)}`;
+    }
+    if (e.isClosed) return `Closed through ${formatDate(end)}`;
+    return `${formatTime(e.open!)} → ${formatDate(end)} at ${formatTime(e.close!)}`;
+  };
+
   const specialHours = getTodaySpecialHours(businessHours);
   const todayHours = specialHours.filter(sh => sh.label === 'today');
   const upcomingHours = specialHours.filter(sh => sh.label === 'upcoming');
@@ -133,7 +144,7 @@ export default function BusinessHoursDisplay({ businessHours, className = '' }: 
                 <div className="flex justify-between items-start">
                   <span className="font-medium text-amber-900 flex-shrink-0">Today</span>
                   <span className="text-amber-800 whitespace-nowrap">
-                    {sh.isClosed ? 'Closed' : `${formatTime(sh.open!)} - ${formatTime(sh.close!)}`}
+                    {spanText(sh)}
                   </span>
                 </div>
                 {sh.note && (
@@ -150,7 +161,7 @@ export default function BusinessHoursDisplay({ businessHours, className = '' }: 
                     {formatDate(sh.date)} {sh.daysAway && `(in ${sh.daysAway} day${sh.daysAway > 1 ? 's' : ''})`}
                   </span>
                   <span className="text-blue-800 whitespace-nowrap">
-                    {sh.isClosed ? 'Closed' : `${formatTime(sh.open!)} - ${formatTime(sh.close!)}`}
+                    {spanText(sh)}
                   </span>
                 </div>
                 {sh.note && (

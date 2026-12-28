@@ -372,10 +372,13 @@ class BotKnowledgeEmbeddingService {
       parts.push('Special Hours:');
       for (const sh of special) {
         const dateStr = sh.date instanceof Date ? sh.date.toISOString().slice(0, 10) : String(sh.date);
+        const endStr = sh.end_date instanceof Date ? sh.end_date.toISOString().slice(0, 10) : null;
+        const span = endStr && endStr > dateStr ? ` through ${endStr}` : '';
         if (sh.isClosed) {
-          parts.push(`${dateStr}: Closed${sh.note ? ` (${sh.note})` : ''}`);
+          parts.push(`${dateStr}${span}: Closed${sh.note ? ` (${sh.note})` : ''}`);
         } else if (sh.open && sh.close) {
-          parts.push(`${dateStr}: ${sh.open}-${sh.close}${sh.note ? ` (${sh.note})` : ''}`);
+          const times = span ? `${sh.open} continuously until ${endStr} ${sh.close}` : `${sh.open}-${sh.close}`;
+          parts.push(`${dateStr}${span}: ${times}${sh.note ? ` (${sh.note})` : ''}`);
         }
       }
     }

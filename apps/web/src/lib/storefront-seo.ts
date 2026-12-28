@@ -110,11 +110,13 @@ function specialOpeningHoursSpecification(hours: Record<string, unknown>): Recor
   const timeZone = typeof hours.timezone === 'string' ? hours.timezone : undefined;
   const todayDate = new Date().toLocaleDateString('en-CA', { timeZone });
   return (special as Array<Record<string, unknown>>)
-    .filter((sh) => !sh.isClosed && typeof sh.date === 'string' && (sh.date as string) >= todayDate)
+    .filter((sh) => !sh.isClosed && typeof sh.date === 'string' &&
+      (((sh.end_date as string) || (sh.date as string)) >= todayDate))
     .map((sh) => ({
       '@type': 'OpeningHoursSpecification',
       validFrom: sh.date,
-      validThrough: sh.date,
+      // A multi-day special is a continuous interval — validThrough its end date.
+      validThrough: (sh.end_date as string) || sh.date,
       opens: (sh.open as string) ?? '00:00',
       closes: (sh.close as string) ?? '23:59',
     }));

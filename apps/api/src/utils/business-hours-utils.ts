@@ -54,6 +54,7 @@ export async function buildCombinedHoursObject(tenantId: string): Promise<any | 
     if (specialHours.length > 0) {
       combinedHours.special = specialHours.map((sh: any) => ({
         date: sh.date.toISOString().slice(0, 10), // YYYY-MM-DD format
+        end_date: sh.end_date ? sh.end_date.toISOString().slice(0, 10) : null,
         open: sh.open,
         close: sh.close,
         isClosed: sh.isClosed,

@@ -9,7 +9,7 @@ import { platformHomeService } from "@/services/PlatformHomeSingletonService";
 import { clientLogger } from '@/lib/client-logger';
 
 type Period = { day: string; open: string; close: string };
-type SpecialHour = { date: string; isClosed: boolean; open?: string; close?: string; note?: string };
+type SpecialHour = { date: string; end_date?: string | null; isClosed: boolean; open?: string; close?: string; note?: string };
 
 // Convert 24-hour to 12-hour format
 function to12Hour(time24: string): string {
@@ -310,7 +310,7 @@ export default function HoursEditor({ tenantId, timezone: externalTimezone, spec
       timezone: currentTimezone,
       periods,
       special: (specials || []).map(o => ({
-        date: o.date, open: o.open, close: o.close, isClosed: o.isClosed, note: o.note,
+        date: o.date, endDate: o.end_date, open: o.open, close: o.close, isClosed: o.isClosed, note: o.note,
       })),
     });
   }, [periods, specials, currentTimezone, nowTick]);

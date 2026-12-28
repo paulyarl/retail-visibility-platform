@@ -6,6 +6,7 @@ import { MapPin, Package, Star, ChevronRight } from 'lucide-react';
 import { useStoreStatus } from '@/hooks/useStoreStatus';
 import { Card, Group, Text, ActionIcon, Button, Badge as MantineBadge } from '@mantine/core';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
+import HoursStatusMessage from '@/components/storefront/HoursStatusMessage';
 import DemoBadge from '@/components/shared/DemoBadge';
 
 interface Category {
@@ -175,9 +176,10 @@ export default function EnhancedStoreCard({ store, showCategories = false, maxCa
 
               {/* Hours Badge - Status */}
               <HoursStatusBadge status={hoursStatus} />
-              
+
             </div>
           )}
+          <HoursStatusMessage status={hoursStatus} className="mt-1" />
 
           {/* Description */}
           {store.description && (

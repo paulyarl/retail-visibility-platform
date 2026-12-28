@@ -7,6 +7,7 @@ import { MapPin, Package, Star, ChevronRight, ShoppingBag, Phone, Globe } from '
 import { useStoreStatus } from '@/hooks/useStoreStatus';
 import { Card, Group, Text, ActionIcon, Button, Badge as MantineBadge } from '@mantine/core';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
+import HoursStatusMessage from '@/components/storefront/HoursStatusMessage';
 import DemoBadge from '@/components/shared/DemoBadge';
 import ListingClaimBadge from '@/components/directory/ListingClaimBadge';
 import SuggestionBadge from '@/components/directory/SuggestionBadge';
@@ -313,6 +314,7 @@ export function StoreCard({
             <HoursStatusBadge status={hoursStatus} />
               </div>
             )}
+            <HoursStatusMessage status={hoursStatus} className="mt-1" />
 
             {/* Description */}
             {store.description && (
@@ -472,6 +474,8 @@ export function StoreCard({
                       </div>
                     )}
                   </div>
+
+                  <HoursStatusMessage status={hoursStatus} className="mt-1" />
 
                   {/* Popular Categories */}
                   {categories.length > 0 && (

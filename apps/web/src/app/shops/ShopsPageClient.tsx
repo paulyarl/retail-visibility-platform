@@ -33,6 +33,7 @@ import { computeStoreStatus, getTodaySpecialHours } from '@/lib/hours-utils';
 
 import { Badge as MantineBadge } from '@mantine/core';
 import { useStoreStatus } from "@/hooks/useStoreStatus";
+import HoursStatusMessage from '@/components/storefront/HoursStatusMessage';
 import { trackBehaviorClient } from '@/utils/behaviorTracking';
 import LastViewed from '@/components/directory/LastViewed';
 import { useActiveFeatured } from '@/hooks/useActiveFeatured';
@@ -416,7 +417,8 @@ const ShopCard: React.FC<ShopCardProps> = ({ shop, onShopClick }) => {
             })()}
             </div>
           )}
-          
+          <HoursStatusMessage status={hoursStatus} />
+
           {shop.phone && (
             <div className="flex items-center text-sm text-gray-600 dark:text-gray-400">
               <Phone className="h-4 w-4 mr-1" />

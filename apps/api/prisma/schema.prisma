@@ -565,6 +565,7 @@ model business_hours_special_list {
   id              String    @id
   tenant_id       String
   date            DateTime  @db.Date
+  end_date        DateTime? @db.Date
   period_index    Int       @default(0)
   holiday_key     String?
   occasion_label  String?

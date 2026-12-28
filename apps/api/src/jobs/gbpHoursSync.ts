@@ -28,18 +28,44 @@ export async function runGbpHoursSync(payload: GbpHoursPayload) {
   const specials = await prisma.business_hours_special_list.findMany({ where: { tenant_id: tenantId } })
 
   // Build GBP payload (shape simplified)
-  // Note: GBP supports multiple special hour periods per date
+  // Note: GBP supports multiple special hour periods per date.
+  // Multi-day rows (end_date) expand to per-day segments — Google's language:
+  // start day open→24:00, middle days 00:00→24:00, end day 00:00→close;
+  // a closed span emits one closed row per covered date.
+  const nextIsoDay = (iso: string) => {
+    const d = new Date(`${iso}T00:00:00Z`)
+    d.setUTCDate(d.getUTCDate() + 1)
+    return d.toISOString().slice(0, 10)
+  }
+  const expandedSpecials = specials.flatMap((s) => {
+    const iso = s.date.toISOString().slice(0, 10)
+    const endIso = s.end_date ? s.end_date.toISOString().slice(0, 10) : null
+    if (!endIso || endIso <= iso) {
+      return [{
+        date: iso, isClosed: s.isClosed,
+        openTime: s.open || undefined, closeTime: s.close || undefined,
+        note: s.note || undefined,
+      }]
+    }
+    const rows: any[] = []
+    for (let d = iso; d <= endIso && rows.length < 62; d = nextIsoDay(d)) {
+      const first = d === iso
+      const last = d === endIso
+      rows.push({
+        date: d,
+        isClosed: s.isClosed,
+        openTime: s.isClosed ? undefined : (first ? s.open || undefined : '00:00'),
+        closeTime: s.isClosed ? undefined : (last ? s.close || undefined : '24:00'),
+        note: first ? s.note || undefined : undefined,
+      })
+    }
+    return rows
+  })
   const gbpPayload = {
     regularHours: {
       periods: (hours.periods as any[]).map((p: any) => ({ day: p.day, openTime: p.open, closeTime: p.close })),
     },
-    specialHours: specials.map((s) => ({
-      date: s.date.toISOString().slice(0, 10),
-      isClosed: s.isClosed,
-      openTime: s.open || undefined,
-      closeTime: s.close || undefined,
-      note: s.note || undefined,
-    })),
+    specialHours: expandedSpecials,
     timezone: hours.timezone,
   }
 

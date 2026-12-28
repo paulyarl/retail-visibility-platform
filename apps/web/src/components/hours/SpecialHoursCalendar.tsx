@@ -5,7 +5,7 @@ import { tenantManagementService } from "@/services/TenantManagementService";
 import { clientLogger } from '@/lib/client-logger';
 
 type Override = {
-  date: string; open?: string; close?: string; note?: string; isClosed?: boolean;
+  date: string; end_date?: string | null; open?: string; close?: string; note?: string; isClosed?: boolean;
   period_index?: number; holiday_key?: string | null; occasion_label?: string | null; recurs_annually?: boolean;
 };
 
@@ -113,10 +113,11 @@ export default function SpecialHoursCalendar({ tenantId, onOverridesChange }: {
       const horizonStr = horizon.toLocaleDateString('en-CA');
       const todayLocal = now.toLocaleDateString('en-CA');
       const covered = new Set(overridesRef.current.map(o => `${o.holiday_key}|${o.date}`));
-      const coveredDates = new Set(overridesRef.current.map(o => o.date));
+      const coveredByRow = (d: string) =>
+        overridesRef.current.some(o => o.date <= d && (o.end_date ?? o.date) >= d);
       const next = list.find(h =>
         h.date >= todayLocal && h.date <= horizonStr &&
-        !covered.has(`${h.holiday_key}|${h.date}`) && !coveredDates.has(h.date) &&
+        !covered.has(`${h.holiday_key}|${h.date}`) && !coveredByRow(h.date) &&
         !localStorage.getItem(DISMISS_KEY(tenantId, h.holiday_key, Number(h.date.slice(0, 4)))));
       setNudge(next ?? null);
     } catch { /* silent */ }
@@ -237,7 +238,9 @@ export default function SpecialHoursCalendar({ tenantId, onOverridesChange }: {
     }]);
   };
 
-  const clearPast = () => setOverrides(overrides.filter(o => o.date >= todayStr));
+  // A span counts toward its end date — an in-progress multi-day row isn't "past".
+  const effectiveEnd = (o: Override) => (o.end_date && o.end_date > o.date ? o.end_date : o.date);
+  const clearPast = () => setOverrides(overrides.filter(o => effectiveEnd(o) >= todayStr));
 
   // M4 — regenerate-next-year: resolve the group's holiday keys for next
   // year via the preset resolver and append missing dates, copying each
@@ -278,10 +281,18 @@ export default function SpecialHoursCalendar({ tenantId, onOverridesChange }: {
   const save = async () => {
     const invalidOverrides = overrides.filter(o => {
       if (o.isClosed || !o.open || !o.close) return false;
+      if (o.end_date && o.end_date > o.date) return false; // multi-day: close lands on the end date
       return o.open === o.close;
     });
     if (invalidOverrides.length > 0) {
       setMsg("✗ Open and close times must differ");
+      setTimeout(() => setMsg(null), 3000);
+      return;
+    }
+
+    const badSpan = overrides.find(o => o.end_date && o.end_date < o.date);
+    if (badSpan) {
+      setMsg("✗ End date can't be before the start date");
       setTimeout(() => setMsg(null), 3000);
       return;
     }
@@ -292,9 +303,11 @@ export default function SpecialHoursCalendar({ tenantId, onOverridesChange }: {
     }, {} as Record<string, typeof overrides>);
 
     // An overnight close counts as end-of-day for same-date overlap — the
-    // post-midnight segment belongs to the following date.
-    const sameDayEnd = (o: { open?: string; close?: string }) =>
-      o.open && o.close && o.close > o.open ? o.close : '24:00';
+    // post-midnight segment belongs to the following date. A multi-day row
+    // also covers the rest of its start date.
+    const sameDayEnd = (o: { open?: string; close?: string; date?: string; end_date?: string | null }) =>
+      o.end_date && o.date && o.end_date > o.date ? '24:00'
+        : o.open && o.close && o.close > o.open ? o.close : '24:00';
 
     for (const [date, dateOverrides] of Object.entries(dateGroups)) {
       for (let i = 0; i < dateOverrides.length; i++) {
@@ -318,7 +331,12 @@ export default function SpecialHoursCalendar({ tenantId, onOverridesChange }: {
       list
         .slice()
         .sort((a, b) => (a.open ?? '00:00').localeCompare(b.open ?? '00:00'))
-        .forEach((o, idx) => stamped.push({ ...o, period_index: idx }));
+        .forEach((o, idx) => stamped.push({
+          ...o,
+          period_index: idx,
+          // end_date only means something strictly after the start date.
+          end_date: o.end_date && o.end_date > o.date ? o.end_date : null,
+        }));
       void date;
     }
 
@@ -337,19 +355,22 @@ export default function SpecialHoursCalendar({ tenantId, onOverridesChange }: {
     }
   };
 
-  const pastIndexes = overrides.map((o, i) => ({ o, i })).filter(({ o }) => o.date < todayStr);
+  const pastIndexes = overrides.map((o, i) => ({ o, i })).filter(({ o }) => effectiveEnd(o) < todayStr);
   const upcomingGroups = useMemo(() =>
     groups
-      .map(g => ({ ...g, indexes: g.indexes.filter(i => overrides[i].date >= todayStr) }))
+      .map(g => ({ ...g, indexes: g.indexes.filter(i => effectiveEnd(overrides[i]) >= todayStr) }))
       .filter(g => g.indexes.length > 0),
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   [groups, overrides]);
 
   const renderRow = (i: number) => {
     const o = overrides[i];
-    const isInvalid = !o.isClosed && o.open && o.close && o.open === o.close;
-    const isOvernight = !isInvalid && !o.isClosed && o.open && o.close && o.open > o.close;
-    const rowEnd = (t: { open?: string; close?: string }) =>
-      t.open && t.close && t.close > t.open ? t.close : '24:00';
+    const isMultiDay = !!o.end_date && o.end_date > o.date;
+    const isInvalid = !o.isClosed && !isMultiDay && o.open && o.close && o.open === o.close;
+    const isOvernight = !isInvalid && !isMultiDay && !o.isClosed && o.open && o.close && o.open > o.close;
+    const rowEnd = (t: { open?: string; close?: string; date?: string; end_date?: string | null }) =>
+      t.end_date && t.date && t.end_date > t.date ? '24:00'
+        : t.open && t.close && t.close > t.open ? t.close : '24:00';
     const hasOverlap = overrides.some((other, j) => {
       if (i === j || o.date !== other.date || o.isClosed || other.isClosed) return false;
       if (!o.open || !o.close || !other.open || !other.close) return false;
@@ -357,11 +378,28 @@ export default function SpecialHoursCalendar({ tenantId, onOverridesChange }: {
     });
     const hasSameDate = overrides.filter((other, j) => i !== j && o.date === other.date).length > 0;
     const hasError = isInvalid || hasOverlap;
+    const spanDays = isMultiDay
+      ? Math.round((Date.parse(`${o.end_date}T00:00:00Z`) - Date.parse(`${o.date}T00:00:00Z`)) / 86400000) + 1
+      : 0;
+
+    const toggleMultiDay = () => {
+      if (isMultiDay) {
+        update(i, 'end_date', null);
+      } else {
+        const next = new Date(`${o.date || todayStr}T00:00:00Z`);
+        next.setUTCDate(next.getUTCDate() + 1);
+        update(i, 'end_date', next.toISOString().slice(0, 10));
+      }
+    };
 
     const statusBadge = isInvalid ? (
       <span className="text-xs font-medium text-tz-accent shrink-0">Invalid time range</span>
     ) : hasOverlap ? (
       <span className="text-xs font-medium text-tz-accent shrink-0">Overlaps another period</span>
+    ) : isMultiDay ? (
+      <span className="text-xs font-medium text-tz-muted shrink-0">
+        {o.isClosed ? `Closed ${spanDays} days` : `Continuous · ${spanDays} days`}
+      </span>
     ) : isOvernight ? (
       <span className="text-xs font-medium text-tz-muted shrink-0">Closes next day</span>
     ) : hasSameDate ? (
@@ -425,6 +463,16 @@ export default function SpecialHoursCalendar({ tenantId, onOverridesChange }: {
                 placeholder="Open time"
               />
               <span className="text-tz-faint text-xs select-none" aria-hidden="true">to</span>
+              {isMultiDay && (
+                <input
+                  type="date"
+                  aria-label="End date"
+                  className="h-9 px-2 border border-tz-rule-strong rounded-none bg-tz-plate font-mono text-sm font-medium tabular-nums text-tz-ink hover:border-tz-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-tz-accent focus-visible:outline-offset-[-1px]"
+                  value={o.end_date ?? ''}
+                  min={o.date}
+                  onChange={(e) => update(i, "end_date", e.target.value)}
+                />
+              )}
               <TimeInput
                 value={to12Hour(o.close || "17:00")}
                 onChange={(val) => update(i, "close", val)}
@@ -433,7 +481,34 @@ export default function SpecialHoursCalendar({ tenantId, onOverridesChange }: {
             </div>
           )}
 
+          {o.isClosed && isMultiDay && (
+            <span className="flex items-center gap-1.5 shrink-0 text-xs text-tz-muted">
+              through
+              <input
+                type="date"
+                aria-label="Closed through date"
+                className="h-9 px-2 border border-tz-rule-strong rounded-none bg-tz-plate font-mono text-sm font-medium tabular-nums text-tz-ink hover:border-tz-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-tz-accent focus-visible:outline-offset-[-1px]"
+                value={o.end_date ?? ''}
+                min={o.date}
+                onChange={(e) => update(i, "end_date", e.target.value)}
+              />
+            </span>
+          )}
+
           <div className="ml-auto flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={toggleMultiDay}
+              title={isMultiDay ? 'Back to a single day' : 'Run continuously across multiple days'}
+              aria-pressed={isMultiDay}
+              className={`h-9 px-2.5 text-xs font-medium border rounded-none transition-colors active:translate-y-px cursor-pointer ${
+                isMultiDay
+                  ? 'border-tz-ink bg-tz-ink text-tz-ink-soft'
+                  : 'border-transparent text-tz-ink hover:border-tz-rule-strong hover:bg-tz-paper'
+              }`}
+            >
+              Multi-day
+            </button>
             <button
               type="button"
               onClick={() => addPeriod(o)}
@@ -740,6 +815,10 @@ export default function SpecialHoursCalendar({ tenantId, onOverridesChange }: {
           <div className="py-2 grid grid-cols-1 sm:grid-cols-[160px_1fr] gap-1">
             <dt className="font-medium text-tz-ink">Multiple periods</dt>
             <dd className="text-tz-muted">Use &ldquo;+ Split&rdquo; for split shifts (e.g., 9 AM to 2 PM and 6 PM to 12 AM). Make sure periods don&rsquo;t overlap.</dd>
+          </div>
+          <div className="py-2 grid grid-cols-1 sm:grid-cols-[160px_1fr] gap-1">
+            <dt className="font-medium text-tz-ink">Multi-day</dt>
+            <dd className="text-tz-muted">For continuous events — e.g. a 48-hour marathon — toggle &ldquo;Multi-day&rdquo; and pick the end date; the close time applies to that date. On a Closed row it means closed through the end date.</dd>
           </div>
           <div className="py-2 grid grid-cols-1 sm:grid-cols-[160px_1fr] gap-1">
             <dt className="font-medium text-tz-ink">Repeats every year</dt>

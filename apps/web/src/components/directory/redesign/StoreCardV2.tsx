@@ -14,6 +14,7 @@ import { useRouter } from 'next/navigation';
 import { MapPin, Package, Star, ChevronRight, Navigation } from 'lucide-react';
 import { useStoreStatus } from '@/hooks/useStoreStatus';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
+import HoursStatusMessage from '@/components/storefront/HoursStatusMessage';
 import DemoBadge from '@/components/shared/DemoBadge';
 import ListingClaimBadge from '@/components/directory/ListingClaimBadge';
 import SuggestionBadge from '@/components/directory/SuggestionBadge';
@@ -122,6 +123,7 @@ export default function StoreCardV2({
               )}
               <HoursStatusBadge status={hoursStatus} size="xs" />
             </div>
+            <HoursStatusMessage status={hoursStatus} className="mt-1" />
           </div>
         </div>
       </Link>
@@ -251,6 +253,7 @@ export default function StoreCardV2({
             )}
             <HoursStatusBadge status={hoursStatus} size="xs" />
           </div>
+          <HoursStatusMessage status={hoursStatus} />
 
           {/* Product count + CTA — hide the stat when the store has no products */}
           <div className="flex items-center justify-between pt-2">

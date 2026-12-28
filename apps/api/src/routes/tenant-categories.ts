@@ -1481,6 +1481,7 @@ router.post('/:tenantId/business-hours/propagate', requireTenantAdmin, requirePr
               await prisma.business_hours_special_list.update({
                 where: { id: existing.id },
                 data: {
+                  end_date: specialHour.end_date,
                   isClosed: specialHour.isClosed,
                   open: specialHour.open,
                   close: specialHour.close,
@@ -1498,6 +1499,7 @@ router.post('/:tenantId/business-hours/propagate', requireTenantAdmin, requirePr
                   id: generateSpecialHoursId(location.id),
                   tenant_id: location.id,
                   date: specialHour.date,
+                  end_date: specialHour.end_date,
                   period_index: specialHour.period_index,
                   isClosed: specialHour.isClosed,
                   open: specialHour.open,

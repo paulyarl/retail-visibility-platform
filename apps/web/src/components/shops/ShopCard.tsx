@@ -16,6 +16,7 @@ import { Star, MapPin, Phone, Globe, ExternalLink, CheckCircle } from 'lucide-re
 import { cn } from '@/lib/utils';
 import { trackBehaviorClient } from '@/utils/behaviorTracking';
 import StoreStatusIndicator from '@/components/storefront/StoreStatusIndicator';
+import HoursStatusMessage from '@/components/storefront/HoursStatusMessage';
 import { Badge as MantineBadge } from '@mantine/core';
 import { useStoreStatus } from "@/hooks/useStoreStatus";
 
@@ -235,6 +236,7 @@ export function ShopCard({ shop, variant = 'default', showUrls = false, classNam
             })()}
 			
               </div>
+              <HoursStatusMessage status={hoursStatus} className="mt-1" />
 
               {/* Product Count */}
               <div className="text-sm text-gray-600">
@@ -385,6 +387,7 @@ export function ShopCard({ shop, variant = 'default', showUrls = false, classNam
             })()}
 			
               </div>
+              <HoursStatusMessage status={hoursStatus} className="mt-1" />
               {shop.contact?.email && (
                 <div className="flex items-center gap-2 text-gray-600">
                   <Globe className="w-4 h-4" />
@@ -577,6 +580,7 @@ export function ShopCard({ shop, variant = 'default', showUrls = false, classNam
             })()}
 			
           </div>
+          <HoursStatusMessage status={hoursStatus} className="mt-1" />
 
           {/* Stats */}
           <div className="flex items-center justify-between text-sm">
