@@ -22,7 +22,7 @@ export function ProductBusinessInfoSection({
   return (
     <>
       {/* Available Nearby - Cross-Tenant Product Discovery */}
-      {productOptFlags?.showsLocationAvailability !== false && product.productSlug && product.otherTenantsCount && product.otherTenantsCount > 0 && (
+      {productOptFlags?.showsLocationAvailability !== false && product.productSlug && product.otherTenantsCount > 0 && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
           <AvailableNearby
             productSlug={product.productSlug}
