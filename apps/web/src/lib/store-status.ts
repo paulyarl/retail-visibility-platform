@@ -53,14 +53,14 @@ export const STATUS_CONFIG: Record<string, StatusVisualConfig> = {
     variant: 'filled',
     emoji: '🟡',
     defaultLabel: 'Opening',
-    animation: 'animate-ping',
+    animation: 'vs-soon-ping',
   },
   'closing-soon': {
     color: 'orange',
     variant: 'filled',
     emoji: '🟡',
     defaultLabel: 'Closing',
-    animation: 'animate-ping',
+    animation: 'vs-soon-ping',
   },
 };
 
