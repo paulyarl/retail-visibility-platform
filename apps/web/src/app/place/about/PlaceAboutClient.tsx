@@ -18,6 +18,7 @@ import {
   Building2,
   Users,
   Check,
+  Clock,
   FileText,
   Hash,
   Tag,
@@ -28,6 +29,7 @@ import MerchantAddOnsStrip from '@/components/merchant/AddOnsStrip';
 import MerchantProofSection from '@/components/merchant/MerchantProofSection';
 import TrialTermsCard from '@/components/merchant/TrialTermsCard';
 import { trackPublicEvent } from '@/lib/analytics';
+import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import { ASSEMBLED_START_LINE, CONNECT_CONNECTIVE_LINE, PACKAGE_ADDONS } from '@/lib/package-ladder';
 import AddonsStrip from '@/components/AddonsStrip';
 
@@ -126,6 +128,12 @@ const CLAIM_CONTROL_BENEFITS = [
       'Confirm payment methods, accessibility, ownership, service options, and certifications — the details shoppers use to decide whether your store fits. They appear as facts you confirmed.',
   },
   {
+    icon: Clock,
+    title: 'Own the hours behind the answer',
+    description:
+      'Set your regular hours, your timezone, and special or holiday hours — the open-or-closed answer on your page follows what you set, not what a public source guessed.',
+  },
+  {
     icon: FileText,
     title: 'Describe your store in your words',
     description:
@@ -204,6 +212,10 @@ export default function PlaceAboutClient() {
               </li>
               <li>
                 <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
+                <span>Every listing can show an open-or-closed answer — powered by the hours public sources publish</span>
+              </li>
+              <li>
+                <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
                 <span>Start with five free product slots — they go on the map, and you pick your own web address</span>
               </li>
               <li>
@@ -267,7 +279,8 @@ export default function PlaceAboutClient() {
 
           <p className="vs-place-about-system-narrative">
             <strong>Local discovery starts before you sign up.</strong>{' '}
-            Visible Shelf gathers public business information into a free listing. You can take ownership,
+            Visible Shelf gathers public business information into a free listing — including the hours
+            public sources publish, so your page can already answer open or closed. You can take ownership,
             correct the record, and control the details shoppers rely on — categories, product lines or
             staples, store features, and the public description. When ready, connect inventory whichever
             way fits: Clover, Square, an NRS pricebook, the item wizard, or a CSV you build yourself.
@@ -552,13 +565,19 @@ export default function PlaceAboutClient() {
             <div className="border-b md:border-b-0 md:border-r border-neutral-300 p-6">
               <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-2">Public information first</h3>
               <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                We list local businesses from public information. No signup, no data entry, no action required.
+                We list local businesses from public information — address, categories, and the hours that
+                power the animated open-or-closed answer on every listing that has them on file.
+                No signup, no data entry, no action required.
               </p>
+              <div className="mt-4 flex items-center gap-2">
+                <HoursStatusBadge status={{ status: 'open', label: 'Open now • Closes at 9:00 PM EST' }} size="sm" />
+                <span className="text-xs text-neutral-500 dark:text-neutral-400">Illustrative — the live answer follows the hours on file.</span>
+              </div>
             </div>
             <div className="p-6">
               <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-2">Owner corrections and updates</h3>
               <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                Owners can correct details, confirm categories, and add the story, photos, products, and store information shoppers need.
+                Owners can correct details, confirm categories, and add the story, photos, products, and store information shoppers need — correct the hours and the open-or-closed answer follows.
               </p>
             </div>
             <div className="border-t md:border-r border-neutral-300 p-6">
