@@ -94,9 +94,18 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
             <p className="text-xl text-neutral-600 mb-8 max-w-3xl mx-auto">
               When nearby shoppers search for what you carry, they should find your store, not just a supermarket. Start with a free listing — its 5 product slots put your first items on the map — then connect your inventory, Clover, Square, NRS pricebook, or your own spreadsheet, to Google Search, Shopping, and Maps, and put your whole catalog on the map before pickup at your counter. From first listing to full local commerce.
             </p>
-            <div className="flex items-center justify-center gap-4">
+            <div className="flex flex-wrap items-center justify-center gap-4">
               <a href={withUTM('/directory')} onClick={() => trackPublicEvent('cta_click', { page: '/features', label: 'claim_free_listing', destination: '/directory' })}>
                 <Button size="lg">Claim your free listing</Button>
+              </a>
+              <a
+                href={withUTM('/auth/signup?utm_content=features_hero_signup')}
+                onClick={() => {
+                  trackPublicEvent('cta_click', { page: '/features', label: 'hero_create_free_account', destination: '/auth/signup' });
+                  trackBehaviorClient({ entityType: 'platform', entityId: 'features_hero_signup', entityName: 'Create free account (features hero)', pageType: 'feature_page' });
+                }}
+              >
+                <Button variant="secondary" size="lg">Create free account — no card</Button>
               </a>
               <Link href="#pricing" onClick={() => trackPublicEvent('pricing_anchor_click', { page: '/features' })}>
                 <Button variant="secondary" size="lg">View pricing</Button>
