@@ -102,6 +102,18 @@
       "expected": { "isOpen": true, "status": "open", "label": "Open now • Closes at 2:00 AM EST" }
     },
     {
+      "name": "overnight-evening-open",
+      "now": "2026-12-25T20:00:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [
+          { "day": "FRIDAY", "open": "18:00", "close": "02:00" },
+          { "day": "MONDAY", "open": "09:00", "close": "17:00" }
+        ]
+      },
+      "expected": { "isOpen": true, "status": "open", "label": "Open now • Closes tomorrow at 2:00 AM EST" }
+    },
+    {
       "name": "overnight-after-tail",
       "now": "2026-12-26T02:30:00-05:00",
       "hours": {
@@ -323,7 +335,7 @@
           { "date": "2026-12-26", "endDate": "2026-12-28", "open": "09:00", "close": "18:00", "note": "48-hour marathon", "occasionLabel": "48-Hour Marathon" }
         ]
       },
-      "expected": { "isOpen": true, "status": "open", "label": "Open now (48-hour marathon) • Closes Monday at 6:00 PM EST (special hours)", "occasionLabel": "48-Hour Marathon" }
+      "expected": { "isOpen": true, "status": "open", "label": "Open now (48-hour marathon) • Closes in 2 days at 6:00 PM EST (special hours)", "occasionLabel": "48-Hour Marathon" }
     },
     {
       "name": "marathon-middle-day",
@@ -360,6 +372,30 @@
         ]
       },
       "expected": { "isOpen": true, "status": "closing-soon", "label": "Closing soon (48-hour marathon) • Closes at 6:00 PM EST (special hours)", "occasionLabel": "48-Hour Marathon" }
+    },
+    {
+      "name": "marathon-middle-in-days",
+      "now": "2026-12-29T12:00:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [{ "day": "MONDAY", "open": "09:00", "close": "17:00" }],
+        "special": [
+          { "date": "2026-12-28", "endDate": "2026-12-31", "open": "10:00", "close": "03:00", "note": "4-day mission" }
+        ]
+      },
+      "expected": { "isOpen": true, "status": "open", "label": "Open now (4-day mission) • Closes in 2 days at 3:00 AM EST (special hours)" }
+    },
+    {
+      "name": "marathon-start-weekday",
+      "now": "2026-12-26T12:00:00-05:00",
+      "hours": {
+        "timezone": "America/New_York",
+        "periods": [{ "day": "MONDAY", "open": "09:00", "close": "17:00" }],
+        "special": [
+          { "date": "2026-12-26", "endDate": "2026-12-31", "open": "10:00", "close": "03:00", "note": "5-day run" }
+        ]
+      },
+      "expected": { "isOpen": true, "status": "open", "label": "Open now (5-day run) • Closes Thursday at 3:00 AM EST (special hours)" }
     },
     {
       "name": "marathon-starts-tomorrow",

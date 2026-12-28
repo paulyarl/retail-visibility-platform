@@ -219,8 +219,17 @@ export function computeStoreStatus(
     const untilClose = cont
       ? endDays * 1440 + closeM - currentMins
       : minutesUntilClose(entry.range, carried);
-    const closeText = cont && endDays > 0
-      ? `Closes ${endDays === 1 ? 'tomorrow' : weekdayOfDate(cont.endDate)} at ${minutesToLabel(closeM, timeZone)}`
+    const closeDayLabel = !cont
+      ? (!carried && isOvernight(entry.range) ? 'tomorrow' : null)
+      : endDays === 0
+        ? null
+        : endDays === 1
+          ? 'tomorrow'
+          : endDays <= 3
+            ? `in ${endDays} days`
+            : weekdayOfDate(cont.endDate);
+    const closeText = closeDayLabel
+      ? `Closes ${closeDayLabel} at ${minutesToLabel(closeM, timeZone)}`
       : `Closes at ${minutesToLabel(closeM, timeZone)}`;
     if (untilClose <= 30) {
       return { isOpen: true, status: 'closing-soon' as const, label: `Closing soon${noteText} • ${closeText}${suffix}`, ...occasion };
