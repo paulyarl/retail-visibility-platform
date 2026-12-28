@@ -306,7 +306,7 @@ export default function StorefrontEditorialLayout({
   // ---- Early exit: status panel ----
   if (storefrontStatus.shouldShowPanel && storefrontStatus.tenant) {
     return (
-      <div className="min-h-screen bg-white dark:bg-neutral-900">
+      <div className="vs-storefront-editorial min-h-screen bg-white dark:bg-neutral-900">
         {/* Minimal header even on status panel */}
         <header className="border-b border-neutral-200 dark:border-neutral-700">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
@@ -515,13 +515,13 @@ export default function StorefrontEditorialLayout({
             {showsCategoryProduct && categories.length > 0 && (
               <div className="mb-8">
                 {/* Desktop: horizontal pills */}
-                <div className="hidden sm:flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+                <div className="hidden sm:flex items-center overflow-x-auto border-b border-neutral-200 dark:border-neutral-700 scrollbar-none">
                   <a
                     href={sp('/')}
-                    className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+                    className={`px-4 py-2 -mb-px border-b-2 text-sm font-medium whitespace-nowrap transition-colors ${
                       !category
-                        ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900'
-                        : 'bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700 border border-neutral-200 dark:border-neutral-700'
+                        ? 'border-neutral-900 dark:border-white text-neutral-900 dark:text-white'
+                        : 'border-transparent text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
                     }`}
                   >
                     All
@@ -530,10 +530,10 @@ export default function StorefrontEditorialLayout({
                     <a
                       key={cat.id || cat.slug}
                       href={getCategoryUrl(cat, sp('/'))}
-                      className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+                      className={`px-4 py-2 -mb-px border-b-2 text-sm font-medium whitespace-nowrap transition-colors ${
                         category === cat.slug
-                          ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900'
-                          : 'bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700 border border-neutral-200 dark:border-neutral-700'
+                          ? 'border-neutral-900 dark:border-white text-neutral-900 dark:text-white'
+                          : 'border-transparent text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
                       }`}
                     >
                       {cat.name}
@@ -1203,11 +1203,11 @@ export default function StorefrontEditorialLayout({
   );
 
   return (
-    <div className="min-h-screen bg-white dark:bg-neutral-900">
+    <div className="vs-storefront-editorial min-h-screen bg-white dark:bg-neutral-900">
       {/* ================================================================= */}
       {/* MINIMAL HEADER BAR                                                */}
       {/* ================================================================= */}
-      <header className="sticky top-0 z-50 bg-white/90 dark:bg-neutral-900/90 backdrop-blur-md border-b border-neutral-200/60 dark:border-neutral-700/60">
+      <header className="sticky top-0 z-50 bg-white dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between py-3">
             {/* Logo (left) */}
@@ -1314,7 +1314,7 @@ export default function StorefrontEditorialLayout({
         className="relative w-full min-h-[60vh] flex items-end overflow-hidden"
         aria-label={`${businessName} hero banner`}
       >
-        {/* Background: banner image or gradient */}
+        {/* Background: banner image or solid tenant plate */}
         {bannerUrl ? (
           <Image
             src={bannerUrl}
@@ -1327,26 +1327,22 @@ export default function StorefrontEditorialLayout({
         ) : (
           <div
             className="absolute inset-0"
-            style={{
-              background: `linear-gradient(135deg, ${primaryColor} 0%, ${primaryColor}88 50%, ${primaryColor}33 100%)`,
-            }}
+            style={{ backgroundColor: primaryColor }}
           />
         )}
 
-        {/* Dark overlay for text readability */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
-
-        {/* Content overlay */}
+        {/* Content overlay — the title block is a solid plate with a hard
+            offset, not text floating on a dark wash */}
         <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 pt-24">
-          <div className="max-w-2xl">
+          <div className="max-w-2xl bg-white border border-neutral-200 shadow-[8px_8px_0_rgba(23,23,23,0.25)] p-6 sm:p-8">
             {/* Store name (large) */}
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-3 leading-tight">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-neutral-900 mb-3 leading-tight">
               {businessName}
             </h1>
 
             {/* Tagline */}
             {businessDescription && (
-              <p className="text-lg sm:text-xl text-white/80 mb-6 line-clamp-3">
+              <p className="text-lg sm:text-xl text-neutral-600 mb-6 line-clamp-3">
                 {businessDescription}
               </p>
             )}
@@ -1355,7 +1351,7 @@ export default function StorefrontEditorialLayout({
             {isRetailStore && physicalProducts.length > 0 && (
               <button
                 onClick={scrollToCollection}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-neutral-900 font-semibold text-sm hover:bg-neutral-100 transition-colors shadow-lg"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-neutral-900 text-white font-semibold text-sm hover:bg-neutral-800 transition-colors"
                 aria-label="Browse the product collection"
               >
                 Browse Collection

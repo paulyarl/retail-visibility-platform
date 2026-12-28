@@ -2,8 +2,9 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Globe, ArrowLeft, Crown } from 'lucide-react';
+import { Globe, ArrowLeft, ArrowRight, Crown, MapPin, ShieldCheck, Tag } from 'lucide-react';
 
+import ShelfSlotsPreview from '@/components/place/ShelfSlotsPreview';
 import { LocalBusinessStructuredData, BreadcrumbStructuredData } from '@/components/directory/StructuredData';
 import StoreViewTracker from '@/components/tracking/StoreViewTracker';
 import StoreRatingsSection from '@/components/directory/StoreRatingsSection';
@@ -28,7 +29,9 @@ import { PoweredByFooter } from '@/components/PoweredByFooter';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import DemoBadge from '@/components/shared/DemoBadge';
 import SuggestionBadge from '@/components/directory/SuggestionBadge';
+import DirectoryActions from '@/components/directory/DirectoryActions';
 import CouponSpotlight from '@/components/storefront/CouponSpotlight';
+import { getCategoryUrl, getCityUrl } from '@/utils/slug';
 
 import {
   EntrySections,
@@ -38,6 +41,7 @@ import {
   ENTRY_ZONE_SIDEBAR,
   ENTRY_ZONE_TRAILING,
   ENTRY_ZONE_HERO,
+  mapShelfItems,
 } from './entrySections';
 import type { DirectoryEntryLayoutProps } from './types';
 
@@ -50,41 +54,97 @@ const PREMIUM_ZONE_SPEC = {
 
 /** Premium (stone/amber) renderers; unlisted keys fall back to the classic renderers. */
 export const PREMIUM_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?: Record<string, unknown>) => React.ReactNode> = {
-  'entry-header': (c) => (
-    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
-      <div className="flex items-center gap-5">
-        {c.listing.logoUrl && c.canShowLogo && (
-          <img src={c.listing.logoUrl} alt={c.listing.businessName} className="w-20 h-20 rounded-full object-cover ring-2 ring-amber-500/50" />
-        )}
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <Crown className="w-5 h-5 text-amber-400" />
-            <h1 className="text-3xl font-light tracking-wide">{c.listing.displayName || c.listing.businessName}</h1>
-            <DemoBadge isDemo={c.isDemo} demoExpiresAt={c.demoExpiresAt} size="md" />
-            {/* Community pick — suggestion provenance survives claim + dedupe. */}
-            <SuggestionBadge listingOrigin={c.listing.listingOrigin} communitySuggested={c.listing.communitySuggested} variant="onDark" />
+  'entry-header': (c) => {
+    const cats = [...(c.listing.categories || [])].sort((a: any, b: any) => {
+      if (a.isPrimary && !b.isPrimary) return -1;
+      if (!a.isPrimary && b.isPrimary) return 1;
+      return (a.name || '').localeCompare(b.name || '');
+    });
+    const primary = cats.find((x: any) => x.isPrimary)?.name || cats[0]?.name;
+    const productCount = c.actualProductCount > 0 ? c.actualProductCount : (c.listing.productCount ?? 0);
+    // Hero CTA — same merchant gates as classic: ctaEnabled default-on;
+    // 'website' destination needs the tier link + a website on the listing.
+    const ctaEnabled = c.directoryEntryOptions?.ctaEnabled ?? true;
+    const ctaWebsite =
+      c.directoryEntryOptions?.ctaDestination === 'website' && !!c.listing.website;
+    return (
+      <>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+          <div className="flex items-center gap-5">
+            {c.listing.logoUrl && c.canShowLogo && (
+              <img src={c.listing.logoUrl} alt={c.listing.businessName} className="w-20 h-20 rounded-full object-cover ring-2 ring-amber-500/50" />
+            )}
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <Crown className="w-5 h-5 text-amber-400" />
+                <h1 className="text-3xl font-light tracking-wide">{c.listing.displayName || c.listing.businessName}</h1>
+                <DemoBadge isDemo={c.isDemo} demoExpiresAt={c.demoExpiresAt} size="md" />
+                {c.listing.isClaimed === true && (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 border border-green-500/40 bg-green-500/20 text-xs font-medium text-green-300">
+                    <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                    Claimed
+                  </span>
+                )}
+                {/* Community pick — suggestion provenance survives claim + dedupe. */}
+                <SuggestionBadge listingOrigin={c.listing.listingOrigin} communitySuggested={c.listing.communitySuggested} variant="onDark" />
+              </div>
+              {primary && <p className="text-stone-400 mt-1">{primary}</p>}
+            </div>
           </div>
-          {c.listing.categories && c.listing.categories.length > 0 && (
-            <p className="text-stone-400 mt-1">
-              {c.listing.categories.filter((cat: any) => cat.isPrimary).map((cat: any) => cat.name).join(', ')}
-            </p>
-          )}
+          <div className="flex flex-wrap items-center gap-3">
+            {ctaEnabled && ctaWebsite && (
+              <a href={c.listing.website} target="_blank" rel="noopener noreferrer"
+                onClick={() => c.trackExternalClick('website')}
+                className="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-stone-900 rounded-lg hover:bg-stone-100 transition-colors font-semibold text-sm">
+                <Globe className="w-4 h-4" /> Visit Website
+              </a>
+            )}
+            {ctaEnabled && !ctaWebsite && c.isStorefrontEnabled && (
+              <Link href={`/tenant/${c.slugForRelated || c.listing.tenantId}`}
+                onClick={c.trackStorefrontClick}
+                className="inline-flex items-center gap-2 px-6 py-2.5 bg-amber-500 text-stone-900 rounded-lg hover:bg-amber-400 transition-colors font-semibold text-sm">
+                <Globe className="w-4 h-4" /> Storefront
+              </Link>
+            )}
+            {c.showsHours && (
+              <HoursStatusBadge status={c.hoursStatus} size="lg" animate={true} />
+            )}
+            <DirectoryActions
+              listing={{ business_name: c.listing.businessName, slug: c.listing.slug, tenantId: c.listing.tenantId, id: c.listing.id }}
+              currentUrl={c.currentUrl} />
+          </div>
         </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
-        {c.isStorefrontEnabled && (
-          <Link href={`/tenant/${c.slugForRelated || c.listing.tenantId}`}
-            onClick={c.trackStorefrontClick}
-            className="inline-flex items-center gap-2 px-6 py-2.5 bg-amber-500 text-stone-900 rounded-lg hover:bg-amber-400 transition-colors font-semibold text-sm">
-            <Globe className="w-4 h-4" /> Storefront
-          </Link>
+        {c.isStorefrontEnabled && productCount > 0 && (
+          <p className="text-stone-400 mt-4 max-w-2xl leading-relaxed">
+            Browse {productCount} products and shop directly from their online storefront.
+          </p>
         )}
-        {c.showsHours && (
-          <HoursStatusBadge status={c.hoursStatus} size="lg" animate={true} />
+        {(cats.length > 0 || (c.listing.city && c.listing.state)) && (
+          <div className="mt-6 text-sm">
+            <span className="text-stone-500">Browse:</span>
+            <div className="mt-1.5 flex flex-wrap items-center gap-2">
+              {cats.map((cat: any, i: number) => (
+                <Link key={cat.id || i} href={getCategoryUrl(cat)}
+                  onClick={() => c.trackCategoryClick(`category:${cat.slug || cat.name}`)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 border border-stone-500/50 bg-white/5 hover:bg-white/10 font-medium text-stone-200 hover:text-white transition-colors">
+                  <Tag className="w-4 h-4" />
+                  {cat.name}
+                </Link>
+              ))}
+              {c.listing.city && c.listing.state && (
+                <Link href={getCityUrl(c.listing.city, c.listing.state)}
+                  onClick={() => c.trackCategoryClick(`city:${c.listing.city}, ${c.listing.state}`)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 border border-stone-500/50 bg-white/5 hover:bg-white/10 font-medium text-stone-200 hover:text-white transition-colors">
+                  <MapPin className="w-4 h-4" />
+                  {c.listing.city}, {c.listing.state}
+                </Link>
+              )}
+            </div>
+          </div>
         )}
-      </div>
-    </div>
-  ),
+      </>
+    );
+  },
 
   coupons: (c) => (
     <section className="max-w-6xl mx-auto px-6 -mt-6 relative z-20 mb-4">
@@ -100,15 +160,15 @@ export const PREMIUM_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?
     ),
 
   description: (c) =>
-    c.canShowAbout && (c.listing.description || c.businessProfile?.business_description || c.businessProfile?.businessDescription) && (
+    !c.showStatusPanel && c.canShowAbout && (c.listing.description || c.profileDescription) && (
       <section className="border-l-2 border-amber-500 pl-6">
-        <h2 className="text-sm font-semibold text-stone-500 uppercase tracking-wider mb-3">About</h2>
+        <h2 className="text-sm font-semibold text-stone-500 mb-3">About</h2>
         {c.listing.description && (
           <p className="text-stone-800 leading-relaxed text-lg mb-3">{c.listing.description}</p>
         )}
         {c.showProfileDescription && (
           <p className="text-stone-800 leading-relaxed text-lg whitespace-pre-wrap">
-            {c.businessProfile.business_description || c.businessProfile.businessDescription}
+            {c.profileDescription}
           </p>
         )}
       </section>
@@ -138,8 +198,8 @@ export const PREMIUM_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?
   'featured-products': (c) =>
     !c.showStatusPanel && c.featuredProducts.length > 0 && (
       <TenantPaymentProvider tenantId={c.listing.tenantId}>
-        <section>
-          <h2 className="text-sm font-semibold text-stone-500 uppercase tracking-wider mb-6">Featured Products</h2>
+        <section id="products-section">
+          <h2 className="text-sm font-semibold text-stone-500 mb-6">Featured Products</h2>
           <div className="space-y-6">
             {(() => {
               const productTypeOrder = ['physical', 'digital', 'service', 'hybrid'] as const;
@@ -220,7 +280,11 @@ export const PREMIUM_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?
     ),
 
   reviews: (c) =>
-    !c.showStatusPanel && <StoreRatingsSection tenantId={c.listing.tenantId} showWriteReview={true} />,
+    !c.showStatusPanel && (
+      <div id="reviews-section" className="w-full">
+        <StoreRatingsSection tenantId={c.listing.tenantId} showWriteReview={true} />
+      </div>
+    ),
 
   faq: (c) =>
     c.faqFlags?.faq_enabled && c.faqFlags?.faq_display_storefront_accordion && c.tenantId && (
@@ -232,7 +296,7 @@ export const PREMIUM_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?
 
   contact: (c) =>
     !c.showStatusPanel && (c.canShowContact || c.whatsappCtaNumber) && (
-      <div className="bg-white rounded-xl p-6 border border-stone-200">
+      <div id="contact-section" className="bg-white rounded-xl p-6 border border-stone-200">
         <h3 className="text-lg font-semibold text-stone-900 mb-4">Contact</h3>
         {c.canShowContact ? (
           <ContactInformationCollapsible tenant={c.listing} fullAddress={c.showsLocation ? c.fullAddress : ''} initialExpanded={true} isRetailStore={true} whatsappCtaNumber={c.whatsappCtaNumber} websiteUrl={c.contactWebsiteUrl} showEmail={c.showContactEmail} onPhoneClick={c.trackCallClick} onEmailClick={c.trackEmailClick} onWhatsappClick={() => c.trackExternalClick('whatsapp')} onWebsiteClick={() => c.trackExternalClick('website')} />
@@ -244,7 +308,7 @@ export const PREMIUM_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?
 
   hours: (c) =>
     !c.showStatusPanel && c.showsHours && c.businessHours && (
-      <div className="bg-white rounded-xl p-6 border border-stone-200">
+      <div id="hours-section" className="bg-white rounded-xl p-6 border border-stone-200">
         <h3 className="text-lg font-semibold text-stone-900 mb-4">Hours</h3>
         <BusinessHoursCollapsible businessHours={c.businessHours} isRetailStore={true} />
       </div>
@@ -257,7 +321,7 @@ export const PREMIUM_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?
 
   map: (c) =>
     !c.showStatusPanel && c.showsMap && c.listing.address && (
-      <div className="bg-white rounded-xl p-6 border border-stone-200">
+      <div id="map-section" className="bg-white rounded-xl p-6 border border-stone-200">
         <h3 className="text-lg font-semibold text-stone-900 mb-4">Location</h3>
         <GoogleMapEmbed address={c.fullAddress || c.listing.address} businessName={c.listing.businessName} />
       </div>
@@ -319,11 +383,11 @@ export default function DirectoryEntryPremiumLayout(props: DirectoryEntryLayoutP
       ]} />
       <StoreViewTracker tenantId={tenantId} storeName={listing.businessName} categories={listing.categories} listingOrigin="claimed" surface="directory" />
 
-      <div className="min-h-screen bg-stone-50">
+      <div className="vs-entry-premium min-h-screen bg-stone-50">
         {/* Premium Header Band — 'entry-header' section rendered inside */}
         <div
           className={`text-stone-100 ${primaryColor ? '' : 'bg-stone-900'}`}
-          style={primaryColor ? { background: `linear-gradient(135deg, ${primaryColor} 0%, ${primaryColor}88 50%, ${primaryColor}33 100%)` } : undefined}
+          style={primaryColor ? { backgroundColor: primaryColor } : undefined}
         >
           <div className="max-w-6xl mx-auto px-6 py-6">
             <div className="flex items-center justify-between gap-4 mb-4">
@@ -351,7 +415,7 @@ export default function DirectoryEntryPremiumLayout(props: DirectoryEntryLayoutP
 
         {/* Hero Image Band */}
         {listing.coverImageUrl && (
-          <div className="w-full h-64 sm:h-80">
+          <div className="w-full h-64 sm:h-80 border-y border-stone-300">
             <img src={listing.coverImageUrl} alt="" className="w-full h-full object-cover" />
           </div>
         )}
@@ -364,6 +428,38 @@ export default function DirectoryEntryPremiumLayout(props: DirectoryEntryLayoutP
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
             <div className="lg:col-span-2 space-y-12">
               <EntrySections sections={zones.main} ctx={ctx} renderers={PREMIUM_ENTRY_RENDERERS} />
+              {/* Free-slot filler (classic parity): nudge a claimed merchant
+                  whose shelf is still empty — hidden once any product exists. */}
+              {ctx.actualProductCount <= 0 && ctx.featuredProducts.length === 0 && (
+                <div className="bg-amber-50 border border-amber-200 p-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                    <div>
+                      <h3 className="text-lg font-bold text-stone-900 mb-2">
+                        Your five free product slots are still open.
+                      </h3>
+                      <p className="text-sm text-stone-600 leading-relaxed">
+                        Pick the 5 signature products customers constantly call to ask about —
+                        the specialty items chain supermarkets never stock. They go on the
+                        public product map, and when nearby shoppers search for them, your
+                        store appears with actual prices and an{' '}
+                        <strong>&quot;In-Stock at Store&quot;</strong> badge, pointing them
+                        straight to your register.
+                      </p>
+                      <Link href={`/t/${ctx.listing.tenantId}/items/create`}
+                        className="inline-flex items-center gap-1 text-sm text-amber-700 hover:text-amber-800 underline mt-3">
+                        Add your first product <ArrowRight className="w-3 h-3" />
+                      </Link>
+                    </div>
+                    <div className="flex justify-center">
+                      <ShelfSlotsPreview
+                        className="w-full max-w-sm"
+                        items={mapShelfItems(ctx.listing.shelfItems)}
+                        framing={{ heading: 'Example shelf — fill it to make it yours', badge: 'Illustrative preview' }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
             <div className="space-y-6">
               <EntrySections sections={zones.sidebar} ctx={ctx} renderers={PREMIUM_ENTRY_RENDERERS} />

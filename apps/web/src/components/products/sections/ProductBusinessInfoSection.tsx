@@ -9,7 +9,7 @@ interface ProductBusinessInfoSectionProps {
   tenantProfile: any;
   productOptFlags?: ProductOptionFlags | null;
   optFlags?: StorefrontOptionFlags | null;
-  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce';
+  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce' | 'digital';
 }
 
 export function ProductBusinessInfoSection({

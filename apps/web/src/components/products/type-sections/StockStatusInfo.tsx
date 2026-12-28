@@ -4,7 +4,7 @@ interface StockStatusInfoProps {
   product: any;
   currentStock?: number;
   currentAvailability?: string;
-  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce';
+  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce' | 'digital';
 }
 
 export function StockStatusInfo({

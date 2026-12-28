@@ -1,0 +1,95 @@
+/* Hallmark · directory-entry-variants · Terrazzo on each variant's composition signature · copy: verbatim · v1.0.0 */
+/* The non-classic directory-entry layouts (editorial masthead, immersive dark hero, premium
+   editorial-luxury) keep their composition; this module carries their token blocks and, per
+   variant slice, the plate/rule/type rules that bring each to classic parity. Scoped to
+   .vs-entry-editorial / .vs-entry-immersive / .vs-entry-premium on the layout root and the
+   matching StoreDetailClient tail wrapper. */
+/* Hallmark · waived copy-verbatim · "View All →" (editorial, immersive) and "View All Products →"
+   (premium) carry a glued arrow glyph, but link copy is verbatim-locked — the character stays;
+   spacing and case are corrected at the style layer instead */
+
+/* ── editorial — the magazine profile (light) ────────────────────────── */
+
+.vs-entry-editorial {
+  --vs-ed-paper: #ffffff;
+  --vs-ed-plate: var(--vs-paper);
+  --vs-ed-ink: var(--vs-ink);
+  --vs-ed-ink-2: var(--vs-ink-2);
+  --vs-ed-muted: var(--vs-muted);
+  --vs-ed-rule: var(--vs-rule);
+  --vs-ed-accent: var(--vs-blue-dark);
+  --vs-ed-hero: #171717;
+}
+
+/* editorial plates square up and take a hairline rule — the quiet variant,
+   so no shadow depth anywhere except the hero cover plate (markup-owned) */
+.vs-entry-editorial [class*="rounded-lg"],
+.vs-entry-editorial [class*="rounded-xl"],
+.vs-entry-editorial [class*="rounded-2xl"],
+.vs-entry-editorial [class*="rounded-3xl"] {
+  border-radius: 0 !important;
+}
+
+.vs-entry-editorial .bg-neutral-50[class*="rounded-"] {
+  border: 1px solid var(--vs-ed-rule) !important;
+}
+
+.vs-entry-editorial [class*="shadow-sm"]:not(button):not(a),
+.vs-entry-editorial [class*="shadow-md"]:not(button):not(a),
+.vs-entry-editorial [class*="shadow-lg"]:not(button):not(a),
+.vs-entry-editorial [class*="shadow-xl"]:not(button):not(a),
+.vs-entry-editorial [class*="shadow-2xl"]:not(button):not(a) {
+  box-shadow: none !important;
+}
+
+/* ── immersive — the full-bleed hero (dark canvas) ───────────────────── */
+
+.vs-entry-immersive {
+  --vs-im-canvas: #0a0a0a;
+  --vs-im-plate: #171717;
+  --vs-im-rule: #404040;
+  --vs-im-ink: #fafafa;
+  --vs-im-muted: #a3a3a3;
+  --vs-im-signal: #ffffff;
+}
+
+/* dark panels square up; the translucent gray-900/50 surfaces go solid —
+   on the near-black canvas, solidity is the immersive upgrade (ink on
+   near-black, no mud) */
+.vs-entry-immersive [class*="rounded-lg"],
+.vs-entry-immersive [class*="rounded-xl"],
+.vs-entry-immersive [class*="rounded-2xl"],
+.vs-entry-immersive [class*="rounded-3xl"] {
+  border-radius: 0 !important;
+}
+
+.vs-entry-immersive [class*="bg-gray-900/50"] {
+  background-color: var(--vs-im-plate) !important;
+}
+
+/* ── premium — editorial-luxury (warm light) ─────────────────────────── */
+
+.vs-entry-premium {
+  --vs-pr-paper: #fafaf9;
+  --vs-pr-plate: #ffffff;
+  --vs-pr-ink: #1c1917;
+  --vs-pr-ink-2: #44403c;
+  --vs-pr-muted: #78716c;
+  --vs-pr-rule: #e7e5e4;
+  --vs-pr-signal: #d97706;
+}
+
+/* premium plates square up — border-only stone surfaces, no shadow depth */
+.vs-entry-premium [class*="rounded-lg"],
+.vs-entry-premium [class*="rounded-xl"],
+.vs-entry-premium [class*="rounded-2xl"],
+.vs-entry-premium [class*="rounded-3xl"] {
+  border-radius: 0 !important;
+}
+
+/* inherited soft shadows become quiet hard offsets */
+.vs-entry-premium [class*="shadow-md"]:not(button):not(a),
+.vs-entry-premium [class*="shadow-lg"]:not(button):not(a),
+.vs-entry-premium [class*="shadow-xl"]:not(button):not(a) {
+  box-shadow: 4px 4px 0 var(--vs-pr-rule) !important;
+}

@@ -4,7 +4,7 @@ import { Package } from 'lucide-react';
 
 interface ShippingInfoProps {
   product: any;
-  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce';
+  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce' | 'digital';
 }
 
 export function ShippingInfo({

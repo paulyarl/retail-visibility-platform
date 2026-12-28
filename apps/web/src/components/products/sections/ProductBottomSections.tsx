@@ -8,7 +8,7 @@ import TenantMapSection from '@/components/tenant/TenantMapSection';
 import { ChevronDown, MapPin, Phone, Clock } from 'lucide-react';
 import { useStorefrontPath } from '@/components/storefront/StorefrontUrlContext';
 
-type LayoutVariant = 'classic' | 'showcase' | 'quick-commerce';
+type LayoutVariant = 'classic' | 'showcase' | 'quick-commerce' | 'digital';
 
 interface ProductBottomSectionsProps {
   product: any;

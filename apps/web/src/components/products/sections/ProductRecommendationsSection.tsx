@@ -7,7 +7,7 @@ interface ProductRecommendationsSectionProps {
   tenantId: string;
   tenantSlug: string;
   productOptFlags?: any;
-  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce';
+  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce' | 'digital';
   storefrontType?: string;
 }
 

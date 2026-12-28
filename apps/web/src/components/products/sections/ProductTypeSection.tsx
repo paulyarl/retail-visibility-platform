@@ -11,7 +11,7 @@ import { ServiceDurationInfo } from '../type-sections/ServiceDurationInfo';
 import { ServiceAreaInfo } from '../type-sections/ServiceAreaInfo';
 
 type ProductType = 'physical' | 'digital' | 'service' | 'hybrid';
-type LayoutVariant = 'classic' | 'showcase' | 'quick-commerce';
+type LayoutVariant = 'classic' | 'showcase' | 'quick-commerce' | 'digital';
 
 interface ProductTypeSectionProps {
   product: any;

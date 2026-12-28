@@ -13,6 +13,9 @@
 @import "./vs-claim-redesign.css";
 @import "./vs-partner.css";
 @import "./vs-seed-report.css";
+@import "./vs-entry-variants.css";
+@import "./vs-storefront-variants.css";
+@import "./vs-product-variants.css";
 
 @plugin "tailwindcss-animate";
 

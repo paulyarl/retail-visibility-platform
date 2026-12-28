@@ -4,7 +4,7 @@ import { Calendar } from 'lucide-react';
 
 interface ServiceBookingCTAProps {
   product: any;
-  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce';
+  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce' | 'digital';
   storefrontType?: string;
 }
 

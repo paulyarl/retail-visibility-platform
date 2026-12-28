@@ -9,7 +9,7 @@ interface ProductInquirySectionProps {
   productId: string;
   productName: string;
   crmOptionsFlags?: PublicCrmOptionsFlags | null;
-  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce';
+  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce' | 'digital';
 }
 
 export function ProductInquirySection({

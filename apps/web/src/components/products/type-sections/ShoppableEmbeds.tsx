@@ -2,7 +2,7 @@
 
 interface ShoppableEmbedsProps {
   product: any;
-  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce';
+  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce' | 'digital';
   storefrontType?: string;
   socialPlatformFlags?: {
     tiktok?: boolean;

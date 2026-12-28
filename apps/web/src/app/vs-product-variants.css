@@ -1,0 +1,44 @@
+/* Hallmark · product-variants · per-variant differentiation over the commerce shell · copy: verbatim · v1.0.0 */
+/* All three non-classic product layouts already sit inside .vs-commerce-shell — the Terrazzo
+   base skin stays single-sourced on :root (--vs-c-*). This module carries only the per-variant
+   tokens and, per variant slice, the composition rules that differentiate showcase (visual-
+   first 55/45 gallery), quick-commerce (dense single-scroll funnel), and digital (commerce-
+   minimal instant access). Scoped to .vs-product-showcase / .vs-product-quick /
+   .vs-product-digital added alongside .vs-commerce-shell on each layout root, and to the
+   matching shared-section / LastViewed tail wrappers in products/[id]/page.tsx. */
+/* Hallmark · waived 39b · compact sticky headers and the sticky purchase bar are dense commerce
+   chrome — 32–40px controls inside instrument bars, same waiver the commerce shell carries */
+
+/* ── showcase — visual-first gallery pair ────────────────────────────── */
+
+.vs-product-showcase {
+  --vs-ps-offset: var(--vs-c-shadow);
+}
+
+/* ── quick-commerce — dense funnel ───────────────────────────────────── */
+
+.vs-product-quick {
+  --vs-pq-header-bg: #ffffff;
+}
+
+/* ── digital — commerce-minimal ──────────────────────────────────────── */
+
+.vs-product-digital {
+  --vs-pd-header-bg: #ffffff;
+}
+
+/* shared: no translucency-as-surface inside product variants — sticky
+   headers, the purchase bar and nested shared chrome read as solid
+   plates with hairline rules */
+.vs-product-showcase [class*="backdrop-blur"],
+.vs-product-quick [class*="backdrop-blur"],
+.vs-product-digital [class*="backdrop-blur"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.vs-product-showcase [class*="bg-white/95"],
+.vs-product-quick [class*="bg-white/95"],
+.vs-product-digital [class*="bg-white/95"] {
+  background-color: var(--vs-c-plate) !important;
+}

@@ -75,6 +75,21 @@ export const ENTRY_ZONE_SIDEBAR = ['contact', 'hours', 'attributes', 'map', 'inq
 /** Sections consumed by the layout's own hero chrome rather than the section stream. */
 export const ENTRY_ZONE_HERO = ['entry-header'];
 
+/**
+ * Mirror of placeSections.mapShelfItems (private there): project any
+ * evidence-backed shelf items onto the preview card. Claimed listings
+ * normally carry none → the illustrative sample renders. Shared by the
+ * entry layouts that adopt the classic free-slot filler.
+ */
+export function mapShelfItems(
+  shelfItems: Array<{ name: string; evidence?: string | null; observedOn?: string | null }> | null | undefined,
+): { name: string; tag: string; evidence?: string | null }[] | undefined {
+  if (!Array.isArray(shelfItems) || shelfItems.length === 0) return undefined;
+  const tagFor = (it: { observedOn?: string | null }) =>
+    it.observedOn === 'reviews' ? 'Shoppers mention' : 'Commonly carried';
+  return shelfItems.map((it) => ({ name: it.name, tag: tagFor(it), evidence: it.evidence ?? null }));
+}
+
 export interface EntryZoneSpec {
   hero?: string[];
   top?: string[];
