@@ -277,12 +277,14 @@ export default function HoursEditor({ tenantId, timezone: externalTimezone, spec
     setMsg(null);
     try {
       // Save to business hours table
-      await tenantManagementService.updateBusinessHours(tenantId, { timezone, periods });
+      await tenantManagementService.updateBusinessHours(tenantId, { timezone: currentTimezone, periods });
       
       // Also sync back to profile for consistency
       try {
         const profileHours = convertPeriodsToProfileHours(periods);
-        await platformHomeService.saveOnboardingProfile(tenantId, { hours: profileHours });
+        await platformHomeService.saveOnboardingProfile(tenantId, {
+          hours: { ...profileHours, timezone: currentTimezone },
+        });
         console.log('[HoursEditor] Successfully synced business hours back to profile');
       } catch (profileSyncError) {
         clientLogger.warn('[HoursEditor] Failed to sync hours back to profile:', { detail: profileSyncError });

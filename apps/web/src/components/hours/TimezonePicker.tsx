@@ -11,6 +11,7 @@ export default function TimezonePicker({ tenantId, onTimezoneChange }: { tenantI
   const [error, setError] = useState<string | null>(null);
   const [timezone, setTimezone] = useState<string>("");
   const [existingHours, setExistingHours] = useState<any>(null);
+  const [existingPeriods, setExistingPeriods] = useState<any[] | null>(null);
   const mountedRef = useRef(true);
 
   useEffect(() => {
@@ -24,10 +25,19 @@ export default function TimezonePicker({ tenantId, onTimezoneChange }: { tenantI
     const load = async () => {
       try {
         setLoading(true);
-        const profile = await tenantManagementService.getCurrentTenantProfile(tenantId);
+        const [hoursData, profile] = await Promise.all([
+          tenantManagementService.getBusinessHours(tenantId),
+          tenantManagementService.getCurrentTenantProfile(tenantId),
+        ]);
         if (!mountedRef.current) return;
-        const tz = profile?.hours?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+        const tz =
+          hoursData?.timezone ||
+          profile?.hours?.timezone ||
+          Intl.DateTimeFormat().resolvedOptions().timeZone ||
+          "UTC";
         setTimezone(tz);
+        onTimezoneChange?.(tz);
+        setExistingPeriods(Array.isArray(hoursData?.periods) ? hoursData.periods : []);
         // Store existing hours without timezone (timezone is managed separately)
         const { timezone: _, ...hoursWithoutTimezone } = profile?.hours || {};
         setExistingHours(hoursWithoutTimezone);
@@ -35,6 +45,7 @@ export default function TimezonePicker({ tenantId, onTimezoneChange }: { tenantI
         if (mountedRef.current) {
           setTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC");
           setExistingHours({});
+          setExistingPeriods([]);
         }
       } finally {
         if (mountedRef.current) {
@@ -43,12 +54,19 @@ export default function TimezonePicker({ tenantId, onTimezoneChange }: { tenantI
       }
     };
     load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tenantId]);
 
   const save = async () => {
     try {
       setSaving(true);
       setError(null);
+      if (existingPeriods !== null) {
+        await tenantManagementService.updateBusinessHours(tenantId, {
+          timezone,
+          periods: existingPeriods,
+        });
+      }
       await tenantManagementService.updateTimezone(tenantId, timezone, existingHours);
       // Notify parent of timezone change
       onTimezoneChange?.(timezone);
@@ -78,6 +96,9 @@ export default function TimezonePicker({ tenantId, onTimezoneChange }: { tenantI
     "Australia/Sydney",
   ];
 
+  const selectOptions =
+    timezone && !tzOptions.includes(timezone) ? [timezone, ...tzOptions] : tzOptions;
+
   return (
     <div className="bg-tz-plate rounded-none border border-tz-rule-mid mb-6">
       <div className="px-5 py-3 border-b border-tz-rule-mid bg-tz-paper flex items-center justify-between">
@@ -94,16 +115,18 @@ export default function TimezonePicker({ tenantId, onTimezoneChange }: { tenantI
           id="store-timezone"
           value={timezone}
           onChange={(e) => setTimezone(e.target.value)}
-          className="h-9 border border-tz-rule-strong rounded-none px-2.5 font-mono text-sm bg-tz-plate text-tz-ink w-full sm:max-w-xs hover:border-tz-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-tz-accent cursor-pointer"
+          disabled={loading}
+          className="h-9 border border-tz-rule-strong rounded-none px-2.5 font-mono text-sm bg-tz-plate text-tz-ink w-full sm:max-w-xs hover:border-tz-ink focus:outline-none focus-visible:outline-2 focus-visible:outline-tz-accent disabled:opacity-60 cursor-pointer"
         >
-          {tzOptions.map((tz) => (
+          {!timezone && <option value="">Loading…</option>}
+          {selectOptions.map((tz) => (
             <option key={tz} value={tz}>{tz}</option>
           ))}
         </select>
         <button
           type="button"
           onClick={save}
-          disabled={saving}
+          disabled={saving || loading}
           className="h-9 px-4 text-sm font-medium rounded-none bg-tz-ink text-tz-ink-soft hover:bg-tz-accent active:translate-y-px disabled:opacity-50 transition-colors cursor-pointer shrink-0"
         >
           {saving ? "Saving…" : "Save"}
