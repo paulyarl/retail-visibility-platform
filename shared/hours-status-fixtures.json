@@ -42,7 +42,7 @@
         "timezone": "America/New_York",
         "periods": [{ "day": "TUESDAY", "open": "09:00", "close": "17:00" }]
       },
-      "expected": { "isOpen": false, "status": "closed", "label": "Closed • Opens today at 9:00 AM EST" }
+      "expected": { "isOpen": false, "status": "closed", "label": "Closed now • Opens today at 9:00 AM EST" }
     },
     {
       "name": "opening-at-threshold",
@@ -63,7 +63,7 @@
           { "day": "WEDNESDAY", "open": "17:00", "close": "21:00" }
         ]
       },
-      "expected": { "isOpen": false, "status": "closed", "label": "Closed • Opens today at 5:00 PM EST" }
+      "expected": { "isOpen": false, "status": "closed", "label": "Closed now • Opens today at 5:00 PM EST" }
     },
     {
       "name": "split-shift-opening-soon",
@@ -123,7 +123,7 @@
           { "day": "MONDAY", "open": "09:00", "close": "17:00" }
         ]
       },
-      "expected": { "isOpen": false, "status": "closed", "label": "Closed • Opens Monday at 9:00 AM EST" }
+      "expected": { "isOpen": false, "status": "closed", "label": "Closed now • Opens in 2 days at 9:00 AM EST" }
     },
     {
       "name": "special-shorter-open",
@@ -153,7 +153,7 @@
           { "date": "2026-12-21", "open": "11:00", "close": "15:00", "isClosed": false }
         ]
       },
-      "expected": { "isOpen": false, "status": "closed", "label": "Closed • Opens today at 11:00 AM EST (special hours)" }
+      "expected": { "isOpen": false, "status": "closed", "label": "Closed now • Opens today at 11:00 AM EST (special hours)" }
     },
     {
       "name": "special-shorter-after",
@@ -168,7 +168,7 @@
           { "date": "2026-12-21", "open": "11:00", "close": "15:00", "isClosed": false }
         ]
       },
-      "expected": { "isOpen": false, "status": "closed", "label": "Closed • Opens tomorrow at 9:00 AM EST" }
+      "expected": { "isOpen": false, "status": "closed", "label": "Closed now • Opens tomorrow at 9:00 AM EST" }
     },
     {
       "name": "special-closed-note",
@@ -238,7 +238,7 @@
           { "date": "2026-12-25", "isClosed": true, "holidayKey": "christmas_day", "occasionLabel": "Christmas Day" }
         ]
       },
-      "expected": { "isOpen": false, "status": "closed", "label": "Closed for Christmas Day • Reopens Monday at 9:00 AM EST", "occasionKey": "christmas_day", "occasionLabel": "Christmas Day" }
+      "expected": { "isOpen": false, "status": "closed", "label": "Closed for Christmas Day • Reopens in 3 days at 9:00 AM EST", "occasionKey": "christmas_day", "occasionLabel": "Christmas Day" }
     },
     {
       "name": "special-overnight-tail",
@@ -268,7 +268,7 @@
           { "date": "2026-12-26", "open": "20:00", "close": "02:00", "isClosed": false }
         ]
       },
-      "expected": { "isOpen": false, "status": "closed", "label": "Closed • Opens today at 9:00 AM EST" }
+      "expected": { "isOpen": false, "status": "closed", "label": "Closed now • Opens today at 9:00 AM EST" }
     },
     {
       "name": "no-hours",
@@ -311,7 +311,7 @@
           { "date": "2026-12-26", "endDate": "2026-12-28", "open": "09:00", "close": "18:00", "note": "48-hour marathon", "occasionLabel": "48-Hour Marathon" }
         ]
       },
-      "expected": { "isOpen": false, "status": "closed", "label": "Closed • Opens today at 9:00 AM EST (48-hour marathon) (special hours)", "occasionLabel": "48-Hour Marathon" }
+      "expected": { "isOpen": false, "status": "closed", "label": "Closed now • Opens today at 9:00 AM EST (48-hour marathon) (special hours)", "occasionLabel": "48-Hour Marathon" }
     },
     {
       "name": "marathon-opening-soon",
@@ -407,7 +407,7 @@
           { "date": "2026-12-26", "endDate": "2026-12-28", "open": "09:00", "close": "18:00", "note": "48-hour marathon" }
         ]
       },
-      "expected": { "isOpen": false, "status": "closed", "label": "Closed • Opens tomorrow at 9:00 AM EST" }
+      "expected": { "isOpen": false, "status": "closed", "label": "Closed now • Opens tomorrow at 9:00 AM EST" }
     },
     {
       "name": "closed-span-middle-day",
@@ -425,7 +425,7 @@
           { "date": "2026-12-24", "endDate": "2026-12-27", "isClosed": true }
         ]
       },
-      "expected": { "isOpen": false, "status": "closed", "label": "Closed through Sunday (special hours) • Reopens Monday at 9:00 AM EST" }
+      "expected": { "isOpen": false, "status": "closed", "label": "Closed through Sunday (special hours) • Reopens in 3 days at 9:00 AM EST" }
     },
     {
       "name": "closed-span-last-day",
@@ -449,7 +449,7 @@
           { "date": "2026-12-24", "endDate": "2026-12-27", "isClosed": true, "occasionLabel": "Winter break" }
         ]
       },
-      "expected": { "isOpen": false, "status": "closed", "label": "Closed for Winter break • Reopens Monday at 9:00 AM EST", "occasionLabel": "Winter break" }
+      "expected": { "isOpen": false, "status": "closed", "label": "Closed for Winter break • Reopens in 3 days at 9:00 AM EST", "occasionLabel": "Winter break" }
     }
   ]
 }

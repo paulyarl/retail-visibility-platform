@@ -200,7 +200,7 @@ export function computeStoreStatus(
       const dateStr = d.toLocaleDateString('en-CA', { timeZone });
       const dayRanges = effectiveDayRanges(dateStr, weekday(d));
       if (dayRanges.length > 0) {
-        const dayLabel = i === 1 ? 'tomorrow' : weekday(d);
+        const dayLabel = i === 1 ? 'tomorrow' : i <= 3 ? `in ${i} days` : weekday(d);
         return { dayLabel, openM: Math.min(...dayRanges.map(r => r.range.openM)) };
       }
     }
@@ -277,20 +277,20 @@ export function computeStoreStatus(
       if (minutesUntilOpen <= 30) {
         return { isOpen: false, status: 'opening-soon', label: `Opening soon${noteText} • Opens at ${minutesToLabel(entry.range.openM, timeZone)}${suffix}`, ...occasion };
       }
-      return { isOpen: false, status: 'closed', label: `Closed • Opens today at ${minutesToLabel(entry.range.openM, timeZone)}${noteText}${suffix}`, ...occasion };
+      return { isOpen: false, status: 'closed', label: `Closed now • Opens today at ${minutesToLabel(entry.range.openM, timeZone)}${noteText}${suffix}`, ...occasion };
     }
   }
 
   // After today's effective ranges, find the next open day within 7 days
   const next = findNextOpen(1);
   if (next) {
-    return { isOpen: false, status: 'closed', label: `Closed • Opens ${next.dayLabel} at ${minutesToLabel(next.openM, timeZone)}` };
+    return { isOpen: false, status: 'closed', label: `Closed now • Opens ${next.dayLabel} at ${minutesToLabel(next.openM, timeZone)}` };
   }
 
   // If no hours found in next 7 days, check if any hours are set at all
   const hasAnyHours = hours.periods ? hours.periods.length > 0 : Object.keys(hours).some(k => k !== 'timezone' && k !== 'special' && hours[k]);
   if (hasAnyHours) {
-    return { isOpen: false, status: 'closed', label: 'Closed • Check hours for details' };
+    return { isOpen: false, status: 'closed', label: 'Closed now • Check hours for details' };
   }
 
   return { isOpen: false, status: 'unlisted', label: 'Hours not listed yet' };

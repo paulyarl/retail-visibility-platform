@@ -49,6 +49,7 @@ const STATUS_EXAMPLES = [
     moment: 'Is it open? Nobody has said.',
     title: 'Hours not listed yet',
     body: 'Before a schedule exists, the answer stays neutral — no guessed open, no borrowed red closed.',
+    cta: 'Set your hours — the badge turns real the moment you save.',
   },
 ];
 
@@ -112,9 +113,9 @@ export default function HoursSections() {
             <p className="text-sm font-semibold text-neutral-500">What shoppers see</p>
             <h2 className="mt-2 text-3xl font-bold text-neutral-900 md:text-4xl">Five states. One live answer.</h2>
             <p className="mt-4 text-lg leading-relaxed text-neutral-600">
-              Your schedule resolves to one of four answers — and before a schedule exists, an honest
-              fifth stands in. Supported cards and storefronts can show the short badge, the full
-              sentence, or both — these are the real badges.
+              Your schedule resolves to one of five answers — four for the schedules you set, and an
+              honest fifth for before a schedule exists. Supported cards and storefronts can show the
+              short badge, the full sentence, or both — these are the real badges.
             </p>
           </div>
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-5">
@@ -127,6 +128,11 @@ export default function HoursSections() {
                 <p className="mt-4 border-t border-neutral-200 pt-3 text-xs leading-relaxed text-neutral-600">
                   {example.label}
                 </p>
+                {'cta' in example && example.cta ? (
+                  <p className="mt-3 text-xs font-semibold leading-relaxed text-emerald-700">
+                    {example.cta}
+                  </p>
+                ) : null}
               </article>
             ))}
           </div>
