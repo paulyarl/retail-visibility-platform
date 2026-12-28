@@ -25,7 +25,7 @@ describe('/features/hours canonical depth page', () => {
 
   it('covers the full hours depth vector', () => {
     for (const heading of [
-      'Four states. One live answer.',
+      'Five states. One live answer.',
       'None of it works until your hours are set',
       'The schedule behind the badge',
       'Holiday hours become part of the answer',

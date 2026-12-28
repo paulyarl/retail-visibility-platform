@@ -12,7 +12,7 @@ describe('HoursSections', () => {
   it('renders the real state machine, occasion badge, and schedule examples', () => {
     const html = render();
 
-    expect(html).toContain('Four states. One live answer.');
+    expect(html).toContain('Five states. One live answer.');
     expect(html).toContain('Open now • Closes at 9:00 PM EST');
     expect(html).toContain('Closing soon • Closes at 9:00 PM EST');
     expect(html).toContain('Opening soon • Opens at 9:00 AM EST');

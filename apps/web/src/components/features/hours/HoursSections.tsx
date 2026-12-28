@@ -43,6 +43,13 @@ const STATUS_EXAMPLES = [
     title: 'Closed, with a next step',
     body: 'When your schedule has a next opening, the closed answer can name it instead of ending there.',
   },
+  {
+    status: 'unlisted' as const,
+    label: 'Hours not listed yet',
+    moment: 'Is it open? Nobody has said.',
+    title: 'Hours not listed yet',
+    body: 'Before a schedule exists, the answer stays neutral — no guessed open, no borrowed red closed.',
+  },
 ];
 
 // Explicit fixtures for the product-state examples. These are not a live
@@ -103,13 +110,14 @@ export default function HoursSections() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <p className="text-sm font-semibold text-neutral-500">What shoppers see</p>
-            <h2 className="mt-2 text-3xl font-bold text-neutral-900 md:text-4xl">Four states. One live answer.</h2>
+            <h2 className="mt-2 text-3xl font-bold text-neutral-900 md:text-4xl">Five states. One live answer.</h2>
             <p className="mt-4 text-lg leading-relaxed text-neutral-600">
-              Your schedule resolves to one of four answers. Supported cards and storefronts can show the
-              short badge, the full sentence, or both — these are the real badges.
+              Your schedule resolves to one of four answers — and before a schedule exists, an honest
+              fifth stands in. Supported cards and storefronts can show the short badge, the full
+              sentence, or both — these are the real badges.
             </p>
           </div>
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-5">
             {STATUS_EXAMPLES.map((example) => (
               <article key={example.status} className="border-2 border-neutral-900 bg-neutral-50 p-6">
                 <HoursStatusBadge status={{ status: example.status, label: example.label }} size="lg" />
@@ -124,9 +132,8 @@ export default function HoursSections() {
           </div>
           <p className="mt-6 max-w-3xl text-sm leading-relaxed text-neutral-600">
             “Soon” means within 30 minutes of opening or closing. When a shopper sees the change also
-            depends on how often that page refreshes — it is not second-by-second. And if a store
-            hasn&apos;t set hours yet, the answer doesn&apos;t guess — it reads &ldquo;Hours not listed
-            yet&rdquo; until a schedule exists.
+            depends on how often that page refreshes — it is not second-by-second. The fifth answer is
+            what every supported surface shows until a schedule exists — it doesn&apos;t guess.
           </p>
         </div>
       </section>
