@@ -9,13 +9,14 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import PlaceAboutClient from './PlaceAboutClient';
 import { AuthProvider } from '@/contexts/AuthContext';
+import { MantineProvider } from '@mantine/core';
 import { CONNECT_CONNECTIVE_LINE } from '@/lib/package-ladder';
 
 const html = renderToStaticMarkup(
-  createElement(AuthProvider, {
+  createElement(MantineProvider, null, createElement(AuthProvider, {
     initialUser: null,
     children: createElement(PlaceAboutClient),
-  })
+  }))
 );
 
 describe('/place/about connect ladder', () => {
@@ -75,6 +76,20 @@ describe('/place/about connect ladder', () => {
     expect(html).toContain('secondary categories already assigned');
     expect(html).toContain('confirm, correct, or remove');
     expect(html).toContain('Choose your primary category');
+  });
+
+  it('threads the store-status story from public hours to the live answer', () => {
+    expect(html).toContain('powered by the hours public sources publish');
+    expect(html).toContain('the animated open-or-closed answer on every listing that has them on file');
+    expect(html).toContain('correct the hours and the open-or-closed answer follows');
+    expect(html).toContain('Own the hours behind the answer');
+    expect(html).toContain('your timezone, and special or holiday hours');
+  });
+
+  it('shows the real animated status badge as an illustrative example', () => {
+    expect(html).toContain('vs-hours-badge');
+    expect(html).toContain('Open now • Closes at 9:00 PM EST');
+    expect(html).toContain('Illustrative — the live answer follows the hours on file.');
   });
 
   it('avoids internal packaging and catalog jargon in merchant-facing copy', () => {
