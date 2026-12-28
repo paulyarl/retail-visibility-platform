@@ -18,6 +18,7 @@ const TONES: Record<string, string> = {
   indigo: 'bg-indigo-50 border-indigo-200 text-indigo-800 dark:bg-indigo-950/40 dark:border-indigo-900 dark:text-indigo-300',
   pink: 'bg-pink-50 border-pink-200 text-pink-800 dark:bg-pink-950/40 dark:border-pink-900 dark:text-pink-300',
   dark: 'bg-neutral-100 border-neutral-300 text-neutral-700 dark:bg-neutral-800 dark:border-neutral-600 dark:text-neutral-300',
+  gray: 'bg-neutral-50 border-neutral-200 text-neutral-600 dark:bg-neutral-800 dark:border-neutral-700 dark:text-neutral-400',
 };
 
 const TONE_DEFAULT =

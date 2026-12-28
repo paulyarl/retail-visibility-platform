@@ -456,7 +456,6 @@ function CityPlaceCard({ place, citySlug }: { place: PlaceResult; citySlug: stri
 
       {/* Hours Badge - Status */}
       <HoursStatusBadge status={hoursStatus} />
-      <HoursStatusMessage status={hoursStatus} className="mb-1.5" />
 
       {(place.deliveryOffered || place.pickupOffered) && (
         <div className="flex flex-wrap gap-1 mb-1.5">
@@ -487,6 +486,9 @@ function CityPlaceCard({ place, citySlug }: { place: PlaceResult; citySlug: stri
           </div>
         )}
       </div>
+
+      {/* Status message — bottom of the card */}
+      <HoursStatusMessage status={hoursStatus} className="mt-3" />
     </Link>
   );
 }

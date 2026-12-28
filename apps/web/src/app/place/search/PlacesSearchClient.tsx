@@ -312,7 +312,6 @@ function SearchPlaceCard({ place: p }: { place: PlaceResult }) {
           <p className="text-sm text-neutral-600 mt-1">{p.city}, {p.state}</p>
           <div className="mt-1.5">
             <HoursStatusBadge status={hoursStatus} />
-            <HoursStatusMessage status={hoursStatus} />
           </div>
           {ownerConfirmedProductLines(p).slice(0, 2).map((label) => (
             <span
@@ -338,6 +337,7 @@ function SearchPlaceCard({ place: p }: { place: PlaceResult }) {
               Pickup
             </span>
           )}
+          <HoursStatusMessage status={hoursStatus} className="mt-2" />
         </div>
       </div>
     </Link>

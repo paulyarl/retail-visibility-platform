@@ -6,7 +6,7 @@ import { resolveStatusVisual } from '@/lib/store-status';
 export type { HoursStatus, HoursStatusData, StatusOccasion, StoreStatus } from '@/lib/store-status';
 
 interface HoursStatusBadgeProps {
-  status: { status: 'open' | 'closed' | 'opening-soon' | 'closing-soon' | null; label?: string; occasion?: { key?: string; label?: string } } | null | undefined;
+  status: { status: 'open' | 'closed' | 'opening-soon' | 'closing-soon' | 'unlisted' | null; label?: string; occasion?: { key?: string; label?: string } } | null | undefined;
   showLabel?: boolean;
   animate?: boolean;
   size?: 'xs' | 'sm' | 'md' | 'lg';

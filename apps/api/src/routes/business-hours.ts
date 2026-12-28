@@ -388,7 +388,7 @@ router.get('/tenant/:tenantId/business-hours/status',
         success: true,
         data: {
           isOpen: false,
-          status: 'closed',
+          status: 'unlisted',
           label: 'Hours not listed yet'
         }
       }
@@ -487,7 +487,7 @@ router.get('/business-hours/status/:tenantId',
         success: true,
         data: {
           isOpen: false,
-          status: 'closed',
+          status: 'unlisted',
           label: 'Hours not listed yet'
         }
       }

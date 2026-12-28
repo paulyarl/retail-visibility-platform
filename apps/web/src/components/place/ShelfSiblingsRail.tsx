@@ -98,8 +98,9 @@ function SiblingCard({
       </div>
 
       {/* Hours Badge - Status */}
-      <HoursStatusBadge status={hoursStatus} />
-      <HoursStatusMessage status={hoursStatus} className="mb-2" />
+      <div className="mb-2">
+        <HoursStatusBadge status={hoursStatus} />
+      </div>
 
       <div className="space-y-1.5 text-sm text-neutral-600">
         {fullAddress && (
@@ -117,6 +118,9 @@ function SiblingCard({
           </div>
         )}
       </div>
+
+      {/* Status message — bottom of the card */}
+      <HoursStatusMessage status={hoursStatus} className="mt-3" />
 
       <div className="mt-4 pt-3 border-t border-neutral-100">
         <Link
