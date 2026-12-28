@@ -7,6 +7,7 @@ import WhySections from '@/components/features/why/WhySections';
 import FlowFigure from '@/components/features/FlowFigure';
 import ServiceLayerStrip from '@/components/merchant/ServiceLayerStrip';
 import MerchantProofSection from '@/components/merchant/MerchantProofSection';
+import TrackedLink from '@/components/analytics/TrackedLink';
 import { SurfacePolicyFootnote } from '@/components/policy/SurfacePolicyFootnote';
 
 export const metadata: Metadata = {
@@ -67,12 +68,15 @@ export default function WhyVisibleShelfPage() {
                 Your store&rsquo;s website — as light as a page with your story, photos and a WhatsApp button for shoppers to message you, or as full as a live catalog that shows up everywhere nearby shoppers look.
               </p>
               <div className="vs-feature-hero-cta mt-8 flex flex-wrap items-center gap-4">
-                <Link href="/directory" className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-neutral-900 px-6 py-2.5 font-semibold text-white hover:bg-neutral-800">
-                  Claim your free listing — no card
-                </Link>
-                <Link href="/features#pricing" className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-white px-6 py-2.5 font-semibold text-neutral-900 hover:bg-neutral-50">
+                <TrackedLink href="/auth/signup?utm_content=why_visibleshelf" eventParams={{ page: '/why-visibleshelf', label: 'create_free_account' }} behavior={{ entityType: 'platform', entityId: 'why_visibleshelf_signup', entityName: 'Create free account (why-visibleshelf)', pageType: 'feature_page' }} className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-neutral-900 px-6 py-2.5 font-semibold text-white hover:bg-neutral-800">
+                  Create free account — no card
+                </TrackedLink>
+                <TrackedLink href="/directory" eventParams={{ page: '/why-visibleshelf', label: 'claim_free_listing' }} behavior={{ entityType: 'platform', entityId: 'why_visibleshelf_claim', entityName: 'Claim listing (why-visibleshelf)', pageType: 'feature_page' }} className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-white px-6 py-2.5 font-semibold text-neutral-900 hover:bg-neutral-50">
+                  Claim your free listing
+                </TrackedLink>
+                <TrackedLink href="/features#pricing" event="pricing_anchor_click" eventParams={{ page: '/why-visibleshelf' }} className="inline-flex min-h-11 items-center justify-center border-2 border-neutral-900 bg-white px-6 py-2.5 font-semibold text-neutral-900 hover:bg-neutral-50">
                   See packages and pricing
-                </Link>
+                </TrackedLink>
               </div>
             </div>
           </div>
