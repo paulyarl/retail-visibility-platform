@@ -53,7 +53,7 @@ Every row below is confirmed in code as of the evidence audit. **"Exists" is not
 
 | # | Capability | Proof | Claim boundary |
 |---|-----------|-------|----------------|
-| C1 | Four-state status with human labels — "Open now • Closes at 9:00 PM EST", "Closing soon", "Closed • Opens tomorrow at 9:00 AM" | `computeStoreStatus`, `apps/api/src/lib/hours-utils.ts` and mirrored web implementation | These are **engine labels**. Closed-today/no-hours cases can return only `Closed` or `Closed today (special hours)`; see G1/G2. Do not promise a next opening on every closed state. |
+| C1 | Four-state status with human labels — "Open now • Closes at 9:00 PM EST", "Closing soon", "Closed • Opens tomorrow at 9:00 AM", "Hours not listed yet" for a store with no configured hours | `computeStoreStatus`, `apps/api/src/lib/hours-utils.ts` and mirrored web implementation | These are **engine labels**. Closed-today cases can return only `Closed` or `Closed today (special hours)`; the no-hours case returns `Hours not listed yet` (status still `closed` — the badge state is unchanged, the message carries the hint). See G1/G2. Do not promise a next opening on every closed state. |
 | C2 | Animated badge — pulse (open), ping (opening/closing soon), bounce (closed); emoji + color + Mantine Badge | `apps/web/src/components/storefront/HoursStatusBadge.tsx` | The badge renders short defaults (`Open`, `Opening`, `Closing`, `Closed`). The full sentence is in `title` here, not visible badge text. Surfaces with `showLabel={false}` may render only the emoji. No badge-level `prefers-reduced-motion` handling is verified. |
 | C3 | 30-minute "soon" thresholds — opening-soon / closing-soon fire within 30 min of the boundary | `hours-utils.ts` (`untilClose <= 30`, opening check) | The public status route uses a 900-second in-memory cache (despite a `// 5 minutes` comment); authenticated routes use a 5-minute cache. Browser caching adds more delay, so the visitor-visible transition is not an exact-boundary guarantee. Closing-soon remains `isOpen: true`. |
 | C4 | Timezone-aware computation and labels — tenant timezone is used to derive the local date/time and abbreviation | `HoursStatusService.ts`; `hours-utils.ts`; `getTenantBusinessHours` in `business-hours-utils.ts` | Timezone falls back to listing state, then `America/New_York`; it is not independently verified against the street address. A merchant must confirm it. Abbreviation may vary by runtime locale. |
@@ -82,6 +82,7 @@ Every row below is confirmed in code as of the evidence audit. **"Exists" is not
 | C27 | Public status endpoint handles location override, canonical hours fallback, special hours, and status cache | `apps/api/src/routes/inline-tenant.ts`; `getTenantBusinessHours` | Canonical `business_hours_list` falls back to seed listing/profile hours only when periods are empty. This is why an unclaimed seed need not render a false "Closed." Do not describe all sources as one synchronized store. |
 | C28 | Special-hours editor validates equal endpoints, same-date overlap, and stamps ordered `period_index` values | `apps/web/src/components/hours/SpecialHoursCalendar.tsx` | This is client-side editor validation, not proof of a database/API invariant for all write paths. Overnight overlap handling treats post-midnight as the following day. |
 | C29 | Next-year preset regeneration copies keyed holiday templates into the next year for review/save | `SpecialHoursCalendar.tsx` (`repeatNextYear`) | It adds missing dates to the editor; it does not save automatically, does not move manual non-keyed rows, and can choose one row as the template. "The page remembers" is unsafe without this workflow. |
+| C30 | Multi-day continuous specials — `end_date` on a special row makes an open row a continuous interval (`date @ open` → `end_date @ close`) and a closed row a closed span over every covered date | `business_hours_special_list.end_date` (migration 454); `expandSpecial` in `hours-utils.ts` (both mirrors); `SpecialHoursCalendar` Multi-day toggle | The engine expands a span into per-date rows, so the label names the real close day ("Closes Sunday at 6:00 PM EST") or "Closed through Sunday", never an all-day-close at midnight. GBP sync converts spans to per-day open→close segments — a middle day renders as an all-day period, not one literal interval; claims show the per-day wording. `end_date` must be after `date` or the row stays single-day; a single 24-hour *day* is still G7 territory. |
 
 ### The Shopify contrast (unverified competitor framing — gated)
 
@@ -107,6 +108,7 @@ If a competitor comparison is required, capture the theme/app/setup, date, sourc
   5. One save path can trigger GBP sync and refresh the assistant's hours knowledge; both are async/conditional and need live verification (C16/C17)
   6. When directory QR is enabled, a downloaded PNG points to the live entry with scan attribution—not to hours frozen inside the image (C21–C23)
   7. Logo, styling, resolution, and analytics are resolved from effective QR capabilities + merchant preferences; packaging language must match the catalog (C22/C25/C26)
+  8. A special date can outlast the day — a continuous event holds the open state until its end-date close ("Closes Sunday at 6:00 PM EST"); a closed span names the reopening (C30)
 
 ---
 
@@ -125,6 +127,8 @@ All fragments are draft-grade; `{{verify}}` = needs a real number/quote from §1
 - Structured hours: a schedule, special dates, and a live display state.
 - Your schedule, managed once and projected to supported storefront, directory, and product surfaces.
 - Holiday presets give you the dates; you set the hours and save them.
+- A 48-hour event doesn't flip closed at midnight — the badge keeps the real close.
+- "Closed through Sunday" — a multi-day closure that names the day it ends.
 - When directory QR is enabled, the answer is a scan away.
 - Download the QR once. It keeps pointing at your current entry—not a frozen hours image.
 - The QR isn't a screenshot of your hours. It's a link to the live entry.
@@ -187,6 +191,7 @@ All fragments are draft-grade; `{{verify}}` = needs a real number/quote from §1
 
 > - Animated open / opening-soon / closing-soon / closed states, with human-readable labels on surfaces that render them
 > - Multi-period and overnight computation; special dates with notes and holiday date presets
+> - Multi-day specials: a continuous event stays open to its end-date close; a closure spans dates and names the reopening (GBP receives per-day segments)
 > - Non-active location status with optional closure reason and reopening date
 > - Optional, capability-gated Google Business Profile write-back and asynchronous assistant-hours refresh
 > - Directory QR when enabled: a downloadable pointer to the entry, with `source=qr` attribution
@@ -277,7 +282,7 @@ The badge isn't one feature; it's four different conversations. Each state is it
 | **open** | "Can I go now?" → yes | Reassurance — the default invitation. The pulse reads as alive; do not infer sales lift. | `animate-pulse` — steady, breathing, alive | "The green dot is a computed state, not decoration." / "Open on the surfaces that are connected to your schedule." |
 | **closing-soon** | "Can I still make it?" | Urgency — a real boundary approaching (30-min engine threshold, C3), not a fabricated countdown. Cache delay means "closing soon" can also appear at/just past close in some paths; test it. | `animate-ping` — a signal going out | "It's 8:45. The schedule is already inside the 30-minute window." / "Real closing time, computed—not a fake timer." |
 | **opening-soon** | "Should I wait / come back shortly?" | Anticipation — a scheduled opening within 30 minutes. It does not know whether staff/lights are actually ready. | `animate-ping` — waking up, warming up | "Opens at 9. At 8:35, the entry can say opening soon." |
-| **closed** | "When can I come?" | Next-step potential. The regular-hours path can include the next opening, but special-closed/no-hours/location-closed paths may stop at "Closed" (G1/G2). | `animate-bounce` — playful; see §8 note on stills | "Closed • Opens tomorrow at 9 AM" only for a fixture where that exact label is verified. Otherwise: "Closed—with the weekly schedule one tap away." |
+| **closed** | "When can I come?" | Next-step potential. The regular-hours path can include the next opening, but special-closed/location-closed paths may stop at "Closed" and a store with no configured hours reads "Hours not listed yet" (G1/G2). | `animate-bounce` — playful; see §8 note on stills | "Closed • Opens tomorrow at 9 AM" only for a fixture where that exact label is verified. Otherwise: "Closed—with the weekly schedule one tap away." |
 
 **Meta-angle:** the differentiator is a shared state model, not a claim that the page is "never wrong." Timezone configuration, stale inputs, caches, and missing hours can all make a state unhelpful. Show the management path that fixes the input, not just the pretty badge.
 
@@ -348,7 +353,7 @@ For screenshots, b-roll, and feature-page imagery. **The components exist today;
 
 ## 8. Claim discipline
 
-- Claims C1–C29 are code-verified only within their stated boundaries. The 23-component count and 30-minute engine threshold are exact as of the audit; **unique surface count is unverified**, cache timing varies, and a code path is not proof of tenant enablement.
+- Claims C1–C30 are code-verified only within their stated boundaries. The 23-component count and 30-minute engine threshold are exact as of the audit; **unique surface count is unverified**, cache timing varies, and a code path is not proof of tenant enablement.
 - Replace banned absolutes—**every, all, always, forever, never wrong, automatically, one click, live everywhere, free, independently purchasable**—with the qualified wording in §3–§5. If the sentence would be false for one disabled tenant or one cache window, rewrite it.
 - "Live" means "computed from the current source subject to the documented cache/poll path." It never means real-time guaranteed on every device. Never edit a recording to imply an exact transition the surface did not show.
 - The full engine label and the visible badge text are different claims. Cite the surface that renders the sentence, not only `HoursStatusBadge`, which puts it in `title`.
@@ -399,6 +404,7 @@ Use a fixed clock and tenant timezone; assert both the API result and the web re
 | Special split | Special Mon 10:00–13:00, 17:00–20:00; Mon 14:00 / 16:45 / 19:45 | Special periods, not regular periods, drive the result; period order follows `period_index`. |
 | Special closed | Regular Mon 09:00–17:00; special Mon closed + note; any Mon time | Closed all day even if regular hours cover "now"; note is safe text; next action follows G2 rather than inventing an opening. |
 | Special overnight | Special Sat 20:00–02:00; regular Sun 09:00–12:00; Sun 01:00 / 03:00 / 10:00 | Tail uses Saturday special; Sunday regular does not overwrite it at midnight; after 02:00 resolves Sunday's next opening. |
+| Multi-day continuous span | Special Fri 09:00 → Sun 18:00 (`end_date`); Fri 08:00 / Sat 15:00 / Sun 17:45 | Friday pre-open → opening-soon only inside the 30-min window; all Saturday → open with "Closes Sunday at 6:00 PM"; Sunday 17:45 → closing-soon. Interval length stays truthful — 48h gets the marathon label, shorter spans do not. Closed spans mark every covered date closed and reopen past `end_date`. GBP payload is per-day segments, not a multi-day record. |
 | Location override | location `inactive`/`closed`/`archived`, reason + reopening date, regular hours open now | Location branch wins in API; card/entry visibility follows location policy; label shows reason/reopening only when present; no contradictory hours badge. |
 | No hours vs closed all week | tenant A no periods; tenant B periods only next week/none in 7 days | Distinct documented reason/next action; neither is presented as "closed with next opening" unless true. |
 | 24 hours | explicit all-day fixture after G7 | Open at every minute including 23:59/00:00; no 1-minute gap; DST behavior documented. |

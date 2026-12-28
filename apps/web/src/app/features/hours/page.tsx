@@ -15,7 +15,7 @@ import AddOnsStrip from '@/components/merchant/AddOnsStrip';
 export const metadata: Metadata = {
   title: 'Store Hours & Holiday Hours — Open, Closing Soon, Closed',
   description:
-    'One schedule sets your weekly and holiday hours — and tells shoppers whether you are open, closing soon, opening soon, or closed on supported directory cards, product pages, your storefront, QR codes, and Google.',
+    'One schedule sets your weekly and holiday hours — even a multi-day event like a 48-hour marathon — and tells shoppers whether you are open, closing soon, opening soon, or closed on supported directory cards, product pages, your storefront, QR codes, and Google.',
   openGraph: {
     title: 'VisibleShelf Hours: Open, Closing Soon, or Closed',
     description:
@@ -75,7 +75,7 @@ export default function HoursFeaturePage() {
                 </div>
                 <div className="p-3">
                   <dt className="font-semibold text-neutral-900">Inputs</dt>
-                  <dd className="mt-1 text-neutral-600">Weekly hours, special dates, holidays, timezone</dd>
+                  <dd className="mt-1 text-neutral-600">Weekly hours, special dates, multi-day events, holidays, timezone</dd>
                 </div>
               </dl>
               <div className="vs-feature-hero-cta mt-8 flex flex-wrap items-center gap-4">
