@@ -467,9 +467,13 @@ router.post('/suggestions', async (req: Request, res: Response) => {
       return res.status(result.statusCode).json({ error: result.error });
     }
 
+    const suggestions = [result.suggestion, ...(result.siblings ?? [])].filter(Boolean);
     res.status(201).json({
       success: true,
       suggestionId: result.suggestion?.id,
+      suggestionIds: suggestions.map((s: any) => s.id),
+      locationCount: suggestions.length,
+      skippedDuplicates: result.skippedDuplicates?.length || undefined,
       message: 'Suggestion received. It will be reviewed before publishing.',
     });
   } catch (error) {

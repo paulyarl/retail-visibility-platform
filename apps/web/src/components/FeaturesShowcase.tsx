@@ -20,7 +20,9 @@ function tierPrice(id: string): string {
 
 // Business journey stages aligned with the published package ladder
 // (merchant-communication pivot, D1). `priority` drives layout: 0 = the
-// free gateway strip, 1 = the published package row (four rungs), 2 = the
+// free gateway — the dilemma strip above the picker AND a real card leading
+// the picker grid, so the free package is a selectable rung, not a footnote.
+// 1 = the published package row (five subscription rungs), 2 = the
 // growth ladder above it — currently empty: organization/enterprise are
 // unpublished "Talk to us" paths, not rendered cards. 3 = the published
 // non-subscription packages (one-time Get Established, org-scope Get
@@ -34,6 +36,7 @@ const businessJourney = [
     icon: <MapPin className="h-8 w-8" aria-hidden="true" />,
     title: 'A page that looks like a business',
     description: 'Hours, address, phone, a photo and your category — the minimum a shopper needs before deciding to walk in. Built from public information, so it may already be live. Claim it and pick your own web address — the 5 free product slots put your items on the map shoppers browse.',
+    surface: 'Free directory listing',
     subtext: 'The free gateway — no account, no card, no developer.',
     gradient: 'from-teal-500 to-emerald-600',
     badge: 'Get Found',
@@ -128,6 +131,25 @@ const businessJourney = [
     price: `$${ADDON_PRICING.established_storefront} once`,
     cta: { href: '/auth/signup?package=established&utm_content=showcase', label: 'Get a website' },
     upgradeTrigger: 'My listing is claimed — now I want a website that looks like my shop, without a monthly bill.',
+  },
+  {
+    // Free org rung — chain_directory_presence, the org-scope mirror of the
+    // Get Found gateway (chain_mirrors in tier-contract.json; CHAIN_TIERS in
+    // src/lib/chain-tiers.ts). Free listings for every store in the chain —
+    // chains are welcome to the free packages.
+    id: 'chain_found',
+    icon: <Network className="h-8 w-8" aria-hidden="true" />,
+    surface: 'Multi-location organization',
+    title: 'Every location, listed — free',
+    description: 'The free listing for every store in your chain — each location gets its own page with hours, map, and contact, under one organization. Up to 5 claimed locations.',
+    gradient: 'from-teal-500 to-emerald-600',
+    badge: 'Get Found Chain',
+    priority: 3,
+    price: 'Free',
+    // The suggest form carries a chain's locations in ONE submission —
+    // the API groups the siblings for the chain-approval gesture.
+    cta: { href: '/directory/suggest?source=/features', label: 'Suggest your chain' },
+    upgradeTrigger: 'My locations are listed for free — now I want them run as one business.',
   },
   {
     // Org-scope chain ladder (spec §2.4, realignment spec §3a) — the metals
@@ -310,7 +332,7 @@ function HybridMode({ stages, prefersReducedMotion, className }: any) {
         <GatewayStrip stage={gateway} />
 
         {/* Published package row — the four subscription rungs */}
-        <PackageRungsSection stages={packageRungs} extras={extras} />
+        <PackageRungsSection stages={packageRungs} extras={extras} free={gateway} />
 
         {/* Growth ladder above the packages — empty while org/enterprise
             stay unpublished ("Talk to us"). */}
@@ -433,7 +455,7 @@ function GridMode({ stages, className }: any) {
 
         <GatewayStrip stage={gateway} />
 
-        <PackageRungsSection stages={packageRungs} extras={extras} />
+        <PackageRungsSection stages={packageRungs} extras={extras} free={gateway} />
 
         {growth.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
@@ -597,7 +619,7 @@ function FeatureCard({ feature }: any) {
  * (`GATEWAY_PACKAGE_RUNGS` in DirectoryPresenceUpgradeOptionsService): surface
  * key, tagline, and which package is primary.
  */
-function PackageRungsSection({ stages, extras }: { stages: any[]; extras?: any[] }) {
+function PackageRungsSection({ stages, extras, free }: { stages: any[]; extras?: any[]; free?: any }) {
   if (!stages.length) return null;
 
   return (
@@ -613,7 +635,8 @@ function PackageRungsSection({ stages, extras }: { stages: any[]; extras?: any[]
           replacement.
         </p>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        {free && <PackageRungCard feature={free} />}
         {stages.map((stage: any) => (
           <PackageRungCard key={stage.id} feature={stage} />
         ))}

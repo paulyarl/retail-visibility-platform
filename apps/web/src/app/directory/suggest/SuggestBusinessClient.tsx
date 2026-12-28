@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Lightbulb, ArrowLeft, Send, CheckCircle, AlertCircle } from 'lucide-react';
+import { Lightbulb, ArrowLeft, Send, CheckCircle, AlertCircle, Plus, X } from 'lucide-react';
 import { Button, Checkbox, TextInput, Textarea } from '@mantine/core';
 import DirectorySuggestionPublicService from '@/services/DirectorySuggestionPublicService';
 import DirectoryClaimPublicService, { type ClaimLegalDocument } from '@/services/DirectoryClaimPublicService';
@@ -35,6 +35,11 @@ export default function SuggestBusinessClient({
     sourcePage: '',
     honeyPot: '',
   });
+  // Chain intake (migration 453) — a submission may carry every location so
+  // the operator sees one grouped cluster, not N separate suggestions.
+  const [extraLocations, setExtraLocations] = useState<
+    Array<{ businessName: string; address: string; city: string; state: string; zipCode: string }>
+  >([]);
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [error, setError] = useState<string | null>(null);
   const [altchaPayload, setAltchaPayload] = useState<string | null>(null);
@@ -76,12 +81,30 @@ export default function SuggestBusinessClient({
       return;
     }
 
+    // Extra locations: only rows with content submit; each needs at least a
+    // city and state so the review can tell the stores apart.
+    const filledLocations = extraLocations
+      .map((l) => ({
+        businessName: l.businessName.trim() || undefined,
+        address: l.address.trim() || undefined,
+        city: l.city.trim() || undefined,
+        state: l.state.trim() || undefined,
+        zipCode: l.zipCode.trim() || undefined,
+      }))
+      .filter((l) => l.businessName || l.address || l.city || l.state || l.zipCode);
+    if (filledLocations.some((l) => !l.city || !l.state)) {
+      setError('Each added location needs at least a city and state.');
+      setStatus('error');
+      return;
+    }
+
     setStatus('submitting');
     setError(null);
     setExisting(null);
 
     const result = await DirectorySuggestionPublicService.submitSuggestion({
       ...form,
+      additionalLocations: filledLocations.length ? filledLocations : undefined,
       altcha: altchaPayload,
       legalAcceptance: {
         accepted: true,
@@ -108,6 +131,7 @@ export default function SuggestBusinessClient({
       });
       setAltchaPayload(null);
       setLegalAccepted(false);
+      setExtraLocations([]);
       return;
     }
 
@@ -241,6 +265,84 @@ export default function SuggestBusinessClient({
                 value={form.primaryCategory}
                 onChange={(e) => handleChange('primaryCategory', e.target.value)}
               />
+
+              {/* Chain intake — every location in one submission; the API
+                  groups the siblings so a chain never files N forms. */}
+              <div className="border border-dashed border-neutral-300 dark:border-neutral-600 rounded-lg p-4 space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-sm text-neutral-700 dark:text-neutral-300">
+                    <span className="font-medium">Submitting for a chain?</span>{' '}
+                    Add each location — one submission covers them all.
+                  </p>
+                  <Button
+                    type="button"
+                    variant="light"
+                    size="xs"
+                    leftSection={<Plus className="w-3.5 h-3.5" />}
+                    disabled={extraLocations.length >= 24}
+                    onClick={() =>
+                      setExtraLocations((prev) => [
+                        ...prev,
+                        { businessName: '', address: '', city: '', state: '', zipCode: '' },
+                      ])
+                    }
+                  >
+                    Add a location
+                  </Button>
+                </div>
+                {extraLocations.map((loc, i) => (
+                  <div key={i} className="space-y-3 rounded-md bg-neutral-50 dark:bg-neutral-900/60 p-3 relative">
+                    <button
+                      type="button"
+                      aria-label={`Remove location ${i + 1}`}
+                      className="absolute top-2 right-2 text-neutral-400 hover:text-red-600"
+                      onClick={() => setExtraLocations((prev) => prev.filter((_, j) => j !== i))}
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                    <TextInput
+                      label={`Location ${i + 2} name (optional — defaults to the business name)`}
+                      value={loc.businessName}
+                      onChange={(e) =>
+                        setExtraLocations((prev) => prev.map((l, j) => (j === i ? { ...l, businessName: e.target.value } : l)))
+                      }
+                    />
+                    <TextInput
+                      label="Address"
+                      placeholder="456 Oak Ave"
+                      value={loc.address}
+                      onChange={(e) =>
+                        setExtraLocations((prev) => prev.map((l, j) => (j === i ? { ...l, address: e.target.value } : l)))
+                      }
+                    />
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                      <TextInput
+                        label="City"
+                        required
+                        value={loc.city}
+                        onChange={(e) =>
+                          setExtraLocations((prev) => prev.map((l, j) => (j === i ? { ...l, city: e.target.value } : l)))
+                        }
+                      />
+                      <TextInput
+                        label="State"
+                        required
+                        value={loc.state}
+                        onChange={(e) =>
+                          setExtraLocations((prev) => prev.map((l, j) => (j === i ? { ...l, state: e.target.value } : l)))
+                        }
+                      />
+                      <TextInput
+                        label="ZIP"
+                        value={loc.zipCode}
+                        onChange={(e) =>
+                          setExtraLocations((prev) => prev.map((l, j) => (j === i ? { ...l, zipCode: e.target.value } : l)))
+                        }
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
 
               <TextInput
                 label="Your email (optional)"
