@@ -60,7 +60,7 @@ export const STATUS_CONFIG: Record<string, StatusVisualConfig> = {
     variant: 'filled',
     emoji: '🟡',
     defaultLabel: 'Closing',
-    animation: 'vs-soon-ping',
+    animation: 'vs-soon-ping-urgent',
   },
 };
 
