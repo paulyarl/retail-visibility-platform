@@ -87,7 +87,7 @@ const LAYERS = [
     at: 'Get Nearby',
     pricing: 'subscription',
     href: '/features/catalog',
-    statusExample: null,
+    statusExample: { status: 'closed' as const, label: 'Closed • Opens tomorrow at 9:00 AM EST' },
     detail: 'Connect your register (Clover, Square, NRS) or a spreadsheet — your inventory stays in sync automatically.',
     accent: {
       chipIdle: 'bg-indigo-50 text-indigo-700',
@@ -121,7 +121,7 @@ const LAYERS = [
     at: 'Get Seen (add-on) · Get Scale',
     pricing: 'subscription',
     href: '/features/reputation',
-    statusExample: null,
+    statusExample: { status: 'unlisted' as const, label: 'Hours not listed yet' },
     detail: 'We monitor your Google reviews and draft responses for you, so you reply in seconds rather than after close.',
     accent: {
       chipIdle: 'bg-amber-50 text-amber-700',
@@ -282,11 +282,11 @@ export default function ServiceLayerStrip({ className = '', showStatusExamples =
                         <span key={part}>{part}</span>
                       ))}
                     </span>
-                  </p>
-                  <div className="flex items-center gap-1">
                     {showStatusExamples && statusExample && (
                       <HoursStatusBadge status={statusExample} showLabel={false} size="xs" />
                     )}
+                  </p>
+                  <div className="flex items-center gap-1">
                     {isExpanded ? (
                       <X className="h-3 w-3 text-slate-400" aria-hidden="true" />
                     ) : (
