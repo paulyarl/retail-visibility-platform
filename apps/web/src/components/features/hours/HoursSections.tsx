@@ -27,7 +27,7 @@ const STATUS_EXAMPLES = [
     label: 'Open now • Closes at 9:00 PM EST',
     moment: 'Can I go now?',
     title: 'Open now',
-    body: 'A regular day, a split shift, or a late-night window can put you here.',
+    body: 'Only when your hours are set — a regular day, a split shift, or a late-night window can put you here.',
   },
   {
     status: 'closing-soon' as const,
@@ -124,12 +124,63 @@ export default function HoursSections() {
           </div>
           <p className="mt-6 max-w-3xl text-sm leading-relaxed text-neutral-600">
             “Soon” means within 30 minutes of opening or closing. When a shopper sees the change also
-            depends on how often that page refreshes — it is not second-by-second.
+            depends on how often that page refreshes — it is not second-by-second. And if a store
+            hasn&apos;t set hours yet, the answer doesn&apos;t guess — it reads &ldquo;Hours not listed
+            yet&rdquo; until a schedule exists.
           </p>
         </div>
       </section>
 
       <section className="border-b-2 border-neutral-900 bg-neutral-50 py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid items-start gap-10 lg:grid-cols-2">
+            <div>
+              <h2 className="text-3xl font-bold text-neutral-900 md:text-4xl">None of it works until your hours are set</h2>
+              <p className="mt-4 text-lg leading-relaxed text-neutral-600">
+                Every state on this page — open, closing soon, opening soon, closed, the holiday names,
+                the marathon weekend — is worked out from your schedule. Until one exists, supported
+                cards read &ldquo;Hours not listed yet&rdquo; instead of guessing.
+              </p>
+              <ul className="mt-6 space-y-3 text-neutral-700">
+                {[
+                  'Type your weekly hours once — split shifts and overnight closes included.',
+                  'Or paste the hours block from your Google listing and review the draft.',
+                  'Add special dates and multi-day events as they come up.',
+                  'Save — and every supported card and storefront starts answering from the same schedule.',
+                ].map((item) => (
+                  <li key={item} className="flex gap-2">
+                    <CheckMark className="text-green-700" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="border-2 border-neutral-900 bg-white p-8">
+              <p className="text-sm font-semibold text-neutral-900">Before hours are set</p>
+              <div className="mt-5">
+                <HoursStatusBadge
+                  status={{
+                    status: 'closed',
+                    label: 'Hours not listed yet',
+                  }}
+                  size="lg"
+                />
+              </div>
+              <p className="mt-5 text-lg font-bold text-neutral-900">Hours not listed yet</p>
+              <p className="mt-2 text-sm leading-relaxed text-neutral-700">
+                The answer doesn&apos;t pretend. A store without a schedule doesn&apos;t get a guessed
+                &ldquo;open&rdquo; — it gets an honest placeholder until the real one exists.
+              </p>
+              <p className="mt-4 border-t border-neutral-200 pt-4 text-xs leading-relaxed text-neutral-600">
+                The moment your first hours are saved, the same badge starts answering for real — and
+                everything after this section is downstream of that one step.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-b-2 border-neutral-900 bg-white py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-2">
             <div>
@@ -143,6 +194,7 @@ export default function HoursSections() {
                   'A split shift like 9–2 and 5–11 is two separate blocks.',
                   'A Saturday 11 AM–3 AM window stays open into Sunday morning.',
                   'A special date — shorter, longer, split, or closed — replaces your regular hours for that day.',
+                  'A multi-day event — like a 48-hour run — stays open until its end date instead of flipping closed at midnight.',
                   "When you're closed for a holiday, the next opening skips that date.",
                 ].map((item) => (
                   <li key={item} className="flex gap-2">
@@ -170,7 +222,7 @@ export default function HoursSections() {
         </div>
       </section>
 
-      <section className="border-b-2 border-neutral-900 bg-white py-24">
+      <section className="border-b-2 border-neutral-900 bg-neutral-50 py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-start gap-10 lg:grid-cols-2">
             <div>
@@ -180,17 +232,17 @@ export default function HoursSections() {
                 save them — when the date arrives, the badge names the holiday and shows your hours.
               </p>
               <div className="mt-8 space-y-4">
-                <div className="border-2 border-neutral-900 bg-neutral-50 p-5">
+                <div className="border-2 border-neutral-900 bg-white p-5">
                   <p className="font-semibold text-neutral-900">Christmas Eve · 10:00 AM – 4:00 PM</p>
                   <p className="mt-1 text-sm text-neutral-600">A shorter day, still open — with the holiday on the badge.</p>
                 </div>
-                <div className="border-2 border-neutral-900 bg-neutral-50 p-5">
+                <div className="border-2 border-neutral-900 bg-white p-5">
                   <p className="font-semibold text-neutral-900">Christmas Day · Closed</p>
                   <p className="mt-1 text-sm text-neutral-600">Closed for the holiday — with the next real opening when your schedule has one.</p>
                 </div>
               </div>
             </div>
-            <div className="border-2 border-neutral-900 bg-neutral-50 p-8">
+            <div className="border-2 border-neutral-900 bg-white p-8">
               <p className="text-sm font-semibold text-neutral-900">Holiday status</p>
               <div className="mt-5">
                 <HoursStatusBadge
@@ -210,6 +262,53 @@ export default function HoursSections() {
               <p className="mt-4 border-t border-neutral-200 pt-4 text-xs leading-relaxed text-neutral-600">
                 Holiday dates are filled in for you. You still review and save next year&apos;s dates — a
                 holiday is never closed automatically.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-b-2 border-neutral-900 bg-white py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid items-start gap-10 lg:grid-cols-2">
+            <div>
+              <h2 className="text-3xl font-bold text-neutral-900 md:text-4xl">Events that outlast the day</h2>
+              <p className="mt-4 text-lg leading-relaxed text-neutral-600">
+                Some openings don&apos;t end at midnight — a 48-hour marathon, a grand-opening weekend, a
+                holiday market. Mark the start date, pick the end date, and the answer stays open until
+                the real close.
+              </p>
+              <div className="mt-8 space-y-4">
+                <div className="border-2 border-neutral-900 bg-neutral-50 p-5">
+                  <p className="font-semibold text-neutral-900">48-hour marathon · Fri 9:00 AM – Sun 6:00 PM</p>
+                  <p className="mt-1 text-sm text-neutral-600">One continuous run — open all Saturday night instead of flipping to Closed at midnight.</p>
+                </div>
+                <div className="border-2 border-neutral-900 bg-neutral-50 p-5">
+                  <p className="font-semibold text-neutral-900">Renovations · closed Thursday through Sunday</p>
+                  <p className="mt-1 text-sm text-neutral-600">A multi-day closure names the day it ends — and the next real opening after it.</p>
+                </div>
+              </div>
+            </div>
+            <div className="border-2 border-neutral-900 bg-neutral-50 p-8">
+              <p className="text-sm font-semibold text-neutral-900">Mid-marathon status</p>
+              <div className="mt-5">
+                <HoursStatusBadge
+                  status={{
+                    status: 'open',
+                    label: 'Open now (48-hour marathon) • Closes Sunday at 6:00 PM EST (special hours)',
+                  }}
+                  size="lg"
+                />
+              </div>
+              <p className="mt-5 text-lg font-bold text-neutral-900">Open through the weekend</p>
+              <p className="mt-2 text-sm leading-relaxed text-neutral-700">
+                The close lands on the end date — &ldquo;Closes Sunday at 6:00 PM&rdquo;, not &ldquo;11:59 PM
+                tonight&rdquo;. On the last day the answer goes back to a normal close.
+              </p>
+              <p className="mt-4 border-t border-neutral-200 pt-4 text-xs leading-relaxed text-neutral-600">
+                When your Google listing is linked and eligible, the run reaches it as each day&apos;s
+                open-to-close — a middle day reads as an all-day window. The editor&apos;s Multi-day toggle
+                works on closed dates too.
               </p>
             </div>
           </div>
@@ -258,7 +357,9 @@ export default function HoursSections() {
                 {[
                   ['Open, closing soon, opening soon, closed', 'Worked out from your weekly hours, overnight closes, special dates, and location status. The full sentence appears only where that card or storefront shows it.'],
                   ['Your timezone', 'Open and closing times use the timezone you set for your store — check that it matches your address.'],
+                  ['Hours not set yet', "Until a store sets or imports hours, the answer is \"Hours not listed yet\" — not a guessed open or a wrong-looking closed. Setting them once turns it on."],
                   ['Holiday badges', 'Holiday dates can add the holiday name, icon, and color to the badge. The answer underneath is still open, closing soon, opening soon, or closed.'],
+                  ['Multi-day events', "A special date can run continuously to an end date — a 48-hour event stays open all weekend; a closure can span several days. A linked Google listing receives it as each day's open-to-close."],
                   ['Temporary closure', 'A closed or inactive location shows Closed and can carry a reason and reopening date where that page displays them.'],
                   ['Google listing hours', 'When your Google listing is linked and eligible, saving your hours can update it in the background — check the result in Google.'],
                   ['Assistant answers', "Saving your hours updates the assistant's knowledge in the background. Check an answer before relying on it."],

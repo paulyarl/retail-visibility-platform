@@ -25,8 +25,10 @@ describe('/features/hours canonical depth page', () => {
   it('covers the full hours depth vector', () => {
     for (const heading of [
       'Four states. One live answer.',
+      'None of it works until your hours are set',
       'The schedule behind the badge',
       'Holiday hours become part of the answer',
+      'Events that outlast the day',
       'One state, projected across the journey',
       'What shoppers see, and what depends on setup',
     ]) {
@@ -38,6 +40,11 @@ describe('/features/hours canonical depth page', () => {
     expect(sections).toContain('Google listing hours');
     expect(sections).toContain('Assistant answers');
     expect(sections).toContain('Directory QR code');
+    expect(sections).toContain('Hours not set yet');
+    expect(sections).toContain('Hours not listed yet');
+    expect(sections).toContain('Multi-day events');
+    expect(sections).toContain('48-hour marathon');
+    expect(sections).toContain('Closes Sunday at 6:00 PM EST');
     expect(sections).toContain('Multi-location lock');
     expect(sections).toContain('Temporary closure');
     expect(sections).toContain('QR logo and style');

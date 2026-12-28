@@ -172,3 +172,15 @@ Low-key v1: no background job. When the settings page loads and an occasion has 
 - **G7 — `shared/` isn't importable from web** — no repo-root `shared/` imports exist in `apps/web`; resolve presets server-side via a presets endpoint instead (one resolver copy, kills the mirror discipline).
 - **G8 — propagation interplay is aspirational**: `/organizations/:id/items/propagate*` copies **items/variants/slug-registry only — no hours propagation exists**; `propagation_hours`/`org_propagation_business_info` are flags with no runtime. "Occasions propagate" requires the org spec's M2 to build the hours channel — and that channel should copy `occasion_label`-grouped rows, so the holiday data model lands first.
 - **G9 — runtime is already multi-period-safe**: `computeStoreStatus` handles multiple same-date specials (`specialRanges`), so M1 unblocks split-shifts with no runtime change.
+
+## 9. Multi-day intervals — migration 454 (implemented)
+
+`business_hours_special_list.end_date` (nullable `date`) turns a special row into a span:
+
+- **Open row with `end_date`** → a continuous interval `[date @ open → end_date @ close)` — e.g. a 48-hour marathon. `computeStoreStatus` expands the span into synthetic per-date rows (`open→24:00` on the start date, `00:00→24:00` middle dates, `00:00→close` on the end date) marked `continuous`, so labels and until-close point at the real close: `"Open now (48-hour marathon) • Closes Sunday at 6:00 PM EST (special hours)"`. An occasion label still wins.
+- **Closed row with `end_date`** → closed all day for every date in the span, inclusive: `"Closed through Sunday (special hours) • Reopens Monday at 9:00 AM EST"`.
+- `end_date` must be after `date` — a degenerate `end_date === date` is stripped at save (editor validation also rejects end-before-start). This does **not** fix G7 (single-day 24-hour); a true all-day row still needs the `is24Hours` path.
+- **Wire naming**: `end_date` (snake) on the editor GET/PUT and DB; `endDate` (camel) in engine-facing `hours.special` maps, matching `holidayKey`/`occasionLabel`.
+- **GBP sync** expands spans into per-day `specialHourPeriods` before writing — start `open→24:00`, middle `00:00→24:00`, end `00:00→close`; closed spans → one `isClosed` period per date (capped 200). Google's native multi-day `endDate` renders inconsistently on surfaces, so the wire format stays per-day.
+- **Surfaces**: `getTodaySpecialHours`/`getUpcomingOccasions` count in-progress spans as "today"; display components render `9:00 AM → Dec 28 at 6:00 PM` / `Closed through Dec 28`; JSON-LD `validThrough` uses `end_date`; org propagation copies `end_date`; bot coverage and hours embeddings are span-aware (`"Dec 26 through Dec 28: 09:00 continuously until 2026-12-28 18:00"`).
+- **Editor**: per-row "Multi-day" toggle in `SpecialHoursCalendar`; open rows get an end-date picker on the close time, closed rows a `through [date]` picker; badges show `Continuous · N days` / `Closed N days`. Overlap check, past/upcoming split, and the holiday nudge all key on the span's effective end date.
