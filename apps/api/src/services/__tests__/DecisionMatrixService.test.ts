@@ -59,13 +59,20 @@ describe('buildContractFallback', () => {
     ]);
     expect(m.modes.map((x) => x.key)).toEqual(['free', 'one_time', 'subscription', 'assisted']);
     const offered = m.cells.filter((c) => c.compatibility === 'compatible');
-    expect(offered).toHaveLength(9);
+    expect(offered).toHaveLength(10);
     // Tier-backed packages — the pivot 'Get X' ladder, never the demoted
     // legacy tiers (presence/commitment/ecommerce).
     const tierCells = offered.filter((c) => c.tier_key);
     expect(tierCells.map((c) => c.tier_key)).toEqual([
-      'directory_presence', 'discovery', 'storefront', 'deposits', 'omnichannel', 'professional',
+      'directory_presence', 'discovery', 'storefront', 'deposits', 'omnichannel', 'professional', 'chain_directory_presence',
     ]);
+    // Get Found Chain — the free org gateway on the scale surface: chains
+    // are welcome to the free packages (chain_mirrors org-scope twin of
+    // directory_presence).
+    const chainFree = m.cells.find((c) => c.tier_key === 'chain_directory_presence');
+    expect(chainFree?.surface_key).toBe('scale');
+    expect(chainFree?.mode_key).toBe('free');
+    expect(chainFree?.offer).toMatchObject({ name: 'Get Found Chain', price_cents: 0, billing: 'none' });
     // Get Established — one-time BSaaS design set on the website surface.
     const established = m.cells.find((c) => c.feature_key === 'established_storefront');
     expect(established?.mode_key).toBe('one_time');
