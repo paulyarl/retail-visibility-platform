@@ -26,6 +26,7 @@
  *   PUT    /api/admin/directory/presence-seeds/:id/banner-qr-style — save the on-page banner QR design
  *   POST   /api/admin/directory/presence-seeds/:id/logo — upload the seed tenant's logo
  *   PATCH  /api/admin/directory/presence-seeds/:id/status — change seed status
+ *   POST   /api/admin/directory/presence-seeds/:id/test-claim — testing-only claim switch (full claimed-state flip, no token/owner)
  *   DELETE /api/admin/directory/presence-seeds/:id — permanently delete a seed and its tenant
  *   POST   /api/admin/directory/presence-seeds/:id/tokens/:tokenId/revoke — revoke claim token
  *   POST   /api/admin/directory/presence-seeds/:id/spawn-campaign — spawn a business-scope campaign from the seed's NAP and link it
@@ -2374,6 +2375,53 @@ router.patch('/presence-seeds/:id/status', requirePlatformAdmin, async (req: Req
     }
     logger.error('[PATCH /api/admin/directory/presence-seeds/:id/status] Error:', undefined, {
       error: { name: error?.name || 'Error', message: error?.message || String(error) },
+    });
+    res.status(500).json({ error: 'internal_error' });
+  }
+});
+
+/**
+ * POST /api/admin/directory/presence-seeds/:id/test-claim
+ *
+ * Testing-only claim switch — flips a live seed to the full claimed state
+ * (org_standing_mode + listing_origin + claim grants) without a claim
+ * token or an owner, and reverts back when `claimed:false`. Unlike the
+ * bookkeeping-only PATCH /status 'claimed' write, this is the state that
+ * actually makes public + tenant surfaces treat the tenant as claimed.
+ */
+const testClaimSchema = z.object({ claimed: z.boolean() });
+
+router.post('/presence-seeds/:id/test-claim', requirePlatformAdmin, async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const validation = testClaimSchema.safeParse(req.body);
+    if (!validation.success) {
+      return res.status(400).json({ error: 'validation_error', details: validation.error.issues });
+    }
+
+    const result = await DirectoryClaimService.setTestClaimed(id, validation.data.claimed, {
+      actorType: 'user',
+      actorId: (req as any).user?.id,
+      ip: req.ip,
+      userAgent: req.get('User-Agent'),
+    });
+    res.json({ success: true, ...result });
+  } catch (error: any) {
+    const message = error?.message || 'internal_error';
+    if (message === 'seed_not_found') return res.status(404).json({ error: 'seed_not_found' });
+    if (message === 'already_claimed') return res.status(409).json({ error: 'already_claimed' });
+    if (message === 'seed_not_live') {
+      return res.status(409).json({ error: 'seed_not_live', message: 'Only published or invited seeds can be test-claimed' });
+    }
+    if (message === 'seed_not_claimed') return res.status(409).json({ error: 'seed_not_claimed' });
+    if (message === 'real_claim_present') {
+      return res.status(409).json({
+        error: 'real_claim_present',
+        message: 'This seed was claimed by a real owner — the test switch cannot revert it',
+      });
+    }
+    logger.error('[POST /api/admin/directory/presence-seeds/:id/test-claim] Error:', undefined, {
+      error: { name: error?.name || 'Error', message },
     });
     res.status(500).json({ error: 'internal_error' });
   }
