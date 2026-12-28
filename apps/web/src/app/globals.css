@@ -514,11 +514,15 @@ form label {
 /* Hours status badge — opening/closing soon (keeps badge visible; never fades to 0) */
 @keyframes vs-soon-ping {
   0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.72; transform: scale(1.06); }
+  50% { opacity: 0.35; transform: scale(1.06); }
 }
 
 .vs-soon-ping {
   animation: vs-soon-ping 1.6s ease-in-out infinite;
+}
+
+.vs-soon-ping-urgent {
+  animation: vs-soon-ping 0.9s ease-in-out infinite;
 }
 
 /* Reduced motion: badges keep state color/emoji, lose pulse/ping/bounce/twinkle */
