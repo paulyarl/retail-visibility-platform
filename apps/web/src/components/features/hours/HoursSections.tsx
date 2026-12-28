@@ -154,6 +154,13 @@ export default function HoursSections() {
                   </li>
                 ))}
               </ul>
+              <p className="mt-6 text-sm text-neutral-600">
+                Your store isn&apos;t on the platform yet?{' '}
+                <Link href="/directory/suggest?source=features_hours" className="font-semibold text-teal-700 underline-offset-4 hover:underline">
+                  Suggest it
+                </Link>{' '}
+                — once it&apos;s listed, you can claim it and set your hours.
+              </p>
             </div>
             <div className="border-2 border-neutral-900 bg-white p-8">
               <p className="text-sm font-semibold text-neutral-900">Before hours are set</p>

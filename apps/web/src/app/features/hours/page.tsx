@@ -89,6 +89,13 @@ export default function HoursFeaturePage() {
                   Or sign up directly →
                 </TrackedLink>
               </div>
+              <p className="mt-5 max-w-xl text-sm text-neutral-600">
+                Can&apos;t find your store in the directory?{' '}
+                <TrackedLink href="/directory/suggest?source=features_hours" eventParams={{ page: '/features/hours', label: 'suggest_business' }} className="font-semibold text-teal-700 underline-offset-4 hover:underline">
+                  Suggest your business
+                </TrackedLink>{' '}
+                and our team will review it.
+              </p>
             </div>
           </div>
         </section>
