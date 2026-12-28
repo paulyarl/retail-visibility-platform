@@ -64,7 +64,7 @@ const SHELF_TONE: Record<ShelfState, { board: string; item: string; lamp: string
   'opening-soon': { board: 'bg-neutral-900', item: 'bg-blue-300', lamp: 'bg-blue-500', itemOpacity: 'opacity-60' },
   open: { board: 'bg-neutral-900', item: 'bg-emerald-400', lamp: 'bg-emerald-500', itemOpacity: 'opacity-100' },
   'closing-soon': { board: 'bg-neutral-900', item: 'bg-orange-400', lamp: 'bg-orange-500', itemOpacity: 'opacity-85' },
-  closed: { board: 'bg-neutral-950', item: 'bg-neutral-700', lamp: 'bg-red-500', itemOpacity: 'opacity-45' },
+  closed: { board: 'bg-neutral-950', item: 'bg-red-900', lamp: 'bg-red-500', itemOpacity: 'opacity-60' },
   unlisted: { board: 'bg-neutral-900', item: 'bg-neutral-600', lamp: 'bg-neutral-400', itemOpacity: 'opacity-30' },
 };
 
