@@ -662,6 +662,51 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
   font-size: 11px !important;
 }
 
+/* Add-ons slider: the w-max card strip lives inside an overflow-x track, but
+   the track still propagates its ~1800px content min-size into ancestor
+   intrinsic sizing — inflating .vs-home-redesign main past the viewport and
+   clipping every section below it on phones. Containment caps the track's
+   contribution without touching its scroll behaviour. */
+.vs-growth-showcase .overflow-x-auto {
+  contain: inline-size;
+}
+
+/* CTA bands go side-by-side at sm, but their button group is flex-shrink-0
+   and ~620px wide — between ~640 and ~900px it can't fit beside the copy and
+   stretches .vs-home-redesign main past the viewport. Wrapping drops the
+   buttons under the copy on tablets while the row layout is untouched where
+   it fits. */
+.vs-claim-band,
+.vs-demo-close > div,
+.vs-support-band,
+.vs-partner-band,
+.vs-claim-band > div:last-child,
+.vs-demo-close > div > div:last-child,
+.vs-support-band > div:last-child,
+.vs-partner-band > div:last-child {
+  flex-wrap: wrap;
+}
+.vs-claim-band > div:last-child,
+.vs-demo-close > div > div:last-child,
+.vs-support-band > div:last-child,
+.vs-partner-band > div:last-child {
+  flex-shrink: 1 !important;
+}
+
+/* Very small viewports (≤380px): let CTA labels wrap to a second line so the
+   button fits the column instead of pushing main past the viewport. */
+@media (max-width: 380px) {
+  .vs-home-redesign main .mantine-Button-root {
+    white-space: normal;
+    height: auto;
+    min-height: 44px;
+    line-height: 1.25;
+  }
+  .vs-home-redesign main .mantine-Button-label {
+    white-space: normal;
+  }
+}
+
 /* Features supporting page — same catalog system, compressed inventory rhythm. */
 .vs-features-page {
   background: var(--vs-paper) !important;
