@@ -20,6 +20,7 @@ describe('/features/hours canonical depth page', () => {
     expect(page).toContain('Also appears in');
     expect(page).toContain('Claimed → Visible → Chosen');
     expect(page).toContain('data-artifact-slot="hero-hours"');
+    expect(page).toContain('/directory/suggest?source=features_hours');
   });
 
   it('covers the full hours depth vector', () => {

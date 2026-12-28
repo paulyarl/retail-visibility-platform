@@ -136,6 +136,8 @@ All fragments are draft-grade; `{{verify}}` = needs a real number/quote from §1
 - With the right QR capabilities and settings, your logo can travel inside your QR.
 - Scan the demo. Check the state. Verify the time.
 - Every demo should prove the feature—not just describe it.
+- The "why didn't we think of this" utility: a schedule that computes a state.
+- Obvious in hindsight — "are you open" was never a text-field problem.
 
 ### 5b. Short post (X / Threads, ~280 chars)
 
