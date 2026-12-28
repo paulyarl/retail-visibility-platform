@@ -143,7 +143,7 @@ export default function DirectoryProductsClient({
               </Link>
               <span
                 aria-current="page"
-                className="px-4 py-1.5 rounded-lg bg-white text-neutral-900 text-sm font-semibold shadow-xs"
+                className="px-4 py-1.5 text-sm font-semibold"
               >
                 Products on the Map
               </span>

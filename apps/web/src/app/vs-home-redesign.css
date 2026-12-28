@@ -1006,18 +1006,24 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
   border-right: 2px solid var(--vs-ink) !important;
 }
 .vs-directory-switcher > [aria-current="page"],
+.vs-directory-module .vs-directory-switcher > [aria-current="page"],
 .vs-directory-page section[aria-label="Directory hero"] .vs-directory-switcher > span[aria-current="page"] {
   background: var(--vs-ink) !important;
+  background-color: var(--vs-ink) !important;
   color: var(--vs-plate) !important;
 }
 .vs-directory-switcher > a,
+.vs-directory-module .vs-directory-switcher > a,
 .vs-directory-page section[aria-label="Directory hero"] .vs-directory-switcher > a {
   background: var(--vs-plate) !important;
+  background-color: var(--vs-plate) !important;
   color: var(--vs-ink) !important;
 }
 .vs-directory-switcher > a:hover,
+.vs-directory-module .vs-directory-switcher > a:hover,
 .vs-directory-page section[aria-label="Directory hero"] .vs-directory-switcher > a:hover {
   background: var(--vs-blue) !important;
+  background-color: var(--vs-blue) !important;
   color: var(--vs-plate) !important;
 }
 .vs-directory-page section[aria-label="Directory hero"] form {
