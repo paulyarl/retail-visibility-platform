@@ -7,6 +7,7 @@ import { generateQrDataUrl } from '@/lib/qr-engine';
 import { platformSettingsService } from '@/services/PlatformSettingsSingletonService';
 import { trackBehaviorClient } from '@/utils/behaviorTracking';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
+import HoursStatusMessage from '@/components/storefront/HoursStatusMessage';
 import { useStoreStatus } from '@/hooks/useStoreStatus';
 
 /**
@@ -182,28 +183,31 @@ export function StorefrontDemoPanel() {
             <p className="text-white/80 text-sm mb-4">
               Real tenant. Real storefront. Every capability module on display.
             </p>
-            <a
-              href={`${PLATFORM_ORIGIN}/tenant/${DEMO_TENANT_ID}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() =>
-                trackBehaviorClient({
-                  entityType: 'platform',
-                  entityId: 'home_demo_see_live',
-                  entityName: 'See a live storefront',
-                  pageType: 'platform_home',
-                })
-              }
-            >
-              <Button
-                variant="gradient"
-                style={{ color: 'white' }}
-                size="lg"
-                className="bg-white text-teal-700 hover:bg-gray-50 shadow-xl font-bold px-8 py-6"
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              {demoStatus && <HoursStatusMessage status={demoStatus} />}
+              <a
+                href={`${PLATFORM_ORIGIN}/tenant/${DEMO_TENANT_ID}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  trackBehaviorClient({
+                    entityType: 'platform',
+                    entityId: 'home_demo_see_live',
+                    entityName: 'See a live storefront',
+                    pageType: 'platform_home',
+                  })
+                }
               >
-                See a live storefront
-              </Button>
-            </a>
+                <Button
+                  variant="gradient"
+                  style={{ color: 'white' }}
+                  size="lg"
+                  className="bg-white text-teal-700 hover:bg-gray-50 shadow-xl font-bold px-8 py-6"
+                >
+                  See a live storefront
+                </Button>
+              </a>
+            </div>
           </div>
         </div>
       </div>
