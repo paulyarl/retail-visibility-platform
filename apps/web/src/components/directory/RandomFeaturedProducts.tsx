@@ -51,7 +51,10 @@ export default function RandomFeaturedProducts() {
   }, [userLocation, loading, error, nearbyProducts.length, globalProducts, actions]);
 
   const products = nearbyProducts.length > 0 ? nearbyProducts : (globalProducts ?? []);
-  const showingNearby = !!userLocation && nearbyProducts.length > 0;
+  // !loading closes the flash window where userLocation has resolved but
+  // nearbyProducts still holds the pre-geo unscoped fetch — those results
+  // aren't nearby and must never wear the "near you" label.
+  const showingNearby = !!userLocation && !loading && nearbyProducts.length > 0;
   const heading = showingNearby ? 'Products near you' : 'Featured products';
   const subheading = showingNearby
     ? 'Browse products local stores have chosen to feature.'
