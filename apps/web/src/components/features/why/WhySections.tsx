@@ -137,6 +137,9 @@ export default function WhySections() {
                     <span>Checkout that takes deposits and settles the balance at pickup</span>
                   </li>
                 </ul>
+                <p className="text-xs text-purple-800 mt-4 italic">
+                  A status chip looks small — but keeping your open-or-closed answer honest on every card, storefront, and page, for every store on the platform, is a level of visibility awareness most storefront software doesn&apos;t offer.
+                </p>
               </div>
 
               {/* Already built */}

@@ -86,6 +86,27 @@ describe('/place/about connect ladder', () => {
     expect(html).toContain('your timezone, and special or holiday hours');
   });
 
+  it('renders the canonical package ladder — free, one-time, and every subscription rung', () => {
+    expect(html).toContain('Free. No cost, always.');
+    expect(html).toContain('$249 once');
+    expect(html).toContain('$29/mo');
+    expect(html).toContain('$49/mo');
+    expect(html).toContain('Take deposits without the full checkout');
+    expect(html).toContain('$99/mo');
+    expect(html).toContain('$149/mo');
+    expect(html).toContain('$199/mo');
+    expect(html).toContain('Claim your free listing');
+    expect(html).toContain('Get Found Chain');
+    expect(html).toContain('Up to 5 claimed locations');
+    expect(html).toContain('Chains are welcome to the free packages');
+    expect(html).toContain('Get Chain Bronze');
+    expect(html).toContain('Get Chain Silver');
+    expect(html).toContain('Get Chain Gold');
+    expect(html).toContain('Get Franchised');
+    expect(html).toContain('Per-location pricing');
+    expect(html).toContain('Talk to us');
+  });
+
   it('shows the real animated status badge as an illustrative example', () => {
     expect(html).toContain('vs-hours-badge');
     expect(html).toContain('Open now • Closes at 9:00 PM EST');

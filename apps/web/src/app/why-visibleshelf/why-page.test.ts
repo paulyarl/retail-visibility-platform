@@ -15,6 +15,7 @@ describe('/why-visibleshelf hours thread', () => {
     expect(sections).toContain('When your Google listing is linked and eligible, saving your hours can update it too');
     expect(sections).toContain("know you're open");
     expect(sections).toContain('one schedule sets your open or closed answer on supported cards and storefronts');
+    expect(sections).toContain('a level of visibility awareness most storefront software doesn');
   });
 
   it('keeps the hours claims conditional and in the merchant voice', () => {
