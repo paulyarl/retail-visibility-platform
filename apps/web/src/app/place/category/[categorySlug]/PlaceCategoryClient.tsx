@@ -30,6 +30,9 @@ import PlaceProductsProofStrip from '@/app/place/PlaceProductsProofStrip';
 import type { DirectoryProductItem } from '@/app/directory/products/seo';
 import { resolveShelfForLabel, shelfHrefFor } from '@/lib/place-shelves';
 import { getPlaceCityShelfUrl } from '@/utils/slug';
+import { useStoreStatus } from '@/hooks/useStoreStatus';
+import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
+import HoursStatusMessage from '@/components/storefront/HoursStatusMessage';
 
 interface PlaceCategoryClientProps {
   categorySlug: string;
@@ -555,6 +558,7 @@ function PlaceCard({
   const fullAddress = [place.address, place.city, place.state, place.zipCode]
     .filter(Boolean)
     .join(', ');
+  const { status: hoursStatus } = useStoreStatus(place.tenantId ?? undefined, true);
 
   const claimHref = place.claimToken
     ? `/place/claim/${place.claimToken}`
@@ -610,6 +614,10 @@ function PlaceCard({
           <Tag className="w-3 h-3" />
           {categoryName}
         </div>
+
+        {/* Hours Badge - Status */}
+        <HoursStatusBadge status={hoursStatus} />
+        <HoursStatusMessage status={hoursStatus} className="mb-3" />
 
         {place.description && (
           <p className="text-sm text-neutral-600 dark:text-neutral-400 line-clamp-2 mb-3">

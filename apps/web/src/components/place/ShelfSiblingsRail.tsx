@@ -7,6 +7,9 @@ import type { ShelfSiblings } from '@/lib/place-shelves';
 import { shelfHrefFor } from '@/lib/place-shelves';
 import { reportShelfListingClick } from '@/services/DirectoryPresencePublicService';
 import type { PlaceListing } from '@/services/PlacesBrowsePublicService';
+import { useStoreStatus } from '@/hooks/useStoreStatus';
+import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
+import HoursStatusMessage from '@/components/storefront/HoursStatusMessage';
 
 /**
  * ShelfSiblingsRail — "More {shelf} in {city}" onward-navigation strip on the
@@ -74,6 +77,7 @@ function SiblingCard({
   const fullAddress = [place.address, place.city, place.state, place.zipCode]
     .filter(Boolean)
     .join(', ');
+  const { status: hoursStatus } = useStoreStatus(place.tenantId ?? undefined, true);
 
   return (
     <div className="rounded-xl border border-neutral-200 p-5 hover:shadow-md transition-shadow">
@@ -92,6 +96,10 @@ function SiblingCard({
           </span>
         )}
       </div>
+
+      {/* Hours Badge - Status */}
+      <HoursStatusBadge status={hoursStatus} />
+      <HoursStatusMessage status={hoursStatus} className="mb-2" />
 
       <div className="space-y-1.5 text-sm text-neutral-600">
         {fullAddress && (

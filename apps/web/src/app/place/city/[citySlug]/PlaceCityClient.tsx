@@ -22,6 +22,9 @@ import { MarketIntelBanner } from '@/components/place/MarketIntelBanner';
 import LocationBrowseTracker from '@/components/tracking/LocationBrowseTracker';
 import { reportShelfListingClick } from '@/services/DirectoryPresencePublicService';
 import type { CityMarketIntelTeaser } from '@/services/MarketIntelSurfaceService';
+import { useStoreStatus } from '@/hooks/useStoreStatus';
+import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
+import HoursStatusMessage from '@/components/storefront/HoursStatusMessage';
 import type {
   CityShelfResponse,
   LocationEnrichmentResponse,
@@ -29,6 +32,7 @@ import type {
 
 interface PlaceResult {
   id: string;
+  tenantId?: string | null;
   businessName: string;
   slug: string;
   address: string | null;
@@ -432,6 +436,7 @@ export default function PlaceCityClient({ citySlug: citySlugProp, marketIntelTea
 function CityPlaceCard({ place, citySlug }: { place: PlaceResult; citySlug: string }) {
   const shelfRef = `place/city/${citySlug}`;
   const fullAddress = [place.address, place.city, place.state].filter(Boolean).join(', ');
+  const { status: hoursStatus } = useStoreStatus(place.tenantId ?? undefined, true);
 
   return (
     <Link
@@ -448,6 +453,10 @@ function CityPlaceCard({ place, citySlug }: { place: PlaceResult; citySlug: stri
           </span>
         )}
       </div>
+
+      {/* Hours Badge - Status */}
+      <HoursStatusBadge status={hoursStatus} />
+      <HoursStatusMessage status={hoursStatus} className="mb-1.5" />
 
       {(place.deliveryOffered || place.pickupOffered) && (
         <div className="flex flex-wrap gap-1 mb-1.5">

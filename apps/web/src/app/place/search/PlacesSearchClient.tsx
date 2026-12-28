@@ -5,9 +5,13 @@ import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Search } from 'lucide-react';
 import { PublicApiSingleton } from '@/providers/base/PublicApiSingleton';
+import { useStoreStatus } from '@/hooks/useStoreStatus';
+import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
+import HoursStatusMessage from '@/components/storefront/HoursStatusMessage';
 
 interface PlaceResult {
   id: string;
+  tenantId?: string | null;
   businessName: string;
   slug: string;
   address: string;
@@ -251,44 +255,7 @@ export default function PlacesSearchClient() {
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {results.places.map((p) => (
-                  <Link
-                    key={p.id}
-                    href={`/place/${p.slug}?source=search`}
-                    className="bg-white border border-neutral-200 rounded-xl p-4 hover:border-violet-300 hover:shadow-md transition-all"
-                  >
-                    <div className="flex items-start gap-3">
-                      {p.iconEmoji && <span className="text-2xl">{p.iconEmoji}</span>}
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-semibold text-neutral-900 truncate">{p.businessName}</h3>
-                        <p className="text-sm text-neutral-500">{p.category}</p>
-                        <p className="text-sm text-neutral-600 mt-1">{p.city}, {p.state}</p>
-                        {ownerConfirmedProductLines(p).slice(0, 2).map((label) => (
-                          <span
-                            key={label}
-                            className="inline-block mt-2 mr-1 text-xs bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full"
-                            title="Owner-confirmed carried-product line — not live inventory"
-                          >
-                            Carries {label}
-                          </span>
-                        ))}
-                        {p.snapEbtReported && (
-                          <span className="inline-block mt-2 text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full">
-                            SNAP/EBT
-                          </span>
-                        )}
-                        {p.deliveryOffered && (
-                          <span className="inline-block mt-2 ml-1 text-xs bg-violet-50 text-violet-700 px-2 py-0.5 rounded-full">
-                            Delivery
-                          </span>
-                        )}
-                        {p.pickupOffered && (
-                          <span className="inline-block mt-2 ml-1 text-xs bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full">
-                            Pickup
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </Link>
+                  <SearchPlaceCard key={p.id} place={p} />
                 ))}
               </div>
 
@@ -321,5 +288,58 @@ export default function PlacesSearchClient() {
         </div>
       </div>
     </div>
+  );
+}
+
+// ====================
+// SearchPlaceCard — result card; hooks live here so each card can fetch its
+// own cached hours status.
+// ====================
+
+function SearchPlaceCard({ place: p }: { place: PlaceResult }) {
+  const { status: hoursStatus } = useStoreStatus(p.tenantId ?? undefined, true);
+
+  return (
+    <Link
+      href={`/place/${p.slug}?source=search`}
+      className="bg-white border border-neutral-200 rounded-xl p-4 hover:border-violet-300 hover:shadow-md transition-all"
+    >
+      <div className="flex items-start gap-3">
+        {p.iconEmoji && <span className="text-2xl">{p.iconEmoji}</span>}
+        <div className="flex-1 min-w-0">
+          <h3 className="font-semibold text-neutral-900 truncate">{p.businessName}</h3>
+          <p className="text-sm text-neutral-500">{p.category}</p>
+          <p className="text-sm text-neutral-600 mt-1">{p.city}, {p.state}</p>
+          <div className="mt-1.5">
+            <HoursStatusBadge status={hoursStatus} />
+            <HoursStatusMessage status={hoursStatus} />
+          </div>
+          {ownerConfirmedProductLines(p).slice(0, 2).map((label) => (
+            <span
+              key={label}
+              className="inline-block mt-2 mr-1 text-xs bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full"
+              title="Owner-confirmed carried-product line — not live inventory"
+            >
+              Carries {label}
+            </span>
+          ))}
+          {p.snapEbtReported && (
+            <span className="inline-block mt-2 text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full">
+              SNAP/EBT
+            </span>
+          )}
+          {p.deliveryOffered && (
+            <span className="inline-block mt-2 ml-1 text-xs bg-violet-50 text-violet-700 px-2 py-0.5 rounded-full">
+              Delivery
+            </span>
+          )}
+          {p.pickupOffered && (
+            <span className="inline-block mt-2 ml-1 text-xs bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full">
+              Pickup
+            </span>
+          )}
+        </div>
+      </div>
+    </Link>
   );
 }
