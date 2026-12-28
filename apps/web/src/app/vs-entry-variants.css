@@ -26,7 +26,8 @@
 .vs-entry-editorial [class*="rounded-lg"],
 .vs-entry-editorial [class*="rounded-xl"],
 .vs-entry-editorial [class*="rounded-2xl"],
-.vs-entry-editorial [class*="rounded-3xl"] {
+.vs-entry-editorial [class*="rounded-3xl"],
+.vs-entry-editorial [class*="rounded-full"] {
   border-radius: 0 !important;
 }
 
@@ -58,6 +59,7 @@
    near-black, no mud) */
 .vs-entry-immersive [class*="rounded-lg"],
 .vs-entry-immersive [class*="rounded-xl"],
+.vs-entry-immersive [class*="rounded-full"],
 .vs-entry-immersive [class*="rounded-2xl"],
 .vs-entry-immersive [class*="rounded-3xl"] {
   border-radius: 0 !important;
@@ -83,7 +85,8 @@
 .vs-entry-premium [class*="rounded-lg"],
 .vs-entry-premium [class*="rounded-xl"],
 .vs-entry-premium [class*="rounded-2xl"],
-.vs-entry-premium [class*="rounded-3xl"] {
+.vs-entry-premium [class*="rounded-3xl"],
+.vs-entry-premium [class*="rounded-full"] {
   border-radius: 0 !important;
 }
 
