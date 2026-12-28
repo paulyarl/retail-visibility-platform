@@ -5,13 +5,14 @@ import { STATUS_CONFIG } from '@/lib/store-status';
 /**
  * Shelf availability — the time dimension projected onto the shelf.
  *
- * Follows docs/HOURS_DISPLAY_MANAGEMENT_PAINPOINT_SPEC.md: the four states
- * are four customer moments, the motion is the shared badge config's own
+ * Follows docs/HOURS_DISPLAY_MANAGEMENT_PAINPOINT_SPEC.md: the four schedule
+ * states are four customer moments — plus the honest fifth for "no schedule
+ * yet" — the motion is the shared badge config's own
  * animation (pulse / ping / bounce), and the labels are the verified engine
  * fixtures from the /features/hours depth page. Illustrative states only —
  * not a live tenant or an outcome claim.
  */
-type ShelfState = 'opening-soon' | 'open' | 'closing-soon' | 'closed';
+type ShelfState = 'opening-soon' | 'open' | 'closing-soon' | 'closed' | 'unlisted';
 
 interface ShelfStateCopy {
   status: ShelfState;
@@ -50,6 +51,13 @@ const SHELF_STATES: ShelfStateCopy[] = [
     label: 'Closed • Opens tomorrow at 9:00 AM EST',
     note: 'Lights off — the next opening appears when the schedule has one.',
   },
+  {
+    status: 'unlisted',
+    title: 'Hours not listed yet',
+    moment: 'Is it open? Nobody has said.',
+    label: 'Hours not listed yet',
+    note: 'No schedule behind the shelf yet — the lamp stays dim until the first hours are set.',
+  },
 ];
 
 const SHELF_TONE: Record<ShelfState, { board: string; item: string; lamp: string; itemOpacity: string }> = {
@@ -57,6 +65,7 @@ const SHELF_TONE: Record<ShelfState, { board: string; item: string; lamp: string
   open: { board: 'bg-neutral-900', item: 'bg-amber-400', lamp: 'bg-emerald-500', itemOpacity: 'opacity-100' },
   'closing-soon': { board: 'bg-neutral-900', item: 'bg-orange-400', lamp: 'bg-orange-500', itemOpacity: 'opacity-85' },
   closed: { board: 'bg-neutral-950', item: 'bg-neutral-700', lamp: 'bg-red-500', itemOpacity: 'opacity-45' },
+  unlisted: { board: 'bg-neutral-900', item: 'bg-neutral-600', lamp: 'bg-neutral-400', itemOpacity: 'opacity-30' },
 };
 
 const SHELF_BARS = [16, 24, 20, 28, 18, 22, 14, 26];
@@ -96,7 +105,7 @@ export default function ShelfAvailability() {
           </p>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {SHELF_STATES.map((state) => {
             const tone = SHELF_TONE[state.status];
             const animation = STATUS_CONFIG[state.status].animation;
