@@ -250,9 +250,9 @@ export function UnifiedStoreCard({
                       </h3>
                     </Link>
 
-                    <div className="flex items-center space-x-4 mt-1 text-sm text-gray-600 dark:text-gray-400">
-                      <span className="flex items-center">
-                        <MapPin className="w-4 h-4 mr-1" />
+                    <div className="flex items-center flex-wrap gap-x-4 gap-y-1 mt-1 text-sm text-gray-600 dark:text-gray-400">
+                      <span className="flex items-center min-w-0">
+                        <MapPin className="w-4 h-4 mr-1 shrink-0" />
                         {formattedAddress || 'Address not available'}
                       </span>
                       {ratingAvg > 0 && (
@@ -271,12 +271,10 @@ export function UnifiedStoreCard({
 
                       {/* Hours Badge - Status */}
                       <HoursStatusBadge status={hoursStatus} />
-                      
-                      <br />
 
                       {/* Popular Categories - from enhanced stats */}
                       {categories.length > 0 && (
-                        <div className="flex items-center gap-1 mt-2">
+                        <div className="flex items-center flex-wrap gap-1 mt-2 min-w-0">
                           <span className="text-xs text-neutral-500 dark:text-neutral-400">Popular:</span>
                           {categories.slice(0, 2).map((category) => (
                             <button
@@ -311,8 +309,8 @@ export function UnifiedStoreCard({
                       </p>
                     )}
 
-                    <div className="flex items-center justify-between mt-2">
-                      <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-between flex-wrap gap-y-1 mt-2">
+                      <div className="flex items-center gap-2 flex-wrap min-w-0">
                         <button
                           onClick={(e) => {
                             // Stop propagation to prevent card click
