@@ -438,8 +438,9 @@ export async function getPublicMatrix(): Promise<MatrixSnapshot> {
  * Offers come from shared/tier-contract.json pricing/display_names plus the
  * §6.0 operational-mode audit; it exposes the full published package ladder
  * (pivot D1/D5, spec §1.2): Get Found free, Get Established one-time, the
- * Get Nearby/Seen/Sales/Scale subscriptions, and the Get Chain + Get
- * Franchised assisted offers — never inventing cells beyond those.
+ * Get Nearby/Seen/Sales/Scale subscriptions, Get Found Chain free on the
+ * scale surface, and the Get Chain + Get Franchised assisted offers —
+ * never inventing cells beyond those.
  */
 export function buildContractFallback(): MatrixSnapshot {
   const pricing = (contract as any).pricing ?? {};
@@ -466,7 +467,7 @@ export function buildContractFallback(): MatrixSnapshot {
     ref: tier,
     name: nameFor(tier),
     price_cents: typeof pricing[tier] === 'number' ? Math.round(pricing[tier] * 100) : null,
-    billing: tier === 'directory_presence' ? 'none' : 'subscription',
+    billing: pricing[tier] === 0 ? 'none' : 'subscription',
   });
   const cells: PublishedCell[] = [
     { surface_key: 'presence', mode_key: 'free', compatibility: 'compatible', tier_key: 'directory_presence', feature_key: null, cta_label: 'Claim your free listing', cta_href: '/directory', evidence: [], notes: null, sort_order: 10, offer: tierOffer('directory_presence') },
@@ -483,6 +484,11 @@ export function buildContractFallback(): MatrixSnapshot {
     { surface_key: 'deposits', mode_key: 'subscription', compatibility: 'compatible', tier_key: 'deposits', feature_key: null, cta_label: 'Start free trial', cta_href: '/auth/signup?package=deposits', evidence: [], notes: null, sort_order: 35, offer: tierOffer('deposits') },
     { surface_key: 'commerce', mode_key: 'subscription', compatibility: 'compatible', tier_key: 'omnichannel', feature_key: null, cta_label: 'Start free trial', cta_href: '/auth/signup?package=sales', evidence: [], notes: null, sort_order: 40, offer: tierOffer('omnichannel') },
     { surface_key: 'scale', mode_key: 'subscription', compatibility: 'compatible', tier_key: 'professional', feature_key: null, cta_label: 'Talk to us', cta_href: '/contact?topic=sales', evidence: [], notes: null, sort_order: 50, offer: tierOffer('professional') },
+    // Get Found Chain — the free org gateway (chain_mirrors:
+    // chain_directory_presence → directory_presence). Chains are welcome to
+    // the free packages: every location gets its listing under one org, no
+    // paid Bronze floor. Org-scope, so it lands on the assisted claim path.
+    { surface_key: 'scale', mode_key: 'free', compatibility: 'compatible', tier_key: 'chain_directory_presence', feature_key: null, cta_label: 'Talk to us', cta_href: '/contact?topic=sales', evidence: [], notes: null, sort_order: 55, offer: tierOffer('chain_directory_presence') },
     // Get Chain — org-scope package family (spec §2.4 + realignment §3a), no
     // tier_key/feature_key: the org tier lives on organizations_list, the
     // rung is picked by headcount in the sales conversation, pricing is
