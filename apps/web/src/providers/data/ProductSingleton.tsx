@@ -213,22 +213,26 @@ class ProductSingleton extends PublicApiSingleton {
    * Fetch random featured products (location-aware) - OPTIMIZED
    * Uses single global MV query instead of multiple store calls + enrichment
    */
-  async fetchRandomFeaturedProducts(location?: { lat: number; lng: number }, limit: number = 20): Promise<PublicProduct[]> {
-    const cacheKey = `featured-global:${location ? `${location.lat},${location.lng}` : 'global'}:${limit}`;
-    
+  async fetchRandomFeaturedProducts(location?: { lat: number; lng: number }, limit: number = 20, radiusKm?: number): Promise<PublicProduct[]> {
+    const cacheKey = `featured-global:${location ? `${location.lat},${location.lng}` : 'global'}:${limit}:${radiusKm ?? 'all'}`;
+
     try {
       // OPTIMIZED: Single global MV query instead of multiple store calls + enrichment
       const apiUrl = process.env.NEXT_PUBLIC_API_BASE_URL || '';
       let url = `${apiUrl}/api/directory/random-featured-global?limit=${limit}`;
-      
+
       if (location) {
         url += `&lat=${location.lat}&lng=${location.lng}`;
+        if (radiusKm != null) url += `&radiusKm=${radiusKm}`;
       }
-      
+
       const response = await this.makeDefaultRequest<any>(url, {}, cacheKey);
-      
+
       const products: PublicProduct[] = response?.data?.products || [];
       if (!products.length) {
+        // An empty radius result is a real answer, not a failure — the legacy
+        // endpoint has no radius support and would silently leak the world feed.
+        if (radiusKm != null && location) return products;
         clientLogger.warn('[ProductSingleton] Global featured products API failed, falling back to legacy method');
         return this.fetchRandomFeaturedLegacy(location, limit);
       }
@@ -247,6 +251,7 @@ class ProductSingleton extends PublicApiSingleton {
       
     } catch (error) {
       clientLogger.error('[ProductSingleton] Error in fetchRandomFeaturedProducts:', { detail: error });
+      if (radiusKm != null && location) return [];
       // Fallback to legacy method
       return this.fetchRandomFeaturedLegacy(location, limit);
     }
@@ -498,7 +503,7 @@ interface ProductContextType {
   actions: {
     fetchProducts: (filters?: ProductFilters) => Promise<PublicProduct[]>;
     fetchProductById: (productId: string, tenantId?: string) => Promise<PublicProduct | null>;
-    fetchRandomFeaturedProducts: (location?: { lat: number; lng: number }, limit?: number) => Promise<PublicProduct[]>;
+    fetchRandomFeaturedProducts: (location?: { lat: number; lng: number }, limit?: number, radiusKm?: number) => Promise<PublicProduct[]>;
     fetchProductCategories: () => Promise<ProductCategory[]>;
     searchProducts: (query: string, filters?: ProductFilters) => Promise<PublicProduct[]>;
     getProductsByCategory: (categoryId: string, limit?: number) => Promise<PublicProduct[]>;
@@ -526,8 +531,8 @@ export function ProductProvider({ children }: { children: ReactNode }) {
   const actions = {
     fetchProducts: (filters?: ProductFilters) => singleton.fetchProducts(filters),
     fetchProductById: (productId: string, tenantId?: string) => singleton.fetchProductById(productId, tenantId),
-    fetchRandomFeaturedProducts: (location?: { lat: number; lng: number }, limit?: number) => 
-      singleton.fetchRandomFeaturedProducts(location, limit),
+    fetchRandomFeaturedProducts: (location?: { lat: number; lng: number }, limit?: number, radiusKm?: number) =>
+      singleton.fetchRandomFeaturedProducts(location, limit, radiusKm),
     fetchProductCategories: () => singleton.fetchProductCategories(),
     searchProducts: (query: string, filters?: ProductFilters) => singleton.searchProducts(query, filters),
     getProductsByCategory: (categoryId: string, limit?: number) => singleton.getProductsByCategory(categoryId, limit),
@@ -570,18 +575,18 @@ export function useProductSingleton() {
   return context;
 }
 
-export function useRandomFeaturedProducts(location?: { lat: number; lng: number }, limit: number = 20) {
+export function useRandomFeaturedProducts(location?: { lat: number; lng: number }, limit: number = 20, radiusKm?: number) {
   const { actions } = useProductSingleton();
   const [products, setProducts] = useState<PublicProduct[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  
+
   const loadProducts = async () => {
     setLoading(true);
     setError(null);
-    
+
     try {
-      const fetchedProducts = await actions.fetchRandomFeaturedProducts(location, limit);
+      const fetchedProducts = await actions.fetchRandomFeaturedProducts(location, limit, radiusKm);
       setProducts(fetchedProducts);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to fetch featured products');
@@ -589,10 +594,10 @@ export function useRandomFeaturedProducts(location?: { lat: number; lng: number 
       setLoading(false);
     }
   };
-  
+
   useEffect(() => {
     loadProducts();
-  }, [location?.lat, location?.lng, limit]);
+  }, [location?.lat, location?.lng, limit, radiusKm]);
   
   return { products, loading, error, refetch: loadProducts };
 }

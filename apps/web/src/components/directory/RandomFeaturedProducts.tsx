@@ -15,11 +15,14 @@ export default function RandomFeaturedProducts() {
   const [isClient, setIsClient] = useState(false);
   const [userLocation, setUserLocation] = useState<{ lat: number, lng: number } | null>(null);
 
-  // Use the new ProductSingleton hook
-  const { products, loading, error, refetch } = useRandomFeaturedProducts(userLocation || undefined, 20);
+  // "Near you" is a real radius (~50 mi), not a closest-first sort of the
+  // world. Geo denied/unavailable → the honest global feed.
+  const NEARBY_RADIUS_KM = 80;
+  const { products: nearbyProducts, loading, error, refetch } = useRandomFeaturedProducts(userLocation || undefined, 20, NEARBY_RADIUS_KM);
   // console.log(`RandomFeaturedProducts products:`, products);
   const { actions } = useProductSingleton();
   const platformUrl = usePlatformUrl();
+  const [globalProducts, setGlobalProducts] = useState<PublicProduct[] | null>(null);
 
   // Get user location on component mount
   useEffect(() => {
@@ -31,17 +34,28 @@ export default function RandomFeaturedProducts() {
             lng: position.coords.longitude
           });
         },
-        (error) => {
-          //   console.log('Geolocation not available, using default location');
-          // Default to New York if geolocation fails 
-          setUserLocation({ lat: 40.7128, lng: -74.0060 });
-        }
+        // Denied → keep no location; the global feed renders under an honest label.
+        () => {}
       );
-    } else {
-      // Default to New York if geolocation not supported
-      setUserLocation({ lat: 40.7128, lng: -74.0060 });
     }
   }, []);
+
+  // Geo resolved but nothing within the radius — fall back once to the
+  // global featured feed rather than an empty section.
+  useEffect(() => {
+    if (userLocation && !loading && !error && nearbyProducts.length === 0 && globalProducts === null) {
+      actions.fetchRandomFeaturedProducts(undefined, 20)
+        .then(setGlobalProducts)
+        .catch(() => setGlobalProducts([]));
+    }
+  }, [userLocation, loading, error, nearbyProducts.length, globalProducts, actions]);
+
+  const products = nearbyProducts.length > 0 ? nearbyProducts : (globalProducts ?? []);
+  const showingNearby = !!userLocation && nearbyProducts.length > 0;
+  const heading = showingNearby ? 'Products near you' : 'Featured products';
+  const subheading = showingNearby
+    ? 'Browse products local stores have chosen to feature.'
+    : 'Featured products from stores across the platform.';
 
   // Handle client-side localStorage
   useEffect(() => {
@@ -62,13 +76,17 @@ export default function RandomFeaturedProducts() {
   let randomSalesPrice = null;
   // console.log(`RandomFeaturedProducts: randomListPrice: ${randomListPrice}, randomSalesPrice: ${randomSalesPrice}`);
 
-  if (loading) {
+  // Nearby returned empty and the global fallback is still in flight — keep
+  // the loading state rather than flashing the empty state.
+  const waitingOnFallback = !!userLocation && !loading && nearbyProducts.length === 0 && globalProducts === null;
+
+  if (loading || waitingOnFallback) {
     return (
       <section className="py-12 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold text-gray-900 mb-2">Products near you</h2>
-            <p className="text-gray-600">Browse products local stores have chosen to feature.</p>
+            <h2 className="text-3xl font-bold text-gray-900 mb-2">{heading}</h2>
+            <p className="text-gray-600">{subheading}</p>
             <div className="flex items-center justify-center gap-2 mt-2">
               <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
               <p className="text-sm text-gray-500">
@@ -98,8 +116,8 @@ export default function RandomFeaturedProducts() {
       <section className="py-12 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold text-gray-900 mb-2">Products near you</h2>
-            <p className="text-gray-600">Browse products local stores have chosen to feature.</p>
+            <h2 className="text-3xl font-bold text-gray-900 mb-2">{heading}</h2>
+            <p className="text-gray-600">{subheading}</p>
             <p className="text-sm text-gray-500 mt-1">
               {error || 'No featured products are available in your area yet'}
             </p>
@@ -130,10 +148,10 @@ export default function RandomFeaturedProducts() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center mb-8">
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">Products near you</h2>
-          <p className="text-gray-600">Browse products local stores have chosen to feature.</p>
+          <h2 className="text-3xl font-bold text-gray-900 mb-2">{heading}</h2>
+          <p className="text-gray-600">{subheading}</p>
           <div className="flex items-center justify-center gap-4 mt-2 text-sm text-gray-500">
-            {userLocation && (
+            {showingNearby && (
               <span className="flex items-center gap-1">
                 <MapPin className="w-4 h-4" />
                 Location-aware recommendations
