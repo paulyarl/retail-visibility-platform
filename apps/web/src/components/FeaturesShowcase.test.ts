@@ -39,6 +39,10 @@ describe('FeaturesShowcase', () => {
   it.each(['hybrid', 'grid'] as ShowcaseMode[])('renders the package row as a picker in %s mode', (mode) => {
     const html = render(mode);
     expect(html).toContain('Pick the package that fits');
+    // The free gateway is a real card in the picker grid, not only the
+    // dilemma strip above it — 'Claim your free listing' renders twice.
+    expect(html.match(/Claim your free listing/g) ?? []).toHaveLength(2);
+    expect(html).toContain('Free directory listing');
     expect(html).toContain('Recommended');
     expect(html).toContain('Clover register');
     expect(html).toContain('Google Shopping feed');
@@ -60,10 +64,11 @@ describe('FeaturesShowcase', () => {
     const html = render('grid');
     // GridFeatureCard emits a "Mindset Shift" block per growth tier; the
     // packages render as TriadCard ("Retailer Growth Mindset") instead —
-    // 5 subscription rungs + the 3 published non-subscription packages
-    // (Get Established, the Get Chain metals card, Get Franchised).
+    // The free gateway card + 5 subscription rungs + the 3 published
+    // non-subscription packages (Get Established, the Get Chain metals card,
+    // Get Franchised).
     expect(html.match(/Mindset Shift/g) ?? []).toHaveLength(0);
-    expect(html.match(/Retailer Growth Mindset/g)).toHaveLength(8);
+    expect(html.match(/Retailer Growth Mindset/g)).toHaveLength(9);
   });
 
   it('reads prices from TIER_PRICING rather than hardcoded strings', () => {

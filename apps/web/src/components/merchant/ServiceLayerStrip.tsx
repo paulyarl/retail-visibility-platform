@@ -266,18 +266,22 @@ export default function ServiceLayerStrip({ className = '', showStatusExamples =
                 </AnimatePresence>
 
                 <div className="mt-auto pt-3 flex items-center justify-between">
-                  <p className={`flex items-center gap-1 text-[11px] font-semibold ${accent.text}`}>
+                  <p className={`flex items-start gap-1 text-[11px] font-semibold ${accent.text}`}>
                     {(() => {
                       const PricingIcon = PRICING_ICONS[pricing].icon;
                       return (
                         <PricingIcon
-                          className="h-3 w-3 shrink-0"
+                          className="mt-0.5 h-3 w-3 shrink-0"
                           aria-label={PRICING_ICONS[pricing].label}
                           role="img"
                         />
                       );
                     })()}
-                    <span>{at}</span>
+                    <span className="flex flex-col gap-0.5">
+                      {at.split(' · ').map((part) => (
+                        <span key={part}>{part}</span>
+                      ))}
+                    </span>
                   </p>
                   <div className="flex items-center gap-1">
                     {showStatusExamples && statusExample && (

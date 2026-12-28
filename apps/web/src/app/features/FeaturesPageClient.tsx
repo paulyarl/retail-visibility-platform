@@ -20,8 +20,35 @@ import TrialTermsCard from '@/components/merchant/TrialTermsCard';
 import CapabilityMatrixModal from '@/components/merchant/CapabilityMatrixModal';
 import { trackPublicEvent } from '@/lib/analytics';
 import { trackBehaviorClient } from '@/utils/behaviorTracking';
-import { Network, Umbrella } from 'lucide-react';
+import { Network, Umbrella, Package, MapPin, Globe, Store, Star, Wallet, ShoppingBag, Building2, BarChart3, Clock, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
+
+/* Capability chapters — one entry per depth surface. Every card carries a
+   top-right marker: an icon chip for static chapters, the real animated
+   HoursStatusBadge on Live Hours (the badge is the chapter's claim made
+   visible). `art` stays the right-edge hero motif; `anchorId` preserves the
+   legacy /features#qr link on the visibility card. */
+const CHAPTERS: Array<{
+  href: string;
+  to: string;
+  art: string;
+  slot: string;
+  icon: LucideIcon;
+  title: string;
+  blurb: string;
+  anchorId?: string;
+  liveBadge?: boolean;
+}> = [
+  { href: '/features/catalog', to: '/features/catalog', art: 'catalog-hero.svg', slot: 'chapter-catalog', icon: Package, title: 'Connected Catalog', blurb: 'Register sync, pricebook upload, item wizard, CSV import, and barcode scanning. Connect your inventory once.' },
+  { href: '/features/visibility', to: '/features/visibility', art: 'visibility-hero.svg', slot: 'chapter-visibility', icon: MapPin, title: 'Local Visibility', blurb: 'Google Search, Shopping, and Maps surfaces, Business Profile sync, directory presence, and QR codes, so shoppers find you where they search.', anchorId: 'qr' },
+  { href: '/features/hours', to: '/features/hours', art: 'hours-hero.svg', slot: 'chapter-hours', icon: Clock, title: 'Live Hours', blurb: 'Four-state open status, split and overnight schedules, holiday-aware badges, and special hours projected across the shopper journey.', liveBadge: true },
+  { href: '/features/website', to: '/features/website', art: 'website-hero.svg', slot: 'chapter-website', icon: Globe, title: 'Designed Website', blurb: 'Get Established — your hours, photos, and story on a designed website, set up once. No catalog, no monthly bill.' },
+  { href: '/features/storefront', to: '/features/storefront', art: 'storefront-hero.svg', slot: 'chapter-storefront', icon: Store, title: 'Storefront & Addresses', blurb: 'A product catalog with search, store maps, and SEO on your VisibleShelf page, a subdomain, or your own domain.' },
+  { href: '/features/reputation', to: '/features/reputation', art: 'reputation-hero.svg', slot: 'chapter-reputation', icon: Star, title: 'Reputation', blurb: 'Google review monitoring, AI-drafted replies, testimonials on your pages — and repair when a profile needs it.' },
+  { href: '/features/deposits', to: '/features/deposits', art: 'deposits-hero.svg', slot: 'chapter-deposits', icon: Wallet, title: 'Deposits', blurb: 'Get Deposits — shoppers reserve online with a deposit and pay the rest at your counter. Commerce without the full register.' },
+  { href: '/features/commerce', to: '/features/commerce', art: 'commerce-hero.svg', slot: 'chapter-commerce', icon: ShoppingBag, title: 'Commerce & Pickup', blurb: 'Deposit checkout, full online payment, pickup, delivery or shipping, and order management.' },
+  { href: '/features/multi-location', to: '/features/multi-location', art: 'multi-location-hero.svg', slot: 'chapter-multi-location', icon: Building2, title: 'Multi-location Scale', blurb: 'Organization accounts, inheritance, upgrades, and propagation, so you operate many locations without copying work store by store.' },
+];
 
 function CheckMark({ className = '' }: { className?: string }) {
   return (
@@ -168,61 +195,36 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <Link
-              href="/features/catalog"
-              onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/catalog' })}
-              className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50"
-            >
-              <img src="/images/marketing/hero-art/catalog-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-catalog" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
-              <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Connected Catalog</h3>
-              <p className="relative text-sm text-neutral-700">Register sync, pricebook upload, item wizard, CSV import, and barcode scanning. Connect your inventory once.</p>
-            </Link>
-            <Link href="/features/visibility" id="qr" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/visibility' })} className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
-              <img src="/images/marketing/hero-art/visibility-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-visibility" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
-              <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Local Visibility</h3>
-              <p className="relative text-sm text-neutral-700">Google Search, Shopping, and Maps surfaces, Business Profile sync, directory presence, and QR codes, so shoppers find you where they search.</p>
-            </Link>
-            <Link href="/features/hours" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/hours' })} className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
-              <img src="/images/marketing/hero-art/hours-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-hours" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
-              <div className="relative flex items-center justify-between gap-3 mb-2">
-                <h3 className="text-lg font-bold text-neutral-900">Live Hours</h3>
-                <HoursStatusBadge status={{ status: 'open', label: 'Open now • Closes at 9:00 PM EST' }} size="xs" />
-              </div>
-              <p className="relative text-sm text-neutral-700">Four-state open status, split and overnight schedules, holiday-aware badges, and special hours projected across the shopper journey.</p>
-            </Link>
-            <Link href="/features/website" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/website' })} className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
-              <img src="/images/marketing/hero-art/website-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-website" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
-              <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Designed Website</h3>
-              <p className="relative text-sm text-neutral-700">Get Established — your hours, photos, and story on a designed website, set up once. No catalog, no monthly bill.</p>
-            </Link>
-            <Link href="/features/storefront" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/storefront' })} className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
-              <img src="/images/marketing/hero-art/storefront-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-storefront" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
-              <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Storefront &amp; Addresses</h3>
-              <p className="relative text-sm text-neutral-700">A product catalog with search, store maps, and SEO on your VisibleShelf page, a subdomain, or your own domain.</p>
-            </Link>
-            <Link href="/features/reputation" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/reputation' })} className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
-              <img src="/images/marketing/hero-art/reputation-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-reputation" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
-              <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Reputation</h3>
-              <p className="relative text-sm text-neutral-700">Google review monitoring, AI-drafted replies, testimonials on your pages — and repair when a profile needs it.</p>
-            </Link>
-            <Link href="/features/deposits" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/deposits' })} className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
-              <img src="/images/marketing/hero-art/deposits-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-deposits" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
-              <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Deposits</h3>
-              <p className="relative text-sm text-neutral-700">Get Deposits — shoppers reserve online with a deposit and pay the rest at your counter. Commerce without the full register.</p>
-            </Link>
-            <Link href="/features/commerce" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/commerce' })} className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
-              <img src="/images/marketing/hero-art/commerce-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-commerce" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
-              <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Commerce &amp; Pickup</h3>
-              <p className="relative text-sm text-neutral-700">Deposit checkout, full online payment, pickup, delivery or shipping, and order management.</p>
-            </Link>
-            <Link href="/features/multi-location" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/multi-location' })} className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
-              <img src="/images/marketing/hero-art/multi-location-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-multi-location" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
-              <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Multi-location Scale</h3>
-              <p className="relative text-sm text-neutral-700">Organization accounts, inheritance, upgrades, and propagation, so you operate many locations without copying work store by store.</p>
-            </Link>
-            <Link href="#capabilities" onClick={() => trackPublicEvent('section_anchor_click', { page: '/features', anchor: '#capabilities' })} className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
+            {CHAPTERS.map(({ href, to, art, slot, icon: Icon, title, blurb, anchorId, liveBadge }) => (
+              <Link
+                key={slot}
+                href={href}
+                id={anchorId}
+                onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to })}
+                className="group relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50"
+              >
+                <img src={`/images/marketing/hero-art/${art}`} alt="" aria-hidden="true" data-artifact-slot={slot} className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
+                <div className="relative flex items-center justify-between gap-3 mb-2">
+                  <h3 className="text-lg font-bold text-neutral-900">{title}</h3>
+                  {liveBadge ? (
+                    <HoursStatusBadge status={{ status: 'open', label: 'Open now • Closes at 9:00 PM EST' }} size="xs" />
+                  ) : (
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-neutral-900 bg-neutral-50 transition-colors group-hover:bg-neutral-900">
+                      <Icon className="h-4 w-4 text-neutral-900 transition-colors group-hover:text-white" aria-hidden="true" />
+                    </span>
+                  )}
+                </div>
+                <p className="relative text-sm text-neutral-700">{blurb}</p>
+              </Link>
+            ))}
+            <Link href="#capabilities" onClick={() => trackPublicEvent('section_anchor_click', { page: '/features', anchor: '#capabilities' })} className="group relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
               <img src="/images/marketing/hero-art/why-visibleshelf-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-measurement" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
-              <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Measurement &amp; Operations</h3>
+              <div className="relative flex items-center justify-between gap-3 mb-2">
+                <h3 className="text-lg font-bold text-neutral-900">Measurement &amp; Operations</h3>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-neutral-900 bg-neutral-50 transition-colors group-hover:bg-neutral-900">
+                  <BarChart3 className="h-4 w-4 text-neutral-900 transition-colors group-hover:text-white" aria-hidden="true" />
+                </span>
+              </div>
               <p className="relative text-sm text-neutral-700">The capability matrix and package progression below: what each package includes, grouped by journey stage, surface, and package.</p>
             </Link>
           </div>
