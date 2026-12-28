@@ -14,6 +14,7 @@ import type { PublicMatrix } from '@/components/features/decision-matrix/Decisio
 import PackageSelector from '@/components/merchant/PackageSelector';
 import AddOnsStrip from '@/components/merchant/AddOnsStrip';
 import ServiceLayerStrip from '@/components/merchant/ServiceLayerStrip';
+import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import MerchantProofSection from '@/components/merchant/MerchantProofSection';
 import TrialTermsCard from '@/components/merchant/TrialTermsCard';
 import CapabilityMatrixModal from '@/components/merchant/CapabilityMatrixModal';
@@ -183,7 +184,10 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
             </Link>
             <Link href="/features/hours" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/hours' })} className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
               <img src="/images/marketing/hero-art/hours-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-hours" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
-              <h3 className="relative text-lg font-bold text-neutral-900 mb-2">Live Hours</h3>
+              <div className="relative flex items-center justify-between gap-3 mb-2">
+                <h3 className="text-lg font-bold text-neutral-900">Live Hours</h3>
+                <HoursStatusBadge status={{ status: 'open', label: 'Open now • Closes at 9:00 PM EST' }} size="xs" />
+              </div>
               <p className="relative text-sm text-neutral-700">Four-state open status, split and overnight schedules, holiday-aware badges, and special hours projected across the shopper journey.</p>
             </Link>
             <Link href="/features/website" onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/website' })} className="relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
