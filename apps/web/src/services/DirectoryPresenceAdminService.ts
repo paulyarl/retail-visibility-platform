@@ -2913,6 +2913,24 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
     );
   }
 
+  /** POST /api/admin/directory-presence/presence-seeds/:id/test-claim —
+   *  testing-only switch that flips the full claimed state
+   *  (org_standing_mode + listing_origin + claim grants) without a claim
+   *  token or owner; `claimed:false` reverts a test claim. */
+  async setTestClaimed(
+    id: string,
+    claimed: boolean,
+  ): Promise<{ seedId: string; tenantId: string; claimed: boolean; claimGrants: string[] }> {
+    const result = await this.makeDefaultRequest<any>(
+      `/api/admin/directory-presence/presence-seeds/${encodeURIComponent(id)}/test-claim`,
+      { method: 'POST', body: JSON.stringify({ claimed }) },
+      undefined,
+      0,
+    );
+    const data = result.data?.data ?? result.data;
+    return data;
+  }
+
   /** PATCH /api/admin/directory-presence/presence-seeds/:id/community-pick —
    *  operator "community pick" switch (migration 451). */
   async setCommunityPick(id: string, enabled: boolean): Promise<void> {

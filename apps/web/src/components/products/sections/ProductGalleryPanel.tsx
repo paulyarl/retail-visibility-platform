@@ -7,7 +7,7 @@ import MagazineGallery from '@/components/products/MagazineGallery';
 import { SafeImage } from '@/components/SafeImage';
 import { ShoppableEmbeds } from '../type-sections/ShoppableEmbeds';
 
-type LayoutVariant = 'classic' | 'showcase' | 'quick-commerce';
+type LayoutVariant = 'classic' | 'showcase' | 'quick-commerce' | 'digital';
 
 interface ProductGalleryPanelProps {
   product: any;

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
+import { publicUnifiedCapabilityService } from '@/services/PublicUnifiedCapabilityService'
 
 export async function POST(req: Request) {
   try {
@@ -30,7 +31,12 @@ export async function POST(req: Request) {
       try { revalidatePath(p) } catch {}
     }
 
-    return NextResponse.json({ success: true, revalidated: targets }, { status: 200 })
+    // The unified-capability state (layouts, option flags) is kept in this
+    // process's capCache Map — server-side fetches of /directory, /tenant and
+    // /products read it, so config flips surface only after it is cleared.
+    await publicUnifiedCapabilityService.invalidateTenantCapabilities(tenantId).catch(() => {})
+
+    return NextResponse.json({ success: true, revalidated: targets, capabilities: tenantId }, { status: 200 })
   } catch (e) {
     return NextResponse.json({ error: 'revalidate_failed' }, { status: 500 })
   }

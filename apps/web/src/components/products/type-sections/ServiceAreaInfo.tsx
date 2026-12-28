@@ -4,7 +4,7 @@ import { MapPin } from 'lucide-react';
 
 interface ServiceAreaInfoProps {
   product: any;
-  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce';
+  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce' | 'digital';
 }
 
 export function ServiceAreaInfo({

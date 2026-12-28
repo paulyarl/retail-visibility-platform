@@ -320,7 +320,7 @@ export default function StoreDetailClient({
             subscriptionEndsAt={tenantInfo?.subscriptionEndsAt ?? null}
           />
           <DirectoryEntryEditorialLayout {...layoutProps} />
-          <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
+          <div className="vs-entry-editorial max-w-6xl mx-auto px-4 py-8 space-y-8">
             {websiteHref && (
               <div>
                 <a
@@ -362,7 +362,7 @@ export default function StoreDetailClient({
             subscriptionEndsAt={tenantInfo?.subscriptionEndsAt ?? null}
           />
           <DirectoryEntryImmersiveLayout {...layoutProps} />
-          <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
+          <div className="vs-entry-immersive max-w-7xl mx-auto px-4 py-8 space-y-8">
             {websiteHref && (
               <div>
                 <a
@@ -404,7 +404,7 @@ export default function StoreDetailClient({
             subscriptionEndsAt={tenantInfo?.subscriptionEndsAt ?? null}
           />
           <DirectoryEntryPremiumLayout {...layoutProps} />
-          <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
+          <div className="vs-entry-premium max-w-6xl mx-auto px-4 py-8 space-y-8">
             {websiteHref && (
               <div>
                 <a

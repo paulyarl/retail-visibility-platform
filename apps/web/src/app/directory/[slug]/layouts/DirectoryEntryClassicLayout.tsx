@@ -24,6 +24,7 @@ import {
   EntrySectionCtx,
   EntryZoneSpec,
   useEntryPageSetup,
+  mapShelfItems,
 } from './entrySections';
 import { EDITORIAL_ENTRY_RENDERERS } from './DirectoryEntryEditorialLayout';
 import type { DirectoryEntryLayoutProps } from './types';
@@ -51,20 +52,6 @@ const CLASSIC_ZONE_SPEC: EntryZoneSpec = {
     place-entry column; the zone partition keeps stored config order, so the
     layout pins its own sequence here. */
 const CLASSIC_MAIN_ORDER = ['gallery', 'map', 'contact', 'inquiry', 'description'];
-
-/**
- * Mirror of placeSections.mapShelfItems (private there): project any
- * evidence-backed shelf items onto the preview card. Claimed listings
- * normally carry none → the illustrative sample renders.
- */
-function mapShelfItems(
-  shelfItems: Array<{ name: string; evidence?: string | null; observedOn?: string | null }> | null | undefined,
-): { name: string; tag: string; evidence?: string | null }[] | undefined {
-  if (!Array.isArray(shelfItems) || shelfItems.length === 0) return undefined;
-  const tagFor = (it: { observedOn?: string | null }) =>
-    it.observedOn === 'reviews' ? 'Shoppers mention' : 'Commonly carried';
-  return shelfItems.map((it) => ({ name: it.name, tag: tagFor(it), evidence: it.evidence ?? null }));
-}
 
 /** Place-mannered hero + reviews anchor; the rest inherits editorial surfaces. */
 const CLASSIC_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?: Record<string, unknown>) => React.ReactNode> = {

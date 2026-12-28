@@ -72,9 +72,9 @@ export default function ProductQuickCommerceLayout({
   if (s.loading) return <ProductLayoutSkeleton layoutVariant="quick-commerce" />;
 
   return (
-    <div className="vs-commerce-shell min-h-screen bg-white dark:bg-neutral-950">
+    <div className="vs-commerce-shell vs-product-quick min-h-screen bg-white dark:bg-neutral-950">
       {/* Compact sticky header */}
-      <header className="sticky top-0 z-50 bg-white/95 dark:bg-neutral-900/95 backdrop-blur-md border-b border-neutral-200 dark:border-neutral-800">
+      <header className="sticky top-0 z-50 bg-white dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 h-12 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <Link
@@ -158,6 +158,7 @@ export default function ProductQuickCommerceLayout({
             storefrontType={storefrontType}
           />
 
+          <div>
           <ProductPurchasePanel
             product={product}
             tenant={tenant}
@@ -217,6 +218,7 @@ export default function ProductQuickCommerceLayout({
               />
             </div>
           )}
+          </div>
         </div>
 
         {funnelPreview}

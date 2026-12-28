@@ -7,7 +7,7 @@ interface ProductReviewsSectionWrapperProps {
   productId: string;
   tenantId: string;
   productOptFlags?: ProductOptionFlags | null;
-  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce';
+  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce' | 'digital';
 }
 
 export function ProductReviewsSectionWrapper({

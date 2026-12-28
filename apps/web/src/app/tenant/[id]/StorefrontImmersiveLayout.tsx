@@ -17,6 +17,7 @@ import SmartProductCard from '@/components/products/SmartProductCard';
 import { storefrontCardClickCapture, trackStorefrontClick } from '@/utils/behaviorTracking';
 import { StoreRatingDisplay } from '@/components/reviews/StoreRatingDisplay';
 import { CuratedPublicReviewsSection } from '@/components/reviews/CuratedPublicReviewsSection';
+import DirectoryActions from '@/components/directory/DirectoryActions';
 import LastViewed from '@/components/directory/LastViewed';
 import StorefrontBadgeFilter from '@/components/storefront/StorefrontBadgeFilter';
 import { StorefrontRecommendations } from './StorefrontClient';
@@ -339,7 +340,7 @@ export default function StorefrontImmersiveLayout({
     <>
       {/* FILTER BAR */}
       {!storefrontStatus.shouldShowPanel && (
-        <div className="sticky top-[56px] md:top-[88px] z-40 bg-white/95 dark:bg-neutral-900/95 backdrop-blur-sm border-b border-neutral-200 dark:border-neutral-800">
+        <div className="sticky top-[56px] md:top-[88px] z-40 bg-white dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800">
           <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-2">
             <div className="flex items-center gap-3 overflow-x-auto scrollbar-hide">
               {showsCategoryProduct && categoryChips.map((chip) => {
@@ -348,9 +349,9 @@ export default function StorefrontImmersiveLayout({
                   <button
                     key={chip.slug || 'all'}
                     onClick={() => handleCategoryClick(chip.slug)}
-                    className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${isActive
-                        ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900'
-                        : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700'
+                    className={`flex-shrink-0 px-3 py-1.5 text-xs font-medium transition-colors border ${isActive
+                        ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 border-neutral-900 dark:border-white'
+                        : 'bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700 hover:border-neutral-400 dark:hover:border-neutral-500'
                       }`}
                   >
                     {chip.name}
@@ -486,7 +487,7 @@ export default function StorefrontImmersiveLayout({
         </main>
       )}
 
-      {!isProductsOnly && !storefrontStatus.shouldShowPanel && <SectionDivider variant="gradient" />}
+      {!isProductsOnly && !storefrontStatus.shouldShowPanel && <SectionDivider variant="subtle" />}
     </>
   ),
   'services': (
@@ -610,7 +611,7 @@ export default function StorefrontImmersiveLayout({
     <>
       {/* QUICK STORE INFO ROW */}
       {!isProductsOnly && !storefrontStatus.shouldShowPanel && (businessDescription || showsContact || showsHours) && (
-        <section className="bg-white dark:bg-neutral-950 py-8">
+        <section id="hours-section" className="bg-white dark:bg-neutral-950 py-8">
           <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6">
             <div
               onClick={() => setInfoExpanded(!infoExpanded)}
@@ -729,7 +730,7 @@ export default function StorefrontImmersiveLayout({
       {/* CURATED PUBLIC REVIEWS — verbatim third-party projections;
           the section self-hides on empty/disabled. */}
       {!isProductsOnly && !storefrontStatus.shouldShowPanel && tenantId && (
-        <section className="bg-white dark:bg-neutral-950 py-10" aria-label="Customer reviews">
+        <section id="reviews-section" className="bg-white dark:bg-neutral-950 py-10" aria-label="Customer reviews">
           <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6">
             <div className="max-w-2xl">
               <CuratedPublicReviewsSection
@@ -771,11 +772,11 @@ export default function StorefrontImmersiveLayout({
   );
 
   return (
-    <div className="min-h-screen bg-white dark:bg-neutral-950">
+    <div className="vs-storefront-immersive min-h-screen bg-white dark:bg-neutral-950">
       {/* HEADER */}
       <header
         className={`sticky top-0 z-50 transition-all duration-200 ${isScrolled
-            ? 'bg-white/95 dark:bg-neutral-900/95 backdrop-blur-md shadow-sm border-b border-neutral-200 dark:border-neutral-800'
+            ? 'bg-white dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800'
             : 'bg-white dark:bg-neutral-950 border-b border-transparent'
           }`}
       >
@@ -806,6 +807,17 @@ export default function StorefrontImmersiveLayout({
               {/* WhatsApp CTA — merchant click-to-chat (WHATSAPP_PUBLIC_CTA_SPEC) */}
               {whatsappCtaNumber && (
                 <PublicWhatsAppCta number={whatsappCtaNumber} surface="storefront" businessName={businessName} onTrack={() => trackStorefrontClick(tenantId, 'whatsapp')} />
+              )}
+              {showsStorefrontActions && tenantSlug && (
+                <DirectoryActions
+                  listing={{
+                    business_name: tenant.name,
+                    slug: tenant.slug,
+                    tenantId: tenant.id,
+                    id: tenant.id,
+                  }}
+                  currentUrl={currentUrl}
+                />
               )}
               <button onClick={handleViewCart} className="relative p-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors" aria-label="View cart">
                 <svg className="w-5 h-5 text-neutral-700 dark:text-neutral-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -873,7 +885,7 @@ export default function StorefrontImmersiveLayout({
         <section className="bg-neutral-50 dark:bg-neutral-900 border-b border-neutral-100 dark:border-neutral-800">
           <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-4">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold text-neutral-900 dark:text-white uppercase tracking-wide">{activeFeatured?.hasActive ? 'Featured' : 'Trending Now'}</h2>
+              <h2 className="text-sm font-semibold text-neutral-900 dark:text-white">{activeFeatured?.hasActive ? 'Featured' : 'Trending Now'}</h2>
               <Link href={sp('?featured=true&products_only=true')} className="text-xs font-medium text-primary-600 dark:text-primary-400 hover:underline">View all</Link>
             </div>
             <EnhancedProductDisplay

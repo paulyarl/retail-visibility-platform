@@ -598,6 +598,15 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
     productWithEnrichment.productType || null,
   );
 
+  // Hallmark variant scopes: shared tail sections take the resolved layout's
+  // scope class so each variant's skin reaches them (§6.4 of the variant spec).
+  const productScopeClass = {
+    classic: 'vs-classic',
+    showcase: 'vs-product-showcase',
+    'quick-commerce': 'vs-product-quick',
+    digital: 'vs-product-digital',
+  }[productLayout];
+
   const funnelPreview = (
     <ProductFunnelPreview
       tenantId={product.tenantId}
@@ -643,7 +652,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
           businessName={businessName}
           currentUrl={currentUrl}
           optFlags={optFlags}
-          layoutVariant={productLayout === 'quick-commerce' ? 'quick-commerce' : 'classic'}
+          layoutVariant={productLayout}
           storefrontType={storefrontType}
           socialCommerceFlags={socialCommerceFlags}
         />
@@ -917,7 +926,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
         {/* Business Description - Merchant Branding - Full Width */}
         {/* Hallmark classic variant: the shared full-width sections inherit the
             boxy color-forward language only when the classic layout is active. */}
-        <div className={productLayout === 'classic' ? 'vs-classic' : undefined}>
+        <div className={productScopeClass}>
         <ProductPageStatusWrapper tenantInfo={tenantInfoForStatus}>
 
           {/* Featured Type Products - Full Width */}
@@ -926,7 +935,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
             tenantId={product.tenantId}
             featuredTypes={merchantFilteredFeaturedTypes}
             groupedProducts={merchantFilteredGroupedProducts}
-            layoutVariant={productLayout === 'quick-commerce' ? 'quick-commerce' : 'classic'}
+            layoutVariant={productLayout}
           />
 
           {/* Business Info, Available Nearby, Digital Product Info */}
@@ -935,7 +944,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
             tenantProfile={tenantProfile}
             productOptFlags={productOptFlags}
             optFlags={optFlags}
-            layoutVariant={productLayout === 'quick-commerce' ? 'quick-commerce' : 'classic'}
+            layoutVariant={productLayout}
           />
 
           {/* Product Recommendations - Full Width */}
@@ -944,7 +953,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
             tenantId={product.tenantId}
             tenantSlug={product.tenant?.slug || ''}
             productOptFlags={productOptFlags}
-            layoutVariant={productLayout === 'quick-commerce' ? 'quick-commerce' : 'classic'}
+            layoutVariant={productLayout}
             storefrontType={storefrontType}
           />
 
@@ -954,7 +963,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
             productId={product.id}
             businessName={businessName}
             faqOptionsFlags={faqOptionsFlags}
-            layoutVariant={productLayout === 'quick-commerce' ? 'quick-commerce' : 'classic'}
+            layoutVariant={productLayout}
           />
 
           {/* Inquiry Form — for tenants without storefront/directory */}
@@ -964,7 +973,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
             productId={product.id}
             productName={product.name || product.title}
             crmOptionsFlags={crmOptionsFlags}
-            layoutVariant={productLayout === 'quick-commerce' ? 'quick-commerce' : 'classic'}
+            layoutVariant={productLayout}
           />
 
           {/* Product Reviews - Full Width */}
@@ -972,14 +981,14 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
             productId={product.id}
             tenantId={product.tenantId}
             productOptFlags={productOptFlags}
-            layoutVariant={productLayout === 'quick-commerce' ? 'quick-commerce' : 'classic'}
+            layoutVariant={productLayout}
           />
 
         </ProductPageStatusWrapper>
         </div>
 
         {/* Recently Viewed Products */}
-        <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${productLayout === 'classic' ? 'vs-classic' : ''}`}>
+        <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${productScopeClass}`}>
           {productOptFlags?.showsRecentlyViewed !== false && (
             <LastViewed
               title="Recently Viewed Products"
@@ -999,7 +1008,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
           platformSettings={platformSettings}
           optFlags={optFlags}
           currentUrl={currentUrl}
-          layoutVariant={productLayout === 'quick-commerce' ? 'quick-commerce' : 'classic'}
+          layoutVariant={productLayout}
           primaryColor={tenant?.metadata?.primaryColor || tenant?.metadata?.primary_color || undefined}
         />
       </ProductLikeProvider>

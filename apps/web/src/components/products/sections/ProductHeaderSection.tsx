@@ -12,7 +12,7 @@ interface ProductHeaderSectionProps {
   businessName: string;
   currentUrl: string;
   optFlags?: StorefrontOptionFlags | null;
-  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce';
+  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce' | 'digital';
   storefrontType?: string;
   socialCommerceFlags?: { enabled?: boolean; canUseShareButtons?: boolean; canUseSocialProof?: boolean } | null;
 }

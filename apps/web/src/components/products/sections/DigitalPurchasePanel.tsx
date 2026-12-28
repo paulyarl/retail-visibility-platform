@@ -11,6 +11,7 @@ import { SocialShareButtons } from '../type-sections/SocialShareButtons';
 import { StickyPurchaseBar } from '@/app/products/[id]/layouts/shared/StickyPurchaseBar';
 import { useMultiCart } from '@/hooks/useMultiCart';
 import { Download, ShieldCheck, Key, Zap, ShoppingCart, Check } from 'lucide-react';
+import { TenantQRCode } from '@/components/public/TenantQRCode';
 import { clientLogger } from '@/lib/client-logger';
 
 interface DigitalPurchasePanelProps {
@@ -20,7 +21,15 @@ interface DigitalPurchasePanelProps {
   socialCommerceFlags?: { enabled?: boolean; canUseShareButtons?: boolean; canUseSocialProof?: boolean } | null;
   storefrontType?: string;
   fulfillmentPane?: React.ReactNode;
+  disableQRCode?: boolean;
 }
+
+const DIGITAL_DELIVERY_LABELS: Record<string, string> = {
+  direct_download: 'Direct Download',
+  license_key: 'License Key',
+  external_link: 'External Link',
+  access_grant: 'Access Grant',
+};
 
 export function DigitalPurchasePanel({
   product,
@@ -28,6 +37,7 @@ export function DigitalPurchasePanel({
   layoutState: s,
   socialCommerceFlags,
   storefrontType,
+  disableQRCode,
 }: DigitalPurchasePanelProps) {
   const router = useRouter();
   const { addToCart } = useMultiCart();
@@ -213,6 +223,37 @@ export function DigitalPurchasePanel({
         })}
       </div>
 
+      {/* Specification table — delivery/license facts in ruled mono rows
+          (Terrazzo's native object for digital metadata) */}
+      {(product.sku || product.digitalDeliveryMethod || product.accessDurationDays != null || product.downloadLimit != null) && (
+        <dl className="border border-neutral-200 dark:border-neutral-700 divide-y divide-neutral-200 dark:divide-neutral-700 text-sm">
+          {product.sku && (
+            <div className="flex items-center justify-between gap-4 px-3 py-2">
+              <dt className="text-neutral-500 dark:text-neutral-400">SKU</dt>
+              <dd className="font-mono text-neutral-900 dark:text-white truncate">{product.sku}</dd>
+            </div>
+          )}
+          {product.digitalDeliveryMethod && (
+            <div className="flex items-center justify-between gap-4 px-3 py-2">
+              <dt className="text-neutral-500 dark:text-neutral-400">Delivery</dt>
+              <dd className="text-neutral-900 dark:text-white">{DIGITAL_DELIVERY_LABELS[product.digitalDeliveryMethod] || product.digitalDeliveryMethod}</dd>
+            </div>
+          )}
+          {product.accessDurationDays != null && (
+            <div className="flex items-center justify-between gap-4 px-3 py-2">
+              <dt className="text-neutral-500 dark:text-neutral-400">Access</dt>
+              <dd className="font-mono text-neutral-900 dark:text-white">{product.accessDurationDays} days</dd>
+            </div>
+          )}
+          {product.downloadLimit != null && (
+            <div className="flex items-center justify-between gap-4 px-3 py-2">
+              <dt className="text-neutral-500 dark:text-neutral-400">Download limit</dt>
+              <dd className="font-mono text-neutral-900 dark:text-white">{product.downloadLimit}</dd>
+            </div>
+          )}
+        </dl>
+      )}
+
       {/* Purchase Actions */}
       <div className="flex flex-col gap-2 pt-2">
         {added && (
@@ -249,10 +290,26 @@ export function DigitalPurchasePanel({
         <SocialShareButtons
           product={product}
           currentUrl={s.resolvedCurrentUrl}
-          layoutVariant="quick-commerce"
+          layoutVariant="digital"
           storefrontType={storefrontType}
           canUseShareButtons={canShare}
         />
+      )}
+
+      {/* QR Code — scan-to-share, same gate as the classic purchase panel */}
+      {!s.showStatusPanel && !disableQRCode && s.showsQRCodes && (
+        <div className="py-2">
+          <TenantQRCode
+            url={s.resolvedCurrentUrl}
+            tenantId={product.tenantId}
+            label="Scan to Share"
+            pageType="product"
+            capabilityFlags={s.optFlags}
+            size={128}
+            showDownload={false}
+            isPublic
+          />
+        </div>
       )}
 
       {/* Mobile sticky purchase bar */}

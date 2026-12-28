@@ -5,7 +5,7 @@ import { Share2, Globe, MessageCircle, Camera } from 'lucide-react';
 interface SocialShareButtonsProps {
   product: any;
   currentUrl?: string;
-  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce';
+  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce' | 'digital';
   storefrontType?: string;
   canUseShareButtons?: boolean;
 }

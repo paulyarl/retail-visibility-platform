@@ -1,6 +1,6 @@
 'use client';
 
-type LayoutVariant = 'classic' | 'showcase' | 'quick-commerce';
+type LayoutVariant = 'classic' | 'showcase' | 'quick-commerce' | 'digital';
 
 interface ProductLayoutSkeletonProps {
   layoutVariant?: LayoutVariant;

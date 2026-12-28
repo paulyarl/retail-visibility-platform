@@ -2572,6 +2572,284 @@ Accept or reject each proposal at the seed's Owner Verification section.`,
   }
 
   /**
+   * Admin test switch — flip a live seed between unclaimed and claimed
+   * WITHOUT a claim token or an owner (testing only).
+   *
+   * `claimed=true` runs the same tenant/listing/seed flips acceptClaim does —
+   * org_standing_mode → 'independent', listing_origin → 'claimed' (which
+   * moves the public URL /place/{slug} → /directory/{slug}), claim promo
+   * grants, subdomain mint, profile populate, report refresh, campaign
+   * propagation — minus the claimant-bound parts: no token consumed, no
+   * user_tenants OWNER row, no owner notifications, no chain org attach.
+   *
+   * `claimed=false` reverts to the live unclaimed state (status 'published',
+   * org_standing_mode 'directory_seed', listing_origin/disclaimer restored
+   * from the values stashed in the test-claim activity entry, seed_claim
+   * promo grants removed, linked campaigns' seed_claimed stamps cleared).
+   * It refuses `real_claim_present` when a consumed claim token or an
+   * OWNER membership exists — the switch must never clobber a genuine
+   * owner claim.
+   *
+   * Guard violations throw — same convention as
+   * DirectoryPresenceSeedService.updateStatus.
+   */
+  async setTestClaimed(
+    seedId: string,
+    claimed: boolean,
+    ctx?: ClaimAuditCtx,
+  ): Promise<{ seedId: string; tenantId: string; claimed: boolean; claimGrants: string[] }> {
+    const rows = await prisma.$queryRaw<any[]>`
+      SELECT dps.id, dps.tenant_id, dps.status,
+             dl.listing_origin, dl.public_disclaimer
+      FROM directory_presence_seeds dps
+      LEFT JOIN directory_listings_list dl ON dl.id = dps.listing_id
+      WHERE dps.id = ${seedId}
+      LIMIT 1
+    `;
+    const seed = rows[0];
+    if (!seed) throw new Error('seed_not_found');
+
+    if (claimed) {
+      if (seed.status === 'claimed') throw new Error('already_claimed');
+      if (seed.status !== 'published' && seed.status !== 'invited') {
+        throw new Error('seed_not_live');
+      }
+      const claimGrants = await this.applyTestClaimSideEffects(
+        seedId, seed.tenant_id, seed.listing_origin, seed.public_disclaimer, ctx,
+      );
+      return { seedId, tenantId: seed.tenant_id, claimed: true, claimGrants };
+    }
+
+    if (seed.status !== 'claimed') throw new Error('seed_not_claimed');
+
+    // Every real claim consumes a token and binds an OWNER membership —
+    // either signal means this claimed state is genuine and must not be
+    // reverted by a test switch.
+    const guard = await prisma.$queryRaw<any[]>`
+      SELECT
+        (SELECT COUNT(*)::int FROM directory_claim_tokens
+          WHERE seed_id = ${seedId} AND consumed_at IS NOT NULL) AS consumed_tokens,
+        (SELECT COUNT(*)::int FROM user_tenants
+          WHERE tenant_id = ${seed.tenant_id} AND role = 'OWNER'::"user_tenant_role") AS owners
+    `;
+    if ((guard[0]?.consumed_tokens ?? 0) > 0 || (guard[0]?.owners ?? 0) > 0) {
+      throw new Error('real_claim_present');
+    }
+
+    await this.revertTestClaimSideEffects(seedId, seed.tenant_id, ctx);
+    return { seedId, tenantId: seed.tenant_id, claimed: false, claimGrants: [] };
+  }
+
+  /** Claim direction of the test switch — see setTestClaimed. */
+  private async applyTestClaimSideEffects(
+    seedId: string,
+    tenantId: string,
+    prevListingOrigin: string | null,
+    prevDisclaimer: string | null,
+    ctx?: ClaimAuditCtx,
+  ): Promise<string[]> {
+    await prisma.$executeRaw`
+      UPDATE tenants
+      SET org_standing_mode = 'independent',
+          subscription_status = 'active',
+          updated_at = now()
+      WHERE id = ${tenantId}
+    `;
+
+    await this.mintClaimedSubdomain(tenantId);
+    await this.populateTenantProfileFromListing(seedId, tenantId);
+
+    await prisma.$executeRaw`
+      UPDATE directory_presence_seeds
+      SET status = 'claimed', claimed_at = now(), nap_verified_at = now(), updated_at = now()
+      WHERE id = ${seedId}
+    `;
+
+    if (seedId) {
+      try {
+        const { SeedIntelligenceReportService } = await import('./intelligence/SeedIntelligenceReportService.js');
+        await SeedIntelligenceReportService.getInstance().refreshReport(seedId);
+      } catch (err: any) {
+        logger.warn('DirectoryClaimService: test-claim report refresh failed', undefined, {
+          seedId,
+          error: { name: err?.name || 'Error', message: err?.message || String(err) },
+        });
+      }
+      try {
+        const { default: reportDelivery } = await import('./intelligence/SeedReportDeliveryService.js');
+        await reportDelivery.recordClaimed(seedId);
+      } catch (err: any) {
+        logger.warn('DirectoryClaimService: test-claim report_claimed touch failed', undefined, {
+          seedId,
+          error: { name: err?.name || 'Error', message: err?.message || String(err) },
+        });
+      }
+    }
+
+    await this.promoteListingToClaimed(tenantId);
+    await this.retireSeedPreviewStorefronts(tenantId);
+    const claimGrants = await this.applySeedClaimGrants(tenantId, seedId);
+
+    try {
+      const { surfacePolicyService } = await import('./SurfacePolicyService.js');
+      await surfacePolicyService.deriveTenantSurfacePolicy(tenantId);
+    } catch (err: any) {
+      logger.warn('DirectoryClaimService: test-claim surface-policy derivation failed', undefined, {
+        tenantId,
+        error: { name: err?.name || 'Error', message: err?.message || String(err) },
+      });
+    }
+
+    await this.propagateClaimToLinkedCampaigns(seedId, tenantId, undefined);
+
+    audit({
+      actor: ctx?.actorId,
+      actorType: ctx?.actorType,
+      action: 'directory_claim.admin_test_claim',
+      payload: { seedId, tenantId, prevListingOrigin },
+    });
+    // Stash the pre-claim listing state on the activity entry so the
+    // revert path restores the exact origin/disclaimer rather than a
+    // guess (volunteered seeds carry public_suggestion/owner_* origins).
+    await this.recordClaimActivity(seedId, 'directory_claim.admin_test_claim', ctx, {
+      tenantId,
+      prevListingOrigin: prevListingOrigin ?? null,
+      prevDisclaimer: prevDisclaimer ?? null,
+    });
+
+    logger.info('DirectoryClaimService.setTestClaimed — claimed', undefined, { seedId, tenantId });
+    return claimGrants;
+  }
+
+  /** Revert direction of the test switch — see setTestClaimed. */
+  private async revertTestClaimSideEffects(
+    seedId: string,
+    tenantId: string,
+    ctx?: ClaimAuditCtx,
+  ): Promise<void> {
+    // Recover the pre-claim listing origin/disclaimer the claim direction
+    // stashed on its activity entry; defaults cover seeds flipped to
+    // 'claimed' by a raw status write (no test-claim entry to read).
+    let prevListingOrigin = 'directory_seed';
+    let prevDisclaimer: string | null =
+      'Assembled from public business information. This listing has not been claimed yet.';
+    const activityRows = await prisma.$queryRaw<any[]>`
+      SELECT claim_activity FROM directory_presence_seeds WHERE id = ${seedId} LIMIT 1
+    `;
+    const activity: any[] = Array.isArray(activityRows[0]?.claim_activity)
+      ? activityRows[0].claim_activity
+      : [];
+    const lastTestClaim = [...activity]
+      .reverse()
+      .find((e) => e?.event === 'directory_claim.admin_test_claim');
+    if (lastTestClaim?.details) {
+      if (lastTestClaim.details.prevListingOrigin) {
+        prevListingOrigin = lastTestClaim.details.prevListingOrigin;
+      }
+      if ('prevDisclaimer' in lastTestClaim.details) {
+        prevDisclaimer = lastTestClaim.details.prevDisclaimer;
+      }
+    }
+
+    await prisma.$executeRaw`
+      UPDATE directory_presence_seeds
+      SET status = 'published', claimed_at = NULL, nap_verified_at = NULL, updated_at = now()
+      WHERE id = ${seedId}
+    `;
+
+    await prisma.$executeRaw`
+      UPDATE tenants
+      SET org_standing_mode = 'directory_seed', updated_at = now()
+      WHERE id = ${tenantId}
+    `;
+
+    await prisma.$executeRaw`
+      UPDATE directory_listings_list
+      SET listing_origin = ${prevListingOrigin},
+          public_disclaimer = ${prevDisclaimer},
+          updated_at = now()
+      WHERE tenant_id = ${tenantId}
+        AND listing_origin = 'claimed'
+    `;
+
+    // Claim promo grants are complimentary — revoke them outright. A row
+    // upgraded to a paid purchase no longer carries source='seed_claim',
+    // so money is never touched.
+    const removed = await prisma.tenant_feature_purchases.deleteMany({
+      where: { tenant_id: tenantId, source: 'seed_claim' },
+    });
+    if (removed.count > 0) {
+      invalidateEffectiveCapabilities(tenantId);
+    }
+
+    // Clear the W1c propagation stamps the test claim wrote so linked
+    // campaigns stop reporting seed_claimed for an unclaimed seed.
+    try {
+      const links = await prisma.directory_seed_campaign_links.findMany({
+        where: { seed_id: seedId },
+        select: { campaign_id: true },
+      });
+      for (const link of links) {
+        const campaign = await prisma.mkt_campaigns_list.findUnique({
+          where: { id: link.campaign_id },
+          select: { id: true, repair_fulfillment: true },
+        });
+        const rf = campaign?.repair_fulfillment as Record<string, any> | null;
+        if (!rf?.seed_claimed) continue;
+        const { seed_claimed: _dropped, claimed_at: _droppedAt, ...rest } = rf;
+        await prisma.mkt_campaigns_list.update({
+          where: { id: campaign!.id },
+          data: { repair_fulfillment: rest },
+        });
+      }
+    } catch (err: any) {
+      logger.warn('DirectoryClaimService: test-unclaim campaign stamp cleanup failed', undefined, {
+        seedId,
+        error: { name: err?.name || 'Error', message: err?.message || String(err) },
+      });
+    }
+
+    // Regenerate the unclaimed report variant + re-derive the tenant
+    // surface policy — both best-effort, same convention as the claim path.
+    try {
+      const { SeedIntelligenceReportService } = await import('./intelligence/SeedIntelligenceReportService.js');
+      await SeedIntelligenceReportService.getInstance().refreshReport(seedId);
+    } catch (err: any) {
+      logger.warn('DirectoryClaimService: test-unclaim report refresh failed', undefined, {
+        seedId,
+        error: { name: err?.name || 'Error', message: err?.message || String(err) },
+      });
+    }
+    try {
+      const { surfacePolicyService } = await import('./SurfacePolicyService.js');
+      await surfacePolicyService.deriveTenantSurfacePolicy(tenantId);
+    } catch (err: any) {
+      logger.warn('DirectoryClaimService: test-unclaim surface-policy derivation failed', undefined, {
+        tenantId,
+        error: { name: err?.name || 'Error', message: err?.message || String(err) },
+      });
+    }
+
+    audit({
+      actor: ctx?.actorId,
+      actorType: ctx?.actorType,
+      action: 'directory_claim.admin_test_unclaim',
+      payload: { seedId, tenantId, prevListingOrigin },
+    });
+    await this.recordClaimActivity(seedId, 'directory_claim.admin_test_unclaim', ctx, {
+      tenantId,
+      restoredListingOrigin: prevListingOrigin,
+      grantsRemoved: removed.count,
+    });
+
+    logger.info('DirectoryClaimService.setTestClaimed — reverted to unclaimed', undefined, {
+      seedId,
+      tenantId,
+      grantsRemoved: removed.count,
+    });
+  }
+
+  /**
    * Reject a pending claim request.
    * Marks the token as consumed (revoked) and updates the request status.
    */

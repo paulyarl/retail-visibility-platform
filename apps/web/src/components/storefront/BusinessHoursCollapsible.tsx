@@ -106,7 +106,7 @@ export default function BusinessHoursCollapsible({
                 return (
                   <div
                     key={day}
-                    className={`flex items-start justify-between rounded-lg border gap-4 ${compact ? 'p-2.5' : 'p-4'} ${
+                    className={`flex flex-wrap items-start justify-between rounded-lg border gap-4 ${compact ? 'p-2.5' : 'p-4'} ${
                       isToday
                         ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800'
                         : 'bg-neutral-50 dark:bg-neutral-800/50 border-neutral-200 dark:border-neutral-700'

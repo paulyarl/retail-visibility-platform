@@ -4,7 +4,7 @@ import { Clock } from 'lucide-react';
 
 interface ServiceDurationInfoProps {
   product: any;
-  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce';
+  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce' | 'digital';
 }
 
 export function ServiceDurationInfo({

@@ -162,8 +162,8 @@ export const StoreRatingDisplay: React.FC<StoreRatingDisplayProps> = ({
   return (
     <div className={`space-y-4 ${className}`}>
       {/* Rating Summary */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-4">
           <div>
             <div className="text-3xl font-bold">{summary.rating_avg.toFixed(1)}</div>
             {renderStars(Math.round(summary.rating_avg), 'lg')}

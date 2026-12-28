@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import PageHeader from '@/components/PageHeader';
@@ -873,6 +873,11 @@ function PresenceSeedDetailClient() {
 
   const [statusDraft, setStatusDraft] = useState('');
   const [savingStatus, setSavingStatus] = useState(false);
+  const [savingTestClaim, setSavingTestClaim] = useState(false);
+  // True when THIS session's test-claim added the favorite star — the
+  // revert path only removes a star the switch set, never one the
+  // operator starred by hand.
+  const testClaimFavoritedRef = useRef(false);
   const [savingCommunityPick, setSavingCommunityPick] = useState(false);
   const [revokingTokenId, setRevokingTokenId] = useState<string | null>(null);
   const [generatingEnrichmentToken, setGeneratingEnrichmentToken] = useState(false);
@@ -891,6 +896,14 @@ function PresenceSeedDetailClient() {
     if (statusDraft === 'published') {
       setStatusDraft('');
       await handlePublish();
+      return;
+    }
+    // 'claimed' is not a plain status write either — the full claimed state
+    // (tenant standing + listing origin + grants) comes from the test-claim
+    // switch, not the bookkeeping flag the dropdown writes directly.
+    if (statusDraft === 'claimed' && status !== 'claimed') {
+      setStatusDraft('');
+      await runTestClaim(true);
       return;
     }
     try {
@@ -927,6 +940,44 @@ function PresenceSeedDetailClient() {
       );
     } finally {
       setSavingCommunityPick(false);
+    }
+  };
+
+  /**
+   * Testing-only claim switch — flips the seed between unclaimed and the
+   * FULL claimed state (tenant standing + listing origin + claim grants)
+   * without a claim token or an owner. The status dropdown's raw 'claimed'
+   * write stays bookkeeping-only; this is the switch that actually makes
+   * public and tenant surfaces treat the tenant as claimed.
+   */
+  const runTestClaim = async (claimed: boolean) => {
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      setSavingTestClaim(true);
+      await directoryPresenceAdminService.setTestClaimed(seedId, claimed);
+      // Visibility: a test-claimed seed gets the favorite star so it
+      // doesn't drown in the seeds list. Reverting removes only a star
+      // the switch itself added.
+      if (claimed && !isFavorite('seed', seedId)) {
+        testClaimFavoritedRef.current = true;
+        await toggleFavorite('seed', seedId);
+      } else if (!claimed && testClaimFavoritedRef.current && isFavorite('seed', seedId)) {
+        testClaimFavoritedRef.current = false;
+        await toggleFavorite('seed', seedId);
+      }
+      setActionSuccess(
+        claimed
+          ? 'Test claim applied — tenant now reads as claimed everywhere (testing only).'
+          : 'Test claim reverted — the seed is unclaimed again.',
+      );
+      fetchDetail();
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : 'Failed to switch claim state',
+      );
+    } finally {
+      setSavingTestClaim(false);
     }
   };
 
@@ -1953,6 +2004,42 @@ function PresenceSeedDetailClient() {
           >
             {savingStatus ? 'Saving...' : 'Set Status'}
           </button>
+        </div>
+        {/* Test-claim switch — flips the FULL claimed state (tenant
+            standing + listing origin + claim grants) with no claim token
+            or owner, for testing unclaimed-vs-claimed behavior. The status
+            dropdown's raw 'claimed' write stays bookkeeping-only. */}
+        <div
+          className="flex items-center gap-2 w-full sm:w-auto px-3 py-2 border border-dashed border-purple-300 rounded-lg"
+          title={
+            status === 'claimed'
+              ? 'Testing only — switch off to revert this test claim back to the live unclaimed state (refuses if a real owner claimed it)'
+              : 'Testing only — flips tenant standing, listing origin and claim grants to the real claimed state without a claim token or owner'
+          }
+        >
+          <button
+            type="button"
+            role="switch"
+            aria-checked={status === 'claimed'}
+            aria-label="Test claim"
+            onClick={() => runTestClaim(status !== 'claimed')}
+            disabled={
+              savingTestClaim ||
+              !['published', 'invited', 'claimed'].includes(status)
+            }
+            className={`relative inline-flex h-5 w-9 flex-none items-center rounded-full transition-colors disabled:opacity-40 ${
+              status === 'claimed' ? 'bg-green-600' : 'bg-gray-300'
+            }`}
+          >
+            <span
+              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+                status === 'claimed' ? 'translate-x-4' : 'translate-x-0.5'
+              }`}
+            />
+          </button>
+          <span className="text-xs font-medium text-purple-700 whitespace-nowrap">
+            {savingTestClaim ? 'Switching...' : 'Test claim'}
+          </span>
         </div>
         {canEdit && !editing && (
           <button

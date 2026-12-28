@@ -4,7 +4,7 @@ import { FileText } from 'lucide-react';
 
 interface LicenseInfoProps {
   product: any;
-  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce';
+  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce' | 'digital';
 }
 
 export function LicenseInfo({

@@ -9,7 +9,7 @@ interface FeaturedProductsSectionProps {
   tenantId: string;
   featuredTypes: string[];
   groupedProducts: Record<string, any[]>;
-  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce';
+  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce' | 'digital';
 }
 
 export function FeaturedProductsSection({

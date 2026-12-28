@@ -56,12 +56,12 @@ export default function ProductDigitalLayout({
   // Track QR code scans when visitor arrives via QR code
   useQrScanTracking(product.tenantId, 'product', { productId: product.id });
 
-  if (s.loading) return <ProductLayoutSkeleton layoutVariant="quick-commerce" />;
+  if (s.loading) return <ProductLayoutSkeleton layoutVariant="digital" />;
 
   return (
-    <div className="vs-commerce-shell min-h-screen bg-white dark:bg-neutral-950">
+    <div className="vs-commerce-shell vs-product-digital min-h-screen bg-white dark:bg-neutral-950">
       {/* Compact sticky header */}
-      <header className="sticky top-0 z-50 bg-white/95 dark:bg-neutral-900/95 backdrop-blur-md border-b border-neutral-200 dark:border-neutral-800">
+      <header className="sticky top-0 z-50 bg-white dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 h-12 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <Link
@@ -130,10 +130,11 @@ export default function ProductDigitalLayout({
             safeFeatures={s.safeFeatures}
             videoPlayer={videoPlayer}
             onGalleryClick={s.handleGalleryImageClick}
-            layoutVariant="quick-commerce"
+            layoutVariant="digital"
             storefrontType={storefrontType}
           />
 
+          <div>
           <DigitalPurchasePanel
             product={product}
             tenant={tenant}
@@ -141,20 +142,22 @@ export default function ProductDigitalLayout({
             socialCommerceFlags={socialCommerceFlags}
             storefrontType={storefrontType}
             fulfillmentPane={fulfillmentPane}
+            disableQRCode={disableQRCode}
           />
 
-            {/* WhatsApp CTA — ask if available (WHATSAPP_PUBLIC_CTA_SPEC) */}
-            {whatsappCtaNumber && (
-              <div className="mt-4">
-                <PublicWhatsAppCta
-                  number={whatsappCtaNumber}
-                  surface="product"
-                  businessName={s.displayName || tenant.name || ''}
-                  productName={s.productTitle || product.title}
-                  productUrl={s.resolvedCurrentUrl}
-                />
-              </div>
-            )}
+          {/* WhatsApp CTA — ask if available (WHATSAPP_PUBLIC_CTA_SPEC) */}
+          {whatsappCtaNumber && (
+            <div className="mt-4">
+              <PublicWhatsAppCta
+                number={whatsappCtaNumber}
+                surface="product"
+                businessName={s.displayName || tenant.name || ''}
+                productName={s.productTitle || product.title}
+                productUrl={s.resolvedCurrentUrl}
+              />
+            </div>
+          )}
+          </div>
         </div>
 
         {funnelPreview}
@@ -162,7 +165,7 @@ export default function ProductDigitalLayout({
         <ProductBottomSections
           product={product}
           tenant={tenant}
-          layoutVariant="quick-commerce"
+          layoutVariant="digital"
           safeFeatures={s.safeFeatures}
           resolvedCurrentUrl={s.resolvedCurrentUrl}
           showsLocation={false}

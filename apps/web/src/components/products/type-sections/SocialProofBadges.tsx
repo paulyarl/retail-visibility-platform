@@ -4,7 +4,7 @@ import { Eye, Heart, TrendingUp } from 'lucide-react';
 
 interface SocialProofBadgesProps {
   product: any;
-  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce';
+  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce' | 'digital';
   showSocialProof?: boolean;
 }
 

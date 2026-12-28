@@ -8,7 +8,7 @@ interface ProductFAQSectionProps {
   productId: string;
   businessName: string;
   faqOptionsFlags?: PublicFaqOptionsFlags | null;
-  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce';
+  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce' | 'digital';
 }
 
 export function ProductFAQSection({

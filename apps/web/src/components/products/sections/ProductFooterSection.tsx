@@ -10,7 +10,7 @@ interface ProductFooterSectionProps {
   platformSettings: any;
   optFlags?: StorefrontOptionFlags | null;
   currentUrl: string;
-  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce';
+  layoutVariant?: 'classic' | 'showcase' | 'quick-commerce' | 'digital';
   primaryColor?: string;
 }
 
