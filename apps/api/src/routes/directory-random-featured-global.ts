@@ -15,6 +15,7 @@ interface QueryParams {
   limit?: string;
   lat?: string;
   lng?: string;
+  radiusKm?: string;
 }
 
 // Get random featured products from ALL stores
@@ -24,6 +25,7 @@ router.get('/random-featured-global', async (req: Request, res: Response) => {
     const limit = Math.min(parseInt(params.limit || '20'), 100); // Cap at 100
     const lat = params.lat ? parseFloat(params.lat) : null;
     const lng = params.lng ? parseFloat(params.lng) : null;
+    const radiusKm = params.radiusKm ? Math.min(parseFloat(params.radiusKm), 500) : null;
     const { getDirectPool } = await import('../utils/db-pool');
     const pool = getDirectPool();
 
@@ -38,6 +40,9 @@ router.get('/random-featured-global', async (req: Request, res: Response) => {
 
     // Sort closest-first when location provided, otherwise pure random
     const outerOrderBy = hasLocation ? 'distanceKm ASC, RANDOM()' : 'RANDOM()'
+    // Hard radius gate — "near you" surfaces filter to an actual vicinity
+    // instead of sorting a worldwide feed closest-first.
+    const radiusFilter = hasLocation && radiusKm !== null ? 'WHERE distanceKm <= $4' : '';
 
     // Tier-capability-aware query: JOIN against tier_features_list to ensure
     // the tenant's tier actually allows the featured_type before showing it.
@@ -89,11 +94,12 @@ router.get('/random-featured-global', async (req: Request, res: Response) => {
           inventory_item_id,
           featured_priority DESC
       ) deduped
+      ${radiusFilter}
       ORDER BY ${outerOrderBy}
       LIMIT $1
     `;
 
-    const queryParams = hasLocation ? [limit, lat, lng] : [limit];
+    const queryParams = hasLocation && radiusKm !== null ? [limit, lat, lng, radiusKm] : hasLocation ? [limit, lat, lng] : [limit];
     const result = await pool.query(query, queryParams);
 
     // Transform to match frontend expected format (flat structure like old endpoint)
