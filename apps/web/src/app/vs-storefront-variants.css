@@ -24,7 +24,8 @@
 .vs-storefront-editorial [class*="rounded-lg"],
 .vs-storefront-editorial [class*="rounded-xl"],
 .vs-storefront-editorial [class*="rounded-2xl"],
-.vs-storefront-editorial [class*="rounded-3xl"] {
+.vs-storefront-editorial [class*="rounded-3xl"],
+.vs-storefront-editorial [class*="rounded-full"] {
   border-radius: 0 !important;
 }
 
@@ -57,7 +58,8 @@
 .vs-storefront-immersive [class*="rounded-lg"],
 .vs-storefront-immersive [class*="rounded-xl"],
 .vs-storefront-immersive [class*="rounded-2xl"],
-.vs-storefront-immersive [class*="rounded-3xl"] {
+.vs-storefront-immersive [class*="rounded-3xl"],
+.vs-storefront-immersive [class*="rounded-full"] {
   border-radius: 0 !important;
 }
 
