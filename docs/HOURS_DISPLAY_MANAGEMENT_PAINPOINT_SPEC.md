@@ -275,16 +275,17 @@ Pick 3–5 for LinkedIn/X, 5–10 for IG/TikTok — never the wall. One branded 
 
 **Production notes for motion work:** use `platform-motion-video` / `product-demo-video` skills; the badge's own animations (pulse/ping) should carry the motion — don't fake it in After Effects, screen-record the real CSS.
 
-### 5h. Per-state angles — four states, four customer moments
+### 5h. Per-state angles — four schedule states, plus the honest fifth
 
-The badge isn't one feature; it's four different conversations. Each state is its own angle, its own emotion, its own post. Content series framing: **"The four states of open."**
+The badge isn't one feature; it's four different conversations — plus a fifth that answers before any schedule exists. Each state is its own angle, its own emotion, its own post. Content series framing: **"The four states of open"** (the schedule states), with `unlisted` as the standalone pre-schedule post.
 
 | State | Customer moment | Angle | Animation reads as | Copy seed |
 |---|---|---|---|---|
 | **open** | "Can I go now?" → yes | Reassurance — the default invitation. The pulse reads as alive; do not infer sales lift. | `animate-pulse` — steady, breathing, alive | "The green dot is a computed state, not decoration." / "Open on the surfaces that are connected to your schedule." |
 | **closing-soon** | "Can I still make it?" | Urgency — a real boundary approaching (30-min engine threshold, C3), not a fabricated countdown. Cache delay means "closing soon" can also appear at/just past close in some paths; test it. | `animate-ping` — a signal going out | "It's 8:45. The schedule is already inside the 30-minute window." / "Real closing time, computed—not a fake timer." |
 | **opening-soon** | "Should I wait / come back shortly?" | Anticipation — a scheduled opening within 30 minutes. It does not know whether staff/lights are actually ready. | `animate-ping` — waking up, warming up | "Opens at 9. At 8:35, the entry can say opening soon." |
-| **closed** | "When can I come?" | Next-step potential. The regular-hours path can include the next opening, but special-closed/location-closed paths may stop at "Closed" and a store with no configured hours reads "Hours not listed yet" (G1/G2). | `animate-bounce` — playful; see §8 note on stills | "Closed • Opens tomorrow at 9 AM" only for a fixture where that exact label is verified. Otherwise: "Closed—with the weekly schedule one tap away." |
+| **closed** | "When can I come?" | Next-step potential. The regular-hours path can include the next opening, but special-closed/location-closed paths may stop at "Closed" (G1/G2). | `animate-bounce` — playful; see §8 note on stills | "Closed • Opens tomorrow at 9 AM" only for a fixture where that exact label is verified. Otherwise: "Closed—with the weekly schedule one tap away." |
+| **unlisted** | "Is it open? Nobody has said." | Honesty — a distinct neutral state before any schedule exists; never borrows red "closed," and doubles as a claim/hours-set nudge on unclaimed surfaces (C1). | none — static gray | "No schedule, no guess — 'Hours not listed yet' until the merchant sets them." |
 
 **Meta-angle:** the differentiator is a shared state model, not a claim that the page is "never wrong." Timezone configuration, stale inputs, caches, and missing hours can all make a state unhelpful. Show the management path that fixes the input, not just the pretty badge.
 
