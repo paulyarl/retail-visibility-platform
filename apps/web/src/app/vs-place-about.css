@@ -253,7 +253,8 @@
   background: var(--vs-plate);
   border: 2px solid var(--vs-ink);
   box-shadow: 7px 7px 0 var(--vs-ink);
-  display: inline-block;
+  display: block;
+  width: fit-content;
   margin-bottom: 1.1rem;
   max-width: 100%;
   padding: 0.28em 0.5em 0.34em;
@@ -263,7 +264,8 @@
   background: var(--vs-plate);
   border: 2px solid var(--vs-ink);
   box-shadow: 3px 3px 0 var(--vs-ink);
-  display: inline-block;
+  display: block;
+  width: fit-content;
   margin-bottom: 1.15rem;
   max-width: 100%;
   padding: 0.2rem 0.55rem;
@@ -284,7 +286,8 @@
   border: 2px solid var(--vs-ink);
   box-shadow: 3px 3px 0 var(--vs-ink);
   color: var(--vs-ink) !important;
-  display: inline-block;
+  display: block;
+  width: fit-content;
   font-size: 0.9375rem !important;
   font-weight: 500;
   letter-spacing: 0;

@@ -119,9 +119,10 @@
   border: 2px solid var(--vs-ink, #171717);
   box-shadow: 7px 7px 0 var(--vs-ink, #171717);
   color: var(--vs-ink, #171717) !important;
-  display: inline-block;
+  display: block;
   font-family: var(--vs-font-display, "Syne", system-ui, sans-serif);
   letter-spacing: -0.02em !important;
+  width: fit-content;
   line-height: 1.12 !important;
   margin-bottom: 1.1rem;
   max-width: 100%;
@@ -228,8 +229,9 @@
   border: 2px solid var(--vs-ink, #171717);
   box-shadow: 3px 3px 0 var(--vs-ink, #171717);
   color: var(--vs-ink, #171717) !important;
-  display: inline-block;
+  display: block;
   font-size: 0.9375rem !important;
+  width: fit-content;
   font-weight: 500;
   letter-spacing: 0;
   margin-bottom: 1rem;

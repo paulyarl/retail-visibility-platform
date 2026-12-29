@@ -73,8 +73,9 @@ section[aria-label="VisibleShelf landing hero"] .max-w-3xl > p:first-child {
   border: 2px solid var(--vs-ink);
   box-shadow: 3px 3px 0 var(--vs-ink);
   color: var(--vs-blue-dark) !important;
-  display: inline-block;
+  display: block;
   font-weight: 600;
+  width: fit-content;
   letter-spacing: .02em !important;
   margin-bottom: 1.15rem;
   padding: 0.25rem 0.55rem;
@@ -666,11 +667,13 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
 .vs-home-public h1,
 .vs-home-public h2,
 .vs-home-redesign main h2.text-white,
+.vs-home-redesign main .text-white h2,
 .vs-home-redesign main .vs-directory-panel h2 {
   background: var(--vs-plate);
   border: 2px solid var(--vs-ink);
   box-shadow: 7px 7px 0 var(--vs-ink);
-  display: inline-block;
+  display: block;
+  width: fit-content;
   margin-bottom: 1.1rem;
   max-width: 100%;
   padding: 0.28em 0.5em 0.34em;
@@ -781,8 +784,8 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
   line-height: 1.12 !important;
   text-wrap: balance;
 }
-.vs-features-page h1 { font-size: clamp(2.75rem, 4.6vw, 4.25rem) !important; line-height: 1.06 !important; }
-.vs-features-page h2:not(.vs-public-footer h2) { font-size: clamp(1.9rem, 2.6vw, 2.5rem) !important; }
+.vs-features-page h1 { font-size: clamp(2.25rem, 3.4vw, 3.25rem) !important; line-height: 1.06 !important; }
+.vs-features-page h2:not(.vs-public-footer h2) { font-size: clamp(1.75rem, 2.2vw, 2.25rem) !important; }
 /* The layer-strip heading is a subsection label inside the page — keep it
    well under the section h2s the clamp above was written for. */
 .vs-features-page #capability-layers-title { font-size: clamp(1.5rem, 2.2vw, 2rem) !important; }
@@ -797,7 +800,7 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
 /* Shared section heading anatomy — kicker, heading, subcopy in one left-aligned measure. */
 .vs-features-page .vs-features-section-head {
   margin-bottom: 2.5rem;
-  max-width: 48rem;
+  max-width: 64rem;
 }
 .vs-features-page .vs-features-section-head h2 {
   margin-bottom: 0.875rem;
@@ -824,7 +827,8 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
   background: var(--vs-plate);
   border: 2px solid var(--vs-ink);
   box-shadow: 7px 7px 0 var(--vs-ink);
-  display: inline-block;
+  display: block;
+  width: fit-content;
   margin-bottom: 1.1rem;
   max-width: 100%;
   padding: 0.28em 0.5em 0.34em;
@@ -833,7 +837,8 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
   background: var(--vs-plate);
   border: 2px solid var(--vs-ink);
   box-shadow: 3px 3px 0 var(--vs-ink);
-  display: inline-block;
+  display: block;
+  width: fit-content;
   margin-bottom: 1.15rem;
   max-width: 100%;
   padding: 0.2rem 0.55rem;
@@ -847,7 +852,8 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
   border: 2px solid var(--vs-ink);
   box-shadow: 3px 3px 0 var(--vs-ink);
   color: var(--vs-ink) !important;
-  display: inline-block;
+  display: block;
+  width: fit-content;
   font-size: 0.9375rem !important;
   font-weight: 500;
   letter-spacing: 0;
@@ -866,6 +872,7 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
 .vs-features-page section[class*="bg-neutral-900"] h1,
 .vs-features-page section[class*="bg-neutral-900"] h2 {
   box-shadow: 7px 7px 0 var(--vs-rule) !important;
+  font-size: clamp(1.6rem, 2vw, 2rem) !important;
 }
 .vs-features-page section[class*="bg-neutral-900"] .vs-features-section-fact {
   box-shadow: 3px 3px 0 var(--vs-rule) !important;
@@ -896,7 +903,7 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
   text-align: left !important;
 }
 .vs-features-page > section:first-of-type h1 {
-  max-width: 23ch;
+  max-width: 100%;
 }
 .vs-features-page > section:first-of-type p {
   margin-left: 0 !important;
@@ -1047,7 +1054,7 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
 }
 @media (max-width: 640px) {
   .vs-features-page > section:first-of-type { min-height: auto; }
-  .vs-features-page h1 { font-size: 2.75rem !important; }
+  .vs-features-page h1 { font-size: 2.25rem !important; }
 }
 
 .vs-features-page > header h1 {
@@ -2812,7 +2819,8 @@ body:has(.vs-faq-page) {
   border: 2px solid var(--vs-ink);
   box-shadow: 3px 3px 0 var(--vs-ink);
   color: var(--vs-ink) !important;
-  display: inline-block;
+  display: block;
+  width: fit-content;
   font-size: 0.9375rem;
   font-weight: 500;
   margin-bottom: 1.15rem;
@@ -2833,7 +2841,8 @@ body:has(.vs-faq-page) {
   border: 2px solid var(--vs-ink);
   box-shadow: 7px 7px 0 var(--vs-ink);
   color: var(--vs-ink) !important;
-  display: inline-block;
+  display: block;
+  width: fit-content;
   font-family: var(--vs-font-display);
   font-weight: 700;
   letter-spacing: -0.02em !important;
@@ -2868,7 +2877,8 @@ body:has(.vs-faq-page) {
   border: 2px solid var(--vs-ink);
   box-shadow: 7px 7px 0 var(--vs-ink);
   color: var(--vs-ink) !important;
-  display: inline-block;
+  display: block;
+  width: fit-content;
   letter-spacing: -0.02em !important;
   line-height: 1.12 !important;
   margin-bottom: 1.1rem;
@@ -2889,6 +2899,7 @@ body:has(.vs-faq-page) {
   border: 2px solid var(--vs-ink) !important;
   box-shadow: 7px 7px 0 var(--vs-rule) !important;
   color: var(--vs-ink) !important;
+  margin-inline: auto;
 }
 .vs-faq-page .mantine-Card-root h3 {
   font-family: var(--vs-font-display);
@@ -2900,7 +2911,9 @@ body:has(.vs-faq-page) {
   background: var(--vs-plate);
   border: 2px solid var(--vs-ink);
   box-shadow: 7px 7px 0 var(--vs-ink);
-  display: inline-block;
+  display: block;
+  margin-inline: auto;
+  width: fit-content;
   font-size: clamp(2.25rem, 3.4vw, 3.25rem) !important;
   letter-spacing: -0.02em !important;
   line-height: 1.12 !important;

@@ -27,7 +27,7 @@ describe('/features hub heading system', () => {
   });
 
   it('keeps section headings out of the hero scale and off tight line-height', () => {
-    expect(css).toContain('.vs-features-page h2:not(.vs-public-footer h2) { font-size: clamp(1.9rem, 2.6vw, 2.5rem) !important; }');
+    expect(css).toContain('.vs-features-page h2:not(.vs-public-footer h2) { font-size: clamp(1.75rem, 2.2vw, 2.25rem) !important; }');
     expect(css).toContain('line-height: 1.12 !important;');
     expect(css).toContain('.vs-features-page .vs-features-section-head');
     expect(css).toContain('.vs-features-page .vs-features-section-fact');
