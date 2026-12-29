@@ -2213,9 +2213,10 @@ class DirectoryPresenceSeedService {
       ${covering?.noteHtml ?? ''}
       ${covering?.creditHtml ?? ''}
       <p>Claiming is free and takes a few minutes per location. Each link expires in ${expiresInDays} days.</p>
+      <p>Once claimed, every location lives under one sign-in — bookmark your portal address: <a href="${baseUrl}/portal">${baseUrl}/portal</a></p>
       <p>If you did not request this, please ignore this email.</p>
     `;
-    const text = `Claim your ${group.groupName} locations:\n\n${memberText}\n\n${covering ? `${covering.noteText}\n\n` : ''}${covering?.creditText ? `${covering.creditText}\n\n` : ''}Each link expires in ${expiresInDays} days. If you did not request this, ignore this email.`;
+    const text = `Claim your ${group.groupName} locations:\n\n${memberText}\n\n${covering ? `${covering.noteText}\n\n` : ''}${covering?.creditText ? `${covering.creditText}\n\n` : ''}Each link expires in ${expiresInDays} days.\n\nOnce claimed, every location lives under one sign-in at ${baseUrl}/portal — bookmark it.\n\nIf you did not request this, ignore this email.`;
 
     // Operator control plane — `seed_group_invite` gate. Tokens stay minted
     // (callers still get working claim links); only the email is withheld,
@@ -2379,10 +2380,11 @@ class DirectoryPresenceSeedService {
         ${reportUrl ? `<p>We also put together a free report on what we found — sources checked, market signals, and where your listing could be filed. The preview is at <a href="${reportUrl}">${reportUrl}</a>; claiming unlocks the full report.</p>` : ''}
         ${covering?.noteHtml ?? ''}
         ${covering?.creditHtml ?? ''}
+        <p>After you claim, your store lives at <a href="${baseUrl}/portal">${baseUrl}/portal</a> — one sign-in for every store you own.</p>
         <p>This link expires in 90 days.</p>
         <p>If you did not request this, please ignore this email.</p>
       `;
-      const text = `Claim your listing for ${seed[0].business_name}: ${emailClaimUrl} (expires in 90 days)\n\nClaiming is free — you pick your own web address, and the 5 product slots that come with it put your items on the map where shoppers browse products.${reportUrl ? `\n\nWe also put together a free report on what we found — take a look: ${reportUrl} (claiming unlocks the full report).` : ''}${covering ? `\n\n${covering.noteText}` : ''}${covering?.creditText ? `\n\n${covering.creditText}` : ''}`;
+      const text = `Claim your listing for ${seed[0].business_name}: ${emailClaimUrl} (expires in 90 days)\n\nClaiming is free — you pick your own web address, and the 5 product slots that come with it put your items on the map where shoppers browse products.${reportUrl ? `\n\nWe also put together a free report on what we found — take a look: ${reportUrl} (claiming unlocks the full report).` : ''}${covering ? `\n\n${covering.noteText}` : ''}${covering?.creditText ? `\n\n${covering.creditText}` : ''}\n\nAfter you claim, your store lives at ${baseUrl}/portal — one sign-in for every store you own.`;
 
       try {
         const { unifiedConfig } = await import('../config/unifiedConfig');

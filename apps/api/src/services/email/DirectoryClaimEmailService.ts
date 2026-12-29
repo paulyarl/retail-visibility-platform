@@ -104,6 +104,11 @@ class DirectoryClaimEmailService {
       <a href="${listingUrl}" style="color: #059669;">View your live listing</a>
     </p>
 
+    <p style="color: #6b7280; font-size: 13px; margin: 0 0 24px;">
+      Bookmark your portal address — every store you own, one sign-in:
+      <a href="${webUrl}/portal" style="color: #059669;">${webUrl}/portal</a>
+    </p>
+
     <p style="color: #6b7280; font-size: 14px;">Welcome aboard — we're glad to have you.<br>— The VisibleShelf team</p>
   </div>
 </body>
@@ -124,6 +129,8 @@ Your dashboard: ${dashboardUrl}
 Upgrade your presence: ${upgradeUrl}
 Add your first products: ${addProductsUrl}
 View your live listing: ${listingUrl}
+
+Bookmark your portal address (every store you own, one sign-in): ${webUrl}/portal
 
 Welcome aboard — we're glad to have you.
 — The VisibleShelf team`;

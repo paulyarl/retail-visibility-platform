@@ -193,7 +193,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
   map: (c) =>
     c.showsMap && c.listing.address && (
       <div className="bg-neutral-50 rounded-xl p-6">
-        <h3 className="text-lg font-semibold text-neutral-900 mb-4">Location</h3>
+        <h3 className="vs-section-plaque text-sm mb-4">Location</h3>
         <GoogleMapEmbed
           address={c.fullAddress || c.listing.address}
           businessName={c.listing.businessName}
@@ -213,7 +213,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
   contact: (c) =>
     c.showsContact && (
       <div className="bg-neutral-50 rounded-xl p-6">
-        <h3 className="text-lg font-semibold text-neutral-900 mb-4">Contact</h3>
+        <h3 className="vs-section-plaque text-sm mb-4">Contact</h3>
         <ContactInformationCollapsible
           tenant={c.listing}
           fullAddress={c.showsLocation ? c.fullAddress : ''}
@@ -264,7 +264,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
   provenance: (c) => (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
       <section className="bg-white rounded-xl p-6 border border-neutral-200 shadow-sm">
-        <h2 className="text-2xl font-bold text-neutral-900 mb-3">About this listing</h2>
+        <h2 className="vs-section-plaque text-sm mb-3">About this listing</h2>
         {/* Narrative source resolution (migration 383): owner-chosen copy
             outranks the audit-composed narrative; 'auto' keeps the richer
             audit narrative first, falling back to the listing text. */}
@@ -298,7 +298,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
         <section className="bg-white rounded-xl p-6 border border-neutral-200 shadow-sm">
           <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-            <h2 className="text-lg font-bold text-neutral-900">Filed under these searches</h2>
+            <h2 className="vs-section-plaque text-sm">Filed under these searches</h2>
             {!c.listing.isClaimed && (
               <a href={c.claimHref} onClick={c.trackClaimClick}
                 className="text-sm text-blue-600 hover:text-blue-700 font-medium">
@@ -471,7 +471,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
     (c.listing.primaryCategory || (c.listing.city && c.listing.state)) && (
       <div className="bg-white border-t">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
-          <h2 className="text-2xl font-bold text-neutral-900 mb-3">Browse more places</h2>
+          <h2 className="vs-section-plaque text-sm mb-3">Browse more places</h2>
           <p className="text-neutral-600 mb-8">
             Browse more local businesses by category or city.
           </p>

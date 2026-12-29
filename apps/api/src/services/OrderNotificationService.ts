@@ -119,7 +119,10 @@ class OrderNotificationService {
     const amountFormatted = data.amount ? `$${(data.amount / 100).toFixed(2)}` : 'N/A';
 
     switch (data.type) {
-      case 'order_placed':
+      case 'order_placed': {
+        // Deep-link straight to the order queue — returnTo-wrapped so a
+        // signed-out merchant goes through /auth/login and lands back here.
+        const ordersUrl = `${unifiedConfig.webUrl.replace(/\/$/, '')}/auth/login?returnTo=${encodeURIComponent(`/t/${data.tenantId}/orders`)}`;
         return {
           to: toEmail,
           subject: `New Order Received - ${orderRef}`,
@@ -130,12 +133,13 @@ class OrderNotificationService {
               <p>You have received a new order <strong>${orderRef}</strong>.</p>
               <p><strong>Customer:</strong> ${data.customerName || 'N/A'} (${data.customerEmail || 'N/A'})</p>
               <p><strong>Amount:</strong> ${amountFormatted}</p>
-              <p>Please log in to your dashboard to process this order.</p>
+              <p><a href="${ordersUrl}" style="color: #2563eb;">Log in to your dashboard</a> to process this order.</p>
               <p>Best regards,<br>${tenantName}</p>
             </div>
           `,
-          text: `New Order Received\n\nOrder: ${orderRef}\nCustomer: ${data.customerName || 'N/A'} (${data.customerEmail || 'N/A'})\nAmount: ${amountFormatted}\n\nPlease log in to your dashboard to process this order.\n\nBest regards,\n${tenantName}`,
+          text: `New Order Received\n\nOrder: ${orderRef}\nCustomer: ${data.customerName || 'N/A'} (${data.customerEmail || 'N/A'})\nAmount: ${amountFormatted}\n\nLog in to your dashboard to process this order: ${ordersUrl}\n\nBest regards,\n${tenantName}`,
         };
+      }
 
       case 'order_cancelled':
         return {

@@ -11,7 +11,6 @@ import { CuratedPublicReviewsSection } from '@/components/reviews/CuratedPublicR
 import { LocalBusinessStructuredData, BreadcrumbStructuredData } from '@/components/directory/StructuredData';
 import StoreViewTracker from '@/components/tracking/StoreViewTracker';
 import { StorefrontStatusPanel } from '@/components/storefront/StorefrontStatusPanel';
-import { PoweredByFooter } from '@/components/PoweredByFooter';
 import DemoBadge from '@/components/shared/DemoBadge';
 import SuggestionBadge from '@/components/directory/SuggestionBadge';
 import DirectoryActions from '@/components/directory/DirectoryActions';
@@ -308,9 +307,8 @@ export default function DirectoryEntryClassicLayout(props: DirectoryEntryLayoutP
           <EntrySections sections={zones.full} ctx={ctx} renderers={CLASSIC_ENTRY_RENDERERS} />
         </div>
 
-        {/* Trailing strips + footer */}
+        {/* Trailing strips */}
         <EntrySections sections={zones.trailing} ctx={ctx} renderers={CLASSIC_ENTRY_RENDERERS} />
-        <PoweredByFooter tenantId={tenantId} />
       </div>
     </>
   );

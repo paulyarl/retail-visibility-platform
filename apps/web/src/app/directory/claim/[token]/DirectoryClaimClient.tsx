@@ -895,8 +895,9 @@ export default function DirectoryClaimClient() {
               <div className="vs-claim-note vs-claim-note--ok">
                 <IconCheck size={16} />
                 <span>
-                  Your dashboard password is set. You can now sign in at
-                  the login page with your email and this password.
+                  Your dashboard password is set. You can now sign in anytime
+                  at <Link href="/portal" className="underline font-medium">your portal address</Link> with
+                  your email and this password.
                 </span>
               </div>
             )}

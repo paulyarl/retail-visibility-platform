@@ -21,6 +21,7 @@ import { GbpPostsSection } from '@/components/gbp/GbpPostsSection';
 import PlacePostsSection from '@/components/directory/PlacePostsSection';
 import { GbpPhotoGallerySection } from '@/components/gbp/GbpPhotoGallerySection';
 import { SocialPixels } from '@/components/tracking/SocialPixels';
+import { PoweredByFooter } from '@/components/PoweredByFooter';
 import { useActiveFeatured } from '@/hooks/useActiveFeatured';
 import { externalApiService } from '@/services/ExternalApiService';
 import { recommendationsService } from '@/services/RecommendationsSingletonService';
@@ -344,6 +345,7 @@ export default function StoreDetailClient({
             <PlacePostsSection tenantId={listing.tenantId} />
             <GbpPhotoGallerySection slug={identifier} />
           </div>
+          <PoweredByFooter tenantId={listing.tenantId} />
           <PublicBotWidget
             tenantId={listing.tenantId}
             pageContext="directory"
@@ -386,6 +388,7 @@ export default function StoreDetailClient({
             <PlacePostsSection tenantId={listing.tenantId} />
             <GbpPhotoGallerySection slug={identifier} />
           </div>
+          <PoweredByFooter tenantId={listing.tenantId} />
           <PublicBotWidget
             tenantId={listing.tenantId}
             pageContext="directory"
@@ -428,6 +431,7 @@ export default function StoreDetailClient({
             <PlacePostsSection tenantId={listing.tenantId} />
             <GbpPhotoGallerySection slug={identifier} />
           </div>
+          <PoweredByFooter tenantId={listing.tenantId} />
           <PublicBotWidget
             tenantId={listing.tenantId}
             pageContext="directory"
@@ -468,6 +472,7 @@ export default function StoreDetailClient({
             <GbpPhotoGallerySection slug={identifier} />
           </div>
           </div>
+          <PoweredByFooter tenantId={listing.tenantId} />
           <PublicBotWidget
             tenantId={listing.tenantId}
             pageContext="directory"

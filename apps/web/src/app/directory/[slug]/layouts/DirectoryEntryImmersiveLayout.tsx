@@ -25,7 +25,6 @@ import { TenantQRCode } from '@/components/public/TenantQRCode';
 import { ClaimedReportCta } from '@/components/directory/ClaimedReportCta';
 import FaqStorefrontDisplay from '@/components/faq/FaqStorefrontDisplay';
 import PublicInquiryForm from '@/components/crm/PublicInquiryForm';
-import { PoweredByFooter } from '@/components/PoweredByFooter';
 import DemoBadge from '@/components/shared/DemoBadge';
 import SuggestionBadge from '@/components/directory/SuggestionBadge';
 import DirectoryActions from '@/components/directory/DirectoryActions';
@@ -467,9 +466,8 @@ export default function DirectoryEntryImmersiveLayout(props: DirectoryEntryLayou
           </div>
         </div>
 
-        {/* Trailing zone + footer */}
+        {/* Trailing zone */}
         <EntrySections sections={zones.trailing} ctx={ctx} renderers={IMMERSIVE_ENTRY_RENDERERS} />
-        <PoweredByFooter tenantId={tenantId} />
       </div>
     </>
   );
