@@ -4,9 +4,8 @@ import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { getUpcomingOccasions } from '@/lib/hours-utils';
 import { useStoreStatus } from '@/hooks/useStoreStatus';
-import { HoursStatusBadge } from '@/components/storefront/HoursStatusBadge';
 import { HoursStatusMessage } from '@/components/storefront/HoursStatusMessage';
-import type { HoursStatusData } from '@/lib/store-status';
+import { resolveStatusVisual, STATUS_ROW_TONES, type HoursStatusData } from '@/lib/store-status';
 
 interface BusinessHoursCollapsibleProps {
   businessHours?: any;
@@ -23,8 +22,6 @@ interface BusinessHoursCollapsibleProps {
   status?: HoursStatusData | null;
   /** Tenant id for the live status fetch when `status` is not provided. */
   tenantId?: string;
-  /** Animate the status badge — mirrors each surface's showsAnimatedHours flag. */
-  statusAnimated?: boolean;
 }
 
 function formatTime(time24: string): string {
@@ -54,13 +51,16 @@ export default function BusinessHoursCollapsible({
   isRetailStore = true,
   compact = false,
   status,
-  tenantId,
-  statusAnimated = true
+  tenantId
 }: BusinessHoursCollapsibleProps) {
   const [isExpanded, setIsExpanded] = useState(true); // Changed to true for open by default
   // Fetch only when the caller didn't hand us a resolved status.
   const { status: fetchedStatus } = useStoreStatus(status === undefined ? tenantId : undefined, true);
   const hoursStatus = status !== undefined ? status : fetchedStatus;
+  // Today row echoes the resolved status color (red closed, orange closing,
+  // occasion hue for holidays); blue is the neutral default.
+  const statusColor = resolveStatusVisual(hoursStatus)?.config.color;
+  const todayTone = STATUS_ROW_TONES[statusColor ?? ''] ?? STATUS_ROW_TONES.blue;
   const tz = businessHours?.timezone;
   const tzLabel = getTimezoneLabel(tz);
 
@@ -78,7 +78,6 @@ export default function BusinessHoursCollapsible({
             <h2 className="text-lg font-semibold text-neutral-900 dark:text-white">
               Store Hours
             </h2>
-            <HoursStatusBadge status={hoursStatus} animate={statusAnimated} />
             <span className="text-sm text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-700 px-3 py-1 rounded-full">
               Weekly schedule
             </span>
@@ -134,19 +133,19 @@ export default function BusinessHoursCollapsible({
                     key={day}
                     className={`flex flex-wrap items-start justify-between rounded-lg border gap-4 ${compact ? 'p-2.5' : 'p-4'} ${
                       isToday
-                        ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800'
+                        ? todayTone.box
                         : 'bg-neutral-50 dark:bg-neutral-800/50 border-neutral-200 dark:border-neutral-700'
                     }`}
                   >
                     <div className="flex items-center gap-3 flex-shrink-0">
-                      <span className={`font-semibold text-sm ${isToday ? 'text-blue-900 dark:text-blue-100' : 'text-neutral-900 dark:text-neutral-100'} min-w-[40px]`}>
+                      <span className={`font-semibold text-sm ${isToday ? todayTone.day : 'text-neutral-900 dark:text-neutral-100'} min-w-[40px]`}>
                         {dayAbbr}
                       </span>
-                      {isToday && <span className="text-xs bg-blue-100 dark:bg-blue-800 text-blue-800 dark:text-blue-200 px-2 py-1 rounded-full font-medium whitespace-nowrap">Today</span>}
+                      {isToday && <span className={`text-xs px-2 py-1 rounded-full font-medium whitespace-nowrap ${todayTone.chip}`}>Today</span>}
                     </div>
                     <div className={`font-medium flex-shrink-0 text-right text-sm ${
                       isToday
-                        ? 'text-blue-700 dark:text-blue-300'
+                        ? todayTone.time
                         : hasHours ? 'text-neutral-700 dark:text-neutral-300' : 'text-neutral-500 dark:text-neutral-400'
                     }`}>
                       {hasHours ? (

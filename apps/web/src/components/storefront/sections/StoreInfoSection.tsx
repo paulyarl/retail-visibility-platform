@@ -258,7 +258,7 @@ function ClassicStoreInfo({
                     </svg>
                     Our Store Hours
                   </h3>
-                  <BusinessHoursCollapsible businessHours={businessHours} status={hoursStatus} statusAnimated={showsAnimatedHours} />
+                  <BusinessHoursCollapsible businessHours={businessHours} status={hoursStatus} />
                 </div>
               </div>
             )}
@@ -431,7 +431,7 @@ function EditorialStoreInfo({
                     </div>
                     <h3 className="text-lg font-semibold text-neutral-900 dark:text-white">Hours</h3>
                   </div>
-                  <BusinessHoursCollapsible businessHours={businessHours} isRetailStore={isRetailStore} status={hoursStatus} statusAnimated={showsAnimatedHours} />
+                  <BusinessHoursCollapsible businessHours={businessHours} isRetailStore={isRetailStore} status={hoursStatus} />
                 </div>
               )}
 
@@ -535,7 +535,7 @@ function ImmersiveStoreInfo({
                   {showsHours && businessHours && (
                     <div>
                       <h4 className="font-semibold text-sm text-neutral-900 dark:text-white mb-2">Hours</h4>
-                      <BusinessHoursCollapsible businessHours={businessHours} isRetailStore={isRetailStore} status={hoursStatus} statusAnimated={showsAnimatedHours} />
+                      <BusinessHoursCollapsible businessHours={businessHours} isRetailStore={isRetailStore} status={hoursStatus} />
                     </div>
                   )}
                   {showsContact && (contactInfo.phone || contactInfo.email) && (

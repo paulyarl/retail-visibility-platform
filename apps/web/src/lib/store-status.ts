@@ -108,6 +108,86 @@ export const OCCASION_CONFIG: Record<string, Partial<StatusVisualConfig> & { emo
 };
 
 /**
+ * Tailwind tints for status-aware row chrome (e.g. the "Today" row in
+ * BusinessHoursCollapsible), keyed by the Mantine color names in
+ * STATUS_CONFIG and OCCASION_CONFIG — same palette HoursStatusMessage maps
+ * to message boxes. `blue` doubles as the neutral default.
+ */
+export interface StatusRowTone {
+  /** Container background + border. */
+  box: string;
+  /** Day-name / primary text. */
+  day: string;
+  /** The "Today" chip. */
+  chip: string;
+  /** Time / secondary text. */
+  time: string;
+}
+
+export const STATUS_ROW_TONES: Record<string, StatusRowTone> = {
+  green: {
+    box: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800',
+    day: 'text-green-900 dark:text-green-100',
+    chip: 'bg-green-100 dark:bg-green-800 text-green-800 dark:text-green-200',
+    time: 'text-green-700 dark:text-green-300',
+  },
+  red: {
+    box: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800',
+    day: 'text-red-900 dark:text-red-100',
+    chip: 'bg-red-100 dark:bg-red-800 text-red-800 dark:text-red-200',
+    time: 'text-red-700 dark:text-red-300',
+  },
+  orange: {
+    box: 'bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800',
+    day: 'text-orange-900 dark:text-orange-100',
+    chip: 'bg-orange-100 dark:bg-orange-800 text-orange-800 dark:text-orange-200',
+    time: 'text-orange-700 dark:text-orange-300',
+  },
+  blue: {
+    box: 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800',
+    day: 'text-blue-900 dark:text-blue-100',
+    chip: 'bg-blue-100 dark:bg-blue-800 text-blue-800 dark:text-blue-200',
+    time: 'text-blue-700 dark:text-blue-300',
+  },
+  grape: {
+    box: 'bg-violet-50 dark:bg-violet-900/20 border-violet-200 dark:border-violet-800',
+    day: 'text-violet-900 dark:text-violet-100',
+    chip: 'bg-violet-100 dark:bg-violet-800 text-violet-800 dark:text-violet-200',
+    time: 'text-violet-700 dark:text-violet-300',
+  },
+  teal: {
+    box: 'bg-teal-50 dark:bg-teal-900/20 border-teal-200 dark:border-teal-800',
+    day: 'text-teal-900 dark:text-teal-100',
+    chip: 'bg-teal-100 dark:bg-teal-800 text-teal-800 dark:text-teal-200',
+    time: 'text-teal-700 dark:text-teal-300',
+  },
+  indigo: {
+    box: 'bg-indigo-50 dark:bg-indigo-900/20 border-indigo-200 dark:border-indigo-800',
+    day: 'text-indigo-900 dark:text-indigo-100',
+    chip: 'bg-indigo-100 dark:bg-indigo-800 text-indigo-800 dark:text-indigo-200',
+    time: 'text-indigo-700 dark:text-indigo-300',
+  },
+  pink: {
+    box: 'bg-pink-50 dark:bg-pink-900/20 border-pink-200 dark:border-pink-800',
+    day: 'text-pink-900 dark:text-pink-100',
+    chip: 'bg-pink-100 dark:bg-pink-800 text-pink-800 dark:text-pink-200',
+    time: 'text-pink-700 dark:text-pink-300',
+  },
+  dark: {
+    box: 'bg-neutral-100 dark:bg-neutral-800 border-neutral-300 dark:border-neutral-600',
+    day: 'text-neutral-800 dark:text-neutral-100',
+    chip: 'bg-neutral-200 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-200',
+    time: 'text-neutral-600 dark:text-neutral-300',
+  },
+  gray: {
+    box: 'bg-neutral-50 dark:bg-neutral-800 border-neutral-200 dark:border-neutral-700',
+    day: 'text-neutral-700 dark:text-neutral-100',
+    chip: 'bg-neutral-100 dark:bg-neutral-700 text-neutral-600 dark:text-neutral-300',
+    time: 'text-neutral-500 dark:text-neutral-400',
+  },
+};
+
+/**
  * Resolve the visual for a status. Occasion-bearing statuses (holiday or
  * custom-occasion special hours) render the occasion theme; everything
  * else renders the four-state config.
