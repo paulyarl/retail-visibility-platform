@@ -261,7 +261,7 @@ export const ENTRY_SECTION_RENDERERS: Record<string, (c: EntrySectionCtx, props?
   hours: (c) =>
     !c.showStatusPanel && c.showsHours && c.businessHours && (
       <>
-        <BusinessHoursCollapsible businessHours={c.businessHours} isRetailStore={true} />
+        <BusinessHoursCollapsible businessHours={c.businessHours} isRetailStore={true} status={c.hoursStatus} />
         <div id="hours-section" className="flex w-full h-0.5 bg-gradient-to-r from-transparent via-blue-500 to-transparent" />
       </>
     ),

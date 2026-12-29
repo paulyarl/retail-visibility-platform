@@ -56,7 +56,7 @@ import { PoweredByFooter } from '@/components/PoweredByFooter';
 import StoreStatusIndicator from '@/components/storefront/StoreStatusIndicator';
 import { featuredProductsSingleton } from '@/providers/data/FeaturedProductsSingleton';
 import {  Badge as MantineBadge } from '@mantine/core';
-import { useStoreStatus } from "@/hooks/useStoreStatus";
+import { useStoreStatus, type StoreStatus } from "@/hooks/useStoreStatus";
 import { StorefrontStatusPanel } from '@/components/storefront/StorefrontStatusPanel';
 import { PublicTenantInfo } from '@/services/TenantPublicService';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge'; 
@@ -175,7 +175,7 @@ interface ShopProfileClientProps {
 }
 
 // Shop profile header component
-function ShopProfileHeader({ shop, shopData, businessHours, optFlags, whatsappCtaNumber }: { 
+function ShopProfileHeader({ shop, shopData, businessHours, optFlags, whatsappCtaNumber, hoursStatus }: {
   shop: {
     success: boolean;
     data: {
@@ -187,6 +187,7 @@ function ShopProfileHeader({ shop, shopData, businessHours, optFlags, whatsappCt
   businessHours?: any;
   optFlags?: StorefrontOptionFlags | null;
   whatsappCtaNumber?: string | null;
+  hoursStatus?: StoreStatus | null;
 }) {
   // Create a directory listing object from shop data for the photo gallery
   const directoryListing = shopData ? {
@@ -368,7 +369,7 @@ function ShopProfileHeader({ shop, shopData, businessHours, optFlags, whatsappCt
 
             {/* Business Hours */}
             {businessHours && optFlags?.showHoursStatus !== false && (
-              <BusinessHoursCollapsible businessHours={businessHours} />
+              <BusinessHoursCollapsible businessHours={businessHours} status={hoursStatus} />
             )}
 
             {/* Analyst-curated verbatim third-party reviews — same storefront
@@ -708,7 +709,7 @@ export default function ShopProfileClient({
         </div>
       </div>
 
-      <ShopProfileHeader shop={shop} shopData={shopData} businessHours={businessHours} optFlags={optFlags} whatsappCtaNumber={whatsappCtaNumber} />
+      <ShopProfileHeader shop={shop} shopData={shopData} businessHours={businessHours} optFlags={optFlags} whatsappCtaNumber={whatsappCtaNumber} hoursStatus={hoursStatus} />
 
       {/* Products Section */}
       <div className="bg-gray-50 py-8">

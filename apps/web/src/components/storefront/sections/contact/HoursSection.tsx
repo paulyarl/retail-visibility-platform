@@ -12,7 +12,7 @@ export function HoursSection({ data, props }: { data: SectionDataBag; props: Rec
         <Clock className="h-5 w-5 text-primary-600" />
         {heading}
       </h2>
-      <BusinessHoursCollapsible businessHours={data.hours} />
+      <BusinessHoursCollapsible businessHours={data.hours} tenantId={data.tenantId} />
     </section>
   );
 }

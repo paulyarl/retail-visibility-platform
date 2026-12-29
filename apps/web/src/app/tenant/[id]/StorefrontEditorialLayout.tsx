@@ -1075,6 +1075,8 @@ export default function StorefrontEditorialLayout({
                 <BusinessHoursCollapsible
                   businessHours={businessHours}
                   isRetailStore={isRetailStore}
+                  status={hoursStatus}
+                  statusAnimated={showsAnimatedHours}
                 />
               </div>
             )}

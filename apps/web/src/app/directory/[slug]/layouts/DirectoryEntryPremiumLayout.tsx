@@ -310,7 +310,7 @@ export const PREMIUM_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?
     !c.showStatusPanel && c.showsHours && c.businessHours && (
       <div id="hours-section" className="bg-white rounded-xl p-6 border border-stone-200">
         <h3 className="text-lg font-semibold text-stone-900 mb-4">Hours</h3>
-        <BusinessHoursCollapsible businessHours={c.businessHours} isRetailStore={true} compact={true} />
+        <BusinessHoursCollapsible businessHours={c.businessHours} isRetailStore={true} compact={true} status={c.hoursStatus} />
       </div>
     ),
 

@@ -657,7 +657,7 @@ export default function StorefrontImmersiveLayout({
                   {showsHours && businessHours && (
                     <div>
                       <h4 className="font-semibold text-sm text-neutral-900 dark:text-white mb-2">Hours</h4>
-                      <BusinessHoursCollapsible businessHours={businessHours} isRetailStore={isRetailStore} />
+                      <BusinessHoursCollapsible businessHours={businessHours} isRetailStore={isRetailStore} status={hoursStatus} statusAnimated={showsAnimatedHours} />
                     </div>
                   )}
                   {showsContact && (contactInfo.phone || contactInfo.email) && (

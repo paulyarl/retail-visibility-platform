@@ -3,12 +3,28 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { getUpcomingOccasions } from '@/lib/hours-utils';
+import { useStoreStatus } from '@/hooks/useStoreStatus';
+import { HoursStatusBadge } from '@/components/storefront/HoursStatusBadge';
+import { HoursStatusMessage } from '@/components/storefront/HoursStatusMessage';
+import type { HoursStatusData } from '@/lib/store-status';
 
 interface BusinessHoursCollapsibleProps {
   businessHours?: any;
   isRetailStore?: boolean;
   /** Tighter rows with single-line times — for narrow sidebar columns. */
   compact?: boolean;
+  /**
+   * Resolved open/closed status (e.g. a parent's `hoursStatus`) — renders the
+   * same badge + message line as the store cards. When omitted and `tenantId`
+   * is provided, status is fetched via useStoreStatus (public scope; the
+   * service dedupes against the card's own fetch). Pass `null` explicitly to
+   * suppress fetching for a tenant known to have no status.
+   */
+  status?: HoursStatusData | null;
+  /** Tenant id for the live status fetch when `status` is not provided. */
+  tenantId?: string;
+  /** Animate the status badge — mirrors each surface's showsAnimatedHours flag. */
+  statusAnimated?: boolean;
 }
 
 function formatTime(time24: string): string {
@@ -36,9 +52,15 @@ function getTimezoneLabel(timezone?: string): string {
 export default function BusinessHoursCollapsible({
   businessHours,
   isRetailStore = true,
-  compact = false
+  compact = false,
+  status,
+  tenantId,
+  statusAnimated = true
 }: BusinessHoursCollapsibleProps) {
   const [isExpanded, setIsExpanded] = useState(true); // Changed to true for open by default
+  // Fetch only when the caller didn't hand us a resolved status.
+  const { status: fetchedStatus } = useStoreStatus(status === undefined ? tenantId : undefined, true);
+  const hoursStatus = status !== undefined ? status : fetchedStatus;
   const tz = businessHours?.timezone;
   const tzLabel = getTimezoneLabel(tz);
 
@@ -49,20 +71,24 @@ export default function BusinessHoursCollapsible({
       {/* Collapsible Header */}
       <button
         onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full flex items-center justify-between p-4 hover:bg-neutral-50 dark:hover:bg-neutral-700/50 transition-colors"
+        className="w-full flex items-center justify-between gap-3 p-4 hover:bg-neutral-50 dark:hover:bg-neutral-700/50 transition-colors"
       >
-        <div className="flex items-center gap-3">
-          <h2 className="text-lg font-semibold text-neutral-900 dark:text-white">
-            Store Hours
-          </h2>
-          <span className="text-sm text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-700 px-3 py-1 rounded-full">
-            Weekly schedule
-          </span>
+        <div className="flex flex-col items-start gap-1.5 min-w-0">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <h2 className="text-lg font-semibold text-neutral-900 dark:text-white">
+              Store Hours
+            </h2>
+            <HoursStatusBadge status={hoursStatus} animate={statusAnimated} />
+            <span className="text-sm text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-700 px-3 py-1 rounded-full">
+              Weekly schedule
+            </span>
+          </div>
+          <HoursStatusMessage status={hoursStatus} />
         </div>
         {isExpanded ? (
-          <ChevronUp className="w-5 h-5 text-neutral-500 dark:text-neutral-400" />
+          <ChevronUp className="w-5 h-5 flex-shrink-0 text-neutral-500 dark:text-neutral-400" />
         ) : (
-          <ChevronDown className="w-5 h-5 text-neutral-500 dark:text-neutral-400" />
+          <ChevronDown className="w-5 h-5 flex-shrink-0 text-neutral-500 dark:text-neutral-400" />
         )}
       </button>
 
