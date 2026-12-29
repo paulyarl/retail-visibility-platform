@@ -299,7 +299,7 @@ export const IMMERSIVE_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, prop
   hours: (c) =>
     !c.showStatusPanel && c.showsHours && c.businessHours && (
       <div id="hours-section" className="bg-gray-900/50 rounded-2xl p-6 border border-gray-800">
-        <h3 className="text-lg font-semibold mb-4">Store Status</h3>
+        <h3 className="vs-section-plaque text-sm mb-4">Store Status</h3>
         <BusinessHoursCollapsible businessHours={c.businessHours} isRetailStore={true} compact={true} status={c.hoursStatus} />
       </div>
     ),

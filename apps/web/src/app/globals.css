@@ -528,6 +528,21 @@ form label {
   animation: vs-soon-ping 0.9s ease-in-out infinite;
 }
 
+/* Page-level section label — Terrazzo plaque: white plate, 2px ink border, hard
+   ink offset. Marks page furniture; component headers stay ruled bands. */
+.vs-section-plaque {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 0.2rem 0.55rem;
+  font-weight: 600;
+  line-height: 1.4;
+  background: var(--vs-plate);
+  border: 2px solid var(--vs-ink);
+  box-shadow: 3px 3px 0 var(--vs-ink);
+  color: var(--vs-ink);
+}
+
 /* Reduced motion: badges keep state color/emoji, lose pulse/ping/bounce/twinkle */
 @media (prefers-reduced-motion: reduce) {
   .vs-hours-badge,

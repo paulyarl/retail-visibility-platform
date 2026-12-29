@@ -1068,7 +1068,7 @@ export default function StorefrontEditorialLayout({
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                   </div>
-                  <h3 className="text-lg font-semibold text-neutral-900 dark:text-white">
+                  <h3 className="vs-section-plaque text-sm">
                     Store Status
                   </h3>
                 </div>

@@ -131,7 +131,7 @@ export default function BusinessHoursCollapsible({
 
       {/* Collapsible Content */}
       {isExpanded && isRetailStore && (
-        <div className={`border-t border-neutral-200 dark:border-neutral-700 ${compact ? 'px-3 pb-3' : 'px-4 pb-4'}`}>
+        <div className={`border-t-2 border-neutral-900 dark:border-neutral-400 ${compact ? 'px-3 pb-3' : 'px-4 pb-4'}`}>
           <div className={`bg-white dark:bg-neutral-800 rounded-lg border border-neutral-200 dark:border-neutral-700 ${compact ? 'p-3' : 'p-6'}`}>
             <div className={`grid grid-cols-1 ${compact ? 'gap-2' : 'gap-3'}`}>
               {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map(day => {
