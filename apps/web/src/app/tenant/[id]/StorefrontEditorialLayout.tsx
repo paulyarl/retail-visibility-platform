@@ -1069,7 +1069,7 @@ export default function StorefrontEditorialLayout({
                     </svg>
                   </div>
                   <h3 className="text-lg font-semibold text-neutral-900 dark:text-white">
-                    Hours
+                    Store Status
                   </h3>
                 </div>
                 <BusinessHoursCollapsible

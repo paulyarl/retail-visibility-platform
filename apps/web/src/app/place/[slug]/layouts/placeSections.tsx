@@ -252,7 +252,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
   hours: (c) =>
     c.showsHours && c.businessHours && (
       <div className="bg-neutral-50 rounded-xl p-6">
-        <h3 className="text-lg font-semibold text-neutral-900 mb-4">Hours</h3>
+        <h3 className="text-lg font-semibold text-neutral-900 mb-4">Store Status</h3>
         <BusinessHoursCollapsible businessHours={c.businessHours} isRetailStore={true} compact status={c.hoursStatus} />
       </div>
     ),

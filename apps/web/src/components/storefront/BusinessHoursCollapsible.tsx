@@ -70,6 +70,39 @@ export default function BusinessHoursCollapsible({
 
   if (!businessHours) return null;
 
+  // "Today" is the store's today, not the visitor's — resolve the weekday in
+  // the business's timezone so an out-of-tz visitor sees the right row lit.
+  const todayDayName = (() => {
+    try {
+      return new Date().toLocaleDateString('en-US', { weekday: 'long', timeZone: tz || undefined });
+    } catch {
+      return new Date().toLocaleDateString('en-US', { weekday: 'long' });
+    }
+  })();
+
+  // The chip is a today-glance — today's window in short form. Special hours
+  // covering today (closures, spans, occasions) win over the weekly grid.
+  const shortTime = (t?: string | null): string => (t ? formatTime(t).replace(':00 ', ' ') : '');
+  const todaySummary = (() => {
+    const { today } = getUpcomingOccasions(businessHours);
+    if (today.length > 0) {
+      const open = today.filter(e => !e.isClosed);
+      if (open.length === 0) return 'Closed today';
+      return `Today ${open.map(e =>
+        e.end_date && e.end_date > e.date
+          ? `thru ${new Date(e.end_date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
+          : `${shortTime(e.open)} – ${shortTime(e.close)}`
+      ).join(', ')}`;
+    }
+    const slots: { open: string; close: string }[] =
+      businessHours?.periods && Array.isArray(businessHours.periods)
+        ? businessHours.periods.filter((p: any) => p.day === todayDayName.toUpperCase())
+        : (businessHours?.[todayDayName] ? [businessHours[todayDayName]] : []);
+    return slots.length > 0
+      ? `Today ${slots.map(s => `${shortTime(s.open)} – ${shortTime(s.close)}`).join(', ')}`
+      : 'Closed today';
+  })();
+
   return (
     <div className={`bg-white dark:bg-neutral-800 rounded-lg border border-neutral-200 dark:border-neutral-700 overflow-hidden ${compact ? '' : 'mb-5'}`}>
       {/* Collapsible Header */}
@@ -83,8 +116,8 @@ export default function BusinessHoursCollapsible({
               Store Hours
             </h2>
             <HoursStatusBadge status={hoursStatus} animate={statusAnimated} />
-            <span className="text-sm text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-700 px-3 py-1 rounded-full">
-              Weekly schedule
+            <span className={`text-sm px-3 py-1 rounded-full ${todayTone.chip}`} title="Today's hours">
+              {todaySummary}
             </span>
           </div>
           <HoursStatusMessage status={hoursStatus} />
@@ -102,7 +135,7 @@ export default function BusinessHoursCollapsible({
           <div className={`bg-white dark:bg-neutral-800 rounded-lg border border-neutral-200 dark:border-neutral-700 ${compact ? 'p-3' : 'p-6'}`}>
             <div className={`grid grid-cols-1 ${compact ? 'gap-2' : 'gap-3'}`}>
               {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map(day => {
-                const isToday = new Date().toLocaleDateString('en-US', { weekday: 'long' }) === day;
+                const isToday = todayDayName === day;
                 const dayAbbr = day.slice(0, 3);
 
                 // Check if we have periods format (multiple periods per day)

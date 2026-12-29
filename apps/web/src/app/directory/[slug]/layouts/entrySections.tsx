@@ -58,6 +58,10 @@ export interface EntrySectionCtx extends DirectoryEntryLayoutProps {
   profileDescription: string | null;
   showProfileDescription: boolean;
   primaryColor: string | null;
+  /** Share-QR target — the /d/{code} short link when the seed carries a
+   *  permanent short code (fewer QR modules → bigger dots); the raw
+   *  currentUrl for listings with no seed short code. */
+  shareQrUrl: string;
   trackCallClick: () => void;
   trackStorefrontClick: () => void;
   trackKeywordClick: (keyword: string) => void;
@@ -455,7 +459,7 @@ export const ENTRY_SECTION_RENDERERS: Record<string, (c: EntrySectionCtx, props?
   'qr-share': (c) => (
     <>
       {!c.showStatusPanel && c.canShowQr && (
-        <TenantQRCode url={c.currentUrl} tenantId={c.listing.tenantId} label="Scan to Share"
+        <TenantQRCode url={c.shareQrUrl} tenantId={c.listing.tenantId} label="Scan to Share"
           downloadName={c.listing.businessName?.toLowerCase().replace(/[^a-z0-9]/g, '-')}
           size={200} showDownload={true} className="mt-4" pageType="directory" isPublic />
       )}
@@ -541,6 +545,13 @@ export function useEntryPageSetup(props: DirectoryEntryLayoutProps, spec?: Entry
 
   const primaryColor = tenantInfo?.metadata?.primaryColor || tenantInfo?.metadata?.primary_color || null;
 
+  // Share QR encodes the /d/{code} short link when the seed has a permanent
+  // short code (the same code→seed mapping the report CTA's /rc/{code} uses —
+  // no expiry/consumption filter) — a shorter payload means a sparser QR.
+  const shareQrUrl = listing?.reportShortCode
+    ? `${props.baseUrl}/d/${listing.reportShortCode}`
+    : props.currentUrl;
+
   const storedSections = (directoryEntryOptions?.merchantPreferences?.sections as any) ?? null;
   const entryPageConfig = mergeWithDefaults('directory', 'entry', storedSections?.entry);
   const zones = partitionEntrySections(entryPageConfig.sections || [], spec);
@@ -564,6 +575,7 @@ export function useEntryPageSetup(props: DirectoryEntryLayoutProps, spec?: Entry
     profileDescription,
     showProfileDescription,
     primaryColor,
+    shareQrUrl,
     trackCallClick,
     trackStorefrontClick,
     trackKeywordClick,

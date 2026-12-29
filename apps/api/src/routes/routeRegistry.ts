@@ -316,6 +316,7 @@ import decisionMatrixPublicRoutes from '../routes/decision-matrix-public';
 import directoryPresenceUpgradeRoutes from '../routes/directory-presence-upgrade';
 import directoryEnrichmentPublicRoutes from '../routes/directory-enrichment-public';
 import directoryClaimQrRoutes from '../routes/directory-claim-qr';
+import directoryShareQrRoutes from '../routes/directory-share-qr';
 import seedReportQrRoutes from '../routes/seed-report-qr';
 import outboundAutomationRoutes from '../routes/outbound-automation';
 import seedReportPublicRoutes from '../routes/seed-report-public';
@@ -2238,6 +2239,13 @@ export const routeRegistry: RouteEntry[] = [
     domain: 'directory',
     authLevel: 'public',
     comment: 'Public report-delivery QR redirect (/r/seed/:seedId/:channel → /seed-report/:seedId) + resolve+track for the web /r/seed/:seedId/:channel and /r*/{shortCode} redirect pages',
+  },
+  {
+    path: '/api/public',
+    router: directoryShareQrRoutes,
+    domain: 'directory',
+    authLevel: 'public',
+    comment: 'Public listing-share QR resolve+track (/qr/listing-scan/:shortCode) for the web /d/{shortCode} redirect page',
   },
   {
     path: '/api/public',

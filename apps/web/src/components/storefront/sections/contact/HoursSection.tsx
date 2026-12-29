@@ -4,7 +4,7 @@ import type { SectionDataBag } from '@/lib/page-sections/types';
 
 export function HoursSection({ data, props }: { data: SectionDataBag; props: Record<string, unknown> }) {
   if (!data.hours) return null;
-  const heading = (props.heading as string) || 'Our Store Hours';
+  const heading = (props.heading as string) || 'Store Status';
 
   return (
     <section className="bg-white dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 p-6 sm:p-8">

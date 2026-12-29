@@ -298,7 +298,7 @@ export const EDITORIAL_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, prop
   hours: (c) =>
     !c.showStatusPanel && c.showsHours && c.businessHours && (
       <div id="hours-section" className="bg-neutral-50 rounded-xl p-6">
-        <h3 className="text-lg font-semibold text-neutral-900 mb-4">Hours</h3>
+        <h3 className="text-lg font-semibold text-neutral-900 mb-4">Store Status</h3>
         <BusinessHoursCollapsible businessHours={c.businessHours} isRetailStore={true} compact={true} status={c.hoursStatus} />
       </div>
     ),
@@ -320,7 +320,7 @@ export const EDITORIAL_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, prop
     <>
       {c.canShowQr && (
         <div className="bg-neutral-50 rounded-xl p-6 flex flex-col items-center">
-          <TenantQRCode url={c.currentUrl} tenantId={c.listing.tenantId} label="Scan to Share"
+          <TenantQRCode url={c.shareQrUrl} tenantId={c.listing.tenantId} label="Scan to Share"
             downloadName={c.listing.businessName?.toLowerCase().replace(/[^a-z0-9]/g, '-')} size={160} showDownload={true} pageType="directory" isPublic />
         </div>
       )}

@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-10-17T21:25:25.413Z",
-  "totalMounts": 245,
-  "totalRoutes": 2933,
+  "generatedAt": "2026-12-29T08:38:53.372Z",
+  "totalMounts": 257,
+  "totalRoutes": 3287,
   "mounts": [
     {
       "mountPath": "/api/client-errors",
@@ -99,6 +99,24 @@
       ]
     },
     {
+      "mountPath": "/api/webhooks/clover",
+      "domain": "pre-middleware",
+      "authLevel": "webhook",
+      "comment": "Clover POS webhook - requires raw body for X-Clover-Auth HMAC verification",
+      "preMiddleware": true,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/",
+          "fullPath": "/api/webhooks/clover",
+          "middleware": [
+            "rawParser",
+            "AsyncFunction"
+          ]
+        }
+      ]
+    },
+    {
       "mountPath": "/api/admin",
       "domain": "admin",
       "authLevel": "admin",
@@ -156,6 +174,86 @@
           "method": "GET",
           "path": "/:tenantId/stats",
           "fullPath": "/api/admin/:tenantId/stats",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/",
+          "fullPath": "/api/admin",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PUT",
+          "path": "/surfaces",
+          "fullPath": "/api/admin/surfaces",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PUT",
+          "path": "/modes",
+          "fullPath": "/api/admin/modes",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PUT",
+          "path": "/cells",
+          "fullPath": "/api/admin/cells",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/publish",
+          "fullPath": "/api/admin/publish",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/releases",
+          "fullPath": "/api/admin/releases",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/releases/:version/rollback",
+          "fullPath": "/api/admin/releases/:version/rollback",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/audit",
+          "fullPath": "/api/admin/audit",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/:tenantId",
+          "fullPath": "/api/admin/:tenantId",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/:tenantId/requirements",
+          "fullPath": "/api/admin/:tenantId/requirements",
           "middleware": [
             "AsyncFunction"
           ]
@@ -1028,6 +1126,182 @@
         },
         {
           "method": "GET",
+          "path": "/orgs/:orgId/invoice/:period",
+          "fullPath": "/api/admin/orgs/:orgId/invoice/:period",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/orgs/:orgId/payout/:period",
+          "fullPath": "/api/admin/orgs/:orgId/payout/:period",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/orgs/:orgId/invoice/:period/status",
+          "fullPath": "/api/admin/orgs/:orgId/invoice/:period/status",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/orgs/:orgId/payout/:period/status",
+          "fullPath": "/api/admin/orgs/:orgId/payout/:period/status",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/accrue/:period",
+          "fullPath": "/api/admin/accrue/:period",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/orgs/:orgId/authorizations",
+          "fullPath": "/api/admin/orgs/:orgId/authorizations",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/orgs/:orgId/authorizations",
+          "fullPath": "/api/admin/orgs/:orgId/authorizations",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/orgs/:orgId/authorizations/:tenantId/revoke",
+          "fullPath": "/api/admin/orgs/:orgId/authorizations/:tenantId/revoke",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/queue",
+          "fullPath": "/api/admin/queue",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/queue/:id/decide",
+          "fullPath": "/api/admin/queue/:id/decide",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/generations",
+          "fullPath": "/api/admin/generations",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/orgs/:orgId/enrollments",
+          "fullPath": "/api/admin/orgs/:orgId/enrollments",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/orgs/:orgId/enrollments/:userId/certify",
+          "fullPath": "/api/admin/orgs/:orgId/enrollments/:userId/certify",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/orgs",
+          "fullPath": "/api/admin/orgs",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/partners",
+          "fullPath": "/api/admin/partners",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/partners",
+          "fullPath": "/api/admin/partners",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/orgs/:orgId/assign-owner",
+          "fullPath": "/api/admin/orgs/:orgId/assign-owner",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/orgs/:orgId/clients",
+          "fullPath": "/api/admin/orgs/:orgId/clients",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/co-marketing",
+          "fullPath": "/api/admin/co-marketing",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PATCH",
+          "path": "/co-marketing/:id",
+          "fullPath": "/api/admin/co-marketing/:id",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/machine",
+          "fullPath": "/api/admin/machine",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/certifications",
+          "fullPath": "/api/admin/certifications",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
           "path": "/config",
           "fullPath": "/api/admin/config",
           "middleware": [
@@ -1807,6 +2081,102 @@
         },
         {
           "method": "GET",
+          "path": "/",
+          "fullPath": "/api/admin",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PATCH",
+          "path": "/:id",
+          "fullPath": "/api/admin/:id",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/:id/terms",
+          "fullPath": "/api/admin/:id/terms",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/:id/terms",
+          "fullPath": "/api/admin/:id/terms",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "DELETE",
+          "path": "/terms/:termId",
+          "fullPath": "/api/admin/terms/:termId",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/flagged-items",
+          "fullPath": "/api/admin/flagged-items",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/readout/:tenantId",
+          "fullPath": "/api/admin/readout/:tenantId",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/category-readout",
+          "fullPath": "/api/admin/category-readout",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/regulated-categories",
+          "fullPath": "/api/admin/regulated-categories",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/items/:itemId/override",
+          "fullPath": "/api/admin/items/:itemId/override",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/items/:itemId/clear-override",
+          "fullPath": "/api/admin/items/:itemId/clear-override",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PATCH",
+          "path": "/categories/:id/policy-tags",
+          "fullPath": "/api/admin/categories/:id/policy-tags",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
           "path": "/list",
           "fullPath": "/api/admin/list",
           "middleware": [
@@ -2110,6 +2480,255 @@
           ]
         },
         {
+          "method": "PATCH",
+          "path": "/:id/surface-policy",
+          "fullPath": "/api/admin/:id/surface-policy",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/",
+          "fullPath": "/api/admin",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/tenant-categories",
+          "fullPath": "/api/admin/tenant-categories",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/coverage",
+          "fullPath": "/api/admin/coverage",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/distribution",
+          "fullPath": "/api/admin/distribution",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/analytics",
+          "fullPath": "/api/admin/analytics",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/tenants/:tenantId",
+          "fullPath": "/api/admin/tenants/:tenantId",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/vocabulary",
+          "fullPath": "/api/admin/vocabulary",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/tenants/:tenantId/dry-run",
+          "fullPath": "/api/admin/tenants/:tenantId/dry-run",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/tenants/:tenantId/apply",
+          "fullPath": "/api/admin/tenants/:tenantId/apply",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/capture",
+          "fullPath": "/api/admin/capture",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/registry",
+          "fullPath": "/api/admin/registry",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/registry/drift",
+          "fullPath": "/api/admin/registry/drift",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/registry/diff",
+          "fullPath": "/api/admin/registry/diff",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/registry/export",
+          "fullPath": "/api/admin/registry/export",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/registry/import",
+          "fullPath": "/api/admin/registry/import",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/registry/package-tiers",
+          "fullPath": "/api/admin/registry/package-tiers",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/registry/packages",
+          "fullPath": "/api/admin/registry/packages",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/registry/packages",
+          "fullPath": "/api/admin/registry/packages",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PATCH",
+          "path": "/registry/packages/:packageKey",
+          "fullPath": "/api/admin/registry/packages/:packageKey",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/registry/drafts",
+          "fullPath": "/api/admin/registry/drafts",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PATCH",
+          "path": "/registry/drafts/:id",
+          "fullPath": "/api/admin/registry/drafts/:id",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "DELETE",
+          "path": "/registry/drafts/:id",
+          "fullPath": "/api/admin/registry/drafts/:id",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/registry/:id",
+          "fullPath": "/api/admin/registry/:id",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/registry/:id/validate",
+          "fullPath": "/api/admin/registry/:id/validate",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/registry/:id/submit",
+          "fullPath": "/api/admin/registry/:id/submit",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/registry/:id/approve",
+          "fullPath": "/api/admin/registry/:id/approve",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/registry/:id/publish",
+          "fullPath": "/api/admin/registry/:id/publish",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/registry/:id/retire",
+          "fullPath": "/api/admin/registry/:id/retire",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/registry/:id/reject",
+          "fullPath": "/api/admin/registry/:id/reject",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/registry/:packageKey/rollback",
+          "fullPath": "/api/admin/registry/:packageKey/rollback",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
           "method": "GET",
           "path": "/",
           "fullPath": "/api/admin",
@@ -2265,6 +2884,22 @@
           "method": "GET",
           "path": "/geographic",
           "fullPath": "/api/admin/geographic",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/cta-funnel",
+          "fullPath": "/api/admin/cta-funnel",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/storefront-clicks",
+          "fullPath": "/api/admin/storefront-clicks",
           "middleware": [
             "AsyncFunction"
           ]
@@ -2677,6 +3312,24 @@
           "path": "/",
           "fullPath": "/api/admin",
           "middleware": [
+            "requirePlatformStaff",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PUT",
+          "path": "/:tierKey",
+          "fullPath": "/api/admin/:tierKey",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/",
+          "fullPath": "/api/admin",
+          "middleware": [
             "authenticateToken",
             "requireAdmin",
             "AsyncFunction"
@@ -2901,6 +3554,14 @@
           ]
         },
         {
+          "method": "POST",
+          "path": "/tenants/:tenantId/email",
+          "fullPath": "/api/admin/tenants/:tenantId/email",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
           "method": "GET",
           "path": "/inquiries",
           "fullPath": "/api/admin/inquiries",
@@ -2920,6 +3581,14 @@
           "method": "POST",
           "path": "/tenants/:tenantId/inquiries",
           "fullPath": "/api/admin/tenants/:tenantId/inquiries",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/inquiries/:inquiryId",
+          "fullPath": "/api/admin/inquiries/:inquiryId",
           "middleware": [
             "AsyncFunction"
           ]
@@ -4846,6 +5515,14 @@
           ]
         },
         {
+          "method": "GET",
+          "path": "/altcha/challenge",
+          "fullPath": "/api/public/altcha/challenge",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
           "method": "POST",
           "path": "/help-desk",
           "fullPath": "/api/public/help-desk",
@@ -4897,6 +5574,14 @@
           "method": "GET",
           "path": "/:tenantId/effective-capabilities",
           "fullPath": "/api/public/tenants/:tenantId/effective-capabilities",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/:tenantId/place-posts",
+          "fullPath": "/api/public/tenants/:tenantId/place-posts",
           "middleware": [
             "AsyncFunction"
           ]
@@ -5273,6 +5958,30 @@
           "method": "GET",
           "path": "/map/locations",
           "fullPath": "/api/directory/map/locations",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/products",
+          "fullPath": "/api/directory/products",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/products/boosted",
+          "fullPath": "/api/directory/products/boosted",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/products/boosted-click",
+          "fullPath": "/api/directory/products/boosted-click",
           "middleware": [
             "AsyncFunction"
           ]
@@ -6724,6 +7433,14 @@
       "routes": [
         {
           "method": "POST",
+          "path": "/reserve-preview",
+          "fullPath": "/api/checkout/reserve-preview",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
           "path": "/orders",
           "fullPath": "/api/checkout/orders",
           "middleware": [
@@ -7332,10 +8049,20 @@
           ]
         },
         {
+          "method": "GET",
+          "path": "/platform-flags/:flag",
+          "fullPath": "/api/platform-flags/:flag",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
           "method": "POST",
           "path": "/platform-settings",
           "fullPath": "/api/platform-settings",
           "middleware": [
+            "authenticateToken",
+            "requirePlatformAdmin",
             "multerMiddleware",
             "AsyncFunction"
           ]
@@ -7379,6 +8106,126 @@
         },
         {
           "method": "GET",
+          "path": "/:tenantId/visibility-state",
+          "fullPath": "/api/tenants/:tenantId/visibility-state",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/:tenantId/visibility-plan",
+          "fullPath": "/api/tenants/:tenantId/visibility-plan",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/:tenantId/visibility-requirements",
+          "fullPath": "/api/tenants/:tenantId/visibility-requirements",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/:tenantId/visibility-requirements/goals",
+          "fullPath": "/api/tenants/:tenantId/visibility-requirements/goals",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PATCH",
+          "path": "/:tenantId/visibility-requirements/goals/:goalId",
+          "fullPath": "/api/tenants/:tenantId/visibility-requirements/goals/:goalId",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/:tenantId/visibility-requirements/goals/:goalId/archive",
+          "fullPath": "/api/tenants/:tenantId/visibility-requirements/goals/:goalId/archive",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/:tenantId/visibility-requirements/goals/:goalId/milestones",
+          "fullPath": "/api/tenants/:tenantId/visibility-requirements/goals/:goalId/milestones",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PATCH",
+          "path": "/:tenantId/visibility-requirements/goals/:goalId/milestones/:milestoneId",
+          "fullPath": "/api/tenants/:tenantId/visibility-requirements/goals/:goalId/milestones/:milestoneId",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/:tenantId/visibility-requirements/constraints",
+          "fullPath": "/api/tenants/:tenantId/visibility-requirements/constraints",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PATCH",
+          "path": "/:tenantId/visibility-requirements/constraints/:id",
+          "fullPath": "/api/tenants/:tenantId/visibility-requirements/constraints/:id",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/:tenantId/visibility-requirements/mode-preferences",
+          "fullPath": "/api/tenants/:tenantId/visibility-requirements/mode-preferences",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PATCH",
+          "path": "/:tenantId/visibility-requirements/mode-preferences/:id",
+          "fullPath": "/api/tenants/:tenantId/visibility-requirements/mode-preferences/:id",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
           "path": "/:tenantId/next-steps",
           "fullPath": "/api/tenants/:tenantId/next-steps",
           "middleware": [
@@ -7411,6 +8258,16 @@
           "method": "GET",
           "path": "/:id/directory/listing",
           "fullPath": "/api/tenants/:id/directory/listing",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/:id/directory/product-line-definitions",
+          "fullPath": "/api/tenants/:id/directory/product-line-definitions",
           "middleware": [
             "authenticateToken",
             "checkTenantAccess",
@@ -7471,6 +8328,26 @@
           "method": "GET",
           "path": "/:id/directory/quality-check",
           "fullPath": "/api/tenants/:id/directory/quality-check",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/:id/intel-report/request",
+          "fullPath": "/api/tenants/:id/intel-report/request",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/:id/intel-report",
+          "fullPath": "/api/tenants/:id/intel-report",
           "middleware": [
             "authenticateToken",
             "checkTenantAccess",
@@ -7946,6 +8823,55 @@
           "method": "PUT",
           "path": "/:tenantId/fulfillment-settings",
           "fullPath": "/api/tenants/:tenantId/fulfillment-settings",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/:tenantId/apply-template",
+          "fullPath": "/api/tenants/:tenantId/apply-template",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/:tenantId/sample-catalog",
+          "fullPath": "/api/tenants/:tenantId/sample-catalog",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/:tenantId/sample-catalog/replace",
+          "fullPath": "/api/tenants/:tenantId/sample-catalog/replace",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/:tenantId/sample-catalog/convert-all",
+          "fullPath": "/api/tenants/:tenantId/sample-catalog/convert-all",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/:tenantId/sample-catalog/items/:itemId/convert",
+          "fullPath": "/api/tenants/:tenantId/sample-catalog/items/:itemId/convert",
           "middleware": [
             "authenticateToken",
             "AsyncFunction",
@@ -8893,6 +9819,17 @@
         },
         {
           "method": "POST",
+          "path": "/:tenantId/flyers/freeze",
+          "fullPath": "/api/tenants/:tenantId/flyers/freeze",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
           "path": "/:tenantId/flyers/:flyerId/publish",
           "fullPath": "/api/tenants/:tenantId/flyers/:flyerId/publish",
           "middleware": [
@@ -9016,6 +9953,121 @@
           "middleware": [
             "authenticateToken",
             "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/:tenantId/content/summary",
+          "fullPath": "/api/tenants/:tenantId/content/summary",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/:tenantId/content/posts",
+          "fullPath": "/api/tenants/:tenantId/content/posts",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/:tenantId/linkedin/authorize",
+          "fullPath": "/api/tenants/:tenantId/linkedin/authorize",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/:tenantId/linkedin/status",
+          "fullPath": "/api/tenants/:tenantId/linkedin/status",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/:tenantId/linkedin/organizations",
+          "fullPath": "/api/tenants/:tenantId/linkedin/organizations",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/:tenantId/linkedin/select-surface",
+          "fullPath": "/api/tenants/:tenantId/linkedin/select-surface",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "DELETE",
+          "path": "/:tenantId/linkedin/surfaces/:surfaceId",
+          "fullPath": "/api/tenants/:tenantId/linkedin/surfaces/:surfaceId",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/:tenantId/curated-reviews/candidates",
+          "fullPath": "/api/tenants/:tenantId/curated-reviews/candidates",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/:tenantId/curated-reviews",
+          "fullPath": "/api/tenants/:tenantId/curated-reviews",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/:tenantId/curated-reviews",
+          "fullPath": "/api/tenants/:tenantId/curated-reviews",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PATCH",
+          "path": "/:tenantId/curated-reviews/:id",
+          "fullPath": "/api/tenants/:tenantId/curated-reviews/:id",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "DELETE",
+          "path": "/:tenantId/curated-reviews/:id",
+          "fullPath": "/api/tenants/:tenantId/curated-reviews/:id",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction",
             "AsyncFunction"
           ]
         },
@@ -9262,6 +10314,36 @@
           "method": "PATCH",
           "path": "/:id/status",
           "fullPath": "/api/tenants/:id/status",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/:id/presence",
+          "fullPath": "/api/tenants/:id/presence",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/:id/presence/pause",
+          "fullPath": "/api/tenants/:id/presence/pause",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/:id/presence/resume",
+          "fullPath": "/api/tenants/:id/presence/resume",
           "middleware": [
             "authenticateToken",
             "checkTenantAccess",
@@ -10458,6 +11540,26 @@
           "method": "POST",
           "path": "/tenants/:tenantId/orders/:orderId/service-bookings/:bookingId/assign-provider",
           "fullPath": "/api/tenants/:tenantId/orders/:orderId/service-bookings/:bookingId/assign-provider",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/tenants/:tenantId/reservations",
+          "fullPath": "/api/tenants/:tenantId/reservations",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/tenants/:tenantId/orders/:orderId/reservation",
+          "fullPath": "/api/tenants/:tenantId/orders/:orderId/reservation",
           "middleware": [
             "authenticateToken",
             "checkTenantAccess",
@@ -12082,6 +13184,26 @@
           ]
         },
         {
+          "method": "GET",
+          "path": "/:id/propagation-policy",
+          "fullPath": "/organizations/:id/propagation-policy",
+          "middleware": [
+            "authenticateToken",
+            "requireOrgAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PUT",
+          "path": "/:id/propagation-policy",
+          "fullPath": "/organizations/:id/propagation-policy",
+          "middleware": [
+            "authenticateToken",
+            "requireOrgAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
           "method": "DELETE",
           "path": "/:id",
           "fullPath": "/organizations/:id",
@@ -12249,6 +13371,26 @@
           "method": "PUT",
           "path": "/:id/self-update",
           "fullPath": "/api/organizations/:id/self-update",
+          "middleware": [
+            "authenticateToken",
+            "requireOrgAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/:id/propagation-policy",
+          "fullPath": "/api/organizations/:id/propagation-policy",
+          "middleware": [
+            "authenticateToken",
+            "requireOrgAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PUT",
+          "path": "/:id/propagation-policy",
+          "fullPath": "/api/organizations/:id/propagation-policy",
           "middleware": [
             "authenticateToken",
             "requireOrgAdmin",
@@ -12509,6 +13651,424 @@
           "middleware": [
             "authenticateToken",
             "requireOrgAdmin",
+            "AsyncFunction"
+          ]
+        }
+      ]
+    },
+    {
+      "mountPath": "/api/partner",
+      "domain": "partner",
+      "authLevel": "tenant",
+      "comment": "Partner portal reads — /api/partner/me + /:orgId/billing/{invoice,payout}/:period (AGENCY_ENGAGEMENT_SPEC §2.3/§9.1)",
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/me",
+          "fullPath": "/api/partner/me",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/:orgId/billing/invoice/:period",
+          "fullPath": "/api/partner/:orgId/billing/invoice/:period",
+          "middleware": [
+            "authenticateToken",
+            "requireOrgMember",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/:orgId/billing/payout/:period",
+          "fullPath": "/api/partner/:orgId/billing/payout/:period",
+          "middleware": [
+            "authenticateToken",
+            "requireOrgMember",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/:orgId/clients/:tenantId/features",
+          "fullPath": "/api/partner/:orgId/clients/:tenantId/features",
+          "middleware": [
+            "authenticateToken",
+            "requireOrgMember",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/merchants",
+          "fullPath": "/api/partner/merchants",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PATCH",
+          "path": "/merchants/:tenantId",
+          "fullPath": "/api/partner/merchants/:tenantId",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/:orgId/clients/:tenantId/features",
+          "fullPath": "/api/partner/:orgId/clients/:tenantId/features",
+          "middleware": [
+            "authenticateToken",
+            "requireOrgMember",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/:orgId/clients/:tenantId/connect",
+          "fullPath": "/api/partner/:orgId/clients/:tenantId/connect",
+          "middleware": [
+            "authenticateToken",
+            "requireOrgMember",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/managed-badge/:tenantId",
+          "fullPath": "/api/partner/managed-badge/:tenantId",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/client/:tenantId/authorizations",
+          "fullPath": "/api/partner/client/:tenantId/authorizations",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/client/:tenantId/revoke-agency",
+          "fullPath": "/api/partner/client/:tenantId/revoke-agency",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/merchants",
+          "fullPath": "/api/partner/merchants",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/merchants/claims",
+          "fullPath": "/api/partner/merchants/claims",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/merchants/claims",
+          "fullPath": "/api/partner/merchants/claims",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/seeds/search",
+          "fullPath": "/api/partner/seeds/search",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/analytics",
+          "fullPath": "/api/partner/analytics",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/webhooks",
+          "fullPath": "/api/partner/webhooks",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/webhooks",
+          "fullPath": "/api/partner/webhooks",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/webhooks/:endpointId/deliveries",
+          "fullPath": "/api/partner/webhooks/:endpointId/deliveries",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/webhooks/:endpointId/rotate-secret",
+          "fullPath": "/api/partner/webhooks/:endpointId/rotate-secret",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "DELETE",
+          "path": "/webhooks/:endpointId",
+          "fullPath": "/api/partner/webhooks/:endpointId",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/merchants/invitations",
+          "fullPath": "/api/partner/merchants/invitations",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/merchants/invitations/:invitationId/resend",
+          "fullPath": "/api/partner/merchants/invitations/:invitationId/resend",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/merchants/invitations/:invitationId/cancel",
+          "fullPath": "/api/partner/merchants/invitations/:invitationId/cancel",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/consent/:token",
+          "fullPath": "/api/partner/consent/:token",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/consent/:token/send-otp",
+          "fullPath": "/api/partner/consent/:token/send-otp",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/consent/:token/accept",
+          "fullPath": "/api/partner/consent/:token/accept",
+          "middleware": [
+            "optionalAuth",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/consent/:token/decline",
+          "fullPath": "/api/partner/consent/:token/decline",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/white-label",
+          "fullPath": "/api/partner/white-label",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PUT",
+          "path": "/white-label",
+          "fullPath": "/api/partner/white-label",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/co-marketing",
+          "fullPath": "/api/partner/co-marketing",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/co-marketing",
+          "fullPath": "/api/partner/co-marketing",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/api-keys",
+          "fullPath": "/api/partner/api-keys",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/api-keys",
+          "fullPath": "/api/partner/api-keys",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "DELETE",
+          "path": "/api-keys/:keyId",
+          "fullPath": "/api/partner/api-keys/:keyId",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/certification",
+          "fullPath": "/api/partner/certification",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/certification/enroll",
+          "fullPath": "/api/partner/certification/enroll",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/certification/modules/:key/complete",
+          "fullPath": "/api/partner/certification/modules/:key/complete",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/certification/roster",
+          "fullPath": "/api/partner/certification/roster",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        }
+      ]
+    },
+    {
+      "mountPath": "/api/v1/agency",
+      "domain": "partner",
+      "authLevel": "public",
+      "comment": "Agency API v1 — Bearer partner_api_keys (migration 414); roster/analytics/webhook management (§9.1)",
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/roster",
+          "fullPath": "/api/v1/agency/roster",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/analytics",
+          "fullPath": "/api/v1/agency/analytics",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/webhooks",
+          "fullPath": "/api/v1/agency/webhooks",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/webhooks",
+          "fullPath": "/api/v1/agency/webhooks",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "DELETE",
+          "path": "/webhooks/:endpointId",
+          "fullPath": "/api/v1/agency/webhooks/:endpointId",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/webhooks/:endpointId/deliveries",
+          "fullPath": "/api/v1/agency/webhooks/:endpointId/deliveries",
+          "middleware": [
             "AsyncFunction"
           ]
         }
@@ -13294,6 +14854,201 @@
       ]
     },
     {
+      "mountPath": "/api/customer/marketing/social",
+      "domain": "customer",
+      "authLevel": "public",
+      "comment": "Social Posting Suite customer portal routes — authenticated, platform-context-gated",
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/status",
+          "fullPath": "/api/customer/marketing/social/status",
+          "middleware": [
+            "requireCustomerAuth",
+            "requirePlatformContext",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/meta/surfaces",
+          "fullPath": "/api/customer/marketing/social/meta/surfaces",
+          "middleware": [
+            "requireCustomerAuth",
+            "requirePlatformContext",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/meta/select-surface",
+          "fullPath": "/api/customer/marketing/social/meta/select-surface",
+          "middleware": [
+            "requireCustomerAuth",
+            "requirePlatformContext",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/meta/threads/authorize",
+          "fullPath": "/api/customer/marketing/social/meta/threads/authorize",
+          "middleware": [
+            "requireCustomerAuth",
+            "requirePlatformContext",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/meta/threads/callback",
+          "fullPath": "/api/customer/marketing/social/meta/threads/callback",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "DELETE",
+          "path": "/meta/surfaces/:id",
+          "fullPath": "/api/customer/marketing/social/meta/surfaces/:id",
+          "middleware": [
+            "requireCustomerAuth",
+            "requirePlatformContext",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/linkedin/authorize",
+          "fullPath": "/api/customer/marketing/social/linkedin/authorize",
+          "middleware": [
+            "requireCustomerAuth",
+            "requirePlatformContext",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/linkedin/callback",
+          "fullPath": "/api/customer/marketing/social/linkedin/callback",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/linkedin/organizations",
+          "fullPath": "/api/customer/marketing/social/linkedin/organizations",
+          "middleware": [
+            "requireCustomerAuth",
+            "requirePlatformContext",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/linkedin/select-surface",
+          "fullPath": "/api/customer/marketing/social/linkedin/select-surface",
+          "middleware": [
+            "requireCustomerAuth",
+            "requirePlatformContext",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "DELETE",
+          "path": "/linkedin/surfaces/:id",
+          "fullPath": "/api/customer/marketing/social/linkedin/surfaces/:id",
+          "middleware": [
+            "requireCustomerAuth",
+            "requirePlatformContext",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/posts",
+          "fullPath": "/api/customer/marketing/social/posts",
+          "middleware": [
+            "requireCustomerAuth",
+            "requirePlatformContext",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/posts",
+          "fullPath": "/api/customer/marketing/social/posts",
+          "middleware": [
+            "requireCustomerAuth",
+            "requirePlatformContext",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "DELETE",
+          "path": "/posts/:id",
+          "fullPath": "/api/customer/marketing/social/posts/:id",
+          "middleware": [
+            "requireCustomerAuth",
+            "requirePlatformContext",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/posts/suggest",
+          "fullPath": "/api/customer/marketing/social/posts/suggest",
+          "middleware": [
+            "requireCustomerAuth",
+            "requirePlatformContext",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/media/upload",
+          "fullPath": "/api/customer/marketing/social/media/upload",
+          "middleware": [
+            "requireCustomerAuth",
+            "requirePlatformContext",
+            "multerMiddleware",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/media",
+          "fullPath": "/api/customer/marketing/social/media",
+          "middleware": [
+            "requireCustomerAuth",
+            "requirePlatformContext",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/settings",
+          "fullPath": "/api/customer/marketing/social/settings",
+          "middleware": [
+            "requireCustomerAuth",
+            "requirePlatformContext",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PUT",
+          "path": "/settings",
+          "fullPath": "/api/customer/marketing/social/settings",
+          "middleware": [
+            "requireCustomerAuth",
+            "requirePlatformContext",
+            "AsyncFunction"
+          ]
+        }
+      ]
+    },
+    {
       "mountPath": "/api/customer/place",
       "domain": "customer",
       "authLevel": "public",
@@ -13419,6 +15174,49 @@
           "method": "POST",
           "path": "/city/:citySlug/market-intel/unlock/confirm",
           "fullPath": "/api/customer/directory/city/:citySlug/market-intel/unlock/confirm",
+          "middleware": [
+            "requireCustomerAuth",
+            "AsyncFunction"
+          ]
+        }
+      ]
+    },
+    {
+      "mountPath": "/api/customer/prospect-report",
+      "domain": "customer",
+      "authLevel": "public",
+      "comment": "Owner report offer + paid unlock for claimed owners (WEBSITE_GAP_OWNER_REPORT_SPEC §5.6/§5.7)",
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/seed/:seedId/offer",
+          "fullPath": "/api/customer/prospect-report/seed/:seedId/offer",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/:prospectId/access",
+          "fullPath": "/api/customer/prospect-report/:prospectId/access",
+          "middleware": [
+            "requireCustomerAuth",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/:prospectId/unlock",
+          "fullPath": "/api/customer/prospect-report/:prospectId/unlock",
+          "middleware": [
+            "requireCustomerAuth",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/:prospectId/unlock/confirm",
+          "fullPath": "/api/customer/prospect-report/:prospectId/unlock/confirm",
           "middleware": [
             "requireCustomerAuth",
             "AsyncFunction"
@@ -13757,6 +15555,14 @@
         },
         {
           "method": "GET",
+          "path": "/clover/launch",
+          "fullPath": "/api/integrations/clover/launch",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
           "path": "/clover/oauth/callback",
           "fullPath": "/api/integrations/clover/oauth/callback",
           "middleware": [
@@ -13861,7 +15667,6 @@
           "middleware": [
             "authenticateToken",
             "checkTenantAccess",
-            "AsyncFunction",
             "AsyncFunction"
           ]
         },
@@ -13902,6 +15707,17 @@
           "middleware": [
             "authenticateToken",
             "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/:tenantId/clover/proxy",
+          "fullPath": "/api/integrations/:tenantId/clover/proxy",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction",
             "AsyncFunction"
           ]
         }
@@ -13965,8 +15781,8 @@
     {
       "mountPath": "/api",
       "domain": "integration",
-      "authLevel": "public",
-      "comment": "Google Business Profile OAuth at /api/google/business",
+      "authLevel": "tenant",
+      "comment": "Google Business Profile OAuth at /api/google/business (callback exempt — signed state)",
       "routes": [
         {
           "method": "GET",
@@ -14070,6 +15886,7 @@
           "fullPath": "/api/google/business/media",
           "middleware": [
             "multerMiddleware",
+            "checkTenantAccess",
             "AsyncFunction"
           ]
         },
@@ -14093,6 +15910,46 @@
           "method": "POST",
           "path": "/google/business/posts",
           "fullPath": "/api/google/business/posts",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/google/business/posts/schedule",
+          "fullPath": "/api/google/business/posts/schedule",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/google/business/posts/suggest",
+          "fullPath": "/api/google/business/posts/suggest",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/google/business/posts/suggest/external",
+          "fullPath": "/api/google/business/posts/suggest/external",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/google/business/posts/scheduled",
+          "fullPath": "/api/google/business/posts/scheduled",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/google/business/posts/:postId/cancel",
+          "fullPath": "/api/google/business/posts/:postId/cancel",
           "middleware": [
             "AsyncFunction"
           ]
@@ -14335,6 +16192,7 @@
           "fullPath": "/auth/google/business/media",
           "middleware": [
             "multerMiddleware",
+            "checkTenantAccess",
             "AsyncFunction"
           ]
         },
@@ -14358,6 +16216,46 @@
           "method": "POST",
           "path": "/google/business/posts",
           "fullPath": "/auth/google/business/posts",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/google/business/posts/schedule",
+          "fullPath": "/auth/google/business/posts/schedule",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/google/business/posts/suggest",
+          "fullPath": "/auth/google/business/posts/suggest",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/google/business/posts/suggest/external",
+          "fullPath": "/auth/google/business/posts/suggest/external",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/google/business/posts/scheduled",
+          "fullPath": "/auth/google/business/posts/scheduled",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/google/business/posts/:postId/cancel",
+          "fullPath": "/auth/google/business/posts/:postId/cancel",
           "middleware": [
             "AsyncFunction"
           ]
@@ -14503,6 +16401,8 @@
           "path": "/google/oauth/status",
           "fullPath": "/api/google/oauth/status",
           "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
             "AsyncFunction"
           ]
         },
@@ -14511,6 +16411,8 @@
           "path": "/google/oauth/authorize",
           "fullPath": "/api/google/oauth/authorize",
           "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
             "AsyncFunction"
           ]
         },
@@ -14527,6 +16429,8 @@
           "path": "/google/oauth/disconnect",
           "fullPath": "/api/google/oauth/disconnect",
           "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
             "AsyncFunction"
           ]
         },
@@ -14535,6 +16439,8 @@
           "path": "/google/oauth/merchants",
           "fullPath": "/api/google/oauth/merchants",
           "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
             "AsyncFunction"
           ]
         },
@@ -14543,6 +16449,8 @@
           "path": "/google/oauth/link-merchant",
           "fullPath": "/api/google/oauth/link-merchant",
           "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
             "AsyncFunction"
           ]
         },
@@ -14551,6 +16459,8 @@
           "path": "/google/merchant/sync-status",
           "fullPath": "/api/google/merchant/sync-status",
           "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
             "AsyncFunction"
           ]
         },
@@ -14559,6 +16469,8 @@
           "path": "/google/merchant/settings",
           "fullPath": "/api/google/merchant/settings",
           "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
             "AsyncFunction"
           ]
         },
@@ -14567,6 +16479,8 @@
           "path": "/google/merchant/sync",
           "fullPath": "/api/google/merchant/sync",
           "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
             "AsyncFunction"
           ]
         },
@@ -14575,6 +16489,8 @@
           "path": "/google/merchant/sync/:itemId",
           "fullPath": "/api/google/merchant/sync/:itemId",
           "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
             "AsyncFunction"
           ]
         },
@@ -14583,6 +16499,8 @@
           "path": "/google/merchant/inventory/:itemId",
           "fullPath": "/api/google/merchant/inventory/:itemId",
           "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
             "AsyncFunction"
           ]
         },
@@ -14591,6 +16509,8 @@
           "path": "/google/merchant/price/:itemId",
           "fullPath": "/api/google/merchant/price/:itemId",
           "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
             "AsyncFunction"
           ]
         },
@@ -14599,6 +16519,8 @@
           "path": "/google/merchant/product/:itemId",
           "fullPath": "/api/google/merchant/product/:itemId",
           "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
             "AsyncFunction"
           ]
         },
@@ -14607,6 +16529,8 @@
           "path": "/google/merchant/validation-report",
           "fullPath": "/api/google/merchant/validation-report",
           "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
             "AsyncFunction"
           ]
         },
@@ -14615,6 +16539,48 @@
           "path": "/google/merchant/product-sync-status",
           "fullPath": "/api/google/merchant/product-sync-status",
           "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/google/merchant/swis-readiness",
+          "fullPath": "/api/google/merchant/swis-readiness",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/google/merchant/surface-policy-readout",
+          "fullPath": "/api/google/merchant/surface-policy-readout",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PATCH",
+          "path": "/google/merchant/swis-setup",
+          "fullPath": "/api/google/merchant/swis-setup",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PATCH",
+          "path": "/google/merchant/product-surfaces/:itemId",
+          "fullPath": "/api/google/merchant/product-surfaces/:itemId",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
             "AsyncFunction"
           ]
         }
@@ -14919,6 +16885,22 @@
           "method": "GET",
           "path": "/:tenantId/social-proof/summary",
           "fullPath": "/api/:tenantId/social-proof/summary",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        }
+      ]
+    },
+    {
+      "mountPath": "/api",
+      "domain": "public",
+      "authLevel": "public",
+      "comment": "Merchant proof testimonials at /api/public/merchant-proof (pivot D6)",
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/public/merchant-proof",
+          "fullPath": "/api/public/merchant-proof",
           "middleware": [
             "AsyncFunction"
           ]
@@ -15800,22 +17782,6 @@
       ]
     },
     {
-      "mountPath": "/api/webhooks/stripe",
-      "domain": "pre-middleware",
-      "authLevel": "webhook",
-      "comment": "Stripe webhook routes (late mount)",
-      "routes": [
-        {
-          "method": "POST",
-          "path": "/",
-          "fullPath": "/api/webhooks/stripe",
-          "middleware": [
-            "AsyncFunction"
-          ]
-        }
-      ]
-    },
-    {
       "mountPath": "/api",
       "domain": "misc",
       "authLevel": "public",
@@ -15989,6 +17955,24 @@
       "mountPath": "/api",
       "domain": "misc",
       "authLevel": "public",
+      "comment": "Storefront click lane at /api/tenants/:tenantId/storefront-clicks",
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/tenants/:tenantId/storefront-clicks",
+          "fullPath": "/api/tenants/:tenantId/storefront-clicks",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        }
+      ]
+    },
+    {
+      "mountPath": "/api",
+      "domain": "misc",
+      "authLevel": "public",
       "comment": "QR analytics at /api/tenants/:tenantId/qr-analytics, /api/public/qr-events, and /api/admin/qr-analytics",
       "routes": [
         {
@@ -16114,6 +18098,34 @@
       ]
     },
     {
+      "mountPath": "/api",
+      "domain": "misc",
+      "authLevel": "tenant",
+      "comment": "GBP managed view (DFY merchant surface) at /api/tenants/:tenantId/gbp-managed",
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/:tenantId/gbp-managed",
+          "fullPath": "/api/:tenantId/gbp-managed",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/:tenantId/gbp-managed/request-change",
+          "fullPath": "/api/:tenantId/gbp-managed/request-change",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        }
+      ]
+    },
+    {
       "mountPath": "/api/public/directory",
       "domain": "public",
       "authLevel": "public",
@@ -16139,6 +18151,14 @@
           "method": "GET",
           "path": "/:slug/gbp-photos",
           "fullPath": "/api/public/directory/:slug/gbp-photos",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/:slug/public-reviews",
+          "fullPath": "/api/public/directory/:slug/public-reviews",
           "middleware": [
             "AsyncFunction"
           ]
@@ -16649,6 +18669,30 @@
           "middleware": [
             "AsyncFunction"
           ]
+        },
+        {
+          "method": "GET",
+          "path": "/public/marketing/confirm/:token",
+          "fullPath": "/api/public/marketing/confirm/:token",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/public/marketing/confirm/:token",
+          "fullPath": "/api/public/marketing/confirm/:token",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/public/marketing/intel-report-request",
+          "fullPath": "/api/public/marketing/intel-report-request",
+          "middleware": [
+            "AsyncFunction"
+          ]
         }
       ]
     },
@@ -16965,6 +19009,14 @@
         },
         {
           "method": "POST",
+          "path": "/prospects/:prospectId/owner-report/grant",
+          "fullPath": "/api/admin/marketing-ops/prospects/:prospectId/owner-report/grant",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
           "path": "/:id/enrich-contact",
           "fullPath": "/api/admin/marketing-ops/:id/enrich-contact",
           "middleware": [
@@ -16989,8 +19041,40 @@
         },
         {
           "method": "GET",
+          "path": "/campaigns/cascade-batch",
+          "fullPath": "/api/admin/marketing-ops/campaigns/cascade-batch",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/campaigns/:id/cascade",
+          "fullPath": "/api/admin/marketing-ops/campaigns/:id/cascade",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/campaigns/:campaignId/confirm-page-token",
+          "fullPath": "/api/admin/marketing-ops/campaigns/:campaignId/confirm-page-token",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
           "path": "/:id/outreach",
           "fullPath": "/api/admin/marketing-ops/:id/outreach",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/:campaignId/outreach/:logId/send",
+          "fullPath": "/api/admin/marketing-ops/:campaignId/outreach/:logId/send",
           "middleware": [
             "AsyncFunction"
           ]
@@ -17023,6 +19107,14 @@
           "method": "POST",
           "path": "/outreach/:logId/complete",
           "fullPath": "/api/admin/marketing-ops/outreach/:logId/complete",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/follow-ups/worklist",
+          "fullPath": "/api/admin/marketing-ops/follow-ups/worklist",
           "middleware": [
             "AsyncFunction"
           ]
@@ -17205,6 +19297,14 @@
         },
         {
           "method": "GET",
+          "path": "/:campaignId/ground-truth-status",
+          "fullPath": "/api/admin/marketing-ops/:campaignId/ground-truth-status",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
           "path": "/:campaignId/manual-script",
           "fullPath": "/api/admin/marketing-ops/:campaignId/manual-script",
           "middleware": [
@@ -17333,6 +19433,14 @@
           ]
         },
         {
+          "method": "PATCH",
+          "path": "/:campaignId/files/:fileId/topic",
+          "fullPath": "/api/admin/marketing-ops/:campaignId/files/:fileId/topic",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
           "method": "DELETE",
           "path": "/files/:id",
           "fullPath": "/api/admin/marketing-ops/files/:id",
@@ -17448,6 +19556,38 @@
           "method": "PUT",
           "path": "/prompts/filter-flags/:id",
           "fullPath": "/api/admin/marketing-ops/prompts/filter-flags/:id",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/favorites",
+          "fullPath": "/api/admin/marketing-ops/favorites",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/favorites",
+          "fullPath": "/api/admin/marketing-ops/favorites",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/favorites/:entityType/:entityId",
+          "fullPath": "/api/admin/marketing-ops/favorites/:entityType/:entityId",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "DELETE",
+          "path": "/favorites/:entityType/:entityId",
+          "fullPath": "/api/admin/marketing-ops/favorites/:entityType/:entityId",
           "middleware": [
             "AsyncFunction"
           ]
@@ -17656,6 +19796,14 @@
           "method": "GET",
           "path": "/:id/outreach-problems",
           "fullPath": "/api/admin/marketing-ops/:id/outreach-problems",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/:id/engagement-brief/gates/:gateIndex/resolve",
+          "fullPath": "/api/admin/marketing-ops/:id/engagement-brief/gates/:gateIndex/resolve",
           "middleware": [
             "AsyncFunction"
           ]
@@ -17997,6 +20145,46 @@
           ]
         },
         {
+          "method": "GET",
+          "path": "/host-registry",
+          "fullPath": "/api/admin/marketing-ops/host-registry",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/host-registry",
+          "fullPath": "/api/admin/marketing-ops/host-registry",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PATCH",
+          "path": "/host-registry/:id",
+          "fullPath": "/api/admin/marketing-ops/host-registry/:id",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/signal-captures",
+          "fullPath": "/api/admin/marketing-ops/signal-captures",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PATCH",
+          "path": "/signal-captures/:id",
+          "fullPath": "/api/admin/marketing-ops/signal-captures/:id",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
           "method": "POST",
           "path": "/signals",
           "fullPath": "/api/admin/marketing-ops/signals",
@@ -18214,6 +20402,46 @@
         },
         {
           "method": "POST",
+          "path": "/report-requests",
+          "fullPath": "/api/admin/marketing-ops/report-requests",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/report-requests",
+          "fullPath": "/api/admin/marketing-ops/report-requests",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/report-requests/:id/resolve",
+          "fullPath": "/api/admin/marketing-ops/report-requests/:id/resolve",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/report-subjects/resolve",
+          "fullPath": "/api/admin/marketing-ops/report-subjects/resolve",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/report-subjects/seed",
+          "fullPath": "/api/admin/marketing-ops/report-subjects/seed",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
           "path": "/:id/resolve-verification",
           "fullPath": "/api/admin/marketing-ops/:id/resolve-verification",
           "middleware": [
@@ -18232,6 +20460,102 @@
           "method": "GET",
           "path": "/prospects/:id/timeline",
           "fullPath": "/api/admin/marketing-ops/prospects/:id/timeline",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/prospects/:id/fragments",
+          "fullPath": "/api/admin/marketing-ops/prospects/:id/fragments",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/prospects/:id/issue-summary/render",
+          "fullPath": "/api/admin/marketing-ops/prospects/:id/issue-summary/render",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/prospects/:id/issue-summary/run",
+          "fullPath": "/api/admin/marketing-ops/prospects/:id/issue-summary/run",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/prospects/:id/issue-summary/import",
+          "fullPath": "/api/admin/marketing-ops/prospects/:id/issue-summary/import",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/prospects/:id/messages",
+          "fullPath": "/api/admin/marketing-ops/prospects/:id/messages",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/prospects/:id/messages/test-send",
+          "fullPath": "/api/admin/marketing-ops/prospects/:id/messages/test-send",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PATCH",
+          "path": "/prospects/:id/messages/:draftId",
+          "fullPath": "/api/admin/marketing-ops/prospects/:id/messages/:draftId",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/prospects/:id/messages/:draftId/send",
+          "fullPath": "/api/admin/marketing-ops/prospects/:id/messages/:draftId/send",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/gtm/dashboard",
+          "fullPath": "/api/admin/marketing-ops/gtm/dashboard",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/gtm/dashboard/export",
+          "fullPath": "/api/admin/marketing-ops/gtm/dashboard/export",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/gtm/dashboard/trends",
+          "fullPath": "/api/admin/marketing-ops/gtm/dashboard/trends",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/prospects/:id/inbound-touches",
+          "fullPath": "/api/admin/marketing-ops/prospects/:id/inbound-touches",
           "middleware": [
             "AsyncFunction"
           ]
@@ -18606,6 +20930,38 @@
         },
         {
           "method": "GET",
+          "path": "/campaigns/:campaignId/review-candidates",
+          "fullPath": "/api/admin/marketing-ops/campaigns/:campaignId/review-candidates",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/campaigns/:campaignId/curated-reviews",
+          "fullPath": "/api/admin/marketing-ops/campaigns/:campaignId/curated-reviews",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/campaigns/:campaignId/curated-reviews",
+          "fullPath": "/api/admin/marketing-ops/campaigns/:campaignId/curated-reviews",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/campaigns/:campaignId/curated-reviews/render-prompt",
+          "fullPath": "/api/admin/marketing-ops/campaigns/:campaignId/curated-reviews/render-prompt",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
           "path": "/recovery/campaigns",
           "fullPath": "/api/admin/marketing-ops/recovery/campaigns",
           "middleware": [
@@ -18872,6 +21228,46 @@
           "method": "POST",
           "path": "/campaigns/:id/mailer",
           "fullPath": "/api/admin/marketing-ops/campaigns/:id/mailer",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/campaigns/:id/offer-ladder",
+          "fullPath": "/api/admin/marketing-ops/campaigns/:id/offer-ladder",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PUT",
+          "path": "/campaigns/:id/offer-ladder",
+          "fullPath": "/api/admin/marketing-ops/campaigns/:id/offer-ladder",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/campaigns/:id/packet/preview",
+          "fullPath": "/api/admin/marketing-ops/campaigns/:id/packet/preview",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/campaigns/:id/packet",
+          "fullPath": "/api/admin/marketing-ops/campaigns/:id/packet",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/campaigns/:id/seed-artifacts",
+          "fullPath": "/api/admin/marketing-ops/campaigns/:id/seed-artifacts",
           "middleware": [
             "AsyncFunction"
           ]
@@ -19338,6 +21734,94 @@
           "method": "GET",
           "path": "/tenants",
           "fullPath": "/api/admin/gbp-monitor/tenants",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/review-queue",
+          "fullPath": "/api/admin/gbp-monitor/review-queue",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/batches",
+          "fullPath": "/api/admin/gbp-monitor/batches",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/batches/preview",
+          "fullPath": "/api/admin/gbp-monitor/batches/preview",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/batches",
+          "fullPath": "/api/admin/gbp-monitor/batches",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/access/platform-account",
+          "fullPath": "/api/admin/gbp-monitor/access/platform-account",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/access/search",
+          "fullPath": "/api/admin/gbp-monitor/access/search",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/access/intake",
+          "fullPath": "/api/admin/gbp-monitor/access/intake",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/access/queue",
+          "fullPath": "/api/admin/gbp-monitor/access/queue",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/access/handoff",
+          "fullPath": "/api/admin/gbp-monitor/access/handoff",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/access/handoff/complete",
+          "fullPath": "/api/admin/gbp-monitor/access/handoff/complete",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/access/drift-check",
+          "fullPath": "/api/admin/gbp-monitor/access/drift-check",
           "middleware": [
             "AsyncFunction"
           ]
@@ -20785,6 +23269,15 @@
         },
         {
           "method": "GET",
+          "path": "/api/tenants/seed-matches",
+          "fullPath": "/api/tenants/seed-matches",
+          "middleware": [
+            "authenticateToken",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
           "path": "/api/tenants/:id",
           "fullPath": "/api/tenants/:id",
           "middleware": [
@@ -21774,6 +24267,15 @@
           ]
         },
         {
+          "method": "POST",
+          "path": "/partner",
+          "fullPath": "/api/auth/onboarding/partner",
+          "middleware": [
+            "optionalAuth",
+            "AsyncFunction"
+          ]
+        },
+        {
           "method": "GET",
           "path": "/",
           "fullPath": "/api/auth/onboarding",
@@ -22555,6 +25057,14 @@
           "method": "PUT",
           "path": "/tenant/:tenantId/business-hours",
           "fullPath": "/api/tenant/:tenantId/business-hours",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/tenant/:tenantId/holiday-presets",
+          "fullPath": "/api/tenant/:tenantId/holiday-presets",
           "middleware": [
             "AsyncFunction"
           ]
@@ -24083,6 +26593,7 @@
           "path": "/setup-status/:tenantId",
           "fullPath": "/api/feed-jobs/setup-status/:tenantId",
           "middleware": [
+            "checkTenantAccess",
             "AsyncFunction"
           ]
         },
@@ -24091,6 +26602,7 @@
           "path": "/",
           "fullPath": "/api/feed-jobs",
           "middleware": [
+            "checkTenantAccess",
             "AsyncFunction"
           ]
         },
@@ -24099,6 +26611,7 @@
           "path": "/",
           "fullPath": "/api/feed-jobs",
           "middleware": [
+            "checkTenantAccess",
             "AsyncFunction"
           ]
         },
@@ -24139,6 +26652,34 @@
           "path": "/:id",
           "fullPath": "/api/feed-jobs/:id",
           "middleware": [
+            "AsyncFunction"
+          ]
+        }
+      ]
+    },
+    {
+      "mountPath": "/api/merchant",
+      "domain": "tenant",
+      "authLevel": "tenant",
+      "comment": "Inventory import at /api/merchant/inventory-import",
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/inventory-import",
+          "fullPath": "/api/merchant/inventory-import",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/inventory-import/last",
+          "fullPath": "/api/merchant/inventory-import/last",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
             "AsyncFunction"
           ]
         }
@@ -24988,6 +27529,14 @@
         },
         {
           "method": "GET",
+          "path": "/clover/launch",
+          "fullPath": "/api/integrations/clover/launch",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
           "path": "/clover/oauth/callback",
           "fullPath": "/api/integrations/clover/oauth/callback",
           "middleware": [
@@ -25092,7 +27641,6 @@
           "middleware": [
             "authenticateToken",
             "checkTenantAccess",
-            "AsyncFunction",
             "AsyncFunction"
           ]
         },
@@ -25135,14 +27683,25 @@
             "checkTenantAccess",
             "AsyncFunction"
           ]
+        },
+        {
+          "method": "POST",
+          "path": "/:tenantId/clover/proxy",
+          "fullPath": "/api/integrations/:tenantId/clover/proxy",
+          "middleware": [
+            "authenticateToken",
+            "checkTenantAccess",
+            "AsyncFunction",
+            "AsyncFunction"
+          ]
         }
       ]
     },
     {
       "mountPath": "/api/google-business",
       "domain": "integration",
-      "authLevel": "public",
-      "comment": "Google Business Profile OAuth at /api/google-business",
+      "authLevel": "tenant",
+      "comment": "Google Business Profile OAuth at /api/google-business (callback exempt — signed state)",
       "routes": [
         {
           "method": "GET",
@@ -25246,6 +27805,7 @@
           "fullPath": "/api/google-business/google/business/media",
           "middleware": [
             "multerMiddleware",
+            "checkTenantAccess",
             "AsyncFunction"
           ]
         },
@@ -25269,6 +27829,46 @@
           "method": "POST",
           "path": "/google/business/posts",
           "fullPath": "/api/google-business/google/business/posts",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/google/business/posts/schedule",
+          "fullPath": "/api/google-business/google/business/posts/schedule",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/google/business/posts/suggest",
+          "fullPath": "/api/google-business/google/business/posts/suggest",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/google/business/posts/suggest/external",
+          "fullPath": "/api/google-business/google/business/posts/suggest/external",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/google/business/posts/scheduled",
+          "fullPath": "/api/google-business/google/business/posts/scheduled",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/google/business/posts/:postId/cancel",
+          "fullPath": "/api/google-business/google/business/posts/:postId/cancel",
           "middleware": [
             "AsyncFunction"
           ]
@@ -25725,11 +28325,74 @@
           ]
         },
         {
+          "method": "POST",
+          "path": "/presence-seeds/dedup-groups/request-verification",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/dedup-groups/request-verification",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/presence-seeds/chain-groups",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/chain-groups",
+          "middleware": [
+            "requirePlatformStaff",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/presence-seeds/chain-groups/:id/campaigns",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/chain-groups/:id/campaigns",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
           "method": "GET",
           "path": "/presence-seeds/dedup-verdicts",
           "fullPath": "/api/admin/directory-presence/presence-seeds/dedup-verdicts",
           "middleware": [
             "requirePlatformStaff",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/presence-seeds/cleanup-report",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/cleanup-report",
+          "middleware": [
+            "requirePlatformStaff",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/presence-seeds/resolve-duplicates",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/resolve-duplicates",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/presence-seeds/backfill-enrichment",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/backfill-enrichment",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/presence-seeds/recompose-enrichment",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/recompose-enrichment",
+          "middleware": [
+            "requirePlatformAdmin",
             "AsyncFunction"
           ]
         },
@@ -25852,6 +28515,69 @@
         },
         {
           "method": "GET",
+          "path": "/presence-seeds/announce-queue",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/announce-queue",
+          "middleware": [
+            "requirePlatformStaff",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/presence-seeds/:id/announce-delivered",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/:id/announce-delivered",
+          "middleware": [
+            "requirePlatformStaff",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/presence-seeds/:id/announce-email-draft",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/:id/announce-email-draft",
+          "middleware": [
+            "requirePlatformStaff",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/presence-seeds/:id/announce-email",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/:id/announce-email",
+          "middleware": [
+            "requirePlatformStaff",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/presence-seeds/cascade-cohort",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/cascade-cohort",
+          "middleware": [
+            "requirePlatformStaff",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/presence-seeds/cascade-batch",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/cascade-batch",
+          "middleware": [
+            "requirePlatformStaff",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/presence-seeds/:id/cascade",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/:id/cascade",
+          "middleware": [
+            "requirePlatformStaff",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
           "path": "/attribute-definitions",
           "fullPath": "/api/admin/directory-presence/attribute-definitions",
           "middleware": [
@@ -25946,6 +28672,24 @@
           "fullPath": "/api/admin/directory-presence/presence-seeds/by-campaign/:campaignId",
           "middleware": [
             "requirePlatformStaff",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/presence-seeds/templated-descriptions",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/templated-descriptions",
+          "middleware": [
+            "requirePlatformStaff",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/presence-seeds/owner-invite-status",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/owner-invite-status",
+          "middleware": [
+            "requirePlatformAdmin",
             "AsyncFunction"
           ]
         },
@@ -26067,9 +28811,36 @@
           ]
         },
         {
+          "method": "POST",
+          "path": "/presence-seeds/:id/resolve-verification",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/:id/resolve-verification",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
           "method": "PATCH",
           "path": "/presence-seeds/:id/status",
           "fullPath": "/api/admin/directory-presence/presence-seeds/:id/status",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/presence-seeds/:id/test-claim",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/:id/test-claim",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PATCH",
+          "path": "/presence-seeds/:id/community-pick",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/:id/community-pick",
           "middleware": [
             "requirePlatformAdmin",
             "AsyncFunction"
@@ -26106,6 +28877,24 @@
           "method": "PATCH",
           "path": "/presence-seeds/:id/outreach",
           "fullPath": "/api/admin/directory-presence/presence-seeds/:id/outreach",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/presence-seeds/:id/send-owner-invite",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/:id/send-owner-invite",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/presence-seeds/owner-invite-sweep",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/owner-invite-sweep",
           "middleware": [
             "requirePlatformAdmin",
             "AsyncFunction"
@@ -26166,6 +28955,15 @@
           ]
         },
         {
+          "method": "DELETE",
+          "path": "/seed-batches/:label",
+          "fullPath": "/api/admin/directory-presence/seed-batches/:label",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
           "method": "GET",
           "path": "/seek-batches",
           "fullPath": "/api/admin/directory-presence/seek-batches",
@@ -26193,6 +28991,15 @@
           ]
         },
         {
+          "method": "DELETE",
+          "path": "/seek-batches/:id",
+          "fullPath": "/api/admin/directory-presence/seek-batches/:id",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
           "method": "POST",
           "path": "/seek-batches/:id/launch",
           "fullPath": "/api/admin/directory-presence/seek-batches/:id/launch",
@@ -26207,6 +29014,33 @@
           "fullPath": "/api/admin/directory-presence/presence-seeds/:id/campaign-links",
           "middleware": [
             "requirePlatformStaff",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/presence-seeds/:id/chain-candidates",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/:id/chain-candidates",
+          "middleware": [
+            "requirePlatformStaff",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/presence-seeds/:id/spawn-seed",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/:id/spawn-seed",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "DELETE",
+          "path": "/presence-seeds/:id/chain-members/:memberSeedId",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/:id/chain-members/:memberSeedId",
+          "middleware": [
+            "requirePlatformAdmin",
             "AsyncFunction"
           ]
         },
@@ -26250,6 +29084,15 @@
           "method": "POST",
           "path": "/presence-seeds/:id/campaign-links/:campaignId/sync",
           "fullPath": "/api/admin/directory-presence/presence-seeds/:id/campaign-links/:campaignId/sync",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/presence-seeds/:id/claim-requests",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/:id/claim-requests",
           "middleware": [
             "requirePlatformAdmin",
             "AsyncFunction"
@@ -26367,6 +29210,42 @@
           "method": "POST",
           "path": "/suggestions/:id/status",
           "fullPath": "/api/admin/directory-presence/suggestions/:id/status",
+          "middleware": [
+            "requirePlatformStaff",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PATCH",
+          "path": "/suggestions/:id/chain-tag",
+          "fullPath": "/api/admin/directory-presence/suggestions/:id/chain-tag",
+          "middleware": [
+            "requirePlatformStaff",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/suggestions/:id/reply-draft",
+          "fullPath": "/api/admin/directory-presence/suggestions/:id/reply-draft",
+          "middleware": [
+            "requirePlatformStaff",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/suggestions/:id/respond",
+          "fullPath": "/api/admin/directory-presence/suggestions/:id/respond",
+          "middleware": [
+            "requirePlatformStaff",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/suggestions/approve-as-chain",
+          "fullPath": "/api/admin/directory-presence/suggestions/approve-as-chain",
           "middleware": [
             "requirePlatformStaff",
             "AsyncFunction"
@@ -26578,6 +29457,113 @@
             "requirePlatformAdmin",
             "AsyncFunction"
           ]
+        },
+        {
+          "method": "GET",
+          "path": "/presence-seeds/:id/curated-reviews",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/:id/curated-reviews",
+          "middleware": [
+            "requirePlatformStaff",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PATCH",
+          "path": "/curated-reviews/:id",
+          "fullPath": "/api/admin/directory-presence/curated-reviews/:id",
+          "middleware": [
+            "requirePlatformStaff",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "DELETE",
+          "path": "/curated-reviews/:id",
+          "fullPath": "/api/admin/directory-presence/curated-reviews/:id",
+          "middleware": [
+            "requirePlatformStaff",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/presence-seeds/:id/curated-review-candidates",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/:id/curated-review-candidates",
+          "middleware": [
+            "requirePlatformStaff",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/presence-seeds/:id/curated-reviews",
+          "fullPath": "/api/admin/directory-presence/presence-seeds/:id/curated-reviews",
+          "middleware": [
+            "requirePlatformStaff",
+            "AsyncFunction"
+          ]
+        }
+      ]
+    },
+    {
+      "mountPath": "/api/admin/outbound-automation",
+      "domain": "directory",
+      "authLevel": "admin",
+      "comment": "Outbound automation control plane — sender inventory, enable gates, review stamps, draft preview + [TEST] sends",
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/senders",
+          "fullPath": "/api/admin/outbound-automation/senders",
+          "middleware": [
+            "requirePlatformStaff",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/senders/:key/enabled",
+          "fullPath": "/api/admin/outbound-automation/senders/:key/enabled",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/senders/:key/review",
+          "fullPath": "/api/admin/outbound-automation/senders/:key/review",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/senders/:key/preview",
+          "fullPath": "/api/admin/outbound-automation/senders/:key/preview",
+          "middleware": [
+            "requirePlatformStaff",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/senders/:key/test",
+          "fullPath": "/api/admin/outbound-automation/senders/:key/test",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/seed-candidates",
+          "fullPath": "/api/admin/outbound-automation/seed-candidates",
+          "middleware": [
+            "requirePlatformStaff",
+            "AsyncFunction"
+          ]
         }
       ]
     },
@@ -26611,6 +29597,26 @@
           "method": "PATCH",
           "path": "/markets/:categoryKey/:city/:state",
           "fullPath": "/api/admin/directory/category-enrichment/markets/:categoryKey/:city/:state",
+          "middleware": [
+            "authenticateToken",
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/locations/national/panel-lead",
+          "fullPath": "/api/admin/directory/category-enrichment/locations/national/panel-lead",
+          "middleware": [
+            "authenticateToken",
+            "requirePlatformStaffOrAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "PUT",
+          "path": "/locations/national/panel-lead",
+          "fullPath": "/api/admin/directory/category-enrichment/locations/national/panel-lead",
           "middleware": [
             "authenticateToken",
             "requirePlatformAdmin",
@@ -26709,6 +29715,104 @@
       ]
     },
     {
+      "mountPath": "/api/admin/seo-demand",
+      "domain": "directory",
+      "authLevel": "admin",
+      "comment": "Search Console demand signals, gaps, click-to-queue (search_batch)",
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/summary",
+          "fullPath": "/api/admin/seo-demand/summary",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/facets",
+          "fullPath": "/api/admin/seo-demand/facets",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/signals",
+          "fullPath": "/api/admin/seo-demand/signals",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/gaps",
+          "fullPath": "/api/admin/seo-demand/gaps",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/markets",
+          "fullPath": "/api/admin/seo-demand/markets",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/signals/review",
+          "fullPath": "/api/admin/seo-demand/signals/review",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/signals/reclassify",
+          "fullPath": "/api/admin/seo-demand/signals/reclassify",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/signals/queue",
+          "fullPath": "/api/admin/seo-demand/signals/queue",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/classify",
+          "fullPath": "/api/admin/seo-demand/classify",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/ingest",
+          "fullPath": "/api/admin/seo-demand/ingest",
+          "middleware": [
+            "requirePlatformAdmin",
+            "AsyncFunction"
+          ]
+        }
+      ]
+    },
+    {
       "mountPath": "/api/public/directory",
       "domain": "directory",
       "authLevel": "public",
@@ -26771,6 +29875,14 @@
           ]
         },
         {
+          "method": "GET",
+          "path": "/legal-documents",
+          "fullPath": "/api/public/directory/legal-documents",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
           "method": "POST",
           "path": "/submissions",
           "fullPath": "/api/public/directory/submissions",
@@ -26804,6 +29916,14 @@
           "middleware": [
             "optionalAuth",
             "optionalCustomerAuth",
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/claim-requests/verify",
+          "fullPath": "/api/public/directory/claim-requests/verify",
+          "middleware": [
             "AsyncFunction"
           ]
         },
@@ -26857,8 +29977,40 @@
         },
         {
           "method": "GET",
+          "path": "/slug-variant/:slug",
+          "fullPath": "/api/public/directory/slug-variant/:slug",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/seed-slug-variant/:slug",
+          "fullPath": "/api/public/directory/seed-slug-variant/:slug",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
           "path": "/places-map",
           "fullPath": "/api/public/directory/places-map",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/sitemap.xml",
+          "fullPath": "/api/public/directory/sitemap.xml",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/sitemap/:file",
+          "fullPath": "/api/public/directory/sitemap/:file",
           "middleware": [
             "AsyncFunction"
           ]
@@ -26868,7 +30020,7 @@
           "path": "/places-sitemap.xml",
           "fullPath": "/api/public/directory/places-sitemap.xml",
           "middleware": [
-            "AsyncFunction"
+            "Function"
           ]
         },
         {
@@ -26918,6 +30070,14 @@
         },
         {
           "method": "GET",
+          "path": "/claim/:token/slug-check",
+          "fullPath": "/api/public/directory/claim/:token/slug-check",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
           "path": "/category-enrichment",
           "fullPath": "/api/public/directory/category-enrichment",
           "middleware": [
@@ -26936,6 +30096,22 @@
           "method": "GET",
           "path": "/location-enrichment",
           "fullPath": "/api/public/directory/location-enrichment",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        }
+      ]
+    },
+    {
+      "mountPath": "/api/public/decision-matrix",
+      "domain": "directory",
+      "authLevel": "public",
+      "comment": "Public decision matrix — latest published release or contract-derived fallback (Slice 6)",
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/",
+          "fullPath": "/api/public/decision-matrix",
           "middleware": [
             "AsyncFunction"
           ]
@@ -27107,6 +30283,22 @@
       "mountPath": "/api/public",
       "domain": "directory",
       "authLevel": "public",
+      "comment": "Public listing-share QR resolve+track (/qr/listing-scan/:shortCode) for the web /d/{shortCode} redirect page",
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/qr/listing-scan/:shortCode",
+          "fullPath": "/api/public/qr/listing-scan/:shortCode",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        }
+      ]
+    },
+    {
+      "mountPath": "/api/public",
+      "domain": "directory",
+      "authLevel": "public",
       "comment": "Public seed report preview (/marketing/seed/:seedId/report/preview)",
       "routes": [
         {
@@ -27129,6 +30321,14 @@
           "method": "GET",
           "path": "/marketing/seed/:seedId/report/preview",
           "fullPath": "/api/public/marketing/seed/:seedId/report/preview",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/marketing/seed/:seedId/report/request-full-audit",
+          "fullPath": "/api/public/marketing/seed/:seedId/report/request-full-audit",
           "middleware": [
             "AsyncFunction"
           ]
@@ -27161,6 +30361,14 @@
           "method": "GET",
           "path": "/r/pr-scan/:code",
           "fullPath": "/api/public/r/pr-scan/:code",
+          "middleware": [
+            "AsyncFunction"
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/cascade/scan/:code",
+          "fullPath": "/api/public/cascade/scan/:code",
           "middleware": [
             "AsyncFunction"
           ]
