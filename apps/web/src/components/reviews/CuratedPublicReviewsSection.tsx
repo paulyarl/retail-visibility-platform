@@ -78,8 +78,8 @@ export function CuratedPublicReviewsSection({
     <section className="space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <MessageSquare className="w-5 h-5 text-gray-700 dark:text-gray-300" />
-          <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">
+          <h2 className="vs-section-plaque gap-2 text-sm">
+            <MessageSquare className="w-4 h-4 text-gray-700 dark:text-gray-300" />
             Customer Reviews
           </h2>
           <span className="text-xs text-gray-400 ml-1">curated from public sources</span>

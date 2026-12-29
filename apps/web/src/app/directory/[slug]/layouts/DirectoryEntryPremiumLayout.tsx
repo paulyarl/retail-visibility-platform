@@ -158,7 +158,7 @@ export const PREMIUM_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?
   description: (c) =>
     !c.showStatusPanel && c.canShowAbout && (c.listing.description || c.profileDescription) && (
       <section className="border-l-2 border-amber-500 pl-6">
-        <h2 className="text-sm font-semibold text-stone-500 mb-3">About</h2>
+        <h2 className="vs-section-plaque text-sm mb-3">About</h2>
         {c.listing.description && (
           <p className="text-stone-800 leading-relaxed text-lg mb-3">{c.listing.description}</p>
         )}
@@ -293,7 +293,7 @@ export const PREMIUM_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?
   contact: (c) =>
     !c.showStatusPanel && (c.canShowContact || c.whatsappCtaNumber) && (
       <div id="contact-section" className="bg-white rounded-xl p-6 border border-stone-200">
-        <h3 className="text-lg font-semibold text-stone-900 mb-4">Contact</h3>
+        <h3 className="vs-section-plaque text-sm mb-4">Contact</h3>
         {c.canShowContact ? (
           <ContactInformationCollapsible tenant={c.listing} fullAddress={c.showsLocation ? c.fullAddress : ''} initialExpanded={true} isRetailStore={true} whatsappCtaNumber={c.whatsappCtaNumber} websiteUrl={c.contactWebsiteUrl} showEmail={c.showContactEmail} onPhoneClick={c.trackCallClick} onEmailClick={c.trackEmailClick} onWhatsappClick={() => c.trackExternalClick('whatsapp')} onWebsiteClick={() => c.trackExternalClick('website')} />
         ) : (
@@ -318,7 +318,7 @@ export const PREMIUM_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?
   map: (c) =>
     !c.showStatusPanel && c.showsMap && c.listing.address && (
       <div id="map-section" className="bg-white rounded-xl p-6 border border-stone-200">
-        <h3 className="text-lg font-semibold text-stone-900 mb-4">Location</h3>
+        <h3 className="vs-section-plaque text-sm mb-4">Location</h3>
         <GoogleMapEmbed address={c.fullAddress || c.listing.address} businessName={c.listing.businessName} />
       </div>
     ),

@@ -51,7 +51,7 @@ export function ClaimedReportCta({
 
   return (
     <div className={`flex flex-col items-center ${className}`}>
-      <h3 className={`text-lg font-semibold mb-1 ${dark ? 'text-white' : 'text-neutral-900'}`}>
+      <h3 className="vs-section-plaque text-sm mb-1">
         Business report
       </h3>
       <p className={`text-sm text-center mb-4 ${dark ? 'text-gray-400' : 'text-neutral-600'}`}>

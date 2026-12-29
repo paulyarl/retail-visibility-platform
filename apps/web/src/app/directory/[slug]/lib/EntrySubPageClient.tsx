@@ -208,6 +208,7 @@ export default function EntrySubPageClient({
     profileDescription,
     showProfileDescription,
     primaryColor: tenantInfo?.metadata?.primaryColor || tenantInfo?.metadata?.primary_color || null,
+    shareQrUrl: listing?.reportShortCode ? `${baseUrl}/d/${listing.reportShortCode}` : currentUrl,
     trackCallClick,
     trackStorefrontClick,
     trackKeywordClick,

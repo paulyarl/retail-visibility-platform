@@ -214,7 +214,7 @@ export const ENTRY_SECTION_RENDERERS: Record<string, (c: EntrySectionCtx, props?
   contact: (c) =>
     !c.showStatusPanel && (c.canShowContact || c.whatsappCtaNumber) && (
       <div className="bg-white rounded-lg shadow-sm p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Contact</h2>
+        <h2 className="vs-section-plaque text-sm mb-4">Contact</h2>
         {c.canShowContact ? (
           <ContactInformationCollapsible tenant={c.listing} fullAddress={c.showsLocation ? c.fullAddress : ''} initialExpanded={true} isRetailStore={true} whatsappCtaNumber={c.whatsappCtaNumber} websiteUrl={c.contactWebsiteUrl} showEmail={c.showContactEmail} onPhoneClick={c.trackCallClick} onEmailClick={c.trackEmailClick} onWhatsappClick={() => c.trackExternalClick('whatsapp')} onWebsiteClick={() => c.trackExternalClick('website')} />
         ) : (
@@ -279,7 +279,7 @@ export const ENTRY_SECTION_RENDERERS: Record<string, (c: EntrySectionCtx, props?
     !c.showStatusPanel && c.showsMap && c.listing.address && (
       <div className="bg-white rounded-lg shadow-sm p-6">
         <div id="map-section" className="flex w-full h-0.5 bg-gradient-to-r from-transparent via-blue-500 to-transparent" />
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Our Location</h2>
+        <h2 className="vs-section-plaque text-sm mb-4">Our Location</h2>
         <GoogleMapEmbed address={c.fullAddress || c.listing.address} businessName={c.listing.businessName} />
       </div>
     ),
@@ -404,7 +404,7 @@ export const ENTRY_SECTION_RENDERERS: Record<string, (c: EntrySectionCtx, props?
   description: (c) =>
     (!c.showStatusPanel && c.canShowAbout && (c.listing.description || c.profileDescription)) && (
       <div className="bg-white rounded-lg shadow-sm p-6">
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">About {c.listing.businessName}</h2>
+        <h2 className="vs-section-plaque text-sm mb-4">About {c.listing.businessName}</h2>
         <div className="prose prose-gray max-w-none">
           {c.listing.description && (
             <p className="text-gray-800 leading-relaxed text-base mb-3">

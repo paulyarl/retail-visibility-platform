@@ -163,7 +163,7 @@ const CLASSIC_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?: Recor
   description: (c) =>
     !c.showStatusPanel && c.canShowAbout && (c.listing.description || c.profileDescription) && (
       <div className="bg-neutral-50 rounded-xl p-6">
-        <h3 className="text-lg font-semibold text-neutral-900 mb-4">About {c.listing.businessName}</h3>
+        <h3 className="vs-section-plaque text-sm mb-4">About {c.listing.businessName}</h3>
         {c.listing.description && (
           <p className="text-neutral-700 leading-relaxed">{c.listing.description}</p>
         )}

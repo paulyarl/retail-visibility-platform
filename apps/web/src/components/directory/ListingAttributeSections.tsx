@@ -196,24 +196,26 @@ export function partitionListingAttributes(attributes: unknown): {
 type Tone = 'classic' | 'editorial' | 'immersive' | 'premium';
 
 const TONE_STYLES: Record<Tone, { card: string; heading: string; copy: string }> = {
+  // Section heading rides the shared Hallmark plaque (page-level label);
+  // tone only changes the card surface + copy colour now.
   classic: {
     card: 'bg-white rounded-lg shadow-sm p-6',
-    heading: 'text-lg font-semibold text-gray-900',
+    heading: 'vs-section-plaque text-sm',
     copy: 'text-xs text-neutral-500',
   },
   editorial: {
     card: 'bg-neutral-50 rounded-xl p-6',
-    heading: 'text-lg font-semibold text-neutral-900',
+    heading: 'vs-section-plaque text-sm',
     copy: 'text-xs text-neutral-500',
   },
   immersive: {
     card: 'bg-gray-900/50 rounded-2xl p-6 border border-gray-800',
-    heading: 'text-lg font-semibold',
+    heading: 'vs-section-plaque text-sm',
     copy: 'text-xs text-neutral-400',
   },
   premium: {
     card: 'bg-white rounded-xl p-6 border border-stone-200',
-    heading: 'text-lg font-semibold text-stone-900',
+    heading: 'vs-section-plaque text-sm',
     copy: 'text-xs text-stone-500',
   },
 };

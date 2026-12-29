@@ -149,7 +149,7 @@ export const EDITORIAL_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, prop
   description: (c) =>
     !c.showStatusPanel && c.canShowAbout && (c.listing.description || c.profileDescription) && (
       <section>
-        <h2 className="text-2xl font-bold text-neutral-900 mb-4">About</h2>
+        <h2 className="vs-section-plaque text-sm mb-4">About</h2>
         {c.listing.description && (
           <p className="text-neutral-700 leading-relaxed text-lg mb-3">{c.listing.description}</p>
         )}
@@ -286,7 +286,7 @@ export const EDITORIAL_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, prop
   contact: (c) =>
     !c.showStatusPanel && (c.canShowContact || c.whatsappCtaNumber) && (
       <div id="contact-section" className="bg-neutral-50 rounded-xl p-6">
-        <h3 className="text-lg font-semibold text-neutral-900 mb-4">Contact</h3>
+        <h3 className="vs-section-plaque text-sm mb-4">Contact</h3>
         {c.canShowContact ? (
           <ContactInformationCollapsible tenant={c.listing} fullAddress={c.showsLocation ? c.fullAddress : ''} initialExpanded={true} isRetailStore={true} whatsappCtaNumber={c.whatsappCtaNumber} websiteUrl={c.contactWebsiteUrl} showEmail={c.showContactEmail} onPhoneClick={c.trackCallClick} onEmailClick={c.trackEmailClick} onWhatsappClick={() => c.trackExternalClick('whatsapp')} onWebsiteClick={() => c.trackExternalClick('website')} />
         ) : (
@@ -311,7 +311,7 @@ export const EDITORIAL_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, prop
   map: (c) =>
     !c.showStatusPanel && c.showsMap && c.listing.address && (
       <div id="map-section" className="bg-neutral-50 rounded-xl p-6">
-        <h3 className="text-lg font-semibold text-neutral-900 mb-4">Location</h3>
+        <h3 className="vs-section-plaque text-sm mb-4">Location</h3>
         <GoogleMapEmbed address={c.fullAddress || c.listing.address} businessName={c.listing.businessName} />
       </div>
     ),

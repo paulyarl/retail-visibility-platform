@@ -310,7 +310,7 @@ export default function LastViewed({
   return (
     <div className="bg-white border-t">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">
+        <h2 className="vs-section-plaque text-sm mb-4">
           {title}
         </h2>
 

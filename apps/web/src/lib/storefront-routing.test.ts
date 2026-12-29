@@ -69,6 +69,7 @@ describe('portal subdomain hosts (mystore.{apex})', () => {
     expect(surfaceClassForPath('/tenants')).toBe('tenant-scope');
     expect(surfaceClassForPath('/t')).toBe('tenant-scope');
     expect(surfaceClassForPath('/login')).toBe('tenant-scope');
+    expect(surfaceClassForPath('/portal')).toBe('tenant-scope');
     expect(surfaceClassForPath('/directory')).toBe('directory');
     expect(surfaceClassForPath('/tenant')).toBe('storefront');
   });

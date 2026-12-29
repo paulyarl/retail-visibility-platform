@@ -132,6 +132,9 @@ const SURFACE_ROOTS: Record<string, SurfaceClass> = {
   // tenant-scope (never served on a tenant host)
   '/t': 'tenant-scope',
   '/tenants': 'tenant-scope',
+  // Merchant portal door — shareable address; session-aware redirect to
+  // /tenants or the login wall (callback /dashboard). Renders on mystore.{apex}.
+  '/portal': 'tenant-scope',
   '/settings': 'tenant-scope',
   '/admin': 'tenant-scope',
   '/dashboard': 'tenant-scope',
