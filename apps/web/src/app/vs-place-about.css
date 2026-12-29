@@ -29,7 +29,7 @@
 }
 
 .vs-place-about-page h2 {
-  font-size: clamp(1.9rem, 2.6vw, 2.5rem);
+  font-size: clamp(1.75rem, 2.1vw, 2rem);
 }
 
 .vs-place-about-page h3 {
@@ -225,7 +225,7 @@
 
 .vs-place-about-section-head {
   margin-bottom: 3rem;
-  max-width: 48rem;
+  max-width: 64rem;
 }
 
 .vs-place-about-section-head h2 {
@@ -266,6 +266,11 @@
   margin-bottom: 1.15rem;
   max-width: 100%;
   padding: 0.2rem 0.55rem;
+}
+
+/* Connect column is half-width — keep its heading on one line inside the box. */
+.vs-place-about-page .vs-place-about-connect h2 {
+  font-size: clamp(1.6rem, 1.9vw, 1.85rem);
 }
 
 /* Shared add-on strip label joins the same boxed heading language. */

@@ -598,7 +598,7 @@ export default function PlaceAboutClient() {
             <div className="lg:col-span-6">
               <p className="vs-place-about-section-fact">Connect your inventory</p>
               <h2 className="text-3xl font-bold tracking-tight mb-4">
-                This is what connecting looks like.
+                What connecting looks like
               </h2>
               <ol className="vs-place-about-connect-progress" aria-label="Claim, connect, and live progress">
                 {CONNECT_PREVIEW_STEPS.map((step) => {

@@ -45,7 +45,7 @@ describe('/place/about connect ladder', () => {
 
   it('frames the first five products as the outcome of connecting, not a standalone offer', () => {
     expect(html).toContain('Step 2 — Connect Preview');
-    expect(html).toContain('This is what connecting looks like.');
+    expect(html).toContain('What connecting looks like');
   });
 
   it('keeps the connect preview visually anchored in all three ladder steps', () => {
@@ -139,7 +139,7 @@ describe('/place/about connect ladder', () => {
       ['Why it happens', 'Why local shoppers walk past your store to buy online'],
       ['Included free', 'Take control before you connect inventory'],
       ['On the card', 'The directory shows the answer before anyone clicks'],
-      ['Connect your inventory', 'This is what connecting looks like.'],
+      ['Connect your inventory', 'What connecting looks like'],
       ['Where listings come from', 'How listings stay useful and current'],
       ['Why pickup works', 'Your store is already built for pickup.'],
       ['What it costs', 'Pick the package that fits'],
@@ -159,7 +159,7 @@ describe('/place/about connect ladder', () => {
       'Why local shoppers walk past your store to buy online',
       'Take control before you connect inventory',
       'The directory shows the answer before anyone clicks',
-      'This is what connecting looks like.',
+      'What connecting looks like',
       'How listings stay useful and current',
       'Your store is already built for pickup.',
       'Pick the package that fits',
