@@ -167,14 +167,14 @@ export default function CommerceFeaturePage() {
           </div>
         </section>
 
-        <section className="border-t-2 border-neutral-900 bg-blue-700 py-24">
+        <section className="border-t-2 border-neutral-900 bg-neutral-900 py-24">
           <div className="vs-feature-cta-band max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid items-center gap-8 lg:grid-cols-[1fr_auto]">
               <div className="text-center lg:text-left">
                 <h2 className="text-balance text-4xl font-bold tracking-tight text-white sm:text-5xl">
                   Ready to take orders online?
                 </h2>
-                <p className="mt-5 max-w-3xl text-xl text-blue-100">
+                <p className="mt-5 max-w-3xl text-xl text-neutral-300">
                   Start with the free listing and build up when your store is ready. {TIER_DISPLAY_NAMES.omnichannel} adds deposit checkout, full online payment, QR ordering, and pickup for ${TIER_PRICING.omnichannel}/mo.
                 </p>
               </div>

@@ -11,6 +11,8 @@
  * explicitly illustrative, not a live store claim or a fabricated case study.
  */
 import Link from 'next/link';
+import { useRef } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import { CheckMark } from '@/components/features/shared';
 
@@ -105,6 +107,12 @@ const SURFACES = [
 ];
 
 export default function HoursSections() {
+  const tableTrackRef = useRef<HTMLDivElement>(null);
+  const scrollTableBy = (dir: 1 | -1) => {
+    const el = tableTrackRef.current;
+    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' });
+  };
+
   return (
     <>
       <section className="border-b border-neutral-200 bg-white py-24">
@@ -365,7 +373,25 @@ export default function HoursSections() {
             The same hours answer can appear in several places. What a shopper sees depends on your
             connected accounts, your settings, and each card or storefront&apos;s setup.
           </p>
-          <div className="mt-8 overflow-x-auto border-2 border-neutral-900">
+          <div className="mt-6 mb-2 flex justify-end gap-1.5 md:hidden">
+            <button
+              type="button"
+              aria-label="Scroll table left"
+              onClick={() => scrollTableBy(-1)}
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-neutral-300 bg-white text-neutral-600 shadow-sm hover:bg-neutral-50 transition-colors"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Scroll table right"
+              onClick={() => scrollTableBy(1)}
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-neutral-300 bg-white text-neutral-600 shadow-sm hover:bg-neutral-50 transition-colors"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+          <div ref={tableTrackRef} className="mt-2 overflow-x-auto border-2 border-neutral-900">
             <table className="w-full min-w-[42rem] border-collapse bg-white text-left text-sm">
               <thead className="bg-neutral-50">
                 <tr>
