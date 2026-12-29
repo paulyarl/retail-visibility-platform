@@ -93,6 +93,9 @@ describe('/features/hours canonical depth page', () => {
     expect(hub).toContain('HoursStatusBadge');
     expect(hub).toContain("status: 'open', label: 'Open now • Closes at 9:00 PM EST'");
     expect(hub).toContain('feature_detail_click');
+    expect(hub).toContain('Live hours &amp; status');
+    expect(hub).toContain('href="/features/visibility"');
+    expect(hub).toContain('href="/features/storefront"');
     expect(subnav).toContain("{ href: '/features/hours', label: 'Hours' }");
   });
 

@@ -9,11 +9,14 @@ import { trackBehaviorClient } from "@/utils/behaviorTracking";
 import { SurfacePolicyFootnote } from "@/components/policy/SurfacePolicyFootnote";
 
 // The H1 sets the subject — products. The rotation is the three-step motion
-// of the pivot narrative (merchant-comm spec §11.1): claim → connect → map.
-const CAPABILITIES = [
+// of the pivot narrative (merchant-comm spec §11.1): claim → connect → map,
+// closing on the time dimension from docs/HOURS_DISPLAY_MANAGEMENT_PAINPOINT_SPEC.md
+// — business status becomes shelf status on supported cards before a click.
+export const CAPABILITIES = [
   "Claim your free listing.",
   "Connect your inventory.",
   "Put your products on the map.",
+  "Show shoppers you're open — before they click.",
 ];
 
 const BASE_TEXT = "Your shelves, visible where neighbors search";
@@ -218,6 +221,7 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
           <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs sm:text-sm text-white/60">
             <Link href="/place/about" className="hover:text-white transition-colors">How it works</Link>
             <a href="/features" className="hover:text-white transition-colors">Features</a>
+            <Link href="/features/hours" onClick={() => trackPublicEvent('cta_click', { page: '/', label: 'hours_feature_link', destination: '/features/hours' })} className="hover:text-white transition-colors">Hours &amp; live status</Link>
             <Link href="/directory" className="hover:text-white transition-colors">Browse the directory</Link>
             <Link href="/features#pricing" onClick={() => trackPublicEvent('pricing_anchor_click', { page: '/' })} className="hover:text-white transition-colors">Pricing</Link>
             <a href="/partner" className="hover:text-white transition-colors">Partner program</a>

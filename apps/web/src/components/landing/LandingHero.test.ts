@@ -1,7 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { LandingHero } from './LandingHero';
+import { LandingHero, CAPABILITIES } from './LandingHero';
+
+describe('LandingHero rotation', () => {
+  it('includes the hours/store status signal in the hero cycle', () => {
+    expect(CAPABILITIES).toContain("Show shoppers you're open — before they click.");
+    expect(CAPABILITIES).toHaveLength(4);
+  });
+});
 
 describe('LandingHero chrome ownership', () => {
   it('no longer embeds a second navigation system inside the hero', () => {
@@ -13,5 +20,7 @@ describe('LandingHero chrome ownership', () => {
     expect(html).toContain('Claim your free listing');
     expect(html).toContain('See a live storefront');
     expect(html).toContain('How it works');
+    expect(html).toContain('href="/features/hours"');
+    expect(html).toContain('Hours &amp; live status');
   });
 });

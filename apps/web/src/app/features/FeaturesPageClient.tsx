@@ -111,6 +111,19 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
                 <Button variant="secondary" size="lg">View pricing</Button>
               </Link>
             </div>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-neutral-600">
+              <Link
+                href="/features/hours"
+                onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/hours' })}
+                className="inline-flex items-center gap-2 font-semibold text-neutral-900 underline-offset-4 hover:underline"
+              >
+                <HoursStatusBadge status={{ status: 'open', label: 'Open now • Closes at 9:00 PM EST' }} size="xs" />
+                <span>Live hours &amp; status</span>
+              </Link>
+              <Link href="/features/visibility" className="hover:text-neutral-900 hover:underline">Local visibility</Link>
+              <Link href="/features/storefront" className="hover:text-neutral-900 hover:underline">Storefront</Link>
+              <Link href="#capabilities" onClick={() => trackPublicEvent('section_anchor_click', { page: '/features', anchor: '#capabilities' })} className="hover:text-neutral-900 hover:underline">All capabilities</Link>
+            </div>
           </motion.div>
         </div>
       </section>
