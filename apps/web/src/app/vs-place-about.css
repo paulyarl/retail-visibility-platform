@@ -65,9 +65,10 @@
 }
 
 .vs-place-about-title {
-  font-size: clamp(2.75rem, 4.6vw, 4.25rem);
-  margin-bottom: 1.5rem;
-  max-width: 14em;
+  font-size: clamp(2.25rem, 3vw, 2.75rem);
+  line-height: 1.1;
+  margin-bottom: 1.1rem;
+  max-width: 100%;
 }
 
 .vs-place-about-lede {
@@ -266,6 +267,10 @@
   margin-bottom: 1.15rem;
   max-width: 100%;
   padding: 0.2rem 0.55rem;
+}
+
+.vs-place-about-page h1 {
+  padding: 0.22em 0.42em 0.28em;
 }
 
 /* Connect column is half-width — keep its heading on one line inside the box. */
