@@ -19,6 +19,7 @@ export default function SupportPage() {
         <div className="w-16 h-16 rounded-2xl bg-blue-600 flex items-center justify-center mx-auto mb-4">
           <LifeBuoy className="w-8 h-8 text-white" />
         </div>
+        <p className="vs-page-kicker">Support</p>
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
           Help desk
         </h1>

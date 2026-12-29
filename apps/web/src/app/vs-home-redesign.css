@@ -2804,3 +2804,114 @@ body:has(.vs-faq-page) {
     width: 100%;
   }
 }
+
+/* Hallmark boxy heading language — legal, FAQ, and support surfaces speak the
+   same Terrazzo plates as the marketing pages. */
+.vs-page-kicker {
+  background: var(--vs-plate);
+  border: 2px solid var(--vs-ink);
+  box-shadow: 3px 3px 0 var(--vs-ink);
+  color: var(--vs-ink) !important;
+  display: inline-block;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  margin-bottom: 1.15rem;
+  padding: 0.2rem 0.55rem;
+}
+
+.vs-legal-page {
+  background: var(--vs-paper) !important;
+  color: var(--vs-ink) !important;
+  font-family: var(--vs-font-body);
+}
+.vs-legal-page main section {
+  background: var(--vs-paper) !important;
+}
+.vs-legal-page h1,
+.vs-legal-page h2:not(.vs-public-footer h2) {
+  background: var(--vs-plate);
+  border: 2px solid var(--vs-ink);
+  box-shadow: 7px 7px 0 var(--vs-ink);
+  color: var(--vs-ink) !important;
+  display: inline-block;
+  font-family: var(--vs-font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em !important;
+  line-height: 1.12 !important;
+  margin-bottom: 1.1rem;
+  max-width: 100%;
+  padding: 0.28em 0.5em 0.34em;
+  text-wrap: balance;
+}
+.vs-legal-page h1 {
+  font-size: clamp(2.25rem, 3.4vw, 3.25rem) !important;
+  padding: 0.22em 0.42em 0.28em;
+}
+.vs-legal-page h2:not(.vs-public-footer h2) {
+  font-size: clamp(1.5rem, 1.9vw, 1.75rem) !important;
+}
+.vs-legal-page h3 {
+  font-family: var(--vs-font-display);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.vs-legal-page main .grid > div {
+  background: var(--vs-plate) !important;
+  border: 2px solid var(--vs-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 6px 6px 0 var(--vs-shadow-paper) !important;
+}
+
+.vs-faq-page section[class*="bg-gradient"] h1,
+.vs-faq-page h2:not(.vs-public-footer h2) {
+  background: var(--vs-plate);
+  border: 2px solid var(--vs-ink);
+  box-shadow: 7px 7px 0 var(--vs-ink);
+  color: var(--vs-ink) !important;
+  display: inline-block;
+  letter-spacing: -0.02em !important;
+  line-height: 1.12 !important;
+  margin-bottom: 1.1rem;
+  max-width: 100%;
+  padding: 0.28em 0.5em 0.34em;
+  text-wrap: balance;
+}
+.vs-faq-page section[class*="bg-gradient"] h1 {
+  font-size: clamp(2.25rem, 3.4vw, 3.25rem) !important;
+  max-width: 24ch;
+  padding: 0.22em 0.42em 0.28em;
+}
+.vs-faq-page h2:not(.vs-public-footer h2) {
+  font-size: clamp(1.75rem, 2.1vw, 2rem) !important;
+}
+.vs-faq-page section[class*="bg-primary-600"] h2 {
+  background: var(--vs-paper) !important;
+  border: 2px solid var(--vs-ink) !important;
+  box-shadow: 7px 7px 0 var(--vs-rule) !important;
+  color: var(--vs-ink) !important;
+}
+.vs-faq-page .mantine-Card-root h3 {
+  font-family: var(--vs-font-display);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.vs-support-page h1 {
+  background: var(--vs-plate);
+  border: 2px solid var(--vs-ink);
+  box-shadow: 7px 7px 0 var(--vs-ink);
+  display: inline-block;
+  font-size: clamp(2.25rem, 3.4vw, 3.25rem) !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.12 !important;
+  margin-bottom: 1.1rem;
+  max-width: 100%;
+  padding: 0.22em 0.42em 0.28em;
+  text-wrap: balance;
+}
+.vs-support-page h2,
+.vs-support-page h3 {
+  font-family: var(--vs-font-display);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}

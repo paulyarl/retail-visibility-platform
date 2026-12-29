@@ -11,14 +11,15 @@ export default function LegalPage() {
   const platformName = settings?.platformName || 'VisibleShelf';
 
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="vs-legal-page min-h-screen bg-white flex flex-col">
       <PublicChromeHeader />
 
       {/* Content */}
       <main className="flex-1">
         <section className="py-16 bg-white">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h1 className="text-4xl font-bold text-neutral-900 mb-4">Legal Center</h1>
+            <p className="vs-page-kicker">Legal</p>
+            <h1 className="text-4xl font-bold text-neutral-900 mb-4">Legal center</h1>
             <p className="text-neutral-600 mb-8 text-sm">
               Last updated: November 2025
             </p>

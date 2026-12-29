@@ -87,7 +87,9 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <Badge className="mb-4">Built for independent physical retailers</Badge>
+            <div className="mb-4">
+              <Badge>Built for independent physical retailers</Badge>
+            </div>
             <h1 className="text-5xl md:text-6xl font-bold text-neutral-900 mb-6">
               Make your physical shelves visible.
             </h1>

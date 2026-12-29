@@ -13,13 +13,14 @@ export default function TermsPage() {
   const platformName = settings?.platformName || 'VisibleShelf';
 
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="vs-legal-page min-h-screen bg-white flex flex-col">
       <PublicChromeHeader />
 
       {/* Content */}
       <main className="flex-1">
         <section className="py-16 bg-white">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <p className="vs-page-kicker">Terms</p>
             <h1 className="text-4xl font-bold text-neutral-900 mb-4">Terms of Service</h1>
             <p className="text-neutral-600 mb-8 text-sm">
               Last updated: January 2027
@@ -38,14 +39,14 @@ export default function TermsPage() {
               and sync tools, as they may evolve over time.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">1. Your Account</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">1. Your account</h2>
             <p className="text-neutral-700 mb-4">
               You are responsible for maintaining the confidentiality of your login credentials and
               for all activity that occurs under your account. You agree to provide accurate
               information and to notify us promptly of any unauthorized access or security issues.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">2. Acceptable Use</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">2. Acceptable use</h2>
             <p className="text-neutral-700 mb-3">
               You agree to use the platform only for lawful purposes and in accordance with these
               Terms. In particular, you will not:
@@ -57,7 +58,7 @@ export default function TermsPage() {
               <li>Use the platform to misrepresent products, prices, or availability.</li>
             </ul>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">3. Subscription, Billing, and Trials</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">3. Subscription, billing, and trials</h2>
             <p className="text-neutral-700 mb-4">
               Access to certain features is provided on a subscription basis. Trial periods, plan
               limits, and billing behavior (including what happens when a trial ends or a payment
@@ -69,7 +70,7 @@ export default function TermsPage() {
               provide notice through the product or by another reasonable method where required.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">4. Content and Intellectual Property</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">4. Content and intellectual property</h2>
             <p className="text-neutral-700 mb-3">
               You retain ownership of the content you upload to the platform (such as product
               information, images, and branding). You grant {platformName} a limited license to host,
@@ -83,7 +84,7 @@ export default function TermsPage() {
               prior written permission.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">5. Service Changes and Availability</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">5. Service changes and availability</h2>
             <p className="text-neutral-700 mb-4">
               We may update or change features from time to time to improve the platform. We aim for
               high availability, but the service is provided on an "as is" and "as available" basis
@@ -103,7 +104,7 @@ export default function TermsPage() {
               connection.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">6. Authorized Agencies and Representatives</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">6. Authorized agencies and representatives</h2>
             <p className="text-neutral-700 mb-4">
               If you are a marketing agency, consultant, or representative onboarding or managing
               a storefront on behalf of a merchant client, you represent and warrant that you hold
@@ -115,7 +116,7 @@ export default function TermsPage() {
               or assume direct control of its account at any time.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">7. Directory Listing Claims</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">7. Directory listing claims</h2>
             <p className="text-neutral-700 mb-4">
               When you claim a directory listing, you represent that you are the business owner or an
               authorized representative, and that the business information and ownership evidence you
@@ -130,7 +131,7 @@ export default function TermsPage() {
               manage the listing under these Terms.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">8. Third-Party Channel Syndication and Regulated Products</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">8. Third-party channel syndication and regulated products</h2>
             <p className="text-neutral-700 mb-4">
               {platformName} syndicates your catalog data to third-party channels (such as Google,
               Meta, and TikTok). Each channel&apos;s own content and listing policies apply, and each
@@ -146,7 +147,7 @@ export default function TermsPage() {
               your counter under your own license and age-verification obligations.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">9. Disclaimers and Limitation of Liability</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">9. Disclaimers and limitation of liability</h2>
             <p className="text-neutral-700 mb-4">
               To the maximum extent permitted by law, {platformName} is not liable for indirect,
               incidental, or consequential damages arising out of your use of the platform, including
@@ -166,7 +167,7 @@ export default function TermsPage() {
               retention practices and legal obligations.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">11. Changes to These Terms</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">11. Changes to these terms</h2>
             <p className="text-neutral-700 mb-4">
               We may update these Terms to reflect changes in the service or applicable law. When we
               make material changes, we will post an updated version and, where appropriate, notify

@@ -47,7 +47,7 @@ const faqs = [
     ]
   },
   {
-    category: "Subscription & Billing",
+    category: "Subscription & billing",
     questions: [
       {
         question: "What happens when my trial expires?",
@@ -76,7 +76,7 @@ const faqs = [
     ]
   },
   {
-    category: "Data & Privacy",
+    category: "Data & privacy",
     questions: [
       {
         question: "Is my data safe during subscription issues?",
@@ -93,7 +93,7 @@ const faqs = [
     ]
   },
   {
-    category: "Features & Functionality",
+    category: "Features & functionality",
     questions: [
       {
         question: "How do Google sync, storefront, and my register connection work together?",
@@ -245,8 +245,9 @@ export default function FAQPage() {
       {/* Hero Section */}
       <section className="py-16 bg-gradient-to-br from-primary-50 via-white to-neutral-50">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <p className="vs-page-kicker">Questions</p>
           <h1 className="text-5xl font-bold text-neutral-900 mb-4">
-            Frequently Asked Questions
+            Frequently asked questions
           </h1>
           <p className="text-xl text-neutral-600">
             Clear answers about listings, inventory sync, packages, data, and support

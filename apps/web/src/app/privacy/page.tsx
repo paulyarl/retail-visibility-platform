@@ -11,13 +11,14 @@ export default function PrivacyPage() {
   const platformName = settings?.platformName || 'VisibleShelf';
 
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="vs-legal-page min-h-screen bg-white flex flex-col">
       <PublicChromeHeader />
 
       {/* Content */}
       <main className="flex-1">
         <section className="py-16 bg-white">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <p className="vs-page-kicker">Privacy</p>
             <h1 className="text-4xl font-bold text-neutral-900 mb-4">Privacy Policy</h1>
             <p className="text-neutral-600 mb-8 text-sm">
               Last updated: November 2026
@@ -30,7 +31,7 @@ export default function PrivacyPage() {
               The service is designed for businesses and is not directed to children under 16.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">1. Information We Collect</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">1. Information we collect</h2>
             <p className="text-neutral-700 mb-3">
               We only collect the information we need to run the service and improve it over time.
               This includes:
@@ -53,7 +54,7 @@ export default function PrivacyPage() {
               <li>Billing details processed via our payment providers (Square, PayPal).</li>
             </ul>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">2. How We Use Your Information</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">2. How we use your information</h2>
             <p className="text-neutral-700 mb-3">We use your data to:</p>
             <ul className="list-disc list-inside text-neutral-700 space-y-1 mb-4">
               <li>Provide and maintain the platform (storefront, directory, Google sync, POS sync).</li>
@@ -62,7 +63,7 @@ export default function PrivacyPage() {
               <li>Communicate about product updates, billing, and support.</li>
             </ul>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">3. How We Share Data</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">3. How we share data</h2>
             <p className="text-neutral-700 mb-3">
               We do not sell your data. We only share it with:
             </p>
@@ -87,7 +88,7 @@ export default function PrivacyPage() {
               obligations you have to them under applicable law.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">4. Data Security</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">4. Data security</h2>
             <p className="text-neutral-700 mb-4">
               We treat your catalog and customer data like production infrastructure, not like a side
               project. We use role-based access controls, audit logging, and encryption in transit
@@ -95,7 +96,7 @@ export default function PrivacyPage() {
               design and operate the platform with a security-first mindset.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">5. Data Retention</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">5. Data retention</h2>
             <p className="text-neutral-700 mb-3">
               We retain your data for as long as you have an active account. When you cancel, we
               typically preserve data for a limited retention window so you can reactivate without
@@ -111,7 +112,7 @@ export default function PrivacyPage() {
               according to that provider&apos;s own deletion processes.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">6. Your Choices</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">6. Your choices</h2>
             <p className="text-neutral-700 mb-3">You can:</p>
             <ul className="list-disc list-inside text-neutral-700 space-y-1 mb-4">
               <li>Update your account and business details from the Settings pages.</li>
@@ -125,7 +126,7 @@ export default function PrivacyPage() {
               </li>
             </ul>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">7. Cookies and Analytics</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">7. Cookies and analytics</h2>
             <p className="text-neutral-700 mb-6">
               We may use cookies and similar technologies to keep you signed in, remember your
               preferences, and understand how the platform is used. We may also use third-party
@@ -133,7 +134,7 @@ export default function PrivacyPage() {
               your browser settings, but disabling them may affect how the service works.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">8. California Privacy Rights (CCPA)</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">8. California privacy rights (CCPA)</h2>
             <p className="text-neutral-700 mb-4">
               California residents have rights under the California Consumer Privacy Act (CCPA),
               including the right to know what personal information is collected, the right to
@@ -150,7 +151,7 @@ export default function PrivacyPage() {
               and account deletion tools available in your account settings.
             </p>
 
-            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">9. Contact Us</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900 mt-10 mb-3">9. Contact us</h2>
             <p className="text-neutral-700 mb-6">
               If you have questions about this Privacy Policy or how we handle data, you can contact
               us from the in-product Contact page or by using the Contact link in the footer.
