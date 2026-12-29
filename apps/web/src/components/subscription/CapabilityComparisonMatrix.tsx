@@ -1,7 +1,7 @@
 'use client';
 
-import { Fragment, useMemo, useState } from 'react';
-import { Check, X, Zap, ChevronDown, ChevronRight } from 'lucide-react';
+import { Fragment, useMemo, useRef, useState } from 'react';
+import { Check, X, Zap, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTenantComplete } from '@/hooks/dashboard/useTenantComplete';
 import { useTierConfig } from '@/lib/tiers/useTierConfig';
 import { usePublicAllCapabilities } from '@/hooks/tenant-access/usePublicCapabilityAccess';
@@ -34,6 +34,11 @@ export default function CapabilityComparisonMatrix({
   const tierConfig = useTierConfig({ publicMode: !isTenantMode });
   const { data: allCaps, loading: capsLoading } = usePublicAllCapabilities(isTenantMode ? tenantId! : null);
   const [expandedCap, setExpandedCap] = useState<string | null>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const scrollTrackBy = (dir: 1 | -1) => {
+    const el = trackRef.current;
+    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' });
+  };
 
   const getTierFeatures = tierConfig.getTierFeatures;
 
@@ -98,11 +103,31 @@ export default function CapabilityComparisonMatrix({
 
   return (
     <div className="bg-white rounded-xl border border-neutral-200 shadow-sm overflow-hidden">
-      <div className="p-6 border-b border-neutral-200">
-        <h2 className="text-lg font-semibold text-neutral-900">{title}</h2>
-        <p className="text-sm text-neutral-500 mt-1">{description}</p>
+      <div className="p-6 border-b border-neutral-200 flex items-start justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-semibold text-neutral-900">{title}</h2>
+          <p className="text-sm text-neutral-500 mt-1">{description}</p>
+        </div>
+        <div className="flex flex-shrink-0 gap-1.5 lg:hidden">
+          <button
+            type="button"
+            aria-label="Scroll packages left"
+            onClick={() => scrollTrackBy(-1)}
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-neutral-300 bg-white text-neutral-600 shadow-sm hover:bg-neutral-50 transition-colors"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            aria-label="Scroll packages right"
+            onClick={() => scrollTrackBy(1)}
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-neutral-300 bg-white text-neutral-600 shadow-sm hover:bg-neutral-50 transition-colors"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
       </div>
-      <div className="overflow-x-auto">
+      <div ref={trackRef} className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-neutral-50 border-b border-neutral-200">
             <tr>

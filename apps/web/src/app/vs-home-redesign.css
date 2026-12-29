@@ -991,6 +991,21 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
   }
 }
 
+/* Decision matrix — five auto-layout columns collapse to ~80–110px on a
+   phone, wrapping the Surface column into vertical word strips. Fixed
+   layout at an honest scrollable width keeps every column readable; the
+   wrapper already scrolls (peek affordance), matching the capability
+   matrix's mobile treatment. Desktop keeps auto layout. */
+@media (max-width: 768px) {
+  .vs-features-page #decision-matrix table {
+    table-layout: fixed;
+    min-width: 54rem;
+  }
+  .vs-features-page #decision-matrix thead th:first-child {
+    width: 10rem;
+  }
+}
+
 /* Directory supporting page — catalog utility surface. */
 .vs-directory-page {
   background: var(--vs-paper) !important;
