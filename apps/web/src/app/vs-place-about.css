@@ -126,6 +126,18 @@
   color: var(--vs-plate) !important;
 }
 
+/* The .vs-place-module [class*="bg-white"] flatten in vs-home-redesign.css
+   outranks the ink recolor above (the :not() arg gives it one more
+   specificity level), so the hero's "Find your store" submit rendered
+   plate-on-white — invisible label. Reclaim the ink background for the
+   hero's submit only; the final band keeps its own plate variant. */
+.vs-place-module .vs-place-about-hero form button[type="submit"] {
+  background: var(--vs-ink) !important;
+}
+.vs-place-module .vs-place-about-hero form button[type="submit"]:hover {
+  background: var(--vs-ink-2) !important;
+}
+
 .vs-place-about-secondary-action,
 .vs-place-about-page a.vs-place-about-inverse-action {
   align-items: center;
