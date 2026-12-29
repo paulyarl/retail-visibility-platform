@@ -128,6 +128,26 @@ describe('/place/about connect ladder', () => {
     expect(html).toContain('See how hours work');
   });
 
+  it('keeps the narrative order: model → problem → benefits → package → claim', () => {
+    const order = [
+      'Claim your page. Connect your inventory. See it live.',
+      'Why local shoppers walk past your store to buy online',
+      'Take control before you connect inventory',
+      'The directory shows the answer before anyone clicks',
+      'This is what connecting looks like.',
+      'How listings stay useful and current',
+      'Your store is already built for pickup.',
+      'Pick the package that fits',
+      'How to claim your listing',
+    ];
+    let last = -1;
+    for (const heading of order) {
+      const index = html.indexOf(heading);
+      expect(index, heading).toBeGreaterThan(last);
+      last = index;
+    }
+  });
+
   it('avoids internal packaging and catalog jargon in merchant-facing copy', () => {
     expect(html).not.toContain('pre-inventory layer');
     expect(html).not.toContain('non-product attributes');

@@ -464,31 +464,6 @@ export default function PlaceAboutClient() {
         </div>
       </section>
 
-      <section className="vs-place-about-section vs-place-about-control" aria-labelledby="place-about-control-title">
-        <div className="vs-place-about-container">
-          <div className="vs-place-about-section-head">
-            <h2 id="place-about-control-title">
-              Take control before you connect inventory
-            </h2>
-            <p className="vs-place-about-section-fact">Included free</p>
-            <p>
-              Verifying ownership is not just a badge. It puts the details shoppers need in your hands —
-              what you carry, how your store operates, how you describe it, and which category shelves it
-              belongs on.
-            </p>
-          </div>
-
-          <ol className="vs-place-about-spec-list">
-            {CLAIM_CONTROL_BENEFITS.map((benefit) => (
-              <li key={benefit.title}>
-                <h3>{benefit.title}</h3>
-                <p>{benefit.description}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
       {/* ─── The Invisible Shelf Problem ─── */}
       <section className="vs-place-about-section vs-place-about-problem" aria-labelledby="place-about-problem-title">
         <div className="vs-place-about-container">
@@ -547,6 +522,72 @@ export default function PlaceAboutClient() {
               at the same time, with no extra work.
             </p>
           </aside>
+        </div>
+      </section>
+
+      <section className="vs-place-about-section vs-place-about-control" aria-labelledby="place-about-control-title">
+        <div className="vs-place-about-container">
+          <div className="vs-place-about-section-head">
+            <h2 id="place-about-control-title">
+              Take control before you connect inventory
+            </h2>
+            <p className="vs-place-about-section-fact">Included free</p>
+            <p>
+              Verifying ownership is not just a badge. It puts the details shoppers need in your hands —
+              what you carry, how your store operates, how you describe it, and which category shelves it
+              belongs on.
+            </p>
+          </div>
+
+          <ol className="vs-place-about-spec-list">
+            {CLAIM_CONTROL_BENEFITS.map((benefit) => (
+              <li key={benefit.title}>
+                <h3>{benefit.title}</h3>
+                <p>{benefit.description}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* ─── Directory status awareness — the directory is the heavy user of store status ─── */}
+      <section className="vs-place-about-section vs-place-about-status" aria-labelledby="place-about-status-title">
+        <div className="max-w-5xl mx-auto px-6">
+          <div className="vs-place-about-section-head">
+            <h2 id="place-about-status-title">
+              The directory shows the answer before anyone clicks
+            </h2>
+            <p className="vs-place-about-section-fact">On the card</p>
+            <p>
+              The directory is where neighbors already browse. One schedule you own feeds the live
+              answer on supported listing cards and storefronts — open now, opening soon, closing
+              soon, or closed — with special and holiday hours part of the same answer.
+            </p>
+          </div>
+
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {DIRECTORY_STATUS_STATES.map((state) => (
+              <li key={state.status} className="border-2 border-neutral-900 bg-white p-4">
+                <HoursStatusBadge status={{ status: state.status, label: state.label }} size="sm" />
+                <p className="mt-3 text-sm font-semibold text-neutral-900 dark:text-white">{state.moment}</p>
+                <p className="mt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">{state.label}</p>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="max-w-3xl text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+              Illustrative states from the shared status engine. Supported surfaces show the state
+              when status data is available; timing follows each surface&apos;s refresh.
+            </p>
+            <Link
+              href="/features/hours"
+              onClick={() => trackPublicEvent('cta_click', { page: '/place/about', label: 'hours_feature_link', destination: '/features/hours' })}
+              className="inline-flex min-h-11 shrink-0 items-center text-sm font-semibold text-blue-700 underline-offset-4 hover:underline dark:text-blue-400"
+            >
+              See how hours work
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -613,6 +654,106 @@ export default function PlaceAboutClient() {
               <ShelfSlotsPreview
                 framing={{ heading: 'Your page after you connect', badge: 'Sample shelf' }}
               />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── Listing provenance and trust ─── */}
+      <section id="listing-provenance" className="vs-place-about-section vs-place-about-provenance border-y-2 border-neutral-900 bg-white py-16">
+        <div className="max-w-5xl mx-auto px-6">
+          <div className="text-center max-w-3xl mx-auto mb-10">
+            <h2 className="text-3xl font-bold tracking-tight mb-3">
+              How listings stay useful and current
+            </h2>
+            <p className="text-neutral-600 dark:text-neutral-400 text-base leading-relaxed">
+              Listings begin with public business information and improve as owners verify and correct them.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 border-2 border-neutral-900 bg-neutral-50">
+            <div className="border-b md:border-b-0 md:border-r border-neutral-300 p-6">
+              <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-2">Public information first</h3>
+              <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                We list local businesses from public information — address, categories, and the hours that
+                power the animated open-or-closed answer on every listing that has them on file.
+                No signup, no data entry, no action required.
+              </p>
+              <div className="mt-4 flex items-center gap-2">
+                <HoursStatusBadge status={{ status: 'open', label: 'Open now • Closes at 9:00 PM EST' }} size="sm" />
+                <span className="text-xs text-neutral-500 dark:text-neutral-400">Illustrative — the live answer follows the hours on file.</span>
+              </div>
+            </div>
+            <div className="p-6">
+              <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-2">Owner corrections and updates</h3>
+              <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                Owners can correct details, confirm categories, and add the story, photos, products, and store information shoppers need — correct the hours and the open-or-closed answer follows.
+              </p>
+            </div>
+            <div className="border-t md:border-r border-neutral-300 p-6">
+              <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-2">Review before publication</h3>
+              <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                If your store is missing, request a free listing. Click the email verification link; submissions are reviewed before publication.
+              </p>
+            </div>
+            <div className="border-t border-neutral-300 p-6">
+              <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-2">Maintained, not static</h3>
+              <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                This is not a static list. It becomes more accurate and useful as owners update details and connect inventory.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── The Store is the Fulfillment Center (DoorDash Contrast) ─── */}
+      <section className="vs-place-about-section vs-place-about-ink-band bg-slate-900 text-white py-16 border-t border-slate-800">
+        <div className="max-w-5xl mx-auto px-6">
+          <div className="max-w-3xl mb-12">
+            <h2 className="text-3xl font-extrabold tracking-tight mt-2 mb-4">
+              Your store is already built for pickup.
+            </h2>
+            <span className="text-xs font-bold text-violet-300">
+              Why pickup works
+            </span>
+            <p className="text-slate-300 text-base leading-relaxed">
+              Delivery apps spend heavily on drivers, dark stores, and refrigerated vans, then charge
+              retailers 25% to 30% of sales to pay for it. Your store already has what pickup needs:
+            </p>
+          </div>
+
+          <div className="vs-place-about-advantage-list">
+            <div className="vs-place-about-advantage-row">
+              <Building2 className="w-6 h-6" aria-hidden="true" />
+              <div>
+                <h3>No extra rent or storage</h3>
+                <p>
+                  You already pay rent for your storefront, electricity for your coolers, and wages for your staff.
+                  Your shelves are already stocked and ready.
+                </p>
+              </div>
+            </div>
+
+            <div className="vs-place-about-advantage-row">
+              <Users className="w-6 h-6" aria-hidden="true" />
+              <div>
+                <h3>Pickup brings the customer in</h3>
+                <p>
+                  When customers see your item online, they come to your store, pick it up at your counter,
+                  and take it home themselves — no driver delays or damaged goods.
+                </p>
+              </div>
+            </div>
+
+            <div className="vs-place-about-advantage-row">
+              <Package className="w-6 h-6" aria-hidden="true" />
+              <div>
+                <h3>Bigger baskets at the counter</h3>
+                <p>
+                  When a customer comes in for the item they found online, they browse your aisles and
+                  often add more to their basket.
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -722,147 +863,6 @@ export default function PlaceAboutClient() {
           slots on your Visible Shelf address. Coupons, sales funnels, social commerce, wholesale
           matching, and chatbot are add-ons on every package.
         </p>
-      </section>
-
-      {/* ─── Listing provenance and trust ─── */}
-      <section id="listing-provenance" className="vs-place-about-section vs-place-about-provenance border-y-2 border-neutral-900 bg-white py-16">
-        <div className="max-w-5xl mx-auto px-6">
-          <div className="text-center max-w-3xl mx-auto mb-10">
-            <h2 className="text-3xl font-bold tracking-tight mb-3">
-              How listings stay useful and current
-            </h2>
-            <p className="text-neutral-600 dark:text-neutral-400 text-base leading-relaxed">
-              Listings begin with public business information and improve as owners verify and correct them.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 border-2 border-neutral-900 bg-neutral-50">
-            <div className="border-b md:border-b-0 md:border-r border-neutral-300 p-6">
-              <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-2">Public information first</h3>
-              <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                We list local businesses from public information — address, categories, and the hours that
-                power the animated open-or-closed answer on every listing that has them on file.
-                No signup, no data entry, no action required.
-              </p>
-              <div className="mt-4 flex items-center gap-2">
-                <HoursStatusBadge status={{ status: 'open', label: 'Open now • Closes at 9:00 PM EST' }} size="sm" />
-                <span className="text-xs text-neutral-500 dark:text-neutral-400">Illustrative — the live answer follows the hours on file.</span>
-              </div>
-            </div>
-            <div className="p-6">
-              <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-2">Owner corrections and updates</h3>
-              <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                Owners can correct details, confirm categories, and add the story, photos, products, and store information shoppers need — correct the hours and the open-or-closed answer follows.
-              </p>
-            </div>
-            <div className="border-t md:border-r border-neutral-300 p-6">
-              <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-2">Review before publication</h3>
-              <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                If your store is missing, request a free listing. Click the email verification link; submissions are reviewed before publication.
-              </p>
-            </div>
-            <div className="border-t border-neutral-300 p-6">
-              <h3 className="text-lg font-bold text-neutral-900 dark:text-white mb-2">Maintained, not static</h3>
-              <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                This is not a static list. It becomes more accurate and useful as owners update details and connect inventory.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── Directory status awareness — the directory is the heavy user of store status ─── */}
-      <section className="vs-place-about-section vs-place-about-status bg-neutral-50 py-16" aria-labelledby="place-about-status-title">
-        <div className="max-w-5xl mx-auto px-6">
-          <div className="vs-place-about-section-head">
-            <h2 id="place-about-status-title">
-              The directory shows the answer before anyone clicks
-            </h2>
-            <p className="vs-place-about-section-fact">On the card</p>
-            <p>
-              The directory is where neighbors already browse. One schedule you own feeds the live
-              answer on supported listing cards and storefronts — open now, opening soon, closing
-              soon, or closed — with special and holiday hours part of the same answer.
-            </p>
-          </div>
-
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {DIRECTORY_STATUS_STATES.map((state) => (
-              <li key={state.status} className="border-2 border-neutral-900 bg-white p-4">
-                <HoursStatusBadge status={{ status: state.status, label: state.label }} size="sm" />
-                <p className="mt-3 text-sm font-semibold text-neutral-900 dark:text-white">{state.moment}</p>
-                <p className="mt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">{state.label}</p>
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="max-w-3xl text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
-              Illustrative states from the shared status engine. Supported surfaces show the state
-              when status data is available; timing follows each surface&apos;s refresh.
-            </p>
-            <Link
-              href="/features/hours"
-              onClick={() => trackPublicEvent('cta_click', { page: '/place/about', label: 'hours_feature_link', destination: '/features/hours' })}
-              className="inline-flex min-h-11 shrink-0 items-center text-sm font-semibold text-blue-700 underline-offset-4 hover:underline dark:text-blue-400"
-            >
-              See how hours work
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── The Store is the Fulfillment Center (DoorDash Contrast) ─── */}
-      <section className="vs-place-about-section vs-place-about-ink-band bg-slate-900 text-white py-16 border-t border-slate-800">
-        <div className="max-w-5xl mx-auto px-6">
-          <div className="max-w-3xl mb-12">
-            <h2 className="text-3xl font-extrabold tracking-tight mt-2 mb-4">
-              Your store is already built for pickup.
-            </h2>
-            <span className="text-xs font-bold text-violet-300">
-              Why pickup works
-            </span>
-            <p className="text-slate-300 text-base leading-relaxed">
-              Delivery apps spend heavily on drivers, dark stores, and refrigerated vans, then charge
-              retailers 25% to 30% of sales to pay for it. Your store already has what pickup needs:
-            </p>
-          </div>
-
-          <div className="vs-place-about-advantage-list">
-            <div className="vs-place-about-advantage-row">
-              <Building2 className="w-6 h-6" aria-hidden="true" />
-              <div>
-                <h3>No extra rent or storage</h3>
-                <p>
-                  You already pay rent for your storefront, electricity for your coolers, and wages for your staff.
-                  Your shelves are already stocked and ready.
-                </p>
-              </div>
-            </div>
-
-            <div className="vs-place-about-advantage-row">
-              <Users className="w-6 h-6" aria-hidden="true" />
-              <div>
-                <h3>Pickup brings the customer in</h3>
-                <p>
-                  When customers see your item online, they come to your store, pick it up at your counter,
-                  and take it home themselves — no driver delays or damaged goods.
-                </p>
-              </div>
-            </div>
-
-            <div className="vs-place-about-advantage-row">
-              <Package className="w-6 h-6" aria-hidden="true" />
-              <div>
-                <h3>Bigger baskets at the counter</h3>
-                <p>
-                  When a customer comes in for the item they found online, they browse your aisles and
-                  often add more to their basket.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
       </section>
 
       {/* Real-merchant proof — silent until a published merchant_proof_list
