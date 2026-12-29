@@ -346,8 +346,7 @@ export default function PlaceAboutClient() {
         <div className="vs-place-about-container vs-place-about-hero-grid">
           <div className="vs-place-about-hero-copy">
             <h1 id="place-about-title" className="vs-place-about-title">
-              Make your physical shelves <br className="hidden sm:inline" />
-              visible to local shoppers.
+              Make your physical shelves visible to local shoppers.
             </h1>
 
             <p className="vs-place-about-lede">
@@ -412,6 +411,7 @@ export default function PlaceAboutClient() {
       <section className="vs-place-about-section vs-place-about-ladder" aria-labelledby="place-about-ladder-title">
         <div className="vs-place-about-container">
           <div className="vs-place-about-section-head">
+            <p className="vs-place-about-section-fact">How it works</p>
             <h2 id="place-about-ladder-title">
               Claim your page. Connect your inventory. See it live.
             </h2>
@@ -468,10 +468,10 @@ export default function PlaceAboutClient() {
       <section className="vs-place-about-section vs-place-about-problem" aria-labelledby="place-about-problem-title">
         <div className="vs-place-about-container">
           <div className="vs-place-about-section-head">
+            <p className="vs-place-about-section-fact">Why it happens</p>
             <h2 id="place-about-problem-title">
               Why local shoppers walk past your store to buy online
             </h2>
-            <p className="vs-place-about-section-fact">Why it happens</p>
             <p>
               Search engines treat physical stores like static pins on a map. When customers search for specific items,
               they find big online stores or national chains, even when you have the exact item on your shelf 2 blocks away.
@@ -528,10 +528,10 @@ export default function PlaceAboutClient() {
       <section className="vs-place-about-section vs-place-about-control" aria-labelledby="place-about-control-title">
         <div className="vs-place-about-container">
           <div className="vs-place-about-section-head">
+            <p className="vs-place-about-section-fact">Included free</p>
             <h2 id="place-about-control-title">
               Take control before you connect inventory
             </h2>
-            <p className="vs-place-about-section-fact">Included free</p>
             <p>
               Verifying ownership is not just a badge. It puts the details shoppers need in your hands —
               what you carry, how your store operates, how you describe it, and which category shelves it
@@ -554,10 +554,10 @@ export default function PlaceAboutClient() {
       <section className="vs-place-about-section vs-place-about-status" aria-labelledby="place-about-status-title">
         <div className="max-w-5xl mx-auto px-6">
           <div className="vs-place-about-section-head">
+            <p className="vs-place-about-section-fact">On the card</p>
             <h2 id="place-about-status-title">
               The directory shows the answer before anyone clicks
             </h2>
-            <p className="vs-place-about-section-fact">On the card</p>
             <p>
               The directory is where neighbors already browse. One schedule you own feeds the live
               answer on supported listing cards and storefronts — open now, opening soon, closing
@@ -596,6 +596,7 @@ export default function PlaceAboutClient() {
         <div className="max-w-5xl mx-auto px-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-6">
+              <p className="vs-place-about-section-fact">Connect your inventory</p>
               <h2 className="text-3xl font-bold tracking-tight mb-4">
                 This is what connecting looks like.
               </h2>
@@ -662,11 +663,12 @@ export default function PlaceAboutClient() {
       {/* ─── Listing provenance and trust ─── */}
       <section id="listing-provenance" className="vs-place-about-section vs-place-about-provenance border-y-2 border-neutral-900 bg-white py-16">
         <div className="max-w-5xl mx-auto px-6">
-          <div className="text-center max-w-3xl mx-auto mb-10">
-            <h2 className="text-3xl font-bold tracking-tight mb-3">
+          <div className="vs-place-about-section-head">
+            <p className="vs-place-about-section-fact">Where listings come from</p>
+            <h2>
               How listings stay useful and current
             </h2>
-            <p className="text-neutral-600 dark:text-neutral-400 text-base leading-relaxed">
+            <p>
               Listings begin with public business information and improve as owners verify and correct them.
             </p>
           </div>
@@ -709,13 +711,11 @@ export default function PlaceAboutClient() {
       {/* ─── The Store is the Fulfillment Center (DoorDash Contrast) ─── */}
       <section className="vs-place-about-section vs-place-about-ink-band bg-slate-900 text-white py-16 border-t border-slate-800">
         <div className="max-w-5xl mx-auto px-6">
-          <div className="max-w-3xl mb-12">
-            <h2 className="text-3xl font-extrabold tracking-tight mt-2 mb-4">
+          <div className="vs-place-about-section-head">
+            <p className="vs-place-about-section-fact">Why pickup works</p>
+            <h2>
               Your store is already built for pickup.
             </h2>
-            <span className="text-xs font-bold text-violet-300">
-              Why pickup works
-            </span>
             <p className="text-slate-300 text-base leading-relaxed">
               Delivery apps spend heavily on drivers, dark stores, and refrigerated vans, then charge
               retailers 25% to 30% of sales to pay for it. Your store already has what pickup needs:
@@ -761,11 +761,12 @@ export default function PlaceAboutClient() {
 
       {/* ─── Published packages ─── */}
       <section className="vs-place-about-section vs-place-about-packages max-w-5xl mx-auto px-6 py-20">
-        <div className="text-center max-w-2xl mx-auto mb-14">
-          <h2 className="text-3xl font-bold tracking-tight mb-3">
+        <div className="vs-place-about-section-head">
+          <p className="vs-place-about-section-fact">What it costs</p>
+          <h2>
             Pick the package that fits
           </h2>
-          <p className="text-neutral-600 dark:text-neutral-400 text-base">
+          <p>
             <span className="font-semibold text-neutral-900 dark:text-white">
               {CONNECT_CONNECTIVE_LINE}
             </span>{' '}
@@ -775,19 +776,6 @@ export default function PlaceAboutClient() {
             in a click, and if you have neither, add items yourself with the item wizard or a CSV you
             curate.
           </p>
-        </div>
-
-        <div className="max-w-4xl mx-auto mb-14 text-center">
-          <p className="text-sm font-semibold text-neutral-900 dark:text-white mb-2">
-            Add-ons that run on what you already have
-          </p>
-          <AddonsStrip items={PACKAGE_ADDONS} />
-        </div>
-
-        {/* Service add-ons — Launch Pack / Managed+ / Design Pack / domain
-            (merchant-comm pivot D3/D9) */}
-        <div className="max-w-5xl mx-auto mb-14">
-          <MerchantAddOnsStrip />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -858,6 +846,19 @@ export default function PlaceAboutClient() {
           })}
         </div>
 
+        <div className="max-w-4xl mx-auto mt-14 text-center">
+          <p className="text-sm font-semibold text-neutral-900 dark:text-white mb-2">
+            Add-ons that run on what you already have
+          </p>
+          <AddonsStrip items={PACKAGE_ADDONS} />
+        </div>
+
+        {/* Service add-ons — Launch Pack / Managed+ / Design Pack / domain
+            (merchant-comm pivot D3/D9) */}
+        <div className="max-w-5xl mx-auto mt-14">
+          <MerchantAddOnsStrip />
+        </div>
+
         <p className="text-center text-xs text-neutral-500 dark:text-neutral-400 mt-8 max-w-2xl mx-auto">
           Get Nearby can put up to 75 products on Google. Get Seen and above include 200+ product
           slots on your Visible Shelf address. Coupons, sales funnels, social commerce, wholesale
@@ -872,11 +873,12 @@ export default function PlaceAboutClient() {
 
       {/* ─── How to Claim in 60 Seconds ─── */}
       <section className="vs-place-about-section vs-place-about-claim max-w-5xl mx-auto px-6 py-20">
-        <div className="text-center max-w-2xl mx-auto mb-14">
-          <h2 className="text-3xl font-bold tracking-tight mb-3">
+        <div className="vs-place-about-section-head">
+          <p className="vs-place-about-section-fact">Free to claim</p>
+          <h2>
             How to claim your listing
           </h2>
-          <p className="text-neutral-600 dark:text-neutral-400 text-base">
+          <p>
             No credit card. It is free, and it gives you control of what shoppers see.
           </p>
         </div>
@@ -919,15 +921,16 @@ export default function PlaceAboutClient() {
 
       {/* ─── Final CTA Banner ─── */}
       <section className="vs-place-about-section vs-place-about-final border-t-2 border-neutral-900 bg-blue-700 py-16 text-white">
-        <div className="max-w-4xl mx-auto px-6 text-center">
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-4">
+        <div className="max-w-4xl mx-auto px-6">
+          <p className="vs-place-about-section-fact">Get started</p>
+          <h2>
             Ready to bring your physical shelves online?
           </h2>
-          <p className="text-violet-100 text-base sm:text-lg mb-8 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-violet-100 text-base sm:text-lg mb-8 max-w-2xl leading-relaxed">
             Find your store&apos;s Visible Shelf page now. Make it yours in a few minutes and start reaching
             the local customers already searching for the products on your shelves.
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             <DirectoryBusinessSearch variant="hero" label="Find your store" />
             <Link
               href="/directory/add-business"

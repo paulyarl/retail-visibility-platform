@@ -21,20 +21,20 @@
   color: var(--vs-ink);
   font-family: var(--vs-font-display);
   font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.02;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
   min-width: 0;
   overflow-wrap: break-word;
   text-wrap: balance;
 }
 
 .vs-place-about-page h2 {
-  font-size: clamp(2.25rem, 3.4vw, 3.25rem);
+  font-size: clamp(1.9rem, 2.6vw, 2.5rem);
 }
 
 .vs-place-about-page h3 {
   font-size: 1.25rem;
-  line-height: 1.15;
+  line-height: 1.2;
 }
 
 .vs-place-about-page p {
@@ -65,9 +65,9 @@
 }
 
 .vs-place-about-title {
-  font-size: clamp(2.65rem, 4vw, 3.75rem);
+  font-size: clamp(2.75rem, 4.6vw, 4.25rem);
   margin-bottom: 1.5rem;
-  max-width: 12em;
+  max-width: 14em;
 }
 
 .vs-place-about-lede {
@@ -238,11 +238,51 @@
   line-height: 1.6;
 }
 
+.vs-place-about-section-head .vs-place-about-section-fact,
 .vs-place-about-section-fact {
   color: var(--vs-module-accent-strong) !important;
   font-size: 0.9375rem !important;
   font-weight: 500;
   margin-bottom: 1rem;
+}
+
+/* Hallmark boxy heading plates — Terrazzo square frames over a hard offset. */
+.vs-place-about-page .vs-place-about-title,
+.vs-place-about-page .vs-place-about-section-head h2,
+.vs-place-about-page .vs-place-about-connect h2,
+.vs-place-about-page .vs-place-about-final h2 {
+  background: var(--vs-plate);
+  border: 2px solid var(--vs-ink);
+  box-shadow: 7px 7px 0 var(--vs-ink);
+  display: inline-block;
+  margin-bottom: 1.1rem;
+  max-width: 100%;
+  padding: 0.28em 0.5em 0.34em;
+}
+
+.vs-place-about-page .vs-place-about-section-fact {
+  background: var(--vs-plate);
+  border: 2px solid var(--vs-ink);
+  box-shadow: 3px 3px 0 var(--vs-ink);
+  display: inline-block;
+  margin-bottom: 1.15rem;
+  max-width: 100%;
+  padding: 0.2rem 0.55rem;
+}
+
+/* Dark bands invert the plate so the heading still reads as a boxed specimen. */
+.vs-place-about-page .vs-place-about-ink-band .vs-place-about-section-head h2,
+.vs-place-about-page .vs-place-about-final h2 {
+  background: var(--vs-paper) !important;
+  box-shadow: 7px 7px 0 var(--vs-rule);
+  color: var(--vs-ink) !important;
+}
+
+.vs-place-about-page .vs-place-about-ink-band .vs-place-about-section-fact,
+.vs-place-about-page .vs-place-about-final .vs-place-about-section-fact {
+  background: var(--vs-paper) !important;
+  box-shadow: 3px 3px 0 var(--vs-rule);
+  color: var(--vs-ink) !important;
 }
 
 .vs-place-about-system-narrative {
@@ -363,14 +403,6 @@
 }
 
 /* Triad cards remain peer choices, but become square specification cards. */
-.vs-place-about-packages > div:first-child,
-.vs-place-about-provenance div[class*="text-center"],
-.vs-place-about-claim > div:first-child {
-  margin-inline: 0 !important;
-  max-width: 48rem !important;
-  text-align: left !important;
-}
-
 .vs-place-about-packages .grid > div {
   background: var(--vs-plate) !important;
   border: 2px solid var(--vs-ink) !important;
@@ -456,12 +488,8 @@
   color: var(--vs-rule) !important;
 }
 
-.vs-place-about-page .vs-place-about-ink-band span[class*="text-violet-300"] {
+.vs-place-about-page .vs-place-about-ink-band .vs-place-about-section-fact {
   color: var(--vs-paper) !important;
-  display: inline-block;
-  font-size: 0.9375rem !important;
-  font-weight: 500;
-  margin-top: 1rem;
 }
 
 .vs-place-about-advantage-list {
@@ -540,6 +568,10 @@
 
 .vs-place-about-page .vs-place-about-final p {
   color: var(--vs-rule) !important;
+}
+
+.vs-place-about-page .vs-place-about-final .vs-place-about-section-fact {
+  color: var(--vs-paper) !important;
 }
 
 .vs-place-about-page .vs-place-about-final form button[type="submit"] {

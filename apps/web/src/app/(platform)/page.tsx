@@ -68,26 +68,28 @@ export default async function PlatformHomePage() {
 
   return (
     <>
-      {!signedIn && <LandingHero businessCount={businessCount} />}
-      {!signedIn && <PlatformSummaryBand />}
-      {!signedIn && <NarrativeSpineBand />}
-      {/* Capability layers + real-merchant proof (merchant-comm pivot §11;
-          proof renders only when published merchant_proof_list rows exist).
-          The neutral band + extra breathing room is the pattern interrupt:
-          the step band above ends on a hard black rule and moves on its
-          own, so this section sits on a quiet background and stays still
-          (cards expand on click only) until the merchant asks. */}
       {!signedIn && (
-        <section className="bg-neutral-50 border-t-2 border-neutral-900">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-            <ServiceLayerStrip showStatusExamples />
-          </div>
-        </section>
+        <div className="vs-home-public">
+          <LandingHero businessCount={businessCount} />
+          <PlatformSummaryBand />
+          <NarrativeSpineBand />
+          {/* Capability layers + real-merchant proof (merchant-comm pivot §11;
+              proof renders only when published merchant_proof_list rows exist).
+              The neutral band + extra breathing room is the pattern interrupt:
+              the step band above ends on a hard black rule and moves on its
+              own, so this section sits on a quiet background and stays still
+              (cards expand on click only) until the merchant asks. */}
+          <section className="bg-neutral-50 border-t-2 border-neutral-900">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+              <ServiceLayerStrip showStatusExamples />
+            </div>
+          </section>
+          <MerchantProofSection />
+          {/* Time dimension — the hours state projected onto the shelf after the
+              layers and proof, per docs/HOURS_DISPLAY_MANAGEMENT_PAINPOINT_SPEC.md. */}
+          <ShelfAvailability />
+        </div>
       )}
-      {!signedIn && <MerchantProofSection />}
-      {/* Time dimension — the hours state projected onto the shelf after the
-          layers and proof, per docs/HOURS_DISPLAY_MANAGEMENT_PAINPOINT_SPEC.md. */}
-      {!signedIn && <ShelfAvailability />}
       <PlatformHomeClient introRendered={!signedIn} />
     </>
   );

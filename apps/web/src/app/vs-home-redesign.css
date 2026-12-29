@@ -69,17 +69,24 @@ section[aria-label="VisibleShelf landing hero"] .max-w-3xl {
   padding-bottom: 0;
 }
 section[aria-label="VisibleShelf landing hero"] .max-w-3xl > p:first-child {
-  color: var(--vs-blue) !important;
+  background: var(--vs-plate);
+  border: 2px solid var(--vs-ink);
+  box-shadow: 3px 3px 0 var(--vs-ink);
+  color: var(--vs-blue-dark) !important;
+  display: inline-block;
+  font-weight: 600;
   letter-spacing: .02em !important;
+  margin-bottom: 1.15rem;
+  padding: 0.25rem 0.55rem;
   text-transform: none !important;
 }
 section[aria-label="VisibleShelf landing hero"] h1 {
   color: var(--vs-ink) !important;
   font-family: var(--vs-font-display);
   font-weight: 700 !important;
-  letter-spacing: -.035em !important;
-  line-height: .96 !important;
-  max-width: 12ch;
+  letter-spacing: -.02em !important;
+  line-height: 1.04 !important;
+  max-width: 14ch;
   text-shadow: none !important;
   overflow-wrap: break-word;
   text-wrap: balance;
@@ -139,8 +146,8 @@ section[aria-labelledby="platform-summary-title"] {
 }
 section[aria-labelledby="platform-summary-title"] h2 {
   font-family: var(--vs-font-display);
-  letter-spacing: -.03em;
-  line-height: 1;
+  letter-spacing: -.02em;
+  line-height: 1.12;
   max-width: 16ch;
   text-wrap: balance;
 }
@@ -651,8 +658,30 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
 }
 
 .vs-home-redesign main h2 {
-  font-size: clamp(2rem, 3vw, 3.25rem) !important;
-  line-height: 1 !important;
+  font-size: clamp(1.9rem, 2.6vw, 2.5rem) !important;
+  line-height: 1.12 !important;
+}
+
+/* Hallmark boxy heading plates — home public sections. */
+.vs-home-public h1,
+.vs-home-public h2,
+.vs-home-redesign main h2.text-white,
+.vs-home-redesign main .vs-directory-panel h2 {
+  background: var(--vs-plate);
+  border: 2px solid var(--vs-ink);
+  box-shadow: 7px 7px 0 var(--vs-ink);
+  display: inline-block;
+  margin-bottom: 1.1rem;
+  max-width: 100%;
+  padding: 0.28em 0.5em 0.34em;
+}
+/* Dark bands invert the plate so the heading still reads as a boxed specimen. */
+.vs-home-redesign main .text-white h2,
+.vs-home-redesign main h2.text-white {
+  background: var(--vs-paper) !important;
+  border-color: var(--vs-ink) !important;
+  box-shadow: 7px 7px 0 var(--vs-rule) !important;
+  color: var(--vs-ink) !important;
 }
 .vs-growth-showcase button {
   min-height: 44px !important;
@@ -748,19 +777,84 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
 .vs-features-page h2:not(.vs-public-footer h2) {
   font-family: var(--vs-font-display);
   color: var(--vs-ink) !important;
-  letter-spacing: -.035em !important;
-  line-height: 1 !important;
+  letter-spacing: -.02em !important;
+  line-height: 1.12 !important;
   text-wrap: balance;
 }
-.vs-features-page h1 { font-size: clamp(3rem, 5.5vw, 5rem) !important; }
-.vs-features-page h2:not(.vs-public-footer h2) { font-size: clamp(2rem, 3.4vw, 3.35rem) !important; }
+.vs-features-page h1 { font-size: clamp(2.75rem, 4.6vw, 4.25rem) !important; line-height: 1.06 !important; }
+.vs-features-page h2:not(.vs-public-footer h2) { font-size: clamp(1.9rem, 2.6vw, 2.5rem) !important; }
 /* The layer-strip heading is a subsection label inside the page — keep it
    well under the section h2s the clamp above was written for. */
 .vs-features-page #capability-layers-title { font-size: clamp(1.5rem, 2.2vw, 2rem) !important; }
 .vs-features-page h3,
 .vs-features-page h4 {
   color: var(--vs-ink) !important;
+  font-family: var(--vs-font-display);
+  letter-spacing: -.01em;
+  line-height: 1.2;
   text-wrap: balance;
+}
+/* Shared section heading anatomy — kicker, heading, subcopy in one left-aligned measure. */
+.vs-features-page .vs-features-section-head {
+  margin-bottom: 2.5rem;
+  max-width: 48rem;
+}
+.vs-features-page .vs-features-section-head h2 {
+  margin-bottom: 0.875rem;
+}
+.vs-features-page .vs-features-section-fact {
+  color: var(--vs-module-accent-strong, var(--vs-blue-dark)) !important;
+  font-size: 0.9375rem !important;
+  font-weight: 500;
+  margin-bottom: 1rem;
+  max-width: none !important;
+}
+.vs-features-page .vs-features-section-head p:not(.vs-features-section-fact) {
+  color: var(--vs-muted) !important;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.vs-features-page [class*="bg-neutral-900"] .vs-features-section-fact {
+  color: var(--vs-white) !important;
+}
+
+/* Hallmark boxy heading plates — Terrazzo square frames over a hard offset. */
+.vs-features-page h1,
+.vs-features-page h2:not(.vs-public-footer h2) {
+  background: var(--vs-plate);
+  border: 2px solid var(--vs-ink);
+  box-shadow: 7px 7px 0 var(--vs-ink);
+  display: inline-block;
+  margin-bottom: 1.1rem;
+  max-width: 100%;
+  padding: 0.28em 0.5em 0.34em;
+}
+.vs-features-page .vs-features-section-fact {
+  background: var(--vs-plate);
+  border: 2px solid var(--vs-ink);
+  box-shadow: 3px 3px 0 var(--vs-ink);
+  display: inline-block;
+  margin-bottom: 1.15rem;
+  max-width: 100%;
+  padding: 0.2rem 0.55rem;
+}
+.vs-features-page .vs-features-section-head h2 {
+  margin-bottom: 1.1rem;
+}
+/* Dark bands invert the plate so the heading still reads as a boxed specimen. */
+.vs-features-page section[class*="bg-neutral-900"] h1,
+.vs-features-page section[class*="bg-neutral-900"] h2,
+.vs-features-page section[class*="bg-neutral-900"] .vs-features-section-fact {
+  background: var(--vs-paper) !important;
+  border-color: var(--vs-ink) !important;
+  color: var(--vs-ink) !important;
+}
+.vs-features-page section[class*="bg-neutral-900"] h1,
+.vs-features-page section[class*="bg-neutral-900"] h2 {
+  box-shadow: 7px 7px 0 var(--vs-rule) !important;
+}
+.vs-features-page section[class*="bg-neutral-900"] .vs-features-section-fact {
+  box-shadow: 3px 3px 0 var(--vs-rule) !important;
 }
 .vs-features-page [class*="bg-neutral-900"] h1,
 .vs-features-page [class*="bg-neutral-900"] h2,

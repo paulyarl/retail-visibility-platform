@@ -87,7 +87,7 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <Badge className="mb-4">Built for Independent Physical Retailers</Badge>
+            <Badge className="mb-4">Built for independent physical retailers</Badge>
             <h1 className="text-5xl md:text-6xl font-bold text-neutral-900 mb-6">
               Make your physical shelves visible.
             </h1>
@@ -132,12 +132,15 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
           claim is one path, not the only door. */}
       <section className="py-16 bg-white border-b border-neutral-200">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl md:text-3xl font-bold text-neutral-900 mb-3 text-center">
-            Three ways in — same account either way
-          </h2>
-          <p className="text-lg text-neutral-600 mb-8 text-center max-w-2xl mx-auto">
-            We may already have your business in the directory. Claiming it is free — but you never have to wait for us to find you.
-          </p>
+          <div className="vs-features-section-head">
+            <p className="vs-features-section-fact">How you start</p>
+            <h2>
+              Three ways in — same account either way
+            </h2>
+            <p>
+              We may already have your business in the directory. Claiming it is free — but you never have to wait for us to find you.
+            </p>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="border-2 border-neutral-900 bg-white p-6 vs-feature-hard-shadow">
               <h3 className="font-bold text-neutral-900 mb-2">We found you</h3>
@@ -177,6 +180,7 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
       <section className="py-16 bg-white border-b border-neutral-200">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="border-2 border-neutral-900 bg-white p-8 md:p-10">
+            <p className="vs-features-section-fact">Why it happens</p>
             <h2 className="text-2xl md:text-3xl font-bold text-neutral-900 mb-4">
               The invisible shelf problem
             </h2>
@@ -207,11 +211,12 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
           the canonical QR content lives at /features/visibility#qr. */}
       <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-10 max-w-3xl">
-            <h2 className="text-3xl md:text-4xl font-bold text-neutral-900 mb-4">
+          <div className="vs-features-section-head">
+            <p className="vs-features-section-fact">Where to go deeper</p>
+            <h2>
               Capability chapters
             </h2>
-            <p className="text-lg text-neutral-600 leading-relaxed">
+            <p>
               Each chapter is a depth surface: the hub routes you there instead of repeating the
               detail here.
             </p>
@@ -242,7 +247,7 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
             <Link href="#capabilities" onClick={() => trackPublicEvent('section_anchor_click', { page: '/features', anchor: '#capabilities' })} className="group relative overflow-hidden block border-2 border-neutral-900 p-6 bg-white hover:bg-neutral-50">
               <img src="/images/marketing/hero-art/why-visibleshelf-hero.svg" alt="" aria-hidden="true" data-artifact-slot="chapter-measurement" className="pointer-events-none absolute inset-y-0 right-0 h-full w-auto select-none" />
               <div className="relative flex items-center justify-between gap-3 mb-2">
-                <h3 className="text-lg font-bold text-neutral-900">Measurement &amp; Operations</h3>
+                <h3 className="text-lg font-bold text-neutral-900">Measurement &amp; operations</h3>
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-neutral-900 bg-neutral-50 transition-colors group-hover:bg-neutral-900">
                   <BarChart3 className="h-4 w-4 text-neutral-900 transition-colors group-hover:text-white" aria-hidden="true" />
                 </span>
@@ -266,17 +271,16 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
       <section className="py-16 bg-neutral-50">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-white border-2 border-green-200 p-8 vs-feature-hard-shadow">
-            <div className="flex items-start gap-6">
-              <div className="shrink-0 border border-green-300 bg-green-50 px-3 py-2 text-sm font-bold text-green-700">Free trial</div>
-              <div className="flex-1">
-                <h2 className="text-3xl font-bold text-neutral-900 mb-3">14-Day Free Trial</h2>
+            <div>
+              <p className="vs-features-section-fact">Free trial</p>
+                <h2 className="text-3xl font-bold text-neutral-900 mb-3">14-day free trial</h2>
                 <p className="text-lg text-neutral-700 mb-6">
                   Try your chosen package with full access to its features. No credit card required.
                 </p>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                   <div>
-                    <h3 className="font-semibold text-neutral-900 mb-3">What's Included:</h3>
+                    <h3 className="font-semibold text-neutral-900 mb-3">What&apos;s included</h3>
                     <ul className="space-y-2 text-sm">
                       <li className="flex items-start gap-2">
                         <CheckMark className="text-green-600" />
@@ -306,7 +310,7 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
                   </div>
 
                   <div>
-                    <h3 className="font-semibold text-neutral-900 mb-3">What to know:</h3>
+                    <h3 className="font-semibold text-neutral-900 mb-3">What to know</h3>
                     <ul className="space-y-2 text-sm text-neutral-700">
                       <li className="flex items-start gap-2">
                         <span className="text-neutral-400 mt-0.5">•</span>
@@ -341,7 +345,6 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
                     <strong>Tip:</strong> Use the trial to connect Clover, preview your product visibility, and decide which paid surface fits your store before you pay.
                   </p>
                 </div>
-              </div>
             </div>
           </div>
         </div>
@@ -361,24 +364,25 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
       {/* Pricing Section */}
       <section id="pricing" className="py-20 bg-neutral-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-neutral-900 mb-4">
-              Simple, Transparent Pricing
+          <div className="vs-features-section-head">
+            <p className="vs-features-section-fact">What it costs</p>
+            <h2>
+              Simple, transparent pricing
             </h2>
-            <p className="text-xl text-neutral-600 max-w-2xl mx-auto mb-6">
+            <p>
               Choose the plan that's right for your business. Individual locations or multi-location chains.
             </p>
-
-            {/* Trial terms — the D8 vocabulary, one source */}
-            <TrialTermsCard className="mx-auto max-w-4xl" />
-            <button
-              type="button"
-              onClick={() => setMatrixOpen(true)}
-              className="mt-6 text-sm font-semibold text-teal-700 underline-offset-4 hover:underline"
-            >
-              Compare every capability across packages
-            </button>
           </div>
+
+          {/* Trial terms — the D8 vocabulary, one source */}
+          <TrialTermsCard className="max-w-4xl" />
+          <button
+            type="button"
+            onClick={() => setMatrixOpen(true)}
+            className="mt-6 text-sm font-semibold text-teal-700 underline-offset-4 hover:underline"
+          >
+            Compare every capability across packages
+          </button>
 
           <img
             src="/images/marketing/illustrations/ill-01-package-comparison.svg"
@@ -399,7 +403,7 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
       <section className="py-16 bg-white border-t border-neutral-200">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="border-2 border-neutral-900 bg-white p-8 md:p-10 vs-feature-hard-shadow">
-            <p className="text-xs font-semibold uppercase tracking-widest text-neutral-500 mb-2">Partner program</p>
+            <p className="vs-features-section-fact">Partner program</p>
             <h2 className="text-2xl md:text-3xl font-bold text-neutral-900 mb-4">
               Managing stores for clients, not just your own?
             </h2>
@@ -431,11 +435,12 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
       {/* Capability reference — measurement & operations live here, subordinate to the chapters above */}
       <section id="capabilities" className="py-20 bg-white scroll-mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-neutral-900 mb-4">
+          <div className="vs-features-section-head">
+            <p className="vs-features-section-fact">What&apos;s included</p>
+            <h2>
               Capabilities, not just features
             </h2>
-            <p className="text-xl text-neutral-600 max-w-3xl mx-auto">
+            <p>
               Your package includes capabilities: commerce types, fulfillment, storefront options, coupons, funnels, and more. "Flexible" means every option in that capability is included.
             </p>
           </div>
@@ -444,7 +449,8 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
           <CapabilityComparisonMatrix />
 
           {/* Tier Progression Visual — the V3 layer journey */}
-          <div className="mt-16 text-center">
+          <div className="mt-16">
+            <p className="vs-features-section-fact">The path up</p>
             <h3 className="text-2xl font-bold text-neutral-900 mb-8">Your growth journey</h3>
             <div className="flex flex-col lg:flex-row items-center justify-between gap-4 max-w-6xl mx-auto">
               <div className="flex-1 text-center">
@@ -503,7 +509,7 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
                 <p className="text-sm text-neutral-600">Every tool, all included</p>
               </div>
             </div>
-            <p className="mt-10 text-xs font-semibold uppercase tracking-widest text-neutral-400">Beyond the packages</p>
+            <p className="vs-features-section-fact mt-10">Beyond the packages</p>
             <div className="mt-4 flex flex-col items-center justify-center gap-8">
               <div className="text-center">
                 <div className="w-16 h-16 border-2 border-dashed border-slate-400 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-600">
@@ -526,14 +532,15 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
 
       {/* CTA Section */}
       <section className="py-20 bg-neutral-900">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <p className="vs-features-section-fact">Get started</p>
           <h2 className="text-4xl font-bold text-white mb-4">
             Ready to bring your physical shelves online?
           </h2>
-          <p className="text-xl text-neutral-300 mb-8 max-w-2xl mx-auto">
+          <p className="text-xl text-neutral-300 mb-8 max-w-2xl">
             Your store may already be listed in our directory. Claim it free in a few minutes — its 5 product slots put your first items on the map — then connect your inventory, Clover, Square, NRS pricebook, or your own spreadsheet, to Google Search, Shopping, and Maps, and put your whole catalog on the map for nearby shoppers.
           </p>
-          <div className="flex items-center justify-center gap-4 flex-wrap">
+          <div className="flex items-center gap-4 flex-wrap">
             <a href={withUTM('/directory')}>
               <Button size="lg" variant="secondary">
                 Claim your free listing

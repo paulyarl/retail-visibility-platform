@@ -86,6 +86,11 @@ describe('/place/about connect ladder', () => {
     expect(html).toContain('your timezone, and special or holiday hours');
   });
 
+  it('shows add-ons after the main packages', () => {
+    expect(html.indexOf('Pick the package that fits')).toBeLessThan(html.indexOf('Add-ons that run on what you already have'));
+    expect(html.indexOf('Choose Get Seen')).toBeLessThan(html.indexOf('Add-ons that run on what you already have'));
+  });
+
   it('renders the canonical package ladder — free, one-time, and every subscription rung', () => {
     expect(html).toContain('Free. No cost, always.');
     expect(html).toContain('$249 once');
@@ -126,6 +131,26 @@ describe('/place/about connect ladder', () => {
     expect(html).toContain('Illustrative states from the shared status engine');
     expect(html).toContain('href="/features/hours"');
     expect(html).toContain('See how hours work');
+  });
+
+  it('gives every section the same kicker-above-heading anatomy', () => {
+    for (const [kicker, heading] of [
+      ['How it works', 'Claim your page. Connect your inventory. See it live.'],
+      ['Why it happens', 'Why local shoppers walk past your store to buy online'],
+      ['Included free', 'Take control before you connect inventory'],
+      ['On the card', 'The directory shows the answer before anyone clicks'],
+      ['Connect your inventory', 'This is what connecting looks like.'],
+      ['Where listings come from', 'How listings stay useful and current'],
+      ['Why pickup works', 'Your store is already built for pickup.'],
+      ['What it costs', 'Pick the package that fits'],
+      ['Free to claim', 'How to claim your listing'],
+      ['Get started', 'Ready to bring your physical shelves online?'],
+    ]) {
+      const kickerIndex = html.indexOf(kicker);
+      const headingIndex = html.indexOf(heading);
+      expect(kickerIndex, kicker).toBeGreaterThanOrEqual(0);
+      expect(headingIndex, heading).toBeGreaterThan(kickerIndex);
+    }
   });
 
   it('keeps the narrative order: model → problem → benefits → package → claim', () => {
