@@ -250,3 +250,34 @@ describe('PlaceEntryEditorialLayout — carried-product attribution', () => {
     expect(html).toContain('Confirm or correct what');
   });
 });
+
+/**
+ * Store Status fallback — a seed with no hours anywhere (tenant record,
+ * listing blob, profile) keeps the sidebar slot instead of dropping it, and
+ * the slot carries the same "unlisted" state the cards show plus the claim
+ * hook: claiming is how the owner turns this panel on.
+ */
+describe('PlaceEntryEditorialLayout — store status fallback', () => {
+  it('renders the unlisted state and claim hook when hours are missing', () => {
+    const html = renderWith({ listing: seedListing, showsHours: true, businessHours: null });
+    expect(html).toContain('Store Status');
+    expect(html).toContain('Hours not listed yet');
+    expect(html).toContain('Claim it free');
+    expect(html).toContain('#claim-inquiry');
+  });
+
+  it('renders the weekly grid instead when hours exist', () => {
+    const html = renderWith({
+      listing: seedListing,
+      showsHours: true,
+      businessHours: { periods: [{ day: 'MONDAY', open: '09:00', close: '17:00' }] },
+    });
+    expect(html).toContain('Store Hours');
+    expect(html).not.toContain('Claim it free');
+  });
+
+  it('omits the slot entirely when the hours flag is off', () => {
+    const html = renderWith({ listing: seedListing, showsHours: false, businessHours: null });
+    expect(html).not.toContain('Store Status');
+  });
+});

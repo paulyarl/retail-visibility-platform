@@ -12,6 +12,9 @@ import { showsSeedAuthoredSurface } from '@/lib/place-photo-gallery';
 import { isUnclaimedSeedListing } from '@/lib/directory-seed';
 import GoogleMapEmbed from '@/components/shared/GoogleMapEmbed';
 import BusinessHoursCollapsible from '@/components/storefront/BusinessHoursCollapsible';
+import { HoursStatusBadge } from '@/components/storefront/HoursStatusBadge';
+import { HoursStatusMessage } from '@/components/storefront/HoursStatusMessage';
+import type { HoursStatusData } from '@/lib/store-status';
 import ContactInformationCollapsible from '@/components/directory/ContactInformationCollapsible';
 import { TenantQRCode } from '@/components/public/TenantQRCode';
 import LastViewed from '@/components/directory/LastViewed';
@@ -85,6 +88,13 @@ function mapShelfItems(
     evidence: it.evidence ?? null,
   }));
 }
+
+/**
+ * Status shown in the Store Status slot before `useStoreStatus` resolves —
+ * a seed with no hours anywhere renders this from first paint, matching the
+ * card's "NO HOURS / Hours not listed yet" state.
+ */
+const UNLISTED_HOURS_STATUS: HoursStatusData = { status: 'unlisted', label: 'Hours not listed yet' };
 
 export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?: Record<string, unknown>) => React.ReactNode> = {
   'place-header': (c) => (
@@ -250,10 +260,33 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
     ),
 
   hours: (c) =>
-    c.showsHours && c.businessHours && (
+    c.showsHours && (
       <div className="bg-neutral-50 rounded-xl p-6">
         <h3 className="vs-section-plaque text-sm mb-4">Store Status</h3>
-        <BusinessHoursCollapsible businessHours={c.businessHours} isRetailStore={true} compact status={c.hoursStatus} />
+        {c.businessHours ? (
+          <BusinessHoursCollapsible businessHours={c.businessHours} isRetailStore={true} compact status={c.hoursStatus} />
+        ) : (
+          // No hours anywhere in the chain — keep the slot and turn it into
+          // the claim hook instead of dropping the section (matches the
+          // card's explicit "unlisted" state).
+          <div className="bg-white rounded-lg border border-neutral-200 p-4">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <h2 className="text-lg font-semibold text-neutral-900">Store Hours</h2>
+              <HoursStatusBadge status={c.hoursStatus ?? UNLISTED_HOURS_STATUS} animate={false} />
+            </div>
+            <HoursStatusMessage status={c.hoursStatus ?? UNLISTED_HOURS_STATUS} className="mt-1" />
+            {!c.listing.isClaimed && (
+              <p className="mt-3 text-xs text-neutral-600 leading-relaxed">
+                Is this your store?{' '}
+                <a href={c.claimHref} onClick={c.trackClaimClick}
+                  className="text-blue-600 hover:underline font-medium">
+                  Claim it free
+                </a>{' '}
+                to add your hours — open, closed, and holiday hours then show here and on every card where shoppers browse.
+              </p>
+            )}
+          </div>
+        )}
       </div>
     ),
 
