@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 const hub = readFileSync(join(process.cwd(), 'src/app/features/FeaturesPageClient.tsx'), 'utf8');
 const css = readFileSync(join(process.cwd(), 'src/app/vs-home-redesign.css'), 'utf8');
+const detailCss = readFileSync(join(process.cwd(), 'src/app/vs-feature-pages.css'), 'utf8');
 
 describe('/features hub heading system', () => {
   it('uses the same kicker-above-heading anatomy in every section', () => {
@@ -38,6 +39,26 @@ describe('/features hub heading system', () => {
     expect(css).toContain('.vs-home-public h2,');
     expect(css).toContain('box-shadow: 7px 7px 0 var(--vs-ink);');
     expect(css).toContain('.vs-features-page section[class*="bg-neutral-900"] h2');
+  });
+
+  it('extends the boxy heading plates to every feature detail sub-page', () => {
+    for (const page of [
+      '.vs-feature-catalog-page',
+      '.vs-feature-visibility-page',
+      '.vs-feature-hours-page',
+      '.vs-feature-website-page',
+      '.vs-feature-storefront-page',
+      '.vs-feature-reputation-page',
+      '.vs-feature-deposits-page',
+      '.vs-feature-commerce-page',
+      '.vs-feature-multi-location-page',
+      '.vs-why-page',
+      '.vs-feature-getting-started-page',
+    ]) {
+      expect(detailCss).toContain(page);
+    }
+    expect(detailCss).toContain('Hallmark boxy heading plates');
+    expect(detailCss).toContain('box-shadow: 7px 7px 0 var(--vs-ink, #171717);');
   });
 
   it('drops the legacy uppercase eyebrow and Title Case headings', () => {

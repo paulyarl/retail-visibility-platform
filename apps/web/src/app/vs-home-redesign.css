@@ -841,6 +841,20 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
 .vs-features-page .vs-features-section-head h2 {
   margin-bottom: 1.1rem;
 }
+/* Shared add-on strip label joins the same boxed heading language. */
+.vs-features-page section[aria-label="Service add-ons"] > h3 {
+  background: var(--vs-plate);
+  border: 2px solid var(--vs-ink);
+  box-shadow: 3px 3px 0 var(--vs-ink);
+  color: var(--vs-ink) !important;
+  display: inline-block;
+  font-size: 0.9375rem !important;
+  font-weight: 500;
+  letter-spacing: 0;
+  margin-bottom: 1rem;
+  padding: 0.2rem 0.55rem;
+  text-transform: none;
+}
 /* Dark bands invert the plate so the heading still reads as a boxed specimen. */
 .vs-features-page section[class*="bg-neutral-900"] h1,
 .vs-features-page section[class*="bg-neutral-900"] h2,

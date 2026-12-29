@@ -35,7 +35,7 @@ export default function GettingStartedPage() {
   const { withUTM } = useUTM();
 
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="vs-feature-getting-started-page min-h-screen bg-white flex flex-col">
       <PublicChromeHeader actions={
         <div className="flex items-center gap-3">
           <a href="/auth/login" className={chromeActionGhost} style={chromeActionShadow}>Sign In</a>

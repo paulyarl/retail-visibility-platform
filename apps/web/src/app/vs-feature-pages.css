@@ -99,3 +99,139 @@
 .vs-why-page .bg-neutral-900 a:focus-visible {
   outline-color: var(--vs-feature-focus-light) !important;
 }
+
+/* Hallmark boxy heading plates — feature detail pages speak the same Terrazzo
+   language as the hub, home and place-about surfaces. */
+:is(
+  .vs-feature-catalog-page,
+  .vs-feature-visibility-page,
+  .vs-feature-hours-page,
+  .vs-feature-website-page,
+  .vs-feature-storefront-page,
+  .vs-feature-reputation-page,
+  .vs-feature-deposits-page,
+  .vs-feature-commerce-page,
+  .vs-feature-multi-location-page,
+  .vs-why-page,
+  .vs-feature-getting-started-page
+) :is(h1, h2) {
+  background: var(--vs-plate, #ffffff);
+  border: 2px solid var(--vs-ink, #171717);
+  box-shadow: 7px 7px 0 var(--vs-ink, #171717);
+  color: var(--vs-ink, #171717) !important;
+  display: inline-block;
+  font-family: var(--vs-font-display, "Syne", system-ui, sans-serif);
+  letter-spacing: -0.02em !important;
+  line-height: 1.12 !important;
+  margin-bottom: 1.1rem;
+  max-width: 100%;
+  padding: 0.28em 0.5em 0.34em;
+  text-wrap: balance;
+}
+:is(
+  .vs-feature-catalog-page,
+  .vs-feature-visibility-page,
+  .vs-feature-hours-page,
+  .vs-feature-website-page,
+  .vs-feature-storefront-page,
+  .vs-feature-reputation-page,
+  .vs-feature-deposits-page,
+  .vs-feature-commerce-page,
+  .vs-feature-multi-location-page,
+  .vs-why-page,
+  .vs-feature-getting-started-page
+) h1 {
+  font-size: clamp(2.75rem, 4.6vw, 4.25rem) !important;
+}
+:is(
+  .vs-feature-catalog-page,
+  .vs-feature-visibility-page,
+  .vs-feature-hours-page,
+  .vs-feature-website-page,
+  .vs-feature-storefront-page,
+  .vs-feature-reputation-page,
+  .vs-feature-deposits-page,
+  .vs-feature-commerce-page,
+  .vs-feature-multi-location-page,
+  .vs-why-page,
+  .vs-feature-getting-started-page
+) h2 {
+  font-size: clamp(1.9rem, 2.6vw, 2.5rem) !important;
+}
+:is(
+  .vs-feature-catalog-page,
+  .vs-feature-visibility-page,
+  .vs-feature-hours-page,
+  .vs-feature-website-page,
+  .vs-feature-storefront-page,
+  .vs-feature-reputation-page,
+  .vs-feature-deposits-page,
+  .vs-feature-commerce-page,
+  .vs-feature-multi-location-page,
+  .vs-why-page,
+  .vs-feature-getting-started-page
+) h3 {
+  font-family: var(--vs-font-display, "Syne", system-ui, sans-serif);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+/* Dark bands invert the plate so the heading still reads as a boxed specimen. */
+:is(
+  .vs-feature-catalog-page,
+  .vs-feature-visibility-page,
+  .vs-feature-hours-page,
+  .vs-feature-website-page,
+  .vs-feature-storefront-page,
+  .vs-feature-reputation-page,
+  .vs-feature-deposits-page,
+  .vs-feature-commerce-page,
+  .vs-feature-multi-location-page,
+  .vs-why-page,
+  .vs-feature-getting-started-page
+) :is([class*="bg-neutral-900"], [class*="bg-slate-900"], .text-white) :is(h1, h2),
+:is(
+  .vs-feature-catalog-page,
+  .vs-feature-visibility-page,
+  .vs-feature-hours-page,
+  .vs-feature-website-page,
+  .vs-feature-storefront-page,
+  .vs-feature-reputation-page,
+  .vs-feature-deposits-page,
+  .vs-feature-commerce-page,
+  .vs-feature-multi-location-page,
+  .vs-why-page,
+  .vs-feature-getting-started-page
+) :is(h1.text-white, h2.text-white) {
+  background: var(--vs-paper, #fafafa) !important;
+  border-color: var(--vs-ink, #171717) !important;
+  box-shadow: 7px 7px 0 var(--vs-rule, #d4d4d4) !important;
+  color: var(--vs-ink, #171717) !important;
+}
+/* Shared labels join the boxed heading language. */
+:is(
+  .vs-feature-catalog-page,
+  .vs-feature-visibility-page,
+  .vs-feature-hours-page,
+  .vs-feature-website-page,
+  .vs-feature-storefront-page,
+  .vs-feature-reputation-page,
+  .vs-feature-deposits-page,
+  .vs-feature-commerce-page,
+  .vs-feature-multi-location-page,
+  .vs-why-page,
+  .vs-feature-getting-started-page
+) section[aria-label="Service add-ons"] > h3,
+.vs-feature-reputation-page p.uppercase {
+  background: var(--vs-plate, #ffffff);
+  border: 2px solid var(--vs-ink, #171717);
+  box-shadow: 3px 3px 0 var(--vs-ink, #171717);
+  color: var(--vs-ink, #171717) !important;
+  display: inline-block;
+  font-size: 0.9375rem !important;
+  font-weight: 500;
+  letter-spacing: 0;
+  margin-bottom: 1rem;
+  padding: 0.2rem 0.55rem;
+  text-transform: none;
+}

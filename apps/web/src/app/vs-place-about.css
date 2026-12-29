@@ -247,10 +247,8 @@
 }
 
 /* Hallmark boxy heading plates — Terrazzo square frames over a hard offset. */
-.vs-place-about-page .vs-place-about-title,
-.vs-place-about-page .vs-place-about-section-head h2,
-.vs-place-about-page .vs-place-about-connect h2,
-.vs-place-about-page .vs-place-about-final h2 {
+.vs-place-about-page h1,
+.vs-place-about-page h2 {
   background: var(--vs-plate);
   border: 2px solid var(--vs-ink);
   box-shadow: 7px 7px 0 var(--vs-ink);
@@ -268,6 +266,21 @@
   margin-bottom: 1.15rem;
   max-width: 100%;
   padding: 0.2rem 0.55rem;
+}
+
+/* Shared add-on strip label joins the same boxed heading language. */
+.vs-place-about-page section[aria-label="Service add-ons"] > h3 {
+  background: var(--vs-plate);
+  border: 2px solid var(--vs-ink);
+  box-shadow: 3px 3px 0 var(--vs-ink);
+  color: var(--vs-ink) !important;
+  display: inline-block;
+  font-size: 0.9375rem !important;
+  font-weight: 500;
+  letter-spacing: 0;
+  margin-bottom: 1rem;
+  padding: 0.2rem 0.55rem;
+  text-transform: none;
 }
 
 /* Dark bands invert the plate so the heading still reads as a boxed specimen. */
@@ -478,9 +491,7 @@
   color: var(--vs-paper) !important;
 }
 
-.vs-place-about-page .vs-place-about-ink-band h2,
-.vs-place-about-page .vs-place-about-ink-band h3,
-.vs-place-about-page .vs-place-about-final h2 {
+.vs-place-about-page .vs-place-about-ink-band h3 {
   color: var(--vs-paper) !important;
 }
 
@@ -489,7 +500,7 @@
 }
 
 .vs-place-about-page .vs-place-about-ink-band .vs-place-about-section-fact {
-  color: var(--vs-paper) !important;
+  color: var(--vs-ink) !important;
 }
 
 .vs-place-about-advantage-list {
@@ -571,7 +582,7 @@
 }
 
 .vs-place-about-page .vs-place-about-final .vs-place-about-section-fact {
-  color: var(--vs-paper) !important;
+  color: var(--vs-ink) !important;
 }
 
 .vs-place-about-page .vs-place-about-final form button[type="submit"] {
