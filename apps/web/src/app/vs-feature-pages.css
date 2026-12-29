@@ -127,7 +127,7 @@
   margin-bottom: 1.1rem;
   max-width: 100%;
   padding: 0.28em 0.5em 0.34em;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 :is(
   .vs-feature-catalog-page,
@@ -142,7 +142,7 @@
   .vs-why-page,
   .vs-feature-getting-started-page
 ) h1 {
-  font-size: clamp(2.25rem, 3.4vw, 3.25rem) !important;
+  font-size: clamp(1.9rem, 2.4vw, 2.25rem) !important;
   padding: 0.22em 0.42em 0.28em;
 }
 :is(
@@ -158,7 +158,7 @@
   .vs-why-page,
   .vs-feature-getting-started-page
 ) h2 {
-  font-size: clamp(1.8rem, 2.4vw, 2.25rem) !important;
+  font-size: clamp(1.5rem, 1.9vw, 1.75rem) !important;
 }
 :is(
   .vs-feature-catalog-page,
@@ -176,7 +176,7 @@
   font-family: var(--vs-font-display, "Syne", system-ui, sans-serif);
   letter-spacing: -0.01em;
   line-height: 1.2;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 /* Dark bands invert the plate so the heading still reads as a boxed specimen. */
 :is(
@@ -237,4 +237,37 @@
   margin-bottom: 1rem;
   padding: 0.2rem 0.55rem;
   text-transform: none;
+}
+
+/* Hero heading column: a wider measure lets the boxed H1 stay on one line
+   (or two filled lines) so the plaque hugs the copy instead of the column. */
+:is(
+  .vs-feature-catalog-page,
+  .vs-feature-visibility-page,
+  .vs-feature-hours-page,
+  .vs-feature-website-page,
+  .vs-feature-storefront-page,
+  .vs-feature-reputation-page,
+  .vs-feature-deposits-page,
+  .vs-feature-commerce-page,
+  .vs-feature-multi-location-page,
+  .vs-why-page,
+  .vs-feature-getting-started-page
+) main > section:first-of-type .max-w-3xl {
+  max-width: 56rem !important;
+}
+:is(
+  .vs-feature-catalog-page,
+  .vs-feature-visibility-page,
+  .vs-feature-hours-page,
+  .vs-feature-website-page,
+  .vs-feature-storefront-page,
+  .vs-feature-reputation-page,
+  .vs-feature-deposits-page,
+  .vs-feature-commerce-page,
+  .vs-feature-multi-location-page,
+  .vs-why-page,
+  .vs-feature-getting-started-page
+) main > section:first-of-type .max-w-3xl > p {
+  max-width: 65ch;
 }

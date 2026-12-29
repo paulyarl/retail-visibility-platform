@@ -90,7 +90,7 @@ section[aria-label="VisibleShelf landing hero"] h1 {
   max-width: 14ch;
   text-shadow: none !important;
   overflow-wrap: break-word;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 section[aria-label="VisibleShelf landing hero"] .max-w-3xl > p:nth-of-type(2) {
   color: var(--vs-muted) !important;
@@ -150,7 +150,7 @@ section[aria-labelledby="platform-summary-title"] h2 {
   letter-spacing: -.02em;
   line-height: 1.12;
   max-width: 16ch;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 section[aria-labelledby="platform-summary-title"] > div > p {
   max-width: 62rem;
@@ -445,7 +445,7 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
   line-height: 1 !important;
   letter-spacing: -.03em !important;
   max-width: 15ch;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 .vs-directory-panel p {
   color: var(--vs-ink-2) !important;
@@ -576,7 +576,7 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
   font-family: var(--vs-font-display);
   letter-spacing: -.03em !important;
   line-height: 1 !important;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 .vs-storefront-demo .group {
   background: var(--vs-paper) !important;
@@ -626,7 +626,7 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
 }
 .vs-growth-showcase h4 {
   color: var(--vs-ink) !important;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 .vs-growth-showcase button.bg-white,
 .vs-growth-showcase a button.bg-white {
@@ -782,7 +782,7 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
   color: var(--vs-ink) !important;
   letter-spacing: -.02em !important;
   line-height: 1.12 !important;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 .vs-features-page h1 { font-size: clamp(2.25rem, 3.4vw, 3.25rem) !important; line-height: 1.06 !important; }
 .vs-features-page h2:not(.vs-public-footer h2) { font-size: clamp(1.75rem, 2.2vw, 2.25rem) !important; }
@@ -795,7 +795,7 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
   font-family: var(--vs-font-display);
   letter-spacing: -.01em;
   line-height: 1.2;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 /* Shared section heading anatomy — kicker, heading, subcopy in one left-aligned measure. */
 .vs-features-page .vs-features-section-head {
@@ -1149,7 +1149,7 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
   letter-spacing: -.04em !important;
   line-height: .96 !important;
   max-width: 12ch;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 .vs-directory-page section[aria-label="Directory hero"] p {
   color: var(--vs-muted) !important;
@@ -1320,7 +1320,7 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
 .vs-directory-page h2,
 .vs-directory-page h3 {
   color: var(--vs-ink) !important;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 .vs-directory-page h2 {
   font-family: var(--vs-font-display);
@@ -2850,7 +2850,7 @@ body:has(.vs-faq-page) {
   margin-bottom: 1.1rem;
   max-width: 100%;
   padding: 0.28em 0.5em 0.34em;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 .vs-legal-page h1 {
   font-size: clamp(2.25rem, 3.4vw, 3.25rem) !important;
@@ -2884,7 +2884,7 @@ body:has(.vs-faq-page) {
   margin-bottom: 1.1rem;
   max-width: 100%;
   padding: 0.28em 0.5em 0.34em;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 .vs-faq-page section[class*="bg-gradient"] h1 {
   font-size: clamp(2.25rem, 3.4vw, 3.25rem) !important;
@@ -2920,7 +2920,7 @@ body:has(.vs-faq-page) {
   margin-bottom: 1.1rem;
   max-width: 100%;
   padding: 0.22em 0.42em 0.28em;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 .vs-support-page h2,
 .vs-support-page h3 {
