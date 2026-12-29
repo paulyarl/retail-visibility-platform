@@ -320,6 +320,18 @@ const CLAIM_CONTROL_BENEFITS = [
   },
 ];
 
+const DIRECTORY_STATUS_STATES: Array<{
+  status: 'open' | 'opening-soon' | 'closing-soon' | 'closed' | 'unlisted';
+  label: string;
+  moment: string;
+}> = [
+  { status: 'open', label: 'Open now • Closes at 9:00 PM EST', moment: 'Can I go now?' },
+  { status: 'opening-soon', label: 'Opening soon • Opens at 9:00 AM EST', moment: 'Should I wait, or come back shortly?' },
+  { status: 'closing-soon', label: 'Closing soon • Closes at 9:00 PM EST', moment: 'Can I still make it?' },
+  { status: 'closed', label: 'Closed • Opens tomorrow at 9:00 AM EST', moment: 'When can I come?' },
+  { status: 'unlisted', label: 'Hours not listed yet', moment: 'Is it open? Nobody has said yet.' },
+];
+
 const CONNECT_PREVIEW_STEPS = [
   { label: 'Step 1 — Claim your page', icon: Store, current: false },
   { label: 'Step 2 — Connect Preview', icon: Package, current: true },
@@ -755,6 +767,47 @@ export default function PlaceAboutClient() {
                 This is not a static list. It becomes more accurate and useful as owners update details and connect inventory.
               </p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── Directory status awareness — the directory is the heavy user of store status ─── */}
+      <section className="vs-place-about-section vs-place-about-status bg-neutral-50 py-16" aria-labelledby="place-about-status-title">
+        <div className="max-w-5xl mx-auto px-6">
+          <div className="vs-place-about-section-head">
+            <h2 id="place-about-status-title">
+              The directory shows the answer before anyone clicks
+            </h2>
+            <p className="vs-place-about-section-fact">On the card</p>
+            <p>
+              The directory is where neighbors already browse. One schedule you own feeds the live
+              answer on supported listing cards and storefronts — open now, opening soon, closing
+              soon, or closed — with special and holiday hours part of the same answer.
+            </p>
+          </div>
+
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {DIRECTORY_STATUS_STATES.map((state) => (
+              <li key={state.status} className="border-2 border-neutral-900 bg-white p-4">
+                <HoursStatusBadge status={{ status: state.status, label: state.label }} size="sm" />
+                <p className="mt-3 text-sm font-semibold text-neutral-900 dark:text-white">{state.moment}</p>
+                <p className="mt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">{state.label}</p>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="max-w-3xl text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+              Illustrative states from the shared status engine. Supported surfaces show the state
+              when status data is available; timing follows each surface&apos;s refresh.
+            </p>
+            <Link
+              href="/features/hours"
+              onClick={() => trackPublicEvent('cta_click', { page: '/place/about', label: 'hours_feature_link', destination: '/features/hours' })}
+              className="inline-flex min-h-11 shrink-0 items-center text-sm font-semibold text-blue-700 underline-offset-4 hover:underline dark:text-blue-400"
+            >
+              See how hours work
+            </Link>
           </div>
         </div>
       </section>

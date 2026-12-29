@@ -117,6 +117,17 @@ describe('/place/about connect ladder', () => {
     expect(html).toContain('Illustrative — the live answer follows the hours on file.');
   });
 
+  it('surfaces directory store-status awareness with every state and a link to hours', () => {
+    expect(html).toContain('The directory shows the answer before anyone clicks');
+    expect(html).toContain('Opening soon • Opens at 9:00 AM EST');
+    expect(html).toContain('Closing soon • Closes at 9:00 PM EST');
+    expect(html).toContain('Closed • Opens tomorrow at 9:00 AM EST');
+    expect(html).toContain('Hours not listed yet');
+    expect(html).toContain('Illustrative states from the shared status engine');
+    expect(html).toContain('href="/features/hours"');
+    expect(html).toContain('See how hours work');
+  });
+
   it('avoids internal packaging and catalog jargon in merchant-facing copy', () => {
     expect(html).not.toContain('pre-inventory layer');
     expect(html).not.toContain('non-product attributes');
