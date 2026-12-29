@@ -322,6 +322,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
     (!c.listing.isClaimed || c.showsQr) && (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
         <section className="bg-white rounded-xl p-6 border border-neutral-200 shadow-sm">
+          <h2 className="vs-section-plaque text-sm mb-4">Claim &amp; share</h2>
           <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
             <div className="flex flex-col items-center sm:items-start gap-3">
               {!c.listing.isClaimed && (
@@ -400,6 +401,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
   'market-intel': (c) =>
     isUnclaimedSeedListing(c.listing) && !c.listing.isClaimed && (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+        <h2 className="vs-section-plaque text-sm mb-3">Market Intel</h2>
         <MarketIntelSidebar
           slug={c.slug}
           initialTeaser={c.marketIntelTeaser}

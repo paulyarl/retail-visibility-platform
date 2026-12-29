@@ -150,6 +150,7 @@ export const PREMIUM_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?
   keywords: (c) =>
     c.listing.keywords && c.listing.keywords.length > 0 && (
       <div className="max-w-6xl mx-auto px-6 mt-12 mb-8">
+        <h2 className="vs-section-plaque text-sm mb-4">Search keywords</h2>
         <DirectoryKeywordTags keywords={c.listing.keywords} onKeywordClick={c.trackKeywordClick} />
       </div>
     ),

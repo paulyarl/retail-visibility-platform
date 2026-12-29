@@ -452,6 +452,7 @@ export const ENTRY_SECTION_RENDERERS: Record<string, (c: EntrySectionCtx, props?
   keywords: (c) =>
     c.listing.keywords && c.listing.keywords.length > 0 && (
       <div className="bg-white rounded-lg shadow-sm p-6">
+        <h2 className="vs-section-plaque text-sm mb-4">Search keywords</h2>
         <DirectoryKeywordTags keywords={c.listing.keywords} onKeywordClick={c.trackKeywordClick} />
       </div>
     ),
