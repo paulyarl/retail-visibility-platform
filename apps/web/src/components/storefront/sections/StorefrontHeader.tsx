@@ -273,9 +273,6 @@ function ClassicHeader({
         {/* Action Buttons */}
         {!storefrontStatus.shouldShowPanel && tenantSlug && (
           <div className="hidden sm:flex justify-end mt-3">
-            {showsHours && showsHoursStatus && isRetailStore && (
-              <HoursStatusBadge status={hoursStatus} size="lg" animate={showsAnimatedHours} />
-            )}
             {showsStorefrontActions && (
               <DirectoryActions listing={{ business_name: tenant.name, slug: tenant.slug, tenantId: tenant.id, id: tenant.id }} currentUrl={currentUrl} />
             )}

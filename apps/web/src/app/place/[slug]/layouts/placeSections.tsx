@@ -20,7 +20,6 @@ import UnclaimedDirectoryBanner from '@/components/directory/UnclaimedDirectoryB
 import AddBusinessCta from '@/components/directory/AddBusinessCta';
 import ListingAttributeSections from '@/components/directory/ListingAttributeSections';
 import { fulfillmentFromListing } from '@/lib/attribute-column-facts';
-import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import SuggestionBadge from '@/components/directory/SuggestionBadge';
 import CouponSpotlight from '@/components/storefront/CouponSpotlight';
 import FlyerSection from '@/components/storefront/FlyerSection';
@@ -116,11 +115,6 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
             </div>
           </div>
         </div>
-        {c.showsHours && c.hoursStatus && (
-          <div className="flex flex-wrap items-center gap-4">
-            <HoursStatusBadge status={c.hoursStatus} size="lg" animate={true} />
-          </div>
-        )}
       </div>
       {(c.listing.primaryCategory || (c.listing.city && c.listing.state)) && (
         <div className="mt-8 text-sm">

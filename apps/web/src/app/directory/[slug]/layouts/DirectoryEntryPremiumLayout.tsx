@@ -26,7 +26,6 @@ import { ClaimedReportCta } from '@/components/directory/ClaimedReportCta';
 import FaqStorefrontDisplay from '@/components/faq/FaqStorefrontDisplay';
 import PublicInquiryForm from '@/components/crm/PublicInquiryForm';
 import { PoweredByFooter } from '@/components/PoweredByFooter';
-import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import DemoBadge from '@/components/shared/DemoBadge';
 import SuggestionBadge from '@/components/directory/SuggestionBadge';
 import DirectoryActions from '@/components/directory/DirectoryActions';
@@ -105,9 +104,6 @@ export const PREMIUM_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?
                 className="inline-flex items-center gap-2 px-6 py-2.5 bg-amber-500 text-stone-900 rounded-lg hover:bg-amber-400 transition-colors font-semibold text-sm">
                 <Globe className="w-4 h-4" /> Storefront
               </Link>
-            )}
-            {c.showsHours && (
-              <HoursStatusBadge status={c.hoursStatus} size="lg" animate={true} />
             )}
             <DirectoryActions
               listing={{ business_name: c.listing.businessName, slug: c.listing.slug, tenantId: c.listing.tenantId, id: c.listing.id }}

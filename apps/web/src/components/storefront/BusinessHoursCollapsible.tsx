@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { getUpcomingOccasions } from '@/lib/hours-utils';
 import { useStoreStatus } from '@/hooks/useStoreStatus';
+import { HoursStatusBadge } from '@/components/storefront/HoursStatusBadge';
 import { HoursStatusMessage } from '@/components/storefront/HoursStatusMessage';
 import { resolveStatusVisual, STATUS_ROW_TONES, type HoursStatusData } from '@/lib/store-status';
 
@@ -22,6 +23,8 @@ interface BusinessHoursCollapsibleProps {
   status?: HoursStatusData | null;
   /** Tenant id for the live status fetch when `status` is not provided. */
   tenantId?: string;
+  /** Animate the status badge — mirrors each surface's showsAnimatedHours flag. */
+  statusAnimated?: boolean;
 }
 
 function formatTime(time24: string): string {
@@ -51,7 +54,8 @@ export default function BusinessHoursCollapsible({
   isRetailStore = true,
   compact = false,
   status,
-  tenantId
+  tenantId,
+  statusAnimated = true
 }: BusinessHoursCollapsibleProps) {
   const [isExpanded, setIsExpanded] = useState(true); // Changed to true for open by default
   // Fetch only when the caller didn't hand us a resolved status.
@@ -78,6 +82,7 @@ export default function BusinessHoursCollapsible({
             <h2 className="text-lg font-semibold text-neutral-900 dark:text-white">
               Store Hours
             </h2>
+            <HoursStatusBadge status={hoursStatus} animate={statusAnimated} />
             <span className="text-sm text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-700 px-3 py-1 rounded-full">
               Weekly schedule
             </span>

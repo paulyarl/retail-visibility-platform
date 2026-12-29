@@ -26,7 +26,6 @@ import { ClaimedReportCta } from '@/components/directory/ClaimedReportCta';
 import FaqStorefrontDisplay from '@/components/faq/FaqStorefrontDisplay';
 import PublicInquiryForm from '@/components/crm/PublicInquiryForm';
 import { PoweredByFooter } from '@/components/PoweredByFooter';
-import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import DemoBadge from '@/components/shared/DemoBadge';
 import SuggestionBadge from '@/components/directory/SuggestionBadge';
 import DirectoryActions from '@/components/directory/DirectoryActions';
@@ -130,9 +129,6 @@ export const IMMERSIVE_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, prop
               className="inline-flex items-center gap-2 px-8 py-3 bg-white text-gray-900 hover:bg-gray-100 transition-colors font-bold text-lg">
               <Globe className="w-5 h-5" /> Visit Storefront
             </Link>
-          )}
-          {c.showsHours && (
-            <HoursStatusBadge status={c.hoursStatus} size="lg" animate={true} />
           )}
           <DirectoryActions
             listing={{ business_name: c.listing.businessName, slug: c.listing.slug, tenantId: c.listing.tenantId, id: c.listing.id }}

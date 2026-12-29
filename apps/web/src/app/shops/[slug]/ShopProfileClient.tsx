@@ -59,7 +59,6 @@ import {  Badge as MantineBadge } from '@mantine/core';
 import { useStoreStatus, type StoreStatus } from "@/hooks/useStoreStatus";
 import { StorefrontStatusPanel } from '@/components/storefront/StorefrontStatusPanel';
 import { PublicTenantInfo } from '@/services/TenantPublicService';
-import HoursStatusBadge from '@/components/storefront/HoursStatusBadge'; 
 import { StorefrontOptionFlags } from '@/services/CapabilityResolutionService';
 import { PublicFaqOptionsFlags } from '@/services/CapabilityResolutionService';
 import FaqStorefrontDisplay from '@/components/faq/FaqStorefrontDisplay';
@@ -369,7 +368,7 @@ function ShopProfileHeader({ shop, shopData, businessHours, optFlags, whatsappCt
 
             {/* Business Hours */}
             {businessHours && optFlags?.showHoursStatus !== false && (
-              <BusinessHoursCollapsible businessHours={businessHours} status={hoursStatus} />
+              <BusinessHoursCollapsible businessHours={businessHours} status={hoursStatus} statusAnimated={optFlags?.showAnimatedHours !== false} />
             )}
 
             {/* Analyst-curated verbatim third-party reviews — same storefront
@@ -683,10 +682,6 @@ export default function ShopProfileClient({
                   <TrendingUp className="h-4 w-4" />
                   Trending
                 </Link>
-                 <Divider orientation="vertical" h={24} />
-               {/* Hours Badge - Status */}
-            <HoursStatusBadge status={hoursStatus} animate={optFlags?.showAnimatedHours !== false} />
-			
               </div>
              
             </div>

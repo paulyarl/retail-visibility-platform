@@ -1076,6 +1076,7 @@ export default function StorefrontEditorialLayout({
                   businessHours={businessHours}
                   isRetailStore={isRetailStore}
                   status={hoursStatus}
+                  statusAnimated={showsAnimatedHours}
                 />
               </div>
             )}
