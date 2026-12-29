@@ -51,7 +51,7 @@ const STATUS_EXAMPLES = [
     moment: 'Is it open? Nobody has said.',
     title: 'Hours not listed yet',
     body: 'Before a schedule exists, the answer stays neutral — no guessed open, no borrowed red closed.',
-    cta: 'Set your hours — the badge turns real the moment you save.',
+    cta: 'Set your hours and timezone — the badge turns real the moment you save.',
   },
 ];
 
@@ -156,15 +156,18 @@ export default function HoursSections() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-start gap-10 lg:grid-cols-2">
             <div>
-              <h2 className="text-3xl font-bold text-neutral-900 md:text-4xl">None of it works until your hours are set</h2>
+              <h2 className="text-3xl font-bold text-neutral-900 md:text-4xl">None of it works until your hours — and timezone — are set</h2>
               <p className="mt-4 text-lg leading-relaxed text-neutral-600">
                 Every state on this page — open, closing soon, opening soon, closed, the holiday names,
-                the marathon weekend — is worked out from your schedule. Until one exists, supported
-                cards read &ldquo;Hours not listed yet&rdquo; instead of guessing.
+                the marathon weekend — is worked out from your schedule and the timezone it runs on.
+                Until a schedule exists, supported cards read &ldquo;Hours not listed yet&rdquo; instead
+                of guessing — and until the timezone is right, the right hours can still answer at the
+                wrong time.
               </p>
               <ul className="mt-6 space-y-3 text-neutral-700">
                 {[
                   'Type your weekly hours once — split shifts and overnight closes included.',
+                  'Set your timezone — the badge reads your store’s clock, not the shopper’s.',
                   'Or paste the hours block from your Google listing and review the draft.',
                   'Add special dates and multi-day events as they come up.',
                   'Save — and every supported card and storefront starts answering from the same schedule.',
@@ -200,8 +203,8 @@ export default function HoursSections() {
                 without a schedule gets a neutral placeholder until the real one exists.
               </p>
               <p className="mt-4 border-t border-neutral-200 pt-4 text-xs leading-relaxed text-neutral-600">
-                The moment your first hours are saved, the same badge starts answering for real — and
-                everything after this section is downstream of that one step.
+                The moment your hours and timezone are saved, the same badge starts answering for real —
+                and everything after this section is downstream of that one step.
               </p>
             </div>
           </div>
@@ -235,7 +238,7 @@ export default function HoursSections() {
             <div className="border-2 border-neutral-900 bg-white">
               <div className="border-b-2 border-neutral-900 p-4">
                 <h3 className="font-bold text-neutral-900">Illustrative weekly schedule</h3>
-                <p className="mt-1 text-xs text-neutral-500">Eastern Time · you set your timezone</p>
+                <p className="mt-1 text-xs text-neutral-500">Eastern Time in this example · open and closed read the timezone you set</p>
               </div>
               <dl>
                 {WEEK.map(([day, hours]) => (
@@ -402,7 +405,7 @@ export default function HoursSections() {
               <tbody className="text-neutral-700">
                 {[
                   ['Open, closing soon, opening soon, closed', 'Worked out from your weekly hours, overnight closes, special dates, and location status. The full sentence appears only where that card or storefront shows it.'],
-                  ['Your timezone', 'Open and closing times use the timezone you set for your store — check that it matches your address.'],
+                  ['Your timezone', "Open and closing times — and which day counts as today — read the timezone you set for your store. A shopper in another timezone still sees your store's clock. Check that it matches your address."],
                   ['The schedule you share', 'The answer comes from the hours you set — not from the door itself. If the store closes unexpectedly, a temporary closure or a special date is how the answer learns.'],
                   ['Hours not set yet', "Until a store sets or imports hours, the answer is \"Hours not listed yet\" — not a guessed open or a wrong-looking closed. Setting them once turns it on."],
                   ['Holiday badges', 'Holiday dates can add the holiday name, icon, and color to the badge. The answer underneath is still open, closing soon, opening soon, or closed.'],
