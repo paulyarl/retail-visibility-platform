@@ -220,6 +220,11 @@ export function UnifiedStoreCard({
     return (
        
         <Card withBorder padding="md" radius="md" className="vs-store-card hover:shadow-md transition-shadow dark:bg-gray-800 dark:border-gray-700">
+          {/* Hours sign — hung from the card's top-right corner (list view has
+              no media band to host it). */}
+          <div className="absolute top-0 right-4">
+            <HoursStatusBadge status={hoursStatus} className="shadow-md" />
+          </div>
           <div className="flex items-center space-x-4">
               {/* Logo - conditionally shown */}
               {showLogo && (
@@ -270,8 +275,8 @@ export function UnifiedStoreCard({
                         </div>
                       )}
 
-                      {/* Hours Badge - Status */}
-                      <HoursStatusBadge status={hoursStatus} />
+                      {/* Hours status — the badge hangs from the card's corner;
+                          the descriptive line stays in the meta flow. */}
                       <HoursStatusMessage status={hoursStatus} />
 
                       {/* Popular Categories - from enhanced stats */}

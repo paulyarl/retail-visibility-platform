@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { MapPin, Package, Star, ChevronRight, Navigation } from 'lucide-react';
 import { useStoreStatus } from '@/hooks/useStoreStatus';
+import { resolveStatusVisual } from '@/lib/store-status';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import HoursStatusMessage from '@/components/storefront/HoursStatusMessage';
 import DemoBadge from '@/components/shared/DemoBadge';
@@ -39,6 +40,9 @@ export default function StoreCardV2({
 }: StoreCardV2Props) {
   const router = useRouter();
   const { status: hoursStatus } = useStoreStatus(store.tenantId, true);
+  // A resolvable status counts as banner content — the OPEN/CLOSED sign hangs
+  // from the band's top edge, so the slim strip must stay even with no media.
+  const statusVisible = resolveStatusVisual(hoursStatus) != null;
 
   const isImmersive = appearance === 'immersive';
   const isEditorial = appearance === 'editorial';
@@ -146,12 +150,17 @@ export default function StoreCardV2({
             isEditorial ? 'aspect-[16/10]' : 'aspect-video'
           } bg-neutral-100 dark:bg-neutral-800 overflow-hidden ${
             !bannerUrl && !logoUrl
-              ? (store.isPromoted || store.isFeatured || store.distance != null)
+              ? (store.isPromoted || store.isFeatured || store.distance != null || statusVisible)
                 ? 'vs-store-card-no-media'
                 : 'vs-store-card-no-media-plain'
               : ''
           }`}
         >
+          {/* Hours sign — hung centered from the band's top edge; the corners
+              belong to Sponsored/Featured (left) and distance (right). */}
+          <div className="absolute top-0 left-1/2 -translate-x-1/2">
+            <HoursStatusBadge status={hoursStatus} className="shadow-md" />
+          </div>
           {bannerUrl ? (
             <img
               src={bannerUrl}
@@ -251,7 +260,6 @@ export default function StoreCardV2({
                 {store.state}
               </span>
             )}
-            <HoursStatusBadge status={hoursStatus} size="xs" />
           </div>
           <HoursStatusMessage status={hoursStatus} />
 
