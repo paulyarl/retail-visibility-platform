@@ -27,11 +27,35 @@ async function geocodeGoogle(address) {
   return data.status === 'OK' && loc ? loc : null;
 }
 
+// Nominatim usage policy: max ~1 req/s. Enforce per-request (pass 2 makes two
+// calls per row) and cool down when it serves the XML block page.
+let lastNominatimAt = 0;
 async function geocodeNominatim(address) {
+  const wait = Math.max(0, 1200 - (Date.now() - lastNominatimAt));
+  if (wait) await new Promise((r) => setTimeout(r, wait));
+  lastNominatimAt = Date.now();
   const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(address)}`;
-  const data = await (await fetch(url, {
+  const res = await fetch(url, {
     headers: { 'User-Agent': 'retail-visibility-platform seed-geocode-backfill' },
-  })).json();
+  });
+  const body = await res.text();
+  if (!res.ok || body.trimStart().startsWith('<')) {
+    // Blocked/throttled — cool down hard, then one retry.
+    await new Promise((r) => setTimeout(r, 30000));
+    lastNominatimAt = Date.now();
+    const retry = await fetch(url, {
+      headers: { 'User-Agent': 'retail-visibility-platform seed-geocode-backfill' },
+    });
+    const retryBody = await retry.text();
+    if (!retry.ok || retryBody.trimStart().startsWith('<')) return null;
+    const data = JSON.parse(retryBody);
+    const hit = data?.[0];
+    if (!hit) return null;
+    const lat = parseFloat(hit.lat);
+    const lng = parseFloat(hit.lon);
+    return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+  }
+  const data = JSON.parse(body);
   const hit = data?.[0];
   if (!hit) return null;
   const lat = parseFloat(hit.lat);
@@ -77,7 +101,12 @@ async function main() {
       row.city, row.state, row.zip_code, 'USA',
     ].filter(Boolean).join(', ');
     try {
-      const loc = (await geocodeGoogle(address)) || (await geocodeNominatim(address));
+      // Pass 2 on miss: POI name search — Nominatim/Google resolve many
+      // storefronts by name that the strict street syntax misses.
+      const nameQuery = [row.business_name, row.city, row.state, 'USA'].filter(Boolean).join(', ');
+      const loc = (await geocodeGoogle(address))
+        || (await geocodeNominatim(address))
+        || (await geocodeNominatim(nameQuery));
       if (!loc) {
         console.log(`  MISS ${row.business_name} (${row.city}, ${row.state})`);
         failed++;
@@ -93,10 +122,6 @@ async function main() {
       }
       console.log(`  OK   ${row.business_name} (${row.city}, ${row.state}) -> ${loc.lat},${loc.lng}`);
       ok++;
-      // Nominatim usage policy: max ~1 req/s. Pace every iteration — the
-      // Google-first call doesn't count against Nominatim but keeping a
-      // uniform pace is simplest and keeps either engine polite.
-      await new Promise((r) => setTimeout(r, 1100));
     } catch (err) {
       console.log(`  ERR  ${row.business_name} — ${err.message}`);
       failed++;

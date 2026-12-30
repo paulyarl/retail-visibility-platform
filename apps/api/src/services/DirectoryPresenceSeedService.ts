@@ -1424,7 +1424,7 @@ class DirectoryPresenceSeedService {
   private async geocodeSeedListingIfMissing(listingId: string): Promise<void> {
     try {
       const rows = await prisma.$queryRaw<any[]>`
-        SELECT address, city, state, zip_code, latitude, longitude
+        SELECT business_name, address, city, state, zip_code, latitude, longitude
         FROM directory_listings_list
         WHERE id = ${listingId} LIMIT 1
       `;
@@ -1439,7 +1439,12 @@ class DirectoryPresenceSeedService {
         listing.city, listing.state, listing.zip_code, 'USA',
       ].filter(Boolean).join(', ');
 
-      const loc = await this.geocodeAddressText(fullAddress);
+      const loc = await this.geocodeAddressText(fullAddress)
+        // Nominatim is format-strict on US street syntax — a POI name search
+        // resolves many storefronts the address string misses.
+        ?? await this.geocodeAddressText(
+          [listing.business_name, listing.city, listing.state, 'USA'].filter(Boolean).join(', '),
+        );
       if (!loc) {
         logger.warn('DirectoryPresenceSeedService.geocodeSeedListingIfMissing — no result', undefined, { listingId });
         return;

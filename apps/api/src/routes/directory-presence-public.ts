@@ -1263,7 +1263,8 @@ router.get('/places/:categorySlug', async (req: Request, res: Response) => {
     // the href discriminator: seeds link /place/{slug}, claimed link
     // /directory/{slug}. Claimed rows never carry a claim token.
     const result = await pool.query(
-      `SELECT
+      `SELECT * FROM (
+       SELECT
          dll.id,
          dll.tenant_id,
          dll.business_name,
@@ -1346,6 +1347,7 @@ router.get('/places/:categorySlug', async (req: Request, res: Response) => {
            )
          )
          ${claimedCityClause}
+       ) combined
        ORDER BY (listing_origin = 'claimed') DESC, business_name ASC`,
       [...params, decodedSlug],
     );
