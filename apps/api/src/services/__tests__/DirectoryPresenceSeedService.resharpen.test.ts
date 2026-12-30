@@ -241,3 +241,76 @@ describe('resharpenSeedsForCampaign', () => {
     expect(mockAudit).not.toHaveBeenCalled();
   });
 });
+
+describe('syncLinkedSeedNames', () => {
+  const NAME_SEEDS = [
+    {
+      seed_id: 'seed-n1',
+      listing_id: 'list-n1',
+      tenant_id: 'ten-n1',
+      seed_name: "Smoker's Choice",
+      campaign_name: 'Smoker Friendly',
+    },
+  ];
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockExecuteRaw.mockResolvedValue(1);
+  });
+
+  it('rewrites the listing name, preserves the old spelling in name_variants, and stamps provenance', async () => {
+    wireQueryRaw(NAME_SEEDS, false);
+
+    const res = await DirectoryPresenceSeedService.syncLinkedSeedNames('camp-1', {
+      actorType: 'system',
+    });
+
+    expect(res.renamed).toEqual(['seed-n1']);
+    expect(res.skipped).toEqual([]);
+
+    const listingUpdates = callsMatching('UPDATE directory_listings_list');
+    expect(listingUpdates).toHaveLength(1);
+    expect(listingUpdates[0].slice(1)).toContain('Smoker Friendly');
+
+    const variantUpdates = callsMatching('UPDATE directory_presence_seeds');
+    expect(variantUpdates).toHaveLength(1);
+    expect(variantUpdates[0].slice(1)).toContain("Smoker's Choice");
+
+    const provInserts = callsMatching('INSERT INTO directory_field_provenance');
+    expect(provInserts).toHaveLength(1);
+    expect(sqlText(provInserts[0][0])).toContain("'business_name'");
+    expect(sqlText(provInserts[0][0])).toContain("'linked_campaign'");
+    expect(provInserts[0].slice(1)).toContain('Smoker Friendly');
+  });
+
+  it('skips seeds whose listing name already matches (case-insensitive)', async () => {
+    wireQueryRaw(
+      [{ ...NAME_SEEDS[0], seed_name: 'smoker friendly' }],
+      false,
+    );
+
+    const res = await DirectoryPresenceSeedService.syncLinkedSeedNames('camp-1');
+
+    expect(res).toEqual({ renamed: [], skipped: ['seed-n1'] });
+    expect(mockExecuteRaw).not.toHaveBeenCalled();
+  });
+
+  it('never clobbers an operator-overridden business_name provenance row', async () => {
+    wireQueryRaw(NAME_SEEDS, true);
+
+    const res = await DirectoryPresenceSeedService.syncLinkedSeedNames('camp-1');
+
+    expect(res).toEqual({ renamed: [], skipped: ['seed-n1'] });
+    expect(callsMatching('UPDATE directory_listings_list')).toHaveLength(0);
+  });
+
+  it('no-ops when no primary-linked seeds exist', async () => {
+    wireQueryRaw([], false);
+
+    const res = await DirectoryPresenceSeedService.syncLinkedSeedNames('camp-1');
+
+    expect(res).toEqual({ renamed: [], skipped: [] });
+    expect(mockExecuteRaw).not.toHaveBeenCalled();
+    expect(mockAudit).not.toHaveBeenCalled();
+  });
+});

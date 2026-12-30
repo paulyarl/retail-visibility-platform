@@ -545,7 +545,13 @@ export class MarketingHotProspectService extends BaseService {
    */
   private async syncContactFields(campaign: any, business: BusinessJson, _ctx?: RequestCtx): Promise<void> {
     const dq = business.data_quality ?? {};
-    const verified = new Set((dq.verified_fields ?? []).map((f) => f.toLowerCase()));
+    // verified_fields entries are free-text ("business_name (current trading
+    // name 'X' on GBP)", "business name, address, phone …") — normalize
+    // snake_case/kebab separators to spaces so the keyword match below sees
+    // field names written either way.
+    const verified = new Set(
+      (dq.verified_fields ?? []).map((f) => f.toLowerCase().replace(/[_-]+/g, ' ')),
+    );
     const isVerified = (keyword: string): boolean =>
       Array.from(verified).some((f) => {
         if (!f.includes(keyword)) return false;
@@ -664,6 +670,36 @@ export class MarketingHotProspectService extends BaseService {
 
     if (Object.keys(data).length > 0) {
       await this.prisma.mkt_campaigns_list.update({ where: { id: campaign.id }, data });
+    }
+
+    // A corrected business_name must reach the linked seed listings too —
+    // resolveCampaignNap is campaign-first, so once the campaign row carries
+    // the audit's canonical name the seed is the stale copy. Best-effort:
+    // a seed-sync failure never fails the audit sync.
+    if (data.business_name && data.business_name !== campaign.business_name) {
+      await this.propagateNameToLinkedSeeds(campaign.id, _ctx);
+    }
+  }
+
+  /**
+   * Push a corrected campaign business_name onto primary-linked seed
+   * listings (DirectoryPresenceSeedService.syncLinkedSeedNames). Dynamic
+   * import mirrors the post-audit sharpen hooks — avoids a load-time cycle.
+   */
+  private async propagateNameToLinkedSeeds(campaignId: string, ctx?: RequestCtx): Promise<void> {
+    try {
+      const { default: DirectoryPresenceSeedService } = await import('./DirectoryPresenceSeedService.js');
+      await DirectoryPresenceSeedService.syncLinkedSeedNames(campaignId, {
+        actorType: 'user',
+        actorId: ctx?.userId,
+        ip: ctx?.ip,
+        userAgent: ctx?.userAgent,
+      });
+    } catch (err) {
+      logger.warn('Audit-sync seed name propagation failed (best-effort)', ctx, {
+        error: (err as Error).message,
+        campaignId,
+      });
     }
   }
 
@@ -1083,6 +1119,12 @@ export class MarketingHotProspectService extends BaseService {
         if (updateData.address_line1 && updateData.address_line1 !== beforeContacts.address_line1) {
           report.contactsSynced.push('address');
         }
+      }
+
+      // Same seed-name propagation as syncContactFields — a corrected
+      // business_name must reach primary-linked seed listings.
+      if (report.contactsSynced.includes('business_name')) {
+        await this.propagateNameToLinkedSeeds(campaign.id, ctx);
       }
 
       logger.info('syncFromCategoryIdentificationAudit complete', ctx, report);

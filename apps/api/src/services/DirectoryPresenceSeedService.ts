@@ -7116,6 +7116,143 @@ class DirectoryPresenceSeedService {
   }
 
   /**
+   * Audit-sync name propagation — when a campaign's business_name is
+   * corrected (verified audit canonical name, owner edit), push each
+   * seed's OWN primary-linked campaign name onto its listing. The target
+   * name is read per-link (lc.business_name), not from the triggering
+   * campaign, so derived-child campaigns carrying their own corrected
+   * names propagate correctly. Sibling-role links are excluded — the
+   * primary sibling owns the seed's identity.
+   *
+   * Guards mirror resharpenSeedsForCampaign / applyVerificationBackfill:
+   *  - 'claimed' / 'suppressed' seeds are skipped (owner-managed / retired)
+   *  - a 'business_name' provenance row with override_by set wins — a
+   *    hand-edited listing name is never clobbered by campaign copy
+   *  - the previous listing name is prepended to name_variants so dedup
+   *    name_city keys keep matching the old spelling (rebrand case)
+   *
+   * Fire-and-forget by contract: callers wrap in try/catch — a name-sync
+   * failure must never roll back the audit sync that triggered it.
+   */
+  async syncLinkedSeedNames(
+    campaignId: string,
+    ctx?: SeedAuditCtx,
+  ): Promise<{ renamed: string[]; skipped: string[] }> {
+    const seeds = await prisma.$queryRaw<
+      {
+        seed_id: string;
+        listing_id: string;
+        tenant_id: string | null;
+        seed_name: string | null;
+        campaign_name: string | null;
+      }[]
+    >`
+      SELECT dscl.seed_id, dps.listing_id, dps.tenant_id,
+             dl.business_name AS seed_name, lc.business_name AS campaign_name
+      FROM directory_seed_campaign_links dscl
+      JOIN mkt_campaigns_list lc ON lc.id = dscl.campaign_id
+      JOIN directory_presence_seeds dps ON dps.id = dscl.seed_id
+      JOIN directory_listings_list dl ON dl.id = dps.listing_id
+      WHERE dscl.link_role = 'primary'
+        AND dps.status IS DISTINCT FROM 'claimed'
+        AND dps.status IS DISTINCT FROM 'suppressed'
+        AND dscl.campaign_id IN (
+          SELECT c.id FROM mkt_campaigns_list c
+          WHERE c.id = ${campaignId} OR c.parent_campaign_id = ${campaignId}
+        )
+    `;
+    if (seeds.length === 0) return { renamed: [], skipped: [] };
+
+    const norm = (v: string | null | undefined) => (v ?? '').trim().toLowerCase();
+    const now = new Date();
+    const renamed: string[] = [];
+    const skipped: string[] = [];
+
+    for (const s of seeds) {
+      const target = s.campaign_name?.trim();
+      if (!target || norm(target) === norm(s.seed_name)) {
+        skipped.push(s.seed_id);
+        continue;
+      }
+
+      const overridden = await prisma.$queryRaw<{ overridden: boolean }[]>`
+        SELECT EXISTS(
+          SELECT 1 FROM directory_field_provenance
+          WHERE seed_id = ${s.seed_id}
+            AND field_key = 'business_name'
+            AND override_by IS NOT NULL
+        ) AS overridden
+      `;
+      if (overridden[0]?.overridden === true) {
+        skipped.push(s.seed_id);
+        continue;
+      }
+
+      await prisma.$executeRaw`
+        UPDATE directory_listings_list
+        SET business_name = ${target},
+            updated_at = now()
+        WHERE id = ${s.listing_id}
+      `;
+      // Preserve the outgoing spelling as a name variant — directories and
+      // dedup keys still carry it (rebrand case: 'Smoker's Choice' →
+      // 'Smoker Friendly').
+      if (s.seed_name?.trim() && norm(s.seed_name) !== norm(target)) {
+        await prisma.$executeRaw`
+          UPDATE directory_presence_seeds
+          SET name_variants = array_prepend(
+                ${s.seed_name.trim()},
+                array_remove(COALESCE(name_variants, '{}'::text[]), ${s.seed_name.trim()})
+              ),
+              updated_at = now()
+          WHERE id = ${s.seed_id}
+        `;
+      }
+      if (s.tenant_id) {
+        await prisma.$executeRaw`
+          INSERT INTO directory_field_provenance (
+            id, seed_id, tenant_id, field_key, value,
+            source_name, accessed_at, confidence, show_on_public,
+            created_at, updated_at
+          ) VALUES (
+            ${generateDirectoryFieldProvenanceId(s.tenant_id)},
+            ${s.seed_id},
+            ${s.tenant_id},
+            'business_name',
+            ${target},
+            'linked_campaign',
+            ${now},
+            'high',
+            true,
+            now(), now()
+          )
+          ON CONFLICT (seed_id, field_key) DO UPDATE SET
+            value = EXCLUDED.value,
+            source_name = EXCLUDED.source_name,
+            accessed_at = EXCLUDED.accessed_at,
+            confidence = EXCLUDED.confidence,
+            show_on_public = EXCLUDED.show_on_public,
+            updated_at = now()
+        `;
+      }
+      renamed.push(s.seed_id);
+    }
+
+    logger.info('DirectoryPresenceSeedService.syncLinkedSeedNames', undefined, {
+      campaignId,
+      renamed: renamed.length,
+      skipped: skipped.length,
+    });
+    audit({
+      actor: ctx?.actorId,
+      actorType: ctx?.actorType || 'system',
+      action: 'directory_presence_seed.sync_names',
+      payload: { campaignId, renamed, skipped },
+    });
+    return { renamed, skipped };
+  }
+
+  /**
    * OQ1/OQ5 — project the latest REAL business_analysis audit's fulfillment
    * facts (listing delivery_offered/pickup_offered + provenance) and
    * verified_on_surface observed_assets (seed column) onto live primary-

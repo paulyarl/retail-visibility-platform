@@ -45,6 +45,14 @@ vi.mock('../CampaignTriageService', () => ({
   default: { evaluateTriageForCampaign: vi.fn() },
 }));
 
+// syncContactFields propagates a changed business_name to linked seeds via a
+// dynamic import — keep the heavy seed-service graph out of these tests.
+vi.mock('../DirectoryPresenceSeedService', () => ({
+  default: {
+    syncLinkedSeedNames: vi.fn().mockResolvedValue({ renamed: [], skipped: [] }),
+  },
+}));
+
 import { MarketingHotProspectService } from '../MarketingHotProspectService';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────
@@ -530,6 +538,51 @@ describe('MarketingHotProspectService.syncFromAudit — contact sync', () => {
 
     const contactUpdate = updates.find((u) => u.data.address_line1);
     expect(contactUpdate).toBeUndefined();
+  });
+
+  it('overwrites business_name when verified_fields uses snake_case ("business_name (…)"), the Smoker Friendly rebrand case', async () => {
+    const auditData = buildAuditData({
+      nap_consistency: {
+        overall_status: 'major_inconsistencies',
+        canonical_name: 'Smoker Friendly',
+        canonical_phone: '(317) 248-1735',
+        canonical_address: '2927 Kentucky Ave, Indianapolis, IN 46221',
+      },
+      audit_metadata: {
+        identity_status: 'ambiguous',
+        matched_business: {
+          business_name: 'Smoker Friendly',
+          category: 'Smoke Shop',
+          phone: '(317) 248-1735',
+          address: '2927 Kentucky Ave, Indianapolis, IN 46221',
+          website: 'https://sfsmokinrewards.com',
+        },
+        requested_business: {
+          business_name: "Smoker's Choice",
+          category: 'Smoke Shop',
+          city: 'Indianapolis',
+          state: 'Indiana',
+        },
+      },
+      data_quality: {
+        confidence: 'medium',
+        verified_fields: [
+          "business_name (current trading name 'Smoker Friendly' on GBP)",
+          'address',
+          'phone',
+        ],
+        unavailable_fields: [],
+      },
+    });
+    const initial = buildCampaign({ business_name: "Smoker's Choice" });
+    const { updates } = wireMocks(auditData, initial);
+
+    const report = await MarketingHotProspectService.getInstance().syncFromAudit(AUDIT_ID);
+
+    const contactUpdate = updates.find((u) => Object.prototype.hasOwnProperty.call(u.data, 'business_name'));
+    expect(contactUpdate).toBeDefined();
+    expect(contactUpdate.data.business_name).toBe('Smoker Friendly');
+    expect(report.contactsSynced).toContain('business_name');
   });
 });
 
