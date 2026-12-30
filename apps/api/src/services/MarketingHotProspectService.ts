@@ -71,6 +71,9 @@ interface BusinessJson {
     canonical_state?: string | null;
     canonical_zip?: string | null;
     canonical_email?: string | null;
+    // Loose-payload fallback — analyst-emitted audits sometimes carry the
+    // email under the bare `email` key; canonical_email wins when both exist.
+    email?: string | null;
   };
   business_hours?: Record<string, any> | null;
   audit_metadata?: {
@@ -609,6 +612,7 @@ export class MarketingHotProspectService extends BaseService {
     // next seed birth binds it as the owner contact.
     const email =
       business.nap_consistency?.canonical_email
+      ?? business.nap_consistency?.email
       ?? business.audit_metadata?.matched_business?.email
       ?? null;
     if (email) {

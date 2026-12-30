@@ -1,0 +1,211 @@
+{
+  "audit_metadata": {
+    "audit_date": "2026-12-30",
+    "requested_business": {
+      "business_name": "Apna Bazaar Fishers",
+      "city": "Fishers",
+      "state": "IN",
+      "address": "7233 Fishers Landing Dr, Fishers, IN 46038",
+      "phone": "(317) 537-2058"
+    }
+  },
+  "business_name": "Apna Bazaar",
+  "business_type": "hybrid",
+  "candidate_categories": [
+    {
+      "category": "Indian Grocery Store",
+      "confidence": "high",
+      "is_known_category": true,
+      "subcategory": null,
+      "reasoning": "Core business is Indian grocery retail — GBP describes 'Indian grocery items', the website and Facebook position it as Indian/Pakistani grocery, and Restaurantji categorizes it as Indian. Peers on this shelf include Desi Bazar (Greenwood), Indiana Sabzi Mandi (McCordsville), and Indian Grocery and Kitchen (Noblesville) across the Indianapolis metro.",
+      "evidence_sources": [
+        { "source": "google", "url": "https://www.google.com/search?q=%22Apna+Bazaar+Fishers%22+7233+Fishers+Landing+Dr", "finding": "GBP: 'Store & take-out spot offering Indian grocery items & prepared dishes such as biryani & kebabs'; primary type Grocery store; 4.2 rating, 396 reviews" },
+        { "source": "facebook", "url": "https://www.facebook.com/apna.bazaar.fishers/", "finding": "Page bio: 'In Store Shopping for Indian, Pakistani Groceries, Halal Meat, Indian-Pakistani Food, Offering Carry Out Only'" },
+        { "source": "restaurantji", "url": "https://www.restaurantji.com/in/fishers/apna-bazaar-", "finding": "Categorized Indian, Halal, Pakistani; describes 'a good assortment of Indian groceries, with nicely stocked shelves'" }
+      ]
+    },
+    {
+      "category": "Halal Grocery Store",
+      "confidence": "high",
+      "is_known_category": true,
+      "subcategory": null,
+      "reasoning": "Halal is a stated, verified specialization — the Alhuda Foundation listing describes 'fresh, halal, hand-zabiha meats' and the Facebook bio leads with 'Halal Meat'. This is an adjacent-intent shelf shoppers browse specifically for halal shopping, and it hosts multiple businesses across the Indianapolis metro.",
+      "evidence_sources": [
+        { "source": "alhudafoundation", "url": "https://alhudafoundation.org/businesses/apna-bazaar/", "finding": "Business listing: 'specialize in providing fresh, halal, hand-zabiha meats' alongside international grocery and restaurant" },
+        { "source": "facebook", "url": "https://www.facebook.com/apna.bazaar.fishers/", "finding": "Bio lists 'Halal Meat' as a headline offering" }
+      ]
+    },
+    {
+      "category": "Halal Meat Market",
+      "confidence": "medium",
+      "is_known_category": true,
+      "subcategory": null,
+      "reasoning": "Fresh halal/zabiha meat is a distinct product line verified by the community directory — customers come specifically for the meat counter, which Restaurantji corroborates ('prompt service, especially for fresh, custom-cut chicken'). Narrower than the grocery shelf but still a legitimate browse intent.",
+      "evidence_sources": [
+        { "source": "alhudafoundation", "url": "https://alhudafoundation.org/businesses/apna-bazaar/", "finding": "'fresh, halal, hand-zabiha meats' as a named specialty" },
+        { "source": "restaurantji", "url": "https://www.restaurantji.com/in/fishers/apna-bazaar-", "finding": "Reviewers note fresh custom-cut chicken ordered in advance" }
+      ]
+    },
+    {
+      "category": "Indian Restaurant",
+      "confidence": "medium",
+      "is_known_category": true,
+      "subcategory": null,
+      "reasoning": "The prepared-food side is substantial — biryani, kebabs, samosas, and a dedicated 'Apna Kitchen' restaurant operation at this location and Columbus. Classified secondary rather than primary because grocery retail remains the dominant format per GBP and Facebook positioning.",
+      "evidence_sources": [
+        { "source": "google", "url": "https://www.google.com/search?q=%22Apna+Bazaar+Fishers%22", "finding": "'prepared dishes such as biryani & kebabs'; Highlights: Prepared foods" },
+        { "source": "website", "url": "https://www.apnabazaarmart.com/restaurants/", "finding": "'Restaurants' page lists Apna Kitchen in Fishers, IN and Columbus, IN serving Indian cuisine" },
+        { "source": "restaurantji", "url": "https://www.restaurantji.com/in/fishers/apna-bazaar-", "finding": "Dishes include veggie samosas and a la carte Indian menu; catering offered" }
+      ]
+    },
+    {
+      "category": "International Grocery Store",
+      "confidence": "medium",
+      "is_known_category": true,
+      "subcategory": null,
+      "reasoning": "The Alhuda Foundation describes it as a destination for 'all your international grocery needs' and the assortment spans Indian and Pakistani products — broader than Indian alone. Valid broader parent shelf for shoppers browsing international groceries.",
+      "evidence_sources": [
+        { "source": "alhudafoundation", "url": "https://alhudafoundation.org/businesses/apna-bazaar/", "finding": "'your one-stop destination for all your international grocery needs'" },
+        { "source": "facebook", "url": "https://www.facebook.com/apna.bazaar.fishers/", "finding": "'Indian, Pakistani Groceries' — assortment spans two South Asian traditions" }
+      ]
+    },
+    {
+      "category": "Grocery Store",
+      "confidence": "medium",
+      "is_known_category": true,
+      "subcategory": null,
+      "reasoning": "GBP's own primary type is 'Grocery store' and the format is fundamentally a grocery market with a take-out counter — the broad parent shelf is the safe fallback and matches how Google files the business.",
+      "evidence_sources": [
+        { "source": "google", "url": "https://www.google.com/search?q=%22Apna+Bazaar+Fishers%22", "finding": "GBP primary type: Grocery store" },
+        { "source": "exa.ai", "url": "https://exa.ai/library/place/zwh9dmmrswl", "finding": "Categories: Grocery Store" }
+      ]
+    }
+  ],
+  "primary_category": "Indian Grocery Store",
+  "primary_category_confidence": "high",
+  "reasoning": "Every independent source agrees the dominant business is Indian/South Asian grocery retail: GBP leads with 'Indian grocery items', the Facebook bio reads 'Indian, Pakistani Groceries, Halal Meat', and Restaurantji categorizes it Indian/Halal/Pakistani with 'nicely stocked shelves' of Indian groceries. The prepared-food kitchen (biryani, kebabs, samosas, Apna Kitchen) is real but secondary to the grocery format, matching the platform's hybrid rule — grocery is the canonical shelf, restaurant and halal-meat shelves are secondaries.",
+  "business_summary": "Apna Bazaar is an Indian and Pakistani grocery store with a halal meat counter and a prepared-food kitchen at 7233 Fishers Landing Dr in Fishers, part of a small Apna Bazaar/Apna Kitchen group that also operates in Columbus, IN. Its Google profile shows 4.2 stars across ~396 reviews, a functional website at apnabazaarmart.com, and active Facebook and Instagram pages. Signature offerings verified across sources include biryani, kebabs, samosas, fresh halal/zabiha meats, and Indian-Pakistani groceries, with carry-out as the food-service model.",
+  "public_narrative": "Apna Bazaar is an Indian and Pakistani grocery store on Fishers Landing Drive in Fishers, Indiana, stocked with spices, lentils, rice, frozen foods, and fresh produce alongside a halal meat counter serving hand-zabiha cuts. A take-out kitchen on site serves biryani, kebabs, samosas, and curry dishes for carry-out only. It is a convenient neighborhood stop for South Asian groceries and freshly made food in the Fishers and Indianapolis area.",
+  "digital_footprint": {
+    "platforms_found": [
+      {
+        "platform": "google",
+        "url": "https://www.google.com/search?q=%22Apna+Bazaar+Fishers%22+7233+Fishers+Landing+Dr",
+        "claimed": null,
+        "rating": 4.2,
+        "review_count": 396,
+        "has_website": true,
+        "notes": "GBP primary type 'Grocery store'; highlights Prepared foods, Accepts credit cards; hours 10 AM-9 PM daily; 'Own this business?' prompt visible"
+      },
+      {
+        "platform": "facebook",
+        "url": "https://www.facebook.com/apna.bazaar.fishers/",
+        "claimed": true,
+        "rating": null,
+        "review_count": null,
+        "has_website": true,
+        "notes": "298 followers; bio positions Indian/Pakistani groceries, halal meat, carry-out only; links apnabazaarmart.com"
+      },
+      {
+        "platform": "other",
+        "url": "https://www.instagram.com/apnabazaarfishers/",
+        "claimed": null,
+        "rating": null,
+        "review_count": null,
+        "has_website": null,
+        "notes": "Instagram profile linked from GBP; not independently fetched"
+      },
+      {
+        "platform": "other",
+        "url": "https://www.restaurantji.com/in/fishers/apna-bazaar-/",
+        "claimed": null,
+        "rating": 3.7,
+        "review_count": 81,
+        "has_website": null,
+        "notes": "Indian/Halal/Pakistani categorization; detailed reviews of grocery assortment and kitchen"
+      },
+      {
+        "platform": "other",
+        "url": "https://alhudafoundation.org/businesses/apna-bazaar/",
+        "claimed": null,
+        "rating": null,
+        "review_count": null,
+        "has_website": null,
+        "notes": "Community directory listing confirming halal/zabiha meat specialty; lists alternate phone 317-585-9130"
+      }
+    ],
+    "website_url": "https://www.apnabazaarmart.com/",
+    "website_status": "working",
+    "social_profiles": [
+      { "platform": "facebook", "url": "https://www.facebook.com/apna.bazaar.fishers/" },
+      { "platform": "instagram", "url": "https://www.instagram.com/apnabazaarfishers/" }
+    ],
+    "gbp_primary_category": "Grocery store",
+    "years_in_business_estimate": null,
+    "signature_products_services": [
+      "biryani",
+      "kebabs",
+      "samosas",
+      "butter chicken",
+      "fresh halal/zabiha meat",
+      "Indian and Pakistani groceries",
+      "carry-out prepared food (Apna Kitchen)",
+      "catering"
+    ]
+  },
+  "nap": {
+    "canonical_name": "Apna Bazaar",
+    "address_line1": "7233 Fishers Landing Dr",
+    "address_line2": null,
+    "city": "Fishers",
+    "state": "IN",
+    "postal_code": "46038",
+    "country_code": "US",
+    "phone": "(317) 537-2058",
+    "website": "https://www.apnabazaarmart.com/",
+    "email": "apnabazaarfishers@gmail.com",
+    "directory_profile_urls": [
+      { "platform": "google", "url": "https://www.google.com/search?q=%22Apna+Bazaar+Fishers%22+7233+Fishers+Landing+Dr" },
+      { "platform": "facebook", "url": "https://www.facebook.com/apna.bazaar.fishers/" },
+      { "platform": "instagram", "url": "https://www.instagram.com/apnabazaarfishers/" },
+      { "platform": "other", "url": "https://www.restaurantji.com/in/fishers/apna-bazaar-/" }
+    ],
+    "field_confidence": [
+      { "field": "business_name", "confidence": "high", "source": "GBP + official website + Facebook agree on 'Apna Bazaar'" },
+      { "field": "address_line1", "confidence": "high", "source": "GBP + exa.ai + Alhuda Foundation all list 7233 Fishers Landing Dr" },
+      { "field": "city", "confidence": "high", "source": "GBP + multiple directories" },
+      { "field": "state", "confidence": "high", "source": "GBP + multiple directories" },
+      { "field": "postal_code", "confidence": "high", "source": "GBP + exa.ai" },
+      { "field": "country_code", "confidence": "high", "source": "GBP listing shows United States" },
+      { "field": "phone", "confidence": "medium", "source": "GBP displays (317) 537-2058; Alhuda Foundation lists a different number (317-585-9130) — possible second line or stale record" },
+      { "field": "website", "confidence": "high", "source": "GBP website link + Facebook link + exa.ai all point to apnabazaarmart.com" },
+      { "field": "email", "confidence": "medium", "source": "exa.ai place record + Alhuda Foundation listing both show apnabazaarfishers@gmail.com" }
+    ],
+    "provenance": "GBP listing cross-verified with official website, Facebook page, Restaurantji, exa.ai place record, and Alhuda Foundation community directory."
+  },
+  "evidence_sources": [
+    { "source": "google", "url": "https://www.google.com/search?q=%22Apna+Bazaar+Fishers%22+7233+Fishers+Landing+Dr", "finding": "GBP: Grocery store type, 4.2/396 reviews, Indian grocery items + biryani & kebabs, prepared foods highlight, website and hours present" },
+    { "source": "facebook", "url": "https://www.facebook.com/apna.bazaar.fishers/", "finding": "Page bio: 'In Store Shopping for Indian, Pakistani Groceries, Halal Meat, Indian-Pakistani Food, Offering Carry Out Only'; 298 followers" },
+    { "source": "website", "url": "https://www.apnabazaarmart.com/restaurants/", "finding": "Restaurants page confirms Apna Kitchen locations in Fishers and Columbus, IN serving Indian cuisine" },
+    { "source": "restaurantji", "url": "https://www.restaurantji.com/in/fishers/apna-bazaar-/", "finding": "Indian/Halal/Pakistani categories; reviews describe stocked Indian grocery shelves, samosas, fresh custom-cut chicken, catering" },
+    { "source": "alhudafoundation", "url": "https://alhudafoundation.org/businesses/apna-bazaar/", "finding": "Community listing: 'fresh, halal, hand-zabiha meats', international grocery + restaurant, Fishers address" },
+    { "source": "exa.ai", "url": "https://exa.ai/library/place/zwh9dmmrswl", "finding": "Place record: Grocery Store category, 4.2/398 reviews, hours 10 AM-9 PM daily, phone and email" }
+  ],
+  "observed_attributes": [
+    { "platform": "google", "key": "accepts_credit_cards", "label": "Accepts credit cards", "source_url": "https://www.google.com/search?q=%22Apna+Bazaar+Fishers%22", "as_of": "2026-12-30" },
+    { "platform": "google", "key": "prepared_foods", "label": "Prepared foods", "source_url": "https://www.google.com/search?q=%22Apna+Bazaar+Fishers%22", "as_of": "2026-12-30" },
+    { "platform": "facebook", "key": "in_store_shopping", "label": "In Store Shopping", "source_url": "https://www.facebook.com/apna.bazaar.fishers/", "as_of": "2026-12-30" },
+    { "platform": "facebook", "key": "carry_out_only", "label": "Offering Carry Out Only", "source_url": "https://www.facebook.com/apna.bazaar.fishers/", "as_of": "2026-12-30" }
+  ],
+  "data_quality": {
+    "sources_consulted": 6,
+    "limitations": [
+      "Official website homepage could not be fetched directly (fetch blocked/failed); site content verified via indexed /restaurants/ page and search results instead.",
+      "Phone conflict: GBP shows (317) 537-2058 while Alhuda Foundation lists 317-585-9130 — GBP value used, alternate may be a second line or stale record.",
+      "Instagram profile linked from GBP but not independently inspected.",
+      "Facebook page content could not be fully rendered (browser check); bio text captured from Google-indexed snippet.",
+      "A second Facebook presence (facebook.com/apanabazaarIndianapolis, per GBP 'From Apna Bazaar' link) may be a sibling or legacy page — not merged into this record."
+    ],
+    "overall_confidence": "high"
+  }
+}

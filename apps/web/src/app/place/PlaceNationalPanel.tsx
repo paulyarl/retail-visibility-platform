@@ -36,30 +36,58 @@ export default function PlaceNationalPanel({
     ? enrichment.bodyCopy || enrichment.effective?.description || liveCoverage?.panelIntro || null
     : liveCoverage?.panelIntro || enrichment.bodyCopy || enrichment.effective?.description || null;
   const heading = packetLeads ? 'National coverage' : liveCoverage?.panelHeading || 'National coverage';
+
+  // Embrace and extend, never replace: the chips are the union of the live
+  // shelf and the packet's stamped fact layer, sorted by count. Live
+  // entries carry the freshest counts and canonical slugs; entries that
+  // exist only in the stamped list still render — a thin or stale packet
+  // can never hide a real market or category.
+  const mergeChips = <T extends { count: number }>(
+    live: T[],
+    packet: T[],
+    key: (item: T) => string,
+  ): T[] => {
+    const merged = new Map<string, T>();
+    for (const item of packet) merged.set(key(item), item);
+    for (const item of live) {
+      const k = key(item);
+      const existing = merged.get(k);
+      merged.set(k, existing ? { ...existing, ...item } : item);
+    }
+    return [...merged.values()].sort((a, b) => b.count - a.count);
+  };
+
   const packetTopCities = (coverage?.topCities ?? [])
-    .map((c) => ({ ...c, count: c.listingCount ?? 0 }))
-    .filter((c) => c.count > 0)
-    .sort((a, b) => b.count - a.count || a.city.localeCompare(b.city))
-    .slice(0, 8);
-  const liveTopCities = (liveCoverage?.markets ?? []).slice(0, 8).map((market) => ({
+    .map((c) => ({ city: c.city, state: c.state as string | null, count: c.listingCount ?? 0 }))
+    .filter((c) => c.count > 0);
+  const liveTopCities = (liveCoverage?.markets ?? []).map((market) => ({
     city: market.city,
     state: market.state,
     count: market.count,
   }));
-  const topCities = packetLeads
-    ? (packetTopCities.length ? packetTopCities : liveTopCities)
-    : liveCoverage ? liveTopCities : packetTopCities;
+  const topCities = mergeChips(
+    liveTopCities,
+    packetTopCities,
+    (c) => `${c.city}|${c.state ?? ''}`.toLowerCase(),
+  ).slice(0, 8);
 
   const packetTopCategories = (coverage?.topCategories ?? [])
-    .map((c) => ({ ...c, count: c.listingCount ?? 0 }))
-    .filter((c) => c.count > 0)
-    .sort((a, b) => b.count - a.count || a.category.localeCompare(b.category))
-    .slice(0, 8);
-  const liveTopCategories = (liveCoverage?.topCategories ?? []).slice(0, 8);
-  const topCategories = packetLeads
-    ? (packetTopCategories.length ? packetTopCategories : liveTopCategories)
-    : liveCoverage ? liveTopCategories : packetTopCategories;
+    .map((c) => ({ category: c.category, slug: c.slug, count: c.listingCount ?? 0 }))
+    .filter((c) => c.count > 0);
+  const liveTopCategories = (liveCoverage?.topCategories ?? []).map((c) => ({
+    category: c.category,
+    slug: c.slug as string | undefined,
+    count: c.count,
+  }));
+  const topCategories = mergeChips(
+    liveTopCategories,
+    packetTopCategories,
+    (c) => c.category.toLowerCase(),
+  ).slice(0, 8);
 
+  // Totals stay a claim line under the operator's lead-mode — packet's
+  // stamped numbers lead in packet mode, live counts lead otherwise. Only
+  // the shelf chips merge; a claim should still read as one source's voice.
   const totalListings = packetLeads
     ? coverage?.totalListings ?? liveCoverage?.totalPlaces
     : liveCoverage?.totalPlaces ?? coverage?.totalListings;

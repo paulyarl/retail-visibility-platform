@@ -1,0 +1,129 @@
+{
+  "markets": [
+    {
+      "category_name": "Indian Grocery Store",
+      "category_key": "indian_grocery",
+      "city": "Clarksville",
+      "state": "IN",
+      "meta_title": "Indian Grocery Stores in Clarksville, IN — VisibleShelf Places",
+      "description": "Browse Indian grocery stores in Clarksville, IN and the surrounding Clark County area — shops carrying basmati rice, dal, atta, spices, paneer, frozen foods, sweets, and produce, listed from public information.",
+      "keywords": [
+        "Indian grocery Clarksville",
+        "Indian grocery store Clarksville IN",
+        "Indian supermarket Clarksville",
+        "Desi grocery Clarksville",
+        "South Asian grocery Clarksville",
+        "Indian market Clarksville IN",
+        "Indian food store Clarksville",
+        "Indian groceries Clarksville",
+        "Indian food market Clarksville",
+        "Indian grocery near me Clarksville",
+        "Clark County Indian grocery",
+        "Indian produce Clarksville"
+      ],
+      "secondary_categories": [
+        "Asian Grocery Store",
+        "Produce Market",
+        "Indian Sweets Shop",
+        "Frozen Food Store"
+      ],
+      "schema_type_hint": "CollectionPage",
+      "body_copy": "This page gathers Indian grocery stores and South Asian markets serving Clarksville and the surrounding Clark County area — the shops where shoppers find basmati rice, dals, atta, spices, paneer, frozen foods, sweets, and fresh produce for home cooking. Listings are compiled from public business information, so hours and details reflect what each business has published.\n\nClarksville is part of the Louisville metro area across the Ohio River, so shoppers may also find dedicated Indian groceries in neighboring Kentucky markets. Within the immediate area, assortment tends toward smaller markets and specialty shops rather than large-format supermarkets.",
+      "category_overview": "Indian grocery stores are specialty food retailers whose core assortment serves Indian culinary traditions — pantry staples like basmati rice, dals, atta, and spices, plus fresh produce, dairy, frozen foods, sweets, snacks, and household or cultural goods. Many also carry regional specialties from Punjab, Gujarat, Bengal, Kerala, and South India, and some combine grocery retail with a prepared-food counter.\n\nThe category also includes related formats: Desi or South Asian markets serving neighboring cuisines, Indian sweets and snacks shops, halal groceries with meat counters, and broader international markets with a meaningful Indian section. What ties them together is a shopper looking for ingredients that mainstream supermarkets rarely stock.",
+      "super_categories": [
+        "Grocery Store",
+        "International Grocery Store",
+        "Supermarket"
+      ],
+      "sub_categories": [
+        "Full-line Indian grocery",
+        "North Indian or Punjabi grocery",
+        "South Indian grocery",
+        "Indian produce market",
+        "Indian sweets and snacks market",
+        "Indian grocery and kitchen",
+        "Indian halal grocery"
+      ],
+      "adjacent_categories": [
+        "Halal Grocery Store",
+        "Spice Store",
+        "Middle Eastern Grocery Store"
+      ],
+      "shopper_guide": "In a smaller market, look closely at what each listing actually describes — a store with a generic international or Asian label may carry only a small Indian section, while a dedicated Indian grocery will mention staples like rice varieties, dals, atta, or regional specialties. Fresh produce and frozen foods are good signs of real grocery depth.\n\nCheck published hours before making a trip, especially for smaller markets that may keep shorter or seasonal schedules. Reviews that mention specific products — paneer, particular rice brands, festival items — are more useful than ratings alone.",
+      "faq": [
+        {
+          "question": "Are there Indian grocery stores in Clarksville?",
+          "answer": "Dedicated Indian grocery options in the immediate Clarksville area are limited. Shoppers often check nearby Louisville-area markets or stores in the wider Clark County area — this page lists whatever is published locally."
+        },
+        {
+          "question": "What do Indian grocery stores sell that regular supermarkets don't?",
+          "answer": "They carry ingredients central to Indian cooking — basmati and regional rice varieties, dals and lentils, atta and other flours, spice blends, ghee, paneer, pickles, frozen foods, and fresh items like curry leaves and bitter melon — alongside sweets, snacks, and cultural goods."
+        },
+        {
+          "question": "Can I find Indian groceries near Clarksville in Kentucky?",
+          "answer": "Clarksville sits across the Ohio River from Louisville, which has a larger selection of Indian and South Asian markets. Many shoppers in the area check both sides of the river for specialty groceries."
+        },
+        {
+          "question": "Do smaller Indian markets sell fresh produce and meat?",
+          "answer": "Many do — fresh Indian vegetables, herbs, and fruits are common, and some stores add halal meat counters. Assortment varies by store, so checking the listing or calling ahead for specific items is a good habit."
+        },
+        {
+          "question": "What is a Desi market?",
+          "answer": "Desi is a broader term for South Asian groceries, covering Indian, Pakistani, Bangladeshi, and Nepali products. Many Desi markets carry substantial Indian assortment, but the range differs by store."
+        },
+        {
+          "question": "How are these businesses listed on VisibleShelf?",
+          "answer": "Listings are compiled from public business information, including business profiles and directories. The page is a discovery index — details like hours and services come from each business's own public profiles."
+        }
+      ],
+      "context": {
+        "category_summary": "Indian grocery retail serving Clarksville is a thin, small-market category. Clarksville is part of the Louisville metro across the Ohio River, and most dedicated Indian grocery shopping in the region happens on the Kentucky side or in larger nearby markets. Within the immediate Clark County area, options tend toward small independent markets, international groceries with Indian sections, or prepared-food-focused shops rather than full-line Indian supermarkets.\n\nFor prospecting purposes, the category is early-stage: few dedicated storefronts, and demand is partly absorbed by the neighboring Louisville market. Any local operator would compete on convenience and community familiarity rather than assortment depth alone.",
+        "keywords": [
+          "Indian grocery Clarksville",
+          "Indian grocery store Clarksville",
+          "Indian supermarket Clarksville",
+          "Desi grocery Clarksville",
+          "South Asian grocery Clarksville",
+          "Indian market Clarksville",
+          "Indian food store Clarksville",
+          "Indian groceries",
+          "Indian food market",
+          "Clark County Indian grocery",
+          "Indian halal grocery",
+          "Indian sweets and grocery"
+        ],
+        "secondary_categories": [
+          "Asian Grocery Store",
+          "Produce Market",
+          "Indian Sweets Shop",
+          "Frozen Food Store"
+        ],
+        "category_notes": "Thin market — Clarksville sits in the Louisville metro, so dedicated Indian grocery demand partially flows to Kentucky markets. Local opportunity is convenience- and community-led rather than assortment-led. Watch for small markets and international groceries with Indian sections that could be miscategorized on mainstream platforms.",
+        "category_profile": {
+          "business_model": "typically independent, family-owned, single-location; in smaller markets often a hybrid grocery-and-prepared-food format",
+          "typical_products": "basmati and regional rice, dals and lentils, atta and flours, spice blends, oils and ghee, paneer, pickles, fresh Indian produce, frozen foods, sweets, snacks, and cultural goods",
+          "customer_base": "South Asian diaspora communities, home cooks seeking regional ingredients, and customers who also buy prepared food",
+          "online_presence_pattern": "varies widely — small-market operators often rely on Google profiles and word of mouth with no owned website",
+          "competitive_landscape": "sparse in smaller cities — dedicated stores concentrate in metros with large South Asian populations; smaller markets often served by hybrid or international formats",
+          "typical_scale": "single-location storefront, small team, often family-run"
+        },
+        "category_signals": [
+          "clear Indian or South Asian grocery positioning in the business description",
+          "assortment spanning multiple product families — rice, dal, atta, spices, produce, frozen, sweets",
+          "published weekly hours customers can rely on",
+          "fresh produce or frozen-food depth that signals real grocery substance",
+          "ordering, pickup, or delivery options surfaced on a website or profile",
+          "community presence through reviews, social posts, or local recognition"
+        ],
+        "market_density": "sparse — few dedicated stores; the market is partly served by the neighboring Louisville metro",
+        "prospect_signals": [
+          "businesses listed under generic Grocery Store or Restaurant categories that review text reveals as Indian-specialist",
+          "stores found via Desi, Sabzi Mandi, or South Asian terminology rather than the category name",
+          "operators with community reputation but no website or thin platform profiles",
+          "small markets and international groceries with meaningful Indian sections",
+          "prepared-food shops where grocery retail is a secondary but real offering"
+        ]
+      }
+    }
+  ]
+}

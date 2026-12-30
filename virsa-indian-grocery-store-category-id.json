@@ -1,0 +1,185 @@
+{
+  "audit_metadata": {
+    "audit_date": "2026-12-30",
+    "requested_business": {
+      "business_name": "Virsa Indian Grocery Store",
+      "city": "Plainfield",
+      "state": "IN",
+      "address": "2465 E Main St, Plainfield, IN 46168",
+      "phone": "(317) 742-0024"
+    }
+  },
+  "business_name": "Virsa Indian Grocery Store",
+  "business_type": "hybrid",
+  "candidate_categories": [
+    {
+      "category": "Indian Grocery Store",
+      "confidence": "high",
+      "is_known_category": true,
+      "subcategory": null,
+      "reasoning": "GBP primary category is literally 'Indian grocery store', the business description cites 'South Asian ingredients... spices, rice, lentils, and unique pantry staples', and reviews describe 'great quality groceries' and 'fresh veggies'. Plainfield/BMV-area peers on this shelf include other South Asian markets; the Indianapolis-metro Indian-grocery shelf is well populated (Desi Bazar, Indiana Sabzi Mandi, Apna Bazaar).",
+      "evidence_sources": [
+        { "source": "google", "url": "https://www.google.com/search?q=%22Virsa+Indian+Grocery+Store%22+2465+E+Main+St", "finding": "GBP primary category 'Indian grocery store'; description: 'South Asian ingredients for home cooks... spices, rice, lentils, and unique pantry staples'; 4.3 rating, 138 reviews" },
+        { "source": "google", "url": "https://www.google.com/search?q=%22Virsa+Indian+Grocery+Store%22", "finding": "Review snippets: 'Fresh veggies, great quality groceries, low cost compared to other stores'" }
+      ]
+    },
+    {
+      "category": "Indian Restaurant",
+      "confidence": "medium",
+      "is_known_category": true,
+      "subcategory": null,
+      "reasoning": "A real prepared-food component exists — 'prepared regional dishes', an on-site kitchen praised in reviews, and catering services — but grocery retail is the dominant format (GBP category, SNAP/EBT grocery highlights, pantry-staples description), so restaurant is a secondary shelf, not primary.",
+      "evidence_sources": [
+        { "source": "google", "url": "https://www.google.com/search?q=%22Virsa+Indian+Grocery+Store%22", "finding": "'The kitchen offers great service'; 'amazing food, and the catering services they offer are excellent'" },
+        { "source": "google", "url": "https://www.google.com/search?q=%22Virsa+Indian+Grocery+Store%22", "finding": "GBP description: 'South Asian pantry staples and prepared regional dishes'" }
+      ]
+    },
+    {
+      "category": "International Grocery Store",
+      "confidence": "medium",
+      "is_known_category": true,
+      "subcategory": null,
+      "reasoning": "South Asian assortment is broader than Indian-only in places (regional dishes, pantry staples) and the international-grocery shelf is a valid adjacent browse intent; weaker than the Indian-specific label but legitimate.",
+      "evidence_sources": [
+        { "source": "google", "url": "https://www.google.com/search?q=%22Virsa+Indian+Grocery+Store%22", "finding": "'South Asian ingredients' and 'South Asian pantry staples' positioning" }
+      ]
+    },
+    {
+      "category": "Asian Grocery Store",
+      "confidence": "low",
+      "is_known_category": true,
+      "subcategory": null,
+      "reasoning": "South Asian groceries sit within Asian-grocery browse intent, but the evidence supports Indian specialization specifically — a weaker adjacent shelf.",
+      "evidence_sources": [
+        { "source": "google", "url": "https://www.google.com/search?q=%22Virsa+Indian+Grocery+Store%22", "finding": "Indian grocery store category and Indian-focused description" }
+      ]
+    },
+    {
+      "category": "Grocery Store",
+      "confidence": "medium",
+      "is_known_category": true,
+      "subcategory": null,
+      "reasoning": "Broad parent shelf and fallback — the business is fundamentally a grocery retailer with SNAP/EBT and credit-card acceptance.",
+      "evidence_sources": [
+        { "source": "google", "url": "https://www.google.com/search?q=%22Virsa+Indian+Grocery+Store%22", "finding": "GBP highlights: Accepts SNAP/EBT, Accepts credit cards, On-site parking" }
+      ]
+    }
+  ],
+  "primary_category": "Indian Grocery Store",
+  "primary_category_confidence": "high",
+  "reasoning": "Unambiguous: GBP's own primary category is 'Indian grocery store', the description emphasizes South Asian pantry staples, and reviews confirm grocery quality plus a kitchen. The prepared-food/catering side is real but secondary to grocery retail, matching the platform's hybrid rule — grocery is canonical, restaurant is a secondary shelf. Confidence is high; the only notable finding is that the listed website domain is hijacked, which does not affect category fit.",
+  "business_summary": "Virsa Indian Grocery Store is an Indian grocery and prepared-food hybrid at 2465 E Main St in Plainfield (BMV branch area), holding a strong 4.3-star Google profile across 138 reviews with an unusually complete digital footprint — own domain, Facebook, Instagram, TikTok, and ordering on Postmates, DoorDash, order.online, and Uber Eats. Highlights include SNAP/EBT acceptance, on-site parking, a praised kitchen, and catering. One significant issue: the website domain virsagrocerystore.com currently resolves to an unrelated Indonesian gambling site — a hijacked domain, meaning the GBP website link sends customers to foreign spam content.",
+  "public_narrative": "Virsa Indian Grocery Store is an Indian Grocery Store on East Main Street in Plainfield, Indiana, serving the Battle Creek/Westfield corridor with South Asian pantry staples, spices, rice, lentils, fresh produce, and prepared regional dishes. An on-site kitchen serves Indian food for pickup and delivery, and catering is available for events. The store accepts SNAP/EBT and offers convenient ordering through major delivery platforms.",
+  "digital_footprint": {
+    "platforms_found": [
+      {
+        "platform": "google",
+        "url": "https://www.google.com/search?q=%22Virsa+Indian+Grocery+Store%22+2465+E+Main+St",
+        "claimed": null,
+        "rating": 4.3,
+        "review_count": 138,
+        "has_website": true,
+        "notes": "GBP primary category 'Indian grocery store'; description covers South Asian pantry staples and prepared regional dishes; highlights On-site parking, SNAP/EBT, credit cards; 'Own this business?' prompt visible; ordering links to Postmates, DoorDash, order.online, Uber Eats"
+      },
+      {
+        "platform": "facebook",
+        "url": "https://www.facebook.com/p/Virsa-Indian-Grocery-Store-100095055057072/",
+        "claimed": null,
+        "rating": 5.0,
+        "review_count": 1,
+        "has_website": null,
+        "notes": "Facebook page exists; surfaced via GBP 'Reviews from the web' (5/5, 1 vote)"
+      },
+      {
+        "platform": "other",
+        "url": "https://www.instagram.com/virsaindiangrocerystore/",
+        "claimed": null,
+        "rating": null,
+        "review_count": null,
+        "has_website": null,
+        "notes": "Instagram profile linked from GBP; not independently inspected"
+      },
+      {
+        "platform": "other",
+        "url": "https://www.tiktok.com/@virsaindiangrocerystore",
+        "claimed": null,
+        "rating": null,
+        "review_count": null,
+        "has_website": null,
+        "notes": "TikTok profile linked from GBP; not independently inspected"
+      }
+    ],
+    "website_url": "http://www.virsagrocerystore.com/",
+    "website_status": "broken",
+    "social_profiles": [
+      { "platform": "facebook", "url": "https://www.facebook.com/p/Virsa-Indian-Grocery-Store-100095055057072/" },
+      { "platform": "instagram", "url": "https://www.instagram.com/virsaindiangrocerystore/" },
+      { "platform": "tiktok", "url": "https://www.tiktok.com/@virsaindiangrocerystore" }
+    ],
+    "gbp_primary_category": "Indian grocery store",
+    "years_in_business_estimate": null,
+    "signature_products_services": [
+      "South Asian pantry staples",
+      "spices",
+      "rice",
+      "lentils",
+      "fresh produce",
+      "prepared regional dishes (on-site kitchen)",
+      "catering",
+      "delivery/pickup ordering via Postmates, DoorDash, Uber Eats, order.online"
+    ]
+  },
+  "nap": {
+    "canonical_name": "Virsa Indian Grocery Store",
+    "address_line1": "2465 E Main St",
+    "address_line2": null,
+    "city": "Plainfield",
+    "state": "IN",
+    "postal_code": "46168",
+    "country_code": "US",
+    "phone": "(317) 742-0024",
+    "website": "http://www.virsagrocerystore.com/",
+    "email": null,
+    "directory_profile_urls": [
+      { "platform": "google", "url": "https://www.google.com/search?q=%22Virsa+Indian+Grocery+Store%22+2465+E+Main+St" },
+      { "platform": "facebook", "url": "https://www.facebook.com/p/Virsa-Indian-Grocery-Store-100095055057072/" },
+      { "platform": "instagram", "url": "https://www.instagram.com/virsaindiangrocerystore/" },
+      { "platform": "tiktok", "url": "https://www.tiktok.com/@virsaindiangrocerystore" }
+    ],
+    "field_confidence": [
+      { "field": "business_name", "confidence": "high", "source": "GBP + Facebook page agree on 'Virsa Indian Grocery Store'" },
+      { "field": "address_line1", "confidence": "high", "source": "GBP displays 2465 E Main St" },
+      { "field": "city", "confidence": "high", "source": "GBP displays Plainfield" },
+      { "field": "state", "confidence": "high", "source": "GBP displays IN" },
+      { "field": "postal_code", "confidence": "high", "source": "GBP displays 46168" },
+      { "field": "country_code", "confidence": "high", "source": "US address on GBP" },
+      { "field": "phone", "confidence": "high", "source": "GBP displays (317) 742-0024" },
+      { "field": "website", "confidence": "medium", "source": "GBP links virsagrocerystore.com — domain resolves but content is hijacked (unrelated Indonesian gambling site)" },
+      { "field": "email", "confidence": "low", "source": "No email observed on any consulted surface" }
+    ],
+    "provenance": "NAP taken directly from the Google Business Profile listing; website URL from GBP website link (domain verified hijacked — see data_quality)."
+  },
+  "evidence_sources": [
+    { "source": "google", "url": "https://www.google.com/search?q=%22Virsa+Indian+Grocery+Store%22+2465+E+Main+St", "finding": "GBP: 'Indian grocery store' primary category, 4.3/138 reviews, South Asian pantry staples + prepared regional dishes, SNAP/EBT + credit cards + parking highlights, ordering via Postmates/DoorDash/order.online/UberEats, FB/IG/TikTok linked" },
+    { "source": "website", "url": "http://www.virsagrocerystore.com/", "finding": "DOMAIN HIJACKED — resolves to 'LELE10', an Indonesian online-gambling site with slot/game content and Samsung.co-opted pages; not the business's site" },
+    { "source": "facebook", "url": "https://www.facebook.com/p/Virsa-Indian-Grocery-Store-100095055057072/", "finding": "Facebook page exists with a 5/5 recommendation surfaced via GBP 'Reviews from the web'" },
+    { "source": "instagram", "url": "https://www.instagram.com/virsaindiangrocerystore/", "finding": "Instagram profile linked from GBP; not independently inspected" },
+    { "source": "tiktok", "url": "https://www.tiktok.com/@virsaindiangrocerystore", "finding": "TikTok profile linked from GBP; not independently inspected" }
+  ],
+  "observed_attributes": [
+    { "platform": "google", "key": "on_site_parking", "label": "On-site parking", "source_url": "https://www.google.com/search?q=%22Virsa+Indian+Grocery+Store%22", "as_of": "2026-12-30" },
+    { "platform": "google", "key": "accepts_snap_ebt", "label": "Accepts SNAP/EBT", "source_url": "https://www.google.com/search?q=%22Virsa+Indian+Grocery+Store%22", "as_of": "2026-12-30" },
+    { "platform": "google", "key": "accepts_credit_cards", "label": "Accepts credit cards", "source_url": "https://www.google.com/search?q=%22Virsa+Indian+Grocery+Store%22", "as_of": "2026-12-30" }
+  ],
+  "data_quality": {
+    "sources_consulted": 5,
+    "limitations": [
+      "WEBSITE HIJACKED: virsagrocerystore.com (the URL published on the GBP) resolves to an unrelated Indonesian online-gambling site ('LELE10' — slot online, game content). The domain appears expired and taken over. This is a live risk: customers clicking the website link on Google land on foreign gambling spam.",
+      "GBP claim status not confirmed — 'Own this business?' prompt is visible, but ordering integrations and social links suggest active management; status likely_claimed.",
+      "Facebook/Instagram/TikTok profiles were linked from GBP but not independently rendered.",
+      "Yelp and BBB presence not verified.",
+      "Prepared-food component verified via reviews and GBP description but no menu or ordering page could be checked (website hijacked)."
+    ],
+    "overall_confidence": "high"
+  }
+}

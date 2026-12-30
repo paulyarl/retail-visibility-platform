@@ -1,0 +1,187 @@
+{
+  "audit_metadata": {
+    "audit_date": "2026-12-30",
+    "requested_business": {
+      "business_name": "Swagat Indian Grocery",
+      "city": "Carmel",
+      "state": "IN",
+      "address": null,
+      "phone": null
+    }
+  },
+  "business_name": "Swagat Indian Grocery",
+  "business_type": "product",
+  "candidate_categories": [
+    {
+      "category": "Indian Grocery Store",
+      "confidence": "high",
+      "is_known_category": true,
+      "subcategory": null,
+      "reasoning": "Every source describes an Indian/Indo-Pak grocery: the Indianapolis store is listed as 'Ethnic Food Grocery' and 'Small Indian grocery store', a reviewer calls it a 'mom-and-pop Indo-Pak (Indian-Pakistani) grocery', and the brand's own site titles itself 'Swagat Indian Grocery'. The Indianapolis-metro shelf already hosts Desi Bazar (Greenwood), Indiana Sabzi Mandi (McCordsville), and Apna Bazaar (Fishers), so the population test passes.",
+      "evidence_sources": [
+        { "source": "unilocal", "url": "https://unilocal.net/united-states/indianapolis/swagat-indian-grocery", "finding": "Category 'Ethnic Food Grocery'; reviewer describes 'mom-and-pop Indo-Pak (Indian-Pakistani) grocery stores'" },
+        { "source": "website", "url": "https://swagatgrocery.com/pages/indiana/", "finding": "Brand site titles itself 'Swagat Grocery – Indian Snacks, Spices, Sweets & More' with an Indiana page" },
+        { "source": "golocal247", "url": "https://www.golocal247.com/biz/swagat-llc/indianapolis-in/LOC707535910", "finding": "Swagat LLC listing at 9520 Haver Way, Indianapolis" }
+      ]
+    },
+    {
+      "category": "International Grocery Store",
+      "confidence": "medium",
+      "is_known_category": true,
+      "subcategory": null,
+      "reasoning": "The assortment spans Indian and Pakistani products and the store sits in a strip mall alongside other international markets (reviewer notes 'Same strip mall as East Asia Market'), so the broader international-grocery shelf is a legitimate secondary filing.",
+      "evidence_sources": [
+        { "source": "unilocal", "url": "https://unilocal.net/united-states/indianapolis/swagat-indian-grocery", "finding": "'Ethnic Food Grocery' categorization; Indo-Pak positioning" }
+      ]
+    },
+    {
+      "category": "Asian Grocery Store",
+      "confidence": "low",
+      "is_known_category": true,
+      "subcategory": null,
+      "reasoning": "South Asian groceries sit within the Asian-grocery browse intent, and the store shares a plaza with an East Asian market — but evidence supports Indian/Pakistani specialization specifically, making this a weaker adjacent shelf.",
+      "evidence_sources": [
+        { "source": "unilocal", "url": "https://unilocal.net/united-states/indianapolis/swagat-indian-grocery", "finding": "Reviewer notes the store shares a strip mall with East Asia Market" }
+      ]
+    },
+    {
+      "category": "Grocery Store",
+      "confidence": "medium",
+      "is_known_category": true,
+      "subcategory": null,
+      "reasoning": "Broad parent shelf and fallback — the business is fundamentally a grocery retailer; useful if the more specific shelves are not accepted.",
+      "evidence_sources": [
+        { "source": "unilocal", "url": "https://unilocal.net/united-states/indianapolis/swagat-indian-grocery", "finding": "Listed under food/grocery categories" }
+      ]
+    }
+  ],
+  "primary_category": "Indian Grocery Store",
+  "primary_category_confidence": "high",
+  "reasoning": "Indian grocery specialization is directly evidenced by the store's own branding ('Swagat Indian Grocery'), directory categorization as ethnic/Indian grocery, and reviewer description of an Indo-Pak grocery. No prepared-food or restaurant component was verified at the Indianapolis location, so grocery retail is the whole format — a clean single-shelf fit. Confidence is high on category despite a city mismatch: the requested city (Carmel) appears only as a delivery zone for the brand's e-commerce arm, while the verified Indiana storefront is in Indianapolis.",
+  "business_summary": "Swagat is an Indian (Indo-Pakistani) grocery brand whose only Google presence is 'Swagat Indian Grocery Store' at 8329 Michigan Rd, Indianapolis IN 46268 — near the Carmel border — marked permanently closed with 3.5 stars across 18 reviews. Older directories still list 'Swagat Indian Grocery' at 9520 Haver Way, Indianapolis IN 46240, but that address has no Google listing and the space now hosts other tenants (Indy E Cigs, Crown Liquors) with the shopping center itself listed for lease — strong evidence the Haver Way store is gone. The brand's e-commerce operation continues from Mt Prospect, IL with delivery into Indiana including Carmel.",
+  "public_narrative": "Swagat Indian Grocery Store is an Indian and Pakistani grocery market at 8329 Michigan Road in Indianapolis, Indiana, near the Carmel city line. The market stocks Indian snacks, spices, sweets, and pantry staples for home cooking. The Swagat brand also serves Indiana customers through its online store with delivery to communities including Carmel.",
+  "digital_footprint": {
+    "platforms_found": [
+      {
+        "platform": "google",
+        "url": "https://www.google.com/search?q=%22Swagat+Indian+Grocery%22+9520+Haver+Way",
+        "claimed": null,
+        "rating": 3.5,
+        "review_count": 18,
+        "has_website": null,
+        "notes": "GBP 'Swagat Indian Grocery Store' at 8329 Michigan Rd, Indianapolis IN 46268 — PERMANENTLY CLOSED; review tags include 'Expired or nearing expiry products all the time'; posting turned off"
+      },
+      {
+        "platform": "other",
+        "url": "https://unilocal.net/united-states/indianapolis/swagat-indian-grocery",
+        "claimed": null,
+        "rating": 3.5,
+        "review_count": 6,
+        "has_website": true,
+        "notes": "Directory listing: Ethnic Food Grocery, accepts credit cards, hours Mon/Wed-Sun 11 AM-9 PM, phone +1 317-846-1700, site indyswagathgrocery.com"
+      },
+      {
+        "platform": "other",
+        "url": "https://www.golocal247.com/biz/swagat-llc/indianapolis-in/LOC707535910",
+        "claimed": null,
+        "rating": null,
+        "review_count": null,
+        "has_website": true,
+        "notes": "Swagat LLC listing with same address/phone and secondary number 317-669-0150"
+      },
+      {
+        "platform": "other",
+        "url": "https://desimap.org/restaurants/in/indianapolis/swagat-foods-indianapolis-in-46240",
+        "claimed": null,
+        "rating": null,
+        "review_count": null,
+        "has_website": null,
+        "notes": "DesiMap community directory entry for the Haver Way location (listed under restaurants, category unconfirmed)"
+      },
+      {
+        "platform": "other",
+        "url": "https://www.citiservi.com/indiana/swagat-indian-grocery-indianapolis__1100359_73.html",
+        "claimed": null,
+        "rating": null,
+        "review_count": null,
+        "has_website": null,
+        "notes": "Business directory corroborating name, address, and phone"
+      },
+      {
+        "platform": "other",
+        "url": "https://swagatgrocery.com/",
+        "claimed": null,
+        "rating": null,
+        "review_count": null,
+        "has_website": true,
+        "notes": "Brand e-commerce site (Shopify) headquartered in Mt Prospect, IL; delivery zones include Carmel and Indianapolis; contact (847) 222-0735, info@swagatgrocery.com — corporate, not the Indianapolis store's local profile"
+      }
+    ],
+    "website_url": "https://www.indyswagathgrocery.com/",
+    "website_status": "unable_to_verify",
+    "social_profiles": [],
+    "gbp_primary_category": null,
+    "years_in_business_estimate": null,
+    "signature_products_services": [
+      "Indian snacks",
+      "spices",
+      "sweets",
+      "Indian and Pakistani pantry staples",
+      "online Indian grocery ordering with Indiana delivery"
+    ]
+  },
+  "nap": {
+    "canonical_name": "Swagat Indian Grocery Store",
+    "address_line1": "8329 Michigan Rd",
+    "address_line2": null,
+    "city": "Indianapolis",
+    "state": "IN",
+    "postal_code": "46268",
+    "country_code": "US",
+    "phone": "317-846-1700",
+    "website": "https://www.indyswagathgrocery.com/",
+    "email": null,
+    "directory_profile_urls": [
+      { "platform": "other", "url": "https://unilocal.net/united-states/indianapolis/swagat-indian-grocery" },
+      { "platform": "other", "url": "https://www.golocal247.com/biz/swagat-llc/indianapolis-in/LOC707535910" },
+      { "platform": "other", "url": "https://desimap.org/restaurants/in/indianapolis/swagat-foods-indianapolis-in-46240" },
+      { "platform": "other", "url": "https://www.citiservi.com/indiana/swagat-indian-grocery-indianapolis__1100359_73.html" }
+    ],
+    "field_confidence": [
+      { "field": "business_name", "confidence": "high", "source": "GBP shows 'Swagat Indian Grocery Store'; directories show 'Swagat Indian Grocery'/'Swagat LLC' — same brand" },
+      { "field": "address_line1", "confidence": "medium", "source": "GBP shows 8329 Michigan Rd permanently closed and is the only Google-active listing; directories show 9520 Haver Way but it has no Google presence — treated as former location/stale record; GBP address used as canonical" },
+      { "field": "city", "confidence": "high", "source": "All sources place storefronts in Indianapolis, IN — NOT Carmel" },
+      { "field": "state", "confidence": "high", "source": "Multiple directories" },
+      { "field": "postal_code", "confidence": "medium", "source": "GBP shows 46268 (Michigan Rd); directories show 46240 (Haver Way)" },
+      { "field": "country_code", "confidence": "high", "source": "US addresses throughout" },
+      { "field": "phone", "confidence": "medium", "source": "unilocal + golocal247 agree on 317-846-1700; golocal247 also lists secondary 317-669-0150; GBP not directly rendered" },
+      { "field": "website", "confidence": "medium", "source": "unilocal lists indyswagathgrocery.com; fetch failed so content unverified; swagatgrocery.com is the corporate e-commerce domain" },
+      { "field": "email", "confidence": "low", "source": "Only corporate emails found (info@swagatgrocery.com, SwagatIndianGrocery@gmail.com for the IL operation) — not verified as the Indianapolis store's contact" }
+    ],
+    "provenance": "GBP (operator-provided capture + operator confirmation) shows 'Swagat Indian Grocery Store' at 8329 Michigan Rd, Indianapolis IN 46268, permanently closed, and is the only Google-active listing; unilocal/golocal247/desimap/citiservi list 'Swagat Indian Grocery'/'Swagat LLC' at 9520 Haver Way, Indianapolis IN 46240 — Haver Way has no Google presence, its space is occupied by other tenants, and the shopping center is listed for lease, confirming it as a former location."
+  },
+  "evidence_sources": [
+    { "source": "unilocal", "url": "https://unilocal.net/united-states/indianapolis/swagat-indian-grocery", "finding": "Indian/ethnic grocery at 9520 Haver Way, Indianapolis; 3.5 rating, 6 reviews; hours and phone; reviewer describes Indo-Pak grocery" },
+    { "source": "golocal247", "url": "https://www.golocal247.com/biz/swagat-llc/indianapolis-in/LOC707535910", "finding": "Swagat LLC at same address with website indyswagathgrocery.com and phones 317-846-1700 / 317-669-0150" },
+    { "source": "website", "url": "https://swagatgrocery.com/pages/indiana/", "finding": "Brand site markets 'Indian Snacks, Spices, Sweets & More' to Indiana; delivery zones page lists Carmel and Indianapolis" },
+    { "source": "desimap", "url": "https://desimap.org/restaurants/in/indianapolis/swagat-foods-indianapolis-in-46240", "finding": "Community directory entry for the Haver Way location with phone and site link" },
+    { "source": "citiservi", "url": "https://www.citiservi.com/indiana/swagat-indian-grocery-indianapolis__1100359_73.html", "finding": "Directory corroboration of name, address, phone under food products" }
+  ],
+  "observed_attributes": [
+    { "platform": "other", "key": "accepts_credit_cards", "label": "Accepts Credit Cards", "source_url": "https://unilocal.net/united-states/indianapolis/swagat-indian-grocery", "as_of": "2026-12-30" }
+  ],
+  "data_quality": {
+    "sources_consulted": 6,
+    "limitations": [
+      "CITY MISMATCH: the requested city is Carmel, but no physical Swagat storefront in Carmel was found. Carmel appears only as a delivery zone on swagatgrocery.com's zones page (e-commerce fulfillment from the Mt Prospect, IL HQ). The Michigan Rd location (8329 Michigan Rd, Indianapolis 46268) sits near the Carmel border and is the most plausible match for a 'Carmel' prospect — but its GBP is marked PERMANENTLY CLOSED.",
+      "ADDRESS/STATUS CONFLICT — business appears CLOSED: the only Google-active listing (8329 Michigan Rd, Indianapolis 46268) is permanently closed. The Haver Way directory address has no Google presence, now hosts other tenants (Indy E Cigs, Crown Liquors per Google Maps address lookup), and its shopping center (Keystone Court, 9500-9520 Haver Way) is listed for lease — the storefront is vacated. The brand survives only as the Mt Prospect e-commerce operation. This is not a viable outreach prospect unless the business has reopened elsewhere under a new listing.",
+      "Google Business Profile primary category observed as 'Grocery store' on the Michigan Rd listing.",
+      "indyswagathgrocery.com could not be fetched — website status unable_to_verify.",
+      "Name spelling varies across sources ('Swagat' on signage vs 'Swagath' on some web properties) — treated as the same business.",
+      "Review volume is thin; the 3.5 rating is based on small samples (18 Google reviews on the closed listing, 6 on directories for Haver Way).",
+      "No Facebook, Yelp, or BBB profile verified for either Indiana location.",
+      "OPERATOR CONFIRMED 2026-12-30: dead campaign — business treated as closed/non-viable for outreach."
+    ],
+    "overall_confidence": "medium"
+  }
+}

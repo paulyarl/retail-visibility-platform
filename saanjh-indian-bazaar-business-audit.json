@@ -1,0 +1,1084 @@
+{
+  "audit_metadata": {
+    "audit_date": "2026-12-30",
+    "requested_business": {
+      "business_name": "Saanjh Indian Bazaar",
+      "city": "Avon",
+      "state": "IN",
+      "category": "Indian Grocery Store",
+      "address": "585 S Dan Jones Rd, Avon, IN, 46123",
+      "phone": "(317) 268-6489"
+    },
+    "matched_business": {
+      "business_name": "Saanjh Indian Bazaar",
+      "category": "Indian Grocery Store",
+      "store_format": "grocery_plus_prepared_foods",
+      "hybrid_role": "Dedicated kitchen (9:30 AM–8:30 PM) serving fresh vegetarian meals and traditional snacks alongside grocery retail",
+      "address": "585 S Dan Jones Rd, Avon, IN 46123",
+      "phone": "(317) 268-6489",
+      "website": "https://www.tiktok.com/@saanjh.bazaar"
+    },
+    "identity_status": "confirmed",
+    "identity_confidence": "high",
+    "identity_corroboration_sources": [
+      "google",
+      "facebook",
+      "tiktok"
+    ],
+    "limitations": [
+      "No owned website found — the GBP website field points to the TikTok profile; no site content could be audited.",
+      "Facebook page rendered via operator capture: 20 followers, 0 following, address corroborated, but its contact phone is a New Zealand number (+64) conflicting with GBP.",
+      "TikTok rendered via operator capture: 510 followers, 1,622 likes, 75 following; post content not inspected.",
+      "Only 3 Google review snippets observable of 210 total; review-response metrics unverifiable and recorded as null.",
+      "Yelp and BBB presence not verified; no render controls completed for those platforms.",
+      "Discovery-reported secondary category 'Vegan and Vegetarian Restaurant' could not be confirmed on the GBP capture — recorded as reported drift, not verified.",
+      "No Category Market Context block was provided — signal_checklist is suppressed."
+    ]
+  },
+  "detected_signals": [
+    {
+      "code": "WC_THIRD_PARTY_DOMAIN",
+      "narrative": "The GBP website button sends customers to tiktok.com/@saanjh.bazaar — a social profile, not a business website. There is no owned site, catalog, or ordering page anywhere in the verified footprint.",
+      "subject_url": "https://www.tiktok.com/@saanjh.bazaar",
+      "evidence": "website.status=social_media_only; platforms.google.displayed_website",
+      "opportunity": "Stand up a real site (or at minimum a proper ordering/menu page) so the website button leads somewhere that sells — menu, hours, phone, SNAP/EBT — instead of a video feed.",
+      "platforms": [
+        "google",
+        "owned_site"
+      ]
+    },
+    {
+      "code": "CP_NAP_PHONE_DRIFT",
+      "narrative": "The Facebook page's contact info lists +64 6-645 1649 — a New Zealand number — while GBP and the business's own profile line publish (317) 268-6489. A customer tapping Call on Facebook reaches overseas, not the Avon store.",
+      "subject_url": "https://www.facebook.com/p/Saanjh-Indian-bazaar-100086977660634/",
+      "evidence": "nap_consistency.material_issues; platforms.facebook.displayed_phone",
+      "opportunity": "Correct the Facebook contact phone to the store's real number so every call channel reaches Avon.",
+      "platforms": [
+        "facebook",
+        "google"
+      ]
+    },
+    {
+      "code": "INT_MULTISOURCE_IDENTITY",
+      "narrative": "Identity corroborated across Google, Facebook, and TikTok — same name, same 585 S Dan Jones Rd address, same phone on GBP and the TikTok bio.",
+      "subject_url": null,
+      "evidence": "audit_metadata.identity_corroboration_sources",
+      "opportunity": null,
+      "platforms": [
+        "google",
+        "facebook",
+        "tiktok"
+      ]
+    },
+    {
+      "code": "INT_CATEGORY_SPECIALIZATION",
+      "narrative": "Indian grocery specialization is directly evidenced: GBP primary category 'Indian grocery store' with 'Small business' label, Indian-bazaar positioning, vegetarian meals and traditional snacks, and 210 reviews praising selection and variety.",
+      "subject_url": null,
+      "evidence": "platforms.google.primary_category; platforms.google.category_fit_assessment",
+      "opportunity": null,
+      "platforms": [
+        "google"
+      ]
+    },
+    {
+      "code": "INT_POSSIBLE_CATEGORY_MISALIGNMENT",
+      "narrative": "Directory data reported by the discovery scan resolves the business's platform categories to 'Grocery Store' plus 'Vegan and Vegetarian Restaurant' — the vegetarian-restaurant label dilutes the grocery identity, though GBP's own primary category is correctly 'Indian grocery store'.",
+      "subject_url": null,
+      "evidence": "audit_metadata.limitations; platforms.google.category_fit_assessment",
+      "opportunity": "Audit secondary GBP categories and directory labels so the grocery identity isn't diluted by a restaurant-only label.",
+      "platforms": [
+        "google"
+      ]
+    },
+    {
+      "code": "INT_ACTIVE_OPERATIONAL_EVIDENCE",
+      "narrative": "Complete weekly hours (Mon–Sun 9 AM–9 PM) plus a separate kitchen schedule, holiday-hour flags, live popular-times signal, and an active TikTok (510 followers, 1,622 likes) all indicate current operation.",
+      "subject_url": null,
+      "evidence": "platforms.google; channels_scanned",
+      "opportunity": null,
+      "platforms": [
+        "google",
+        "tiktok"
+      ]
+    },
+    {
+      "code": "INT_UNDEREXPOSED_CREDENTIAL",
+      "narrative": "SNAP/EBT acceptance, the dedicated kitchen, and fresh vegetarian meals are verified on GBP, but none of it is reachable through an owned site — the only 'website' is a TikTok feed.",
+      "subject_url": "https://www.tiktok.com/@saanjh.bazaar",
+      "evidence": "website.status=social_media_only; observed_assets",
+      "opportunity": "A working site becomes the canonical surface for the kitchen menu, vegetarian meals, snacks, and SNAP/EBT that no current surface fully carries.",
+      "platforms": [
+        "owned_site",
+        "tiktok"
+      ]
+    }
+  ],
+  "summary": "Saanjh Indian Bazaar is a well-regarded Indian grocery and kitchen hybrid on South Dan Jones Road in Avon — 4.5 stars across 210 Google reviews, 'Small business' and 'Indian grocery store' labels, complete daily hours plus a separate kitchen schedule, SNAP/EBT, and a genuinely active TikTok (510 followers, 1,622 likes). The digital gaps are concrete: the GBP website button points to TikTok rather than a real site, the Facebook page publishes a New Zealand phone number instead of the store's, and directory labels reportedly dilute the grocery identity with a 'Vegan and Vegetarian Restaurant' category. The primary opportunity is giving the business a real web presence and cleaning up the cross-platform contact details.",
+  "public_narrative": "Saanjh Indian Bazaar is an Indian Grocery Store on South Dan Jones Road in Avon, Indiana, serving Hendricks County shoppers with Indian pantry staples, fresh vegetarian meals, and traditional snacks. A dedicated kitchen prepares hot food daily, and the store accepts SNAP/EBT with on-site parking. The market is known for its wide selection and home-style cooking.",
+  "business_type": "hybrid",
+  "platforms": {
+    "google": {
+      "profile_status": "likely_claimed",
+      "rating": 4.5,
+      "total_reviews": 210,
+      "reviews_with_observable_response": null,
+      "observable_unanswered_reviews": null,
+      "observable_unanswered_negative_reviews": null,
+      "observable_unanswered_positive_reviews": null,
+      "observable_response_rate_percent": null,
+      "oldest_observable_unanswered_review": null,
+      "newest_observable_unanswered_review": null,
+      "primary_category": "Indian grocery store",
+      "additional_categories": [],
+      "category_fit_assessment": "Primary category is an exact match — 'Indian grocery store' with 'Small business' designator, corroborated by the bazaar name, vegetarian-meals-and-snacks description, and review language around selection and variety. Discovery-reported secondary labels ('Grocery Store', 'Vegan and Vegetarian Restaurant') were not visible on the GBP capture; the vegetarian-restaurant label would dilute grocery identity if confirmed as an additional category.",
+      "displayed_name": "SAANJH INDIAN BAZAAR",
+      "displayed_address": "585 S Dan Jones Rd, Avon, IN 46123",
+      "displayed_phone": "(317) 268-6489",
+      "displayed_website": "https://www.tiktok.com/@saanjh.bazaar",
+      "profile_issues": [
+        "Website field points to a TikTok profile — no owned site or ordering page exists in the verified footprint",
+        "Business description is minimal ('Phone# 3172686489') — no product, service, or category detail",
+        "'Own this business?' prompt visible despite managed signals (hours, holiday flags, social links)",
+        "Holiday hours flagged for New Year's Eve and New Year's Day"
+      ],
+      "photo_count": null,
+      "photo_types": [],
+      "special_hours_present": true,
+      "attributes": [
+        {
+          "key": "on_site_parking",
+          "label": "On-site parking",
+          "source_url": "https://www.google.com/search?q=%22Saanjh+Indian+Bazaar%22",
+          "as_of": "2026-12-30"
+        },
+        {
+          "key": "prepared_foods",
+          "label": "Prepared foods",
+          "source_url": "https://www.google.com/search?q=%22Saanjh+Indian+Bazaar%22",
+          "as_of": "2026-12-30"
+        }
+      ],
+      "alternate_profiles": [],
+      "profile_url": "https://www.google.com/maps/search/?api=1&query=Saanjh+Indian+Bazaar+585+S+Dan+Jones+Rd+Avon+IN",
+      "data_status": "partial"
+    },
+    "yelp": {
+      "profile_status": "unable_to_verify",
+      "rating": null,
+      "total_reviews": null,
+      "reviews_with_observable_response": null,
+      "observable_unanswered_reviews": null,
+      "observable_unanswered_negative_reviews": null,
+      "observable_unanswered_positive_reviews": null,
+      "observable_response_rate_percent": null,
+      "oldest_observable_unanswered_review": null,
+      "newest_observable_unanswered_review": null,
+      "displayed_name": null,
+      "displayed_address": null,
+      "displayed_phone": null,
+      "displayed_website": null,
+      "attributes": [],
+      "alternate_profiles": [],
+      "profile_url": null,
+      "data_status": "unable_to_verify"
+    },
+    "facebook": {
+      "profile_status": "unable_to_verify",
+      "rating_or_recommendation": 5,
+      "total_reviews": 1,
+      "reviews_with_observable_response": null,
+      "observable_unanswered_reviews": null,
+      "observable_unanswered_negative_reviews": null,
+      "observable_unanswered_positive_reviews": null,
+      "observable_response_rate_percent": null,
+      "oldest_observable_unanswered_review": null,
+      "newest_observable_unanswered_review": null,
+      "displayed_name": "Saanjh Indian bazaar",
+      "displayed_address": "585 south dan Jones rd Avon in 46123, Avon, IN, United States, 46123",
+      "displayed_phone": "+64 6-645 1649",
+      "displayed_website": null,
+      "profile_issues": [
+        "Contact phone is a New Zealand number (+64 6-645 1649) — conflicts with GBP's (317) 268-6489; calls via Facebook reach overseas",
+        "Only 20 followers and 0 following — minimal page traction",
+        "No website or ordering link on the page",
+        "Email ordersaanjh@gmail.com published in contact info"
+      ],
+      "attributes": [],
+      "alternate_profiles": [],
+      "profile_url": "https://www.facebook.com/p/Saanjh-Indian-bazaar-100086977660634/",
+      "data_status": "partial"
+    },
+    "bbb": {
+      "profile_status": "unable_to_verify",
+      "letter_grade": null,
+      "numeric_grade": null,
+      "accreditation_status": "unknown",
+      "customer_rating": null,
+      "total_reviews": null,
+      "unanswered_complaints": null,
+      "displayed_name": null,
+      "displayed_address": null,
+      "displayed_phone": null,
+      "displayed_website": null,
+      "attributes": [],
+      "profile_url": null,
+      "data_status": "unable_to_verify"
+    }
+  },
+  "specialized_sources_audited": [
+    {
+      "source": "a2indy.com category roster (discovery directory)",
+      "tier": 3,
+      "source_type": "other",
+      "consulted": false,
+      "findings": "Discovery-lead source — reported category labels 'Grocery Store' + 'Vegan and Vegetarian Restaurant'; not independently rendered.",
+      "url": null,
+      "accessed_date": "2026-12-30"
+    },
+    {
+      "source": "exa.ai places index (discovery directory)",
+      "tier": 2,
+      "source_type": "vertical_directory",
+      "consulted": false,
+      "findings": "Discovery-lead place record corroborating identity and reviews; not independently rendered.",
+      "url": null,
+      "accessed_date": "2026-12-30"
+    },
+    {
+      "source": "Google Shopping / Instacart / DoorDash / Uber Eats marketplaces",
+      "tier": 2,
+      "source_type": "other",
+      "consulted": false,
+      "findings": "No marketplace ordering links observed on the GBP capture — unlike peer stores (Virsa, Apna Bazaar), no Order section appeared; delivery/pickup unverified.",
+      "url": null,
+      "accessed_date": "2026-12-30"
+    },
+    {
+      "source": "SNAP / FNS food-retailer listings",
+      "tier": 3,
+      "source_type": "other",
+      "consulted": false,
+      "findings": "Not attempted — SNAP/EBT acceptance already displayed as a GBP highlight.",
+      "url": null,
+      "accessed_date": "2026-12-30"
+    },
+    {
+      "source": "Indiana business registration records",
+      "tier": 3,
+      "source_type": "other",
+      "consulted": false,
+      "findings": "Not attempted — legal entity name unverified.",
+      "url": null,
+      "accessed_date": "2026-12-30"
+    }
+  ],
+  "channels_scanned": [
+    {
+      "channel": "google",
+      "url": "https://www.google.com/search?q=%22Saanjh+Indian+Bazaar%22+585+S+Dan+Jones+Rd",
+      "rendered": true,
+      "access_barrier": "none",
+      "offers_observed": [
+        "Indian grocery store category",
+        "Small business label",
+        "fresh vegetarian meals",
+        "traditional snacks",
+        "SNAP/EBT",
+        "prepared foods",
+        "on-site parking",
+        "kitchen hours 9:30 AM–8:30 PM"
+      ],
+      "notable_activity": [
+        "4.5 rating, 210 reviews",
+        "live popular-times 'a little busy', typical visit 10 min",
+        "full weekly hours + holiday flags",
+        "TikTok linked as website",
+        "Facebook recommendation vote via web reviews"
+      ],
+      "fulfillment_modes": [
+        "in_store"
+      ],
+      "payment_modes": [
+        "card"
+      ],
+      "availability_channel": "phone",
+      "last_activity": null,
+      "confidence": "verified_on_surface"
+    },
+    {
+      "channel": "tiktok",
+      "url": "https://www.tiktok.com/@saanjh.bazaar",
+      "rendered": true,
+      "access_barrier": "none",
+      "offers_observed": [],
+      "notable_activity": [
+        "510 followers, 1,622 likes, 75 following",
+        "bio carries full NAP: 'SAANJH INDIAN BAZAAR 585 SOUTH DAN JONES ROAD AVON, INDIANA 46123 317-268-6489'",
+        "serves as the GBP website link"
+      ],
+      "fulfillment_modes": [],
+      "payment_modes": [],
+      "availability_channel": "dm",
+      "last_activity": null,
+      "confidence": "verified_on_surface"
+    },
+    {
+      "channel": "facebook",
+      "url": "https://www.facebook.com/p/Saanjh-Indian-bazaar-100086977660634/",
+      "rendered": true,
+      "access_barrier": "none",
+      "offers_observed": [],
+      "notable_activity": [
+        "20 followers, 0 following",
+        "address published and corroborated via Bing Maps link",
+        "contact info: +64 6-645 1649 (conflicts with GBP phone), ordersaanjh@gmail.com, Messenger",
+        "5/5 recommendation vote via Google syndication"
+      ],
+      "fulfillment_modes": [],
+      "payment_modes": [],
+      "availability_channel": "dm",
+      "last_activity": null,
+      "confidence": "verified_on_surface"
+    },
+    {
+      "channel": "yelp",
+      "url": null,
+      "rendered": false,
+      "access_barrier": "not_attempted",
+      "offers_observed": [],
+      "notable_activity": [],
+      "fulfillment_modes": [],
+      "payment_modes": [],
+      "availability_channel": "none",
+      "last_activity": null,
+      "confidence": "verify_with_owner"
+    },
+    {
+      "channel": "bbb",
+      "url": null,
+      "rendered": false,
+      "access_barrier": "not_attempted",
+      "offers_observed": [],
+      "notable_activity": [],
+      "fulfillment_modes": [],
+      "payment_modes": [],
+      "availability_channel": "none",
+      "last_activity": null,
+      "confidence": "verify_with_owner"
+    }
+  ],
+  "observed_assets": [
+    {
+      "asset": "SNAP/EBT acceptance",
+      "evidence": "GBP highlight 'Accepts SNAP/EBT' displayed on the profile",
+      "source_url": "https://www.google.com/search?q=%22Saanjh+Indian+Bazaar%22",
+      "observed_on": "google",
+      "also_seen_on": [],
+      "confidence": "verified_on_surface",
+      "underexposed": false,
+      "underexposure_note": null
+    },
+    {
+      "asset": "Dedicated kitchen and prepared foods",
+      "evidence": "GBP 'Prepared foods' highlight, separate Kitchen hours 9:30 AM–8:30 PM, description 'fresh vegetarian meals and traditional snacks', review praise for 'home cooked food which is fresh'",
+      "source_url": "https://www.google.com/search?q=%22Saanjh+Indian+Bazaar%22",
+      "observed_on": "google",
+      "also_seen_on": [],
+      "confidence": "verified_on_surface",
+      "underexposed": true,
+      "underexposure_note": "The kitchen and vegetarian meals appear only as GBP highlights — no menu, ordering page, or owned site exists to carry them (website field is TikTok)."
+    },
+    {
+      "asset": "Active TikTok audience",
+      "evidence": "510 followers, 1,622 likes, 75 following; bio carries the full store NAP",
+      "source_url": "https://www.tiktok.com/@saanjh.bazaar",
+      "observed_on": "tiktok",
+      "also_seen_on": [
+        "google"
+      ],
+      "confidence": "verified_on_surface",
+      "underexposed": false,
+      "underexposure_note": null
+    },
+    {
+      "asset": "Review volume and rating",
+      "evidence": "4.5 stars across 210 Google reviews — meaningful social proof for the category",
+      "source_url": "https://www.google.com/search?q=%22Saanjh+Indian+Bazaar%22",
+      "observed_on": "google",
+      "also_seen_on": [],
+      "confidence": "verified_on_surface",
+      "underexposed": false,
+      "underexposure_note": null
+    },
+    {
+      "asset": "Complete published hours",
+      "evidence": "Mon–Sun 9 AM–9 PM store hours plus separate kitchen schedule and holiday-hour flags",
+      "source_url": "https://www.google.com/search?q=%22Saanjh+Indian+Bazaar%22",
+      "observed_on": "google",
+      "also_seen_on": [],
+      "confidence": "verified_on_surface",
+      "underexposed": false,
+      "underexposure_note": null
+    }
+  ],
+  "combined_review_metrics": {
+    "observable_total_reviews": 3,
+    "observable_reviews_with_response": null,
+    "observable_unanswered_reviews": null,
+    "observable_unanswered_negative_reviews": null,
+    "observable_unanswered_positive_reviews": null,
+    "observable_response_rate_percent": null,
+    "observable_unanswered_rate_percent": null,
+    "oldest_unanswered_review": null,
+    "newest_unanswered_review": null,
+    "counts_complete": false
+  },
+  "alignment_scoring": {
+    "misalignment_index": null,
+    "action_classification": "BALANCED_HEALTHY",
+    "lead_disposition": "STANDARD_OUTREACH",
+    "primary_outreach_hook": "Your Facebook page lists a New Zealand phone number — anyone who taps Call there reaches overseas, not your Avon store. Meanwhile your Google 'website' button goes to TikTok, so there's nowhere for customers to see your menu or order.",
+    "alignment_breakdown": {
+      "admin_score": null,
+      "public_sentiment_score": 3.6,
+      "delta": null
+    }
+  },
+  "website": {
+    "url": "https://www.tiktok.com/@saanjh.bazaar",
+    "status": "social_media_only",
+    "mobile_friendly": "unable_to_verify",
+    "https": "unable_to_verify",
+    "contact_information_visible": "unable_to_verify",
+    "click_to_call_available": "unable_to_verify",
+    "call_to_action_present": "unable_to_verify",
+    "service_information_present": "unable_to_verify",
+    "location_information_present": "unable_to_verify",
+    "category_specific_content_present": "unable_to_verify",
+    "ordering_or_pickup_info_present": "unable_to_verify",
+    "has_product_browsing": "unable_to_verify",
+    "has_product_browsing_observed_on": null,
+    "has_availability_inquiry": true,
+    "has_availability_inquiry_observed_on": "google",
+    "has_pickup_ordering": "unable_to_verify",
+    "has_pickup_ordering_observed_on": null,
+    "has_delivery_option": "unable_to_verify",
+    "has_delivery_option_observed_on": null,
+    "has_online_store": "unable_to_verify",
+    "has_online_store_observed_on": null,
+    "product_categories_visible": [
+      "fresh vegetarian meals",
+      "traditional snacks",
+      "Indian grocery staples"
+    ],
+    "issues": [
+      "initial_url=https://www.tiktok.com/@saanjh.bazaar (GBP website field); final_url=same; content_loaded=true; access_barrier=none; business_content_observable=true (profile stats + bio NAP only); errors=[] — this is a social profile, not a business website",
+      "No owned domain found on any rendered surface — the GBP 'Website' button leads to TikTok"
+    ],
+    "conversion_opportunities": [
+      "Replace the TikTok website link with a real page — even a single menu/hours/contact page converts the profile's most-clicked link into a sales surface",
+      "Give the kitchen's vegetarian meals and traditional snacks a browsable home — currently they exist only as GBP highlight chips"
+    ]
+  },
+  "nap_consistency": {
+    "overall_status": "major_inconsistencies",
+    "canonical_name": "Saanjh Indian Bazaar",
+    "canonical_address": "585 S Dan Jones Rd, Avon, IN 46123",
+    "canonical_city": "Avon",
+    "canonical_state": "IN",
+    "canonical_zip": "46123",
+    "canonical_phone": "(317) 268-6489",
+    "name_variations": [
+      "SAANJH INDIAN BAZAAR (GBP all-caps display)",
+      "Saanjh Indian bazaar (Facebook display)"
+    ],
+    "address_variations": [
+      "585 S Dan Jones Rd (GBP)",
+      "585 south dan Jones rd Avon in 46123 (Facebook/Bing)"
+    ],
+    "phone_variations": [
+      "(317) 268-6489 (GBP, TikTok bio)",
+      "+64 6-645 1649 (Facebook contact info — New Zealand number)"
+    ],
+    "material_issues": [
+      "Facebook contact phone is a New Zealand number (+64 6-645 1649) conflicting with the verified US store line (317) 268-6489 — calls via Facebook reach overseas",
+      "GBP website field is a TikTok URL, not an owned domain — the canonical website cannot be established"
+    ],
+    "canonical_email": "ordersaanjh@gmail.com"
+  },
+  "business_hours": {
+    "monday": {
+      "open": "09:00",
+      "close": "21:00",
+      "closed": false
+    },
+    "tuesday": {
+      "open": "09:00",
+      "close": "21:00",
+      "closed": false
+    },
+    "wednesday": {
+      "open": "09:00",
+      "close": "21:00",
+      "closed": false
+    },
+    "thursday": {
+      "open": "09:00",
+      "close": "21:00",
+      "closed": false
+    },
+    "friday": {
+      "open": "09:00",
+      "close": "21:00",
+      "closed": false
+    },
+    "saturday": {
+      "open": "09:00",
+      "close": "21:00",
+      "closed": false
+    },
+    "sunday": {
+      "open": "09:00",
+      "close": "21:00",
+      "closed": false
+    }
+  },
+  "operational_status": {
+    "status": "likely_active",
+    "last_activity_evidence": "Complete daily hours with holiday flags, live popular-times signal, active TikTok audience (510 followers/1,622 likes), and current 'Open · Closes 9 PM' status",
+    "last_activity_date": null,
+    "evidence_sources": [
+      "google",
+      "tiktok"
+    ]
+  },
+  "competitive_benchmarks": [
+    {
+      "business_name": "Virsa Indian Grocery Store",
+      "store_format": "grocery_plus_prepared_foods",
+      "geographic_reach": "Plainfield / west Indianapolis metro",
+      "product_breadth": "broad",
+      "prepared_food_component": true,
+      "delivery_model": "both",
+      "regional_specialization": "South Asian pantry staples with prepared regional dishes and catering",
+      "google_rating": 4.3,
+      "google_review_count": 138,
+      "yelp_rating": null,
+      "yelp_review_count": null,
+      "profile_completeness_score": 7,
+      "format_context_note": "Same grocery+kitchen hybrid format ~25 miles west; Virsa has stronger marketplace ordering but a hijacked domain — Saanjh has social presence but no ordering.",
+      "specialization_evidence_direct": true
+    },
+    {
+      "business_name": "Desi Bazar",
+      "store_format": "grocery_plus_prepared_foods",
+      "geographic_reach": "Greenwood / south Indianapolis metro",
+      "product_breadth": "broad",
+      "prepared_food_component": true,
+      "delivery_model": "both",
+      "regional_specialization": "Indian grocery with cafe and prepared food",
+      "google_rating": null,
+      "google_review_count": null,
+      "yelp_rating": null,
+      "yelp_review_count": null,
+      "profile_completeness_score": 8,
+      "format_context_note": "Category gold-standard exemplar — independent Indian grocery + prepared food with online ordering; the benchmark Saanjh's missing site and ordering trail.",
+      "specialization_evidence_direct": true
+    },
+    {
+      "business_name": "Apna Bazaar",
+      "store_format": "grocery_plus_prepared_foods",
+      "geographic_reach": "Fishers / central Indianapolis metro",
+      "product_breadth": "broad",
+      "prepared_food_component": true,
+      "delivery_model": "both",
+      "regional_specialization": "Indian/Pakistani grocery with halal meat and Apna Kitchen",
+      "google_rating": 4.2,
+      "google_review_count": 396,
+      "yelp_rating": null,
+      "yelp_review_count": null,
+      "profile_completeness_score": 7,
+      "format_context_note": "Same hybrid model at larger scale; Saanjh's 210 reviews are respectable but its digital surface is thinner — no owned site, no marketplace ordering observed.",
+      "specialization_evidence_direct": true
+    }
+  ],
+  "unanswered_negative_review_examples": [],
+  "negative_review_themes": [],
+  "positive_review_themes": [
+    {
+      "theme": "Assortment variety and organization",
+      "observed_frequency": "low",
+      "supporting_review_count": null,
+      "summary": "Reviews praise 'Nice selection', 'Great Variety', and a 'Nice clean well organized store' — breadth and store upkeep resonate."
+    },
+    {
+      "theme": "Fresh home-style prepared food",
+      "observed_frequency": "low",
+      "supporting_review_count": null,
+      "summary": "'Delicious home cooked food which is fresh' — the kitchen's vegetarian meals are a specific draw."
+    },
+    {
+      "theme": "Value and service",
+      "observed_frequency": "low",
+      "supporting_review_count": null,
+      "summary": "'Good prices and good service' plus 'co operative staff' — price-value and staff warmth recur."
+    }
+  ],
+  "sentiment_context": [
+    {
+      "class": "infrastructure",
+      "observation": "The store invests in physical presentation — reviews specifically call out a clean, well-organized store, and on-site parking plus SNAP/EBT are published — but none of that translates into digital shelf visibility.",
+      "evidence": "Review: 'Nice clean well organized store'; GBP highlights on-site parking and SNAP/EBT; website.status=social_media_only",
+      "source": "google",
+      "confidence": "verified_on_surface"
+    },
+    {
+      "class": "demand",
+      "observation": "The kitchen's fresh vegetarian meals draw specific praise — prepared-food demand exists, but there is no menu, ordering page, or marketplace listing to capture it beyond walk-ins.",
+      "evidence": "Review: 'delicious home cooked food which is fresh'; GBP kitchen hours 9:30 AM–8:30 PM; no Order section on GBP",
+      "source": "google",
+      "confidence": "verified_on_surface"
+    }
+  ],
+  "digital_opportunity_score": {
+    "score": 4,
+    "classification": "medium",
+    "components": {
+      "google_profile_maintenance": 1,
+      "review_response_opportunity": 0,
+      "unanswered_negative_reviews": 0,
+      "website_opportunity": 2,
+      "nap_consistency": 1
+    },
+    "rationale": "GBP is largely maintained — exact category, 'Small business' label, complete hours, holiday flags, attributes — but carries inconsistent elements: website field is TikTok and the description is a bare phone number (1). Review-response data insufficient (0). No observable unanswered negatives (0). No owned website — social media only (2). Facebook publishes a conflicting New Zealand phone number — a verified material NAP inconsistency (1). Total 4."
+  },
+  "high_attention": false,
+  "high_attention_reasons": [],
+  "recommended_tier": "tier_2",
+  "tier_rationale": "Score of 4 with focused needs — a real website (or proper ordering surface), NAP cleanup on Facebook, and category-label hygiene — fits tier_2's 'focused needs involving listings, local SEO, website usability, or conversion' scope. Strong review volume (210) and an active TikTok give the fix real leverage.",
+  "estimated_monthly_service_fee": {
+    "minimum": 750,
+    "maximum": 1500,
+    "currency": "USD"
+  },
+  "recommended_services": [
+    "Website design or landing page for menu, hours, and ordering",
+    "Business listing cleanup (Facebook phone correction, NAP consistency)",
+    "Google Business Profile optimization (description, secondary categories, attributes)",
+    "Local SEO for Indian grocery and vegetarian-food queries",
+    "Review monitoring"
+  ],
+  "recommended_attributes": [
+    {
+      "key": "online_ordering",
+      "label": "Online ordering",
+      "platform": "google",
+      "basis": "category_intelligence",
+      "rationale": "Peer Indian groceries in the market (Virsa, Apna Bazaar) run marketplace ordering; Saanjh has a kitchen but no observed ordering surface — verify whether takeout ordering exists and enable the attribute if so.",
+      "current_state": "verify_with_owner"
+    },
+    {
+      "key": "delivery",
+      "label": "Delivery",
+      "platform": "google",
+      "basis": "category_intelligence",
+      "rationale": "No delivery offer observed on any rendered surface, but the category benchmark expects it where available — verify with owner before enabling.",
+      "current_state": "verify_with_owner"
+    },
+    {
+      "key": "vegetarian_options",
+      "label": "Vegetarian options",
+      "platform": "google",
+      "basis": "audit_evidence",
+      "rationale": "GBP description explicitly offers 'fresh vegetarian meals' — a differentiator worth surfacing as an attribute chip.",
+      "current_state": "not_observed"
+    },
+    {
+      "key": "takeout",
+      "label": "Takeout",
+      "platform": "google",
+      "basis": "audit_evidence",
+      "rationale": "Kitchen hours and prepared-foods highlight imply takeout; verify the service mode with the owner.",
+      "current_state": "verify_with_owner"
+    }
+  ],
+  "data_quality": {
+    "confidence": "medium",
+    "verified_fields": [
+      "business name, address, phone (GBP + TikTok bio agree)",
+      "GBP primary category 'Indian grocery store' + 'Small business' label",
+      "rating 4.5 and review count 210",
+      "weekly hours Mon–Sun 9 AM–9 PM + kitchen 9:30 AM–8:30 PM (GBP)",
+      "holiday-hour flags for New Year's Eve/Day",
+      "SNAP/EBT, prepared foods, on-site parking highlights",
+      "TikTok stats (510 followers, 1,622 likes) and bio NAP",
+      "Facebook page: address, +64 phone, ordersaanjh@gmail.com, Messenger",
+      "website field = TikTok (social_media_only)"
+    ],
+    "unavailable_fields": [
+      "owned website content (none exists — GBP website field is TikTok)",
+      "Google photo count and photo types",
+      "review response metrics (only 3 snippets observable; response areas not visible)",
+      "marketplace/delivery ordering presence (no Order section on GBP)",
+      "Facebook post activity and page category fields",
+      "TikTok post content",
+      "Yelp and BBB profiles"
+    ],
+    "conflicts": [
+      "Facebook contact phone +64 6-645 1649 (New Zealand) vs GBP/TikTok (317) 268-6489 — material phone drift",
+      "Discovery-reported platform categories 'Grocery Store' + 'Vegan and Vegetarian Restaurant' vs GBP primary 'Indian grocery store' — grocery identity diluted in directory labels (secondary GBP categories unverified)",
+      "GBP name displays all-caps 'SAANJH INDIAN BAZAAR'; Facebook displays 'Saanjh Indian bazaar' — styling variation, not material"
+    ],
+    "limitations": [
+      "No Category Market Context block was provided — signal_checklist suppressed.",
+      "Review metrics limited to 3 observable snippets of 210 total; counts_complete=false and response fields null per the no-estimation rule.",
+      "business_hours covers store hours only; the separate kitchen schedule (9:30 AM–8:30 PM) is recorded in profile notes, not the day grid.",
+      "Facebook and TikTok rendered via operator captures — direct public renders were not independently repeated."
+    ]
+  },
+  "sources": [
+    {
+      "platform": "google",
+      "source_type": "mainstream_directory",
+      "url": "https://www.google.com/search?q=%22Saanjh+Indian+Bazaar%22+585+S+Dan+Jones+Rd",
+      "accessed_date": "2026-12-30"
+    },
+    {
+      "platform": "tiktok",
+      "source_type": "social_platform",
+      "url": "https://www.tiktok.com/@saanjh.bazaar",
+      "accessed_date": "2026-12-30"
+    },
+    {
+      "platform": "facebook",
+      "source_type": "social_platform",
+      "url": "https://www.facebook.com/p/Saanjh-Indian-bazaar-100086977660634/",
+      "accessed_date": "2026-12-30"
+    },
+    {
+      "platform": "other",
+      "source_type": "other",
+      "url": "https://www.bing.com/maps/default.aspx?v=2&pc=FACEBK&mid=8100&where1=39.75537%2C-86.381",
+      "accessed_date": "2026-12-30"
+    }
+  ],
+  "gap_analysis": {
+    "gaps": [
+      {
+        "platform": "google",
+        "field": "website",
+        "expected": "Functional website, catalog, ordering, or delivery link",
+        "actual": "Website field is a TikTok profile URL — no owned site or ordering surface verified",
+        "gap_description": "The profile's website button leads to a video feed, not a sales surface. A real page with menu, hours, phone, and ordering would convert the most-clicked link into an asset.",
+        "severity": "recommended"
+      },
+      {
+        "platform": "google",
+        "field": "business_description",
+        "expected": "Description identifying Indian/South Asian specialization and staples",
+        "actual": "'Phone# 3172686489' — no product, service, or category detail",
+        "gap_description": "The description wastes prime profile real estate on a phone number already displayed elsewhere; it could carry the grocery + kitchen story.",
+        "severity": "recommended"
+      },
+      {
+        "platform": "google",
+        "field": "category_drift",
+        "expected": "Categories that reinforce Indian grocery identity",
+        "actual": "Discovery-reported labels include 'Vegan and Vegetarian Restaurant' alongside grocery",
+        "gap_description": "A restaurant-only secondary label dilutes the grocery shelf identity; additional GBP categories unverified but worth auditing.",
+        "severity": "recommended"
+      },
+      {
+        "platform": "facebook",
+        "field": "contact_information",
+        "expected": "Address, correct phone, messaging, and website or ordering link",
+        "actual": "Address and email present; phone is a New Zealand number conflicting with GBP; no website or ordering link",
+        "gap_description": "The published phone routes Facebook callers overseas — a verified material contact defect — and the page lacks any ordering or site link.",
+        "severity": "non_negotiable"
+      },
+      {
+        "platform": "google",
+        "field": "photo_library",
+        "expected": "At least 15 current photos of storefront, interior, products, and branding",
+        "actual": "Photo count not observable in captured data",
+        "gap_description": "Photo inventory unverified — category-relevant imagery (aisles, kitchen, vegetarian dishes) would strengthen the profile.",
+        "severity": "recommended"
+      },
+      {
+        "platform": "yelp",
+        "field": "profile_presence",
+        "expected": "Profile exists and renders",
+        "actual": "unable_to_verify — Yelp not attempted/rendered during this audit",
+        "gap_description": "Yelp presence unverified; not counted as absence.",
+        "severity": "recommended"
+      }
+    ],
+    "summary": "Saanjh's GBP is strong on identity, hours, and reviews, but its website field is a TikTok link, its description is a bare phone number, and directory labels reportedly dilute the grocery identity. The sharpest defect is on Facebook: a New Zealand phone number in place of the store's real line."
+  },
+  "quality_gate_results": {
+    "results": [
+      {
+        "platform": "google",
+        "gate": "canonical_nap_consistency",
+        "passed": false,
+        "severity": "non_negotiable",
+        "notes": "GBP NAP is internally consistent, but Facebook publishes a conflicting New Zealand phone — cross-platform NAP is materially inconsistent."
+      },
+      {
+        "platform": "google",
+        "gate": "hours_present",
+        "passed": true,
+        "severity": "non_negotiable",
+        "notes": "Complete weekly schedule Mon–Sun 9 AM–9 PM plus separate kitchen hours and holiday flags."
+      },
+      {
+        "platform": "google",
+        "gate": "category_accuracy",
+        "passed": true,
+        "severity": "non_negotiable",
+        "notes": "Primary category 'Indian grocery store' is exact; reported secondary 'Vegan and Vegetarian Restaurant' is a dilution risk, not a primary-category failure."
+      },
+      {
+        "platform": "google",
+        "gate": "primary_category",
+        "passed": true,
+        "severity": "non_negotiable",
+        "notes": "Matches benchmark expectation of an Indian/international grocery primary category."
+      },
+      {
+        "platform": "google",
+        "gate": "website",
+        "passed": false,
+        "severity": "recommended",
+        "notes": "Website field is a TikTok profile — no functional site, catalog, or ordering link verified."
+      },
+      {
+        "platform": "google",
+        "gate": "photos",
+        "passed": null,
+        "severity": "recommended",
+        "notes": "Photo count not observable in captured data."
+      },
+      {
+        "platform": "google",
+        "gate": "reviews",
+        "passed": null,
+        "severity": "recommended",
+        "notes": "210 reviews at 4.5 satisfy 'meaningful reviews'; owner-response activity could not be observed from the 3 visible snippets."
+      },
+      {
+        "platform": "facebook",
+        "gate": "page_identity",
+        "passed": true,
+        "severity": "non_negotiable",
+        "notes": "Page name and address consistently identify the business; phone conflicts are recorded under contact_information."
+      },
+      {
+        "platform": "facebook",
+        "gate": "about_section",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "About content not visible in the captured view — not verified."
+      },
+      {
+        "platform": "facebook",
+        "gate": "contact_information",
+        "passed": false,
+        "severity": "non_negotiable",
+        "notes": "Address, email, and Messenger present, but the published phone is a New Zealand number conflicting with the verified store line, and no website or ordering link exists."
+      },
+      {
+        "platform": "facebook",
+        "gate": "hours",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "Hours not observed on the Facebook surface."
+      },
+      {
+        "platform": "facebook",
+        "gate": "recent_activity",
+        "passed": null,
+        "severity": "recommended",
+        "notes": "Post activity not observable; 20 followers / 0 following observed."
+      },
+      {
+        "platform": "facebook",
+        "gate": "photo_library",
+        "passed": null,
+        "severity": "recommended",
+        "notes": "Photo count not observable."
+      },
+      {
+        "platform": "yelp",
+        "gate": "profile_presence",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "unable_to_verify — Yelp not rendered; no control completed."
+      },
+      {
+        "platform": "bbb",
+        "gate": "profile_presence",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "unable_to_verify — no BBB profile found; not confirmed absent."
+      },
+      {
+        "platform": "apple_maps",
+        "gate": "map_accuracy",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "Not attempted — Apple Maps place card not rendered."
+      },
+      {
+        "platform": "apple_maps",
+        "gate": "hours",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "Not attempted."
+      },
+      {
+        "platform": "apple_maps",
+        "gate": "phone",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "Not attempted."
+      },
+      {
+        "platform": "bing",
+        "gate": "business_identity",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "Not attempted — Bing Places listing not rendered."
+      },
+      {
+        "platform": "bing",
+        "gate": "hours",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "Not attempted."
+      },
+      {
+        "platform": "bing",
+        "gate": "category",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "Not attempted."
+      }
+    ],
+    "summary": "Google passes every evaluable non-negotiable gate except cross-platform NAP (Facebook's New Zealand phone). Facebook fails contact_information on the wrong phone and absent ordering link. Hours and category are verified strong. Unrendered platforms return null per the absence rule."
+  },
+  "market_opportunities": [
+    {
+      "title": "Fix the Facebook phone before it costs customers",
+      "description": "The page's Call button dials New Zealand — every Facebook-sourced customer who tries to reach the store hits a dead end overseas. One field correction recovers that channel instantly.",
+      "impact": "HIGH"
+    },
+    {
+      "title": "Turn the TikTok audience into a storefront",
+      "description": "510 followers and 1,622 likes represent real community attention, but the GBP website button dumps them on a video feed — a simple site or ordering page converts that audience into menu views and orders.",
+      "impact": "HIGH"
+    },
+    {
+      "title": "Surface the kitchen and vegetarian meals where shoppers search",
+      "description": "Fresh vegetarian meals are a verified draw in reviews, but they exist only as a GBP highlight — a menu page or ordering channel would capture demand currently limited to walk-ins.",
+      "impact": "MEDIUM"
+    }
+  ],
+  "outreach_problems": [
+    {
+      "problem": "Customers who find you on Facebook and tap Call reach a phone number in New Zealand — not your Avon store.",
+      "regular": "I found something on your Facebook page that needs fixing right away — the contact phone listed there is a New Zealand number, +64. Anyone who taps Call on Facebook gets sent overseas instead of to your store on Dan Jones Road.",
+      "hook": "Try it yourself: open your Facebook page and tap the phone number. It doesn't ring your store — it rings New Zealand. Meanwhile your Google 'website' button goes to TikTok, so there's nowhere for customers to actually see your menu or call you properly.",
+      "solution": "We'd correct the phone number on Facebook, make sure every listing says the same thing, and put a real page behind your Google website button — hours, menu, phone — so every channel leads back to the store.",
+      "evidence": "nap_consistency.material_issues; platforms.facebook.displayed_phone='+64 6-645 1649'; CP_NAP_PHONE_DRIFT signal",
+      "outreach_use": "Cold-call opener — the owner can verify the wrong number in seconds on their own phone; it's concrete, embarrassing, and instantly fixable."
+    },
+    {
+      "problem": "Your kitchen's vegetarian meals and traditional snacks have no home on the web — they only exist as Google highlight chips.",
+      "regular": "Your reviews already praise the fresh home-cooked food, and you have a real TikTok following — but when someone wants to see the menu or order ahead, there's nowhere to do it. The website button on your Google profile goes to TikTok, not a page that sells.",
+      "hook": "You have 510 TikTok followers who like your content — then they search for your menu and find a video feed. The demand is proven; the path to a meal isn't there.",
+      "solution": "We'd build the simple page your business is missing — the grocery story, the kitchen menu, vegetarian meals, hours, phone, and ordering — and point your Google website button at it instead of TikTok.",
+      "evidence": "website.status=social_media_only; observed_assets kitchen/prepared-foods underexposed; platforms.google.displayed_website=tiktok.com/@saanjh.bazaar; TikTok 510 followers/1,622 likes",
+      "outreach_use": "Follow-up to the contact-info fix — extends 'clean up the details' into 'give the business a real front door', with the website offer as the priority invitation."
+    }
+  ],
+  "benefits": [
+    "Once the Facebook phone is corrected, every customer who finds Saanjh on social media reaches your actual store — no more calls landing in New Zealand.",
+    "A real website gives your kitchen menu and vegetarian meals a home, so the 510 people already following you on TikTok can see what you serve and how to order before they visit.",
+    "Your Google profile already has the traffic — 210 reviews at 4.5 stars — and a working website link turns that visibility into walk-ins and phone calls instead of dead ends.",
+    "Getting the category labels straight keeps you on the Indian grocery shelf where shoppers are actually browsing, instead of diluting into a restaurant-only listing.",
+    "SNAP/EBT acceptance, fresh vegetarian food, and your clean organized store become things customers can find and verify online — proof that brings in the right crowd before they leave home."
+  ],
+  "render_controls": [
+    {
+      "platform": "google",
+      "business_profile_url": "https://www.google.com/maps/search/?api=1&query=Saanjh+Indian+Bazaar+585+S+Dan+Jones+Rd+Avon+IN",
+      "business_rendered": true,
+      "control_business": "Desi Bazar (gold-standard exemplar)",
+      "control_url": "https://www.google.com/maps/search/?api=1&query=Desi+Bazar+916+E+Main+St+Greenwood+IN",
+      "control_rendered": true,
+      "access_barrier": "none",
+      "determination": "platform_available"
+    },
+    {
+      "platform": "facebook",
+      "business_profile_url": "https://www.facebook.com/p/Saanjh-Indian-bazaar-100086977660634/",
+      "business_rendered": true,
+      "control_business": null,
+      "control_url": null,
+      "control_rendered": null,
+      "access_barrier": "none",
+      "determination": "platform_available"
+    },
+    {
+      "platform": "tiktok",
+      "business_profile_url": "https://www.tiktok.com/@saanjh.bazaar",
+      "business_rendered": true,
+      "control_business": null,
+      "control_url": null,
+      "control_rendered": null,
+      "access_barrier": "none",
+      "determination": "platform_available"
+    },
+    {
+      "platform": "yelp",
+      "business_profile_url": null,
+      "business_rendered": false,
+      "control_business": null,
+      "control_url": null,
+      "control_rendered": null,
+      "access_barrier": "not_attempted",
+      "determination": "unable_to_verify"
+    },
+    {
+      "platform": "bbb",
+      "business_profile_url": null,
+      "business_rendered": false,
+      "control_business": null,
+      "control_url": null,
+      "control_rendered": null,
+      "access_barrier": "not_attempted",
+      "determination": "unable_to_verify"
+    },
+    {
+      "platform": "bing",
+      "business_profile_url": null,
+      "business_rendered": false,
+      "control_business": null,
+      "control_url": null,
+      "control_rendered": null,
+      "access_barrier": "not_attempted",
+      "determination": "unable_to_verify"
+    },
+    {
+      "platform": "apple_maps",
+      "business_profile_url": null,
+      "business_rendered": false,
+      "control_business": null,
+      "control_url": null,
+      "control_rendered": null,
+      "access_barrier": "not_attempted",
+      "determination": "unable_to_verify"
+    }
+  ]
+}

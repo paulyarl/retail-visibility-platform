@@ -1,0 +1,200 @@
+{
+  "audit_metadata": {
+    "audit_date": "2026-02-14",
+    "requested_business": {
+      "business_name": "Indiana Sabzi Mandi",
+      "city": "McCordsville",
+      "state": "IN",
+      "address": "13860 E 96th St, Suite 120",
+      "phone": "317-747-5122"
+    }
+  },
+  "business_name": "Indiana Sabzi Mandi",
+  "business_type": "hybrid",
+  "candidate_categories": [
+    {
+      "category": "Indian Grocery Store",
+      "confidence": "high",
+      "is_known_category": true,
+      "subcategory": "Indian grocery and kitchen",
+      "reasoning": "The business's own website positions it as an Indian grocery and food shopping destination, and Nextdoor describes it explicitly as an Indian grocery store offering fresh produce, Indian and Pakistani groceries, and prepared Indian foods. A diaspora directory lists it under Indian Groceries with Indian produce and spices as specialties. Peers on this shelf in the market include dedicated Indian grocers and South Asian markets across the Indianapolis metro.",
+      "evidence_sources": [
+        { "source": "official website", "url": "https://indianasabzimandi.com/", "finding": "Site positions the business as 'Fresh and Convenient Indian Grocery & Food Shopping' with a one-stop grocery assortment" },
+        { "source": "nextdoor", "url": "https://nextdoor.com/pages/indiana-sabzi-mandi-llc-mccordsville-in/", "finding": "Describes the business as 'an Indian grocery store offering fresh produce, Indian and Pakistani groceries, and prepared Indian foods'" },
+        { "source": "diasporagroceryhub", "url": "https://diasporagroceryhub.com/store/indiana-sabzi-mandi", "finding": "Lists the business under Indian Groceries with specialties 'Indian Produce, Spices'" }
+      ]
+    },
+    {
+      "category": "International Grocery Store",
+      "confidence": "high",
+      "is_known_category": true,
+      "subcategory": null,
+      "reasoning": "Nextdoor's category tags for the business are 'Grocery store' and 'Imported Food Store', and its assortment spans Indian and Pakistani groceries — a broader international-grocery fit that also hosts this business alongside other ethnic markets in the market.",
+      "evidence_sources": [
+        { "source": "nextdoor", "url": "https://nextdoor.com/pages/indiana-sabzi-mandi-llc-mccordsville-in/", "finding": "Category tags: Grocery store, Imported Food Store" },
+        { "source": "official website", "url": "https://indianasabzimandi.com/", "finding": "'Your one-stop shop for all your grocery needs' positioning with variety of fresh produce" }
+      ]
+    },
+    {
+      "category": "Produce Market",
+      "confidence": "medium",
+      "is_known_category": true,
+      "subcategory": "Indian produce market",
+      "reasoning": "The 'Sabzi Mandi' name literally denotes a vegetable/produce market, the website emphasizes 'Variety of Fresh Produce', and Nextdoor and the diaspora directory both lead with fresh produce as a core offering. This shelf hosts produce-focused markets in the market.",
+      "evidence_sources": [
+        { "source": "official website", "url": "https://indianasabzimandi.com/", "finding": "Dedicated 'Variety of Fresh Produce' section on the homepage" },
+        { "source": "nextdoor", "url": "https://nextdoor.com/pages/indiana-sabzi-mandi-llc-mccordsville-in/", "finding": "'fresh produce' listed first among offerings" }
+      ]
+    },
+    {
+      "category": "Indian Restaurant",
+      "confidence": "medium",
+      "is_known_category": true,
+      "subcategory": null,
+      "reasoning": "The business runs a significant prepared-food operation — takeout dishes such as butter chicken, samosas, and malai kofta are documented in reviews and it maintains an active DoorDash storefront. Per hybrid classification, the prepared-food facet is expressed as its own shelf rather than fused into the grocery label.",
+      "evidence_sources": [
+        { "source": "doordash", "url": "https://www.doordash.com/store/sabzi-mandi-e-96th-st-mccordsville-29827607/", "finding": "Active DoorDash storefront for Sabzi Mandi (E 96th St) with menu and 200+ ratings" },
+        { "source": "review aggregator", "url": "https://exa.ai/library/place/9hxc8nk0dfg", "finding": "Describes 'grocery store and takeout establishment' with dishes like butter chicken, samosas, malai kofta" }
+      ]
+    },
+    {
+      "category": "Grocery Store",
+      "confidence": "high",
+      "is_known_category": true,
+      "subcategory": null,
+      "reasoning": "Broad parent shelf — the business is fundamentally a grocery retailer, and its Google-derived category is literally 'Grocery Store'. Included as the fallback parent per portfolio rules.",
+      "evidence_sources": [
+        { "source": "google business profile (via aggregator)", "url": "https://exa.ai/library/place/9hxc8nk0dfg", "finding": "Primary category listed as Grocery Store" }
+      ]
+    },
+    {
+      "category": "Asian Grocery Store",
+      "confidence": "low",
+      "is_known_category": true,
+      "subcategory": null,
+      "reasoning": "South Asian assortment overlaps the broader Asian grocery shelf, but Indian specialization is the verified identity — included as a lower-confidence adjacent shelf only.",
+      "evidence_sources": [
+        { "source": "nextdoor", "url": "https://nextdoor.com/pages/indiana-sabzi-mandi-llc-mccordsville-in/", "finding": "Indian and Pakistani grocery assortment" }
+      ]
+    }
+  ],
+  "primary_category": "Indian Grocery Store",
+  "primary_category_confidence": "high",
+  "reasoning": "Three independent sources converge on Indian grocery retail: the official website's own positioning, Nextdoor's explicit 'Indian grocery store' description, and a diaspora grocery directory listing it under Indian Groceries. The prepared-food operation is significant but secondary to the grocery format, so it is expressed as its own candidate shelf (Indian Restaurant) rather than diluting the primary label.",
+  "business_summary": "Indiana Sabzi Mandi is an Indian grocery and prepared-food market at 13860 E 96th St, Suite 120 in McCordsville (Fishers/Highland Springs area), operated as Indiana Sabzi Mandi LLC. It carries fresh produce, Indian and Pakistani groceries, spices, and snacks, plus a takeout kitchen with dishes like butter chicken and samosas, and offers delivery through DoorDash. Its digital footprint is unusually complete for the category: an owned website with ordering, an active Facebook page, a Nextdoor business page, and roughly 90+ Google reviews at a 4.4 rating with daily 9am-10pm hours.",
+  "public_narrative": "Indiana Sabzi Mandi is an Indian grocery and food market on East 96th Street in McCordsville, serving the Fishers and Highland Springs area. The store stocks fresh produce, Indian and Pakistani groceries, spices, pickles, and snacks, with a takeout counter serving dishes like butter chicken, samosas, and malai kofta, plus delivery through DoorDash. Open daily from 9am to 10pm.",
+  "digital_footprint": {
+    "platforms_found": [
+      {
+        "platform": "google",
+        "url": "https://www.google.com/maps/search/?api=1&query=Indiana+Sabzi+Mandi+13860+E+96th+St+McCordsville+IN",
+        "claimed": null,
+        "rating": 4.4,
+        "review_count": 91,
+        "has_website": true,
+        "notes": "GBP-derived listing; primary category 'Grocery Store'; daily 9am-10pm hours"
+      },
+      {
+        "platform": "facebook",
+        "url": "https://facebook.com/269790009548950",
+        "claimed": null,
+        "rating": null,
+        "review_count": null,
+        "has_website": null,
+        "notes": "Facebook page linked from GBP-derived listing"
+      },
+      {
+        "platform": "other",
+        "url": "https://www.doordash.com/store/sabzi-mandi-e-96th-st-mccordsville-29827607/",
+        "claimed": null,
+        "rating": 4.5,
+        "review_count": 200,
+        "has_website": null,
+        "notes": "DoorDash storefront for prepared food and grocery ordering; shows 'Temporarily closed' at time of check — verify current status"
+      },
+      {
+        "platform": "other",
+        "url": "https://nextdoor.com/pages/indiana-sabzi-mandi-llc-mccordsville-in/",
+        "claimed": null,
+        "rating": null,
+        "review_count": null,
+        "has_website": true,
+        "notes": "Nextdoor business page with hours and category tags (Grocery store, Imported Food Store)"
+      },
+      {
+        "platform": "other",
+        "url": "https://diasporagroceryhub.com/store/indiana-sabzi-mandi",
+        "claimed": null,
+        "rating": 4.6,
+        "review_count": null,
+        "has_website": true,
+        "notes": "Diaspora grocery directory listing under Indian Groceries"
+      }
+    ],
+    "website_url": "https://indianasabzimandi.com/",
+    "website_status": "working",
+    "social_profiles": [
+      { "platform": "facebook", "url": "https://facebook.com/269790009548950" }
+    ],
+    "gbp_primary_category": "Grocery Store",
+    "years_in_business_estimate": null,
+    "signature_products_services": [
+      "fresh Indian produce",
+      "Indian and Pakistani groceries",
+      "spices and pickles",
+      "Indian snacks",
+      "prepared Indian food takeout (butter chicken, samosas, malai kofta)",
+      "DoorDash delivery"
+    ]
+  },
+  "nap": {
+    "canonical_name": "Indiana Sabzi Mandi",
+    "address_line1": "13860 E 96th St",
+    "address_line2": "Suite 120",
+    "city": "McCordsville",
+    "state": "IN",
+    "postal_code": "46055",
+    "country_code": "US",
+    "phone": "317-747-5122",
+    "website": "https://indianasabzimandi.com/",
+    "email": "indianasabzimandi@gmail.com",
+    "directory_profile_urls": [
+      { "platform": "google", "url": "https://www.google.com/maps/search/?api=1&query=Indiana+Sabzi+Mandi+13860+E+96th+St+McCordsville+IN" },
+      { "platform": "facebook", "url": "https://facebook.com/269790009548950" },
+      { "platform": "other", "url": "https://nextdoor.com/pages/indiana-sabzi-mandi-llc-mccordsville-in/" },
+      { "platform": "other", "url": "https://diasporagroceryhub.com/store/indiana-sabzi-mandi" },
+      { "platform": "other", "url": "https://www.doordash.com/store/sabzi-mandi-e-96th-st-mccordsville-29827607/" }
+    ],
+    "field_confidence": [
+      { "field": "business_name", "confidence": "high", "source": "official website + Nextdoor + directories" },
+      { "field": "address_line1", "confidence": "high", "source": "official website + Nextdoor + DoorDash" },
+      { "field": "address_line2", "confidence": "high", "source": "official website ('suit 120') + aggregator listing" },
+      { "field": "city", "confidence": "high", "source": "official website + Nextdoor" },
+      { "field": "state", "confidence": "high", "source": "official website + Nextdoor" },
+      { "field": "postal_code", "confidence": "high", "source": "official website + Nextdoor" },
+      { "field": "country_code", "confidence": "high", "source": "official website" },
+      { "field": "phone", "confidence": "high", "source": "official website + Nextdoor + GBP-derived listing" },
+      { "field": "website", "confidence": "high", "source": "official website" },
+      { "field": "email", "confidence": "medium", "source": "diaspora directory + site terms page" }
+    ],
+    "provenance": "Official website cross-verified with Nextdoor business page, GBP-derived aggregator listing, and diaspora directory — all agree on name, address, and phone."
+  },
+  "evidence_sources": [
+    { "source": "official website", "url": "https://indianasabzimandi.com/", "finding": "Indian grocery positioning, address, phone, hours 9am-10pm, fresh produce emphasis" },
+    { "source": "nextdoor", "url": "https://nextdoor.com/pages/indiana-sabzi-mandi-llc-mccordsville-in/", "finding": "Explicit 'Indian grocery store' description; categories Grocery store + Imported Food Store; LLC legal name" },
+    { "source": "google business profile (via aggregator)", "url": "https://exa.ai/library/place/9hxc8nk0dfg", "finding": "Grocery Store category, 4.4 rating / 91 reviews, takeout dishes documented, daily hours" },
+    { "source": "doordash", "url": "https://www.doordash.com/store/sabzi-mandi-e-96th-st-mccordsville-29827607/", "finding": "Active delivery storefront with menu; 4.5 rating, 200+ ratings" },
+    { "source": "diasporagroceryhub", "url": "https://diasporagroceryhub.com/store/indiana-sabzi-mandi", "finding": "Listed under Indian Groceries; specialties Indian Produce, Spices; 4.6 rating" }
+  ],
+  "observed_attributes": [],
+  "data_quality": {
+    "sources_consulted": 5,
+    "limitations": [
+      "GBP listing was accessed via an aggregator mirror rather than the live Google Maps page; claimed/unclaimed status not verified",
+      "DoorDash storefront displayed 'Temporarily closed' at time of check — current operating status should be confirmed",
+      "Hours conflict across sources: website/aggregator show daily 9am-10pm while Nextdoor shows Saturday closed — likely stale Nextdoor data",
+      "Yelp and BBB profiles were not located during this pass"
+    ],
+    "overall_confidence": "high"
+  }
+}

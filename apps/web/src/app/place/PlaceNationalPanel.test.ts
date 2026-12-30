@@ -101,7 +101,46 @@ describe('PlaceNationalPanel', () => {
       html.indexOf('/place/city/columbus-oh'),
     );
     expect(html).toContain('46');
-    expect(html).not.toContain('Ghostburg');
+    // Embrace and extend: a packet-stamped market the live shelf doesn't
+    // carry still renders — the union never hides a stamped entry.
+    expect(html).toContain('Ghostburg');
+  });
+
+  it('keeps a live category the stamped packet list forgot (smoke-shop regression)', async () => {
+    // Packet leads (operator flip) but its stamped topCategories predates the
+    // smoke-shop shelf — under the old replace contract the category would
+    // drop off the band entirely.
+    const enrichment = {
+      ...nationalEnrichment,
+      context: {
+        panel_copy_mode: 'packet',
+        national_coverage: {
+          totalStates: 3,
+          totalCities: 12,
+          totalListings: 340,
+          topCities: [{ city: 'Indianapolis', state: 'IN', listingCount: 42 }],
+          topCategories: [{ category: 'African Grocery', listingCount: 37 }],
+        },
+      },
+    } as any;
+    const liveCoverage = summarizePlaceCoverage(
+      [
+        { id: 's1', businessName: 'S1', slug: 's1', city: 'Indianapolis', state: 'IN', category: 'Smoke Shop', categorySlug: 'smoke-shop' },
+        { id: 's2', businessName: 'S2', slug: 's2', city: 'Lansing', state: 'MI', category: 'Smoke Shop', categorySlug: 'smoke-shop' },
+        { id: 'a1', businessName: 'A1', slug: 'a1', city: 'Indianapolis', state: 'IN', category: 'African Grocery', categorySlug: 'african-grocery' },
+      ] as any,
+      3,
+    );
+    const html = renderToStaticMarkup(
+      createElement(PlaceNationalPanel, { enrichment, liveCoverage }),
+    );
+
+    // Smoke Shop survives the packet lead — union chips, live count first.
+    expect(html).toContain('Smoke Shop');
+    expect(html).toContain('/place/category/smoke-shop');
+    expect(html.indexOf('smoke-shop')).toBeLessThan(html.indexOf('african-grocery'));
+    // Packet prose still leads — merge only touches the shelf chips.
+    expect(html).toContain('VisibleShelf tracks local businesses across the country.');
   });
 
   it('lets the packet lead when panel_copy_mode is packet', () => {

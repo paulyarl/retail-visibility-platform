@@ -1,0 +1,222 @@
+{
+  "city": "Indianapolis",
+  "state": "IN",
+  "location_name": "Indianapolis, IN",
+  "meta_title": "Local Businesses in Indianapolis, IN — VisibleShelf Directory",
+  "description": "Browse local businesses across Indianapolis, IN — shops, markets, and specialty stores listed from public information, organized by neighborhood and category so you can find what you need nearby.",
+  "keywords": [
+    "Indianapolis businesses",
+    "local shops Indianapolis",
+    "Indianapolis stores near me",
+    "Indianapolis grocery stores",
+    "Indianapolis farmers market",
+    "Indianapolis boutiques",
+    "Indianapolis thrift stores",
+    "Indianapolis specialty shops",
+    "things to do Indianapolis",
+    "Indianapolis business directory"
+  ],
+  "secondary_categories": [
+    "Grocery Store",
+    "International Grocery Store",
+    "Indian Grocery Store",
+    "Asian Grocery Store",
+    "Produce Market",
+    "Farmers Market"
+  ],
+  "schema_type_hint": "WebPage",
+  "top_categories": [
+    "Grocery Store",
+    "Restaurant",
+    "Convenience Store",
+    "Clothing Store",
+    "Furniture Store",
+    "Hardware Store",
+    "Pharmacy Store",
+    "Bakery"
+  ],
+  "body_copy": "Indianapolis is a large, spread-out Midwestern city where neighborhood commercial strips and a handful of busy corridors carry most of the local retail. From independent grocers and international markets to boutiques, hardware stores, and specialty shops, the city's business scene reflects its diverse population — including strong South Asian, Hispanic, and other immigrant communities that support dedicated grocery and food retail.\n\nThis page gathers published business listings from across the city and its surrounding suburbs into one browsable index. Listings are compiled from public information, so details like hours and services come from each business's own public profiles. Browse by category or by area to find shops near you.",
+  "shopper_guide": "Start with the category that matches what you need — grocery, clothing, home goods — then narrow by neighborhood if you want to stay close to home. Many of Indianapolis's specialty markets cluster along west-side corridors and south-side commercial strips, so an area filter is often the fastest way to find them.\n\nBecause listings are drawn from public sources, hours and offerings can change; checking the business's own page or calling ahead is a good habit before a special trip, especially for markets with limited weekly hours.",
+  "faq": [
+    {
+      "question": "Where do the business listings on this page come from?",
+      "answer": "Listings are compiled from public business information, including business profiles, directories, and other public sources. The page is a discovery index, not a paid directory."
+    },
+    {
+      "question": "Can I find businesses in Indianapolis suburbs on this page?",
+      "answer": "Yes. The Indianapolis market page covers the city and its surrounding suburbs, including fast-growing areas like Carmel, Fishers, Greenwood, and Plainfield, so you can browse a wider area than the city limits alone."
+    },
+    {
+      "question": "How do I find a specific type of shop in Indianapolis?",
+      "answer": "Use the category shelves to browse by type of business, or the area sections to browse by neighborhood. Combining both — for example, grocery stores in a particular part of town — is usually the quickest path."
+    },
+    {
+      "question": "Are hours and contact details always current?",
+      "answer": "Hours and details reflect what businesses have published publicly and can occasionally be out of date. For anything time-sensitive, it is worth confirming directly with the business before you go."
+    },
+    {
+      "question": "Does this page include restaurants and services, or only shops?",
+      "answer": "The directory focuses on brick-and-mortar retail storefronts, but many listings — especially markets and hybrid grocery-and-food businesses — also offer prepared food or related services."
+    }
+  ],
+  "area_breakdown": [
+    {
+      "area_name": "West 38th Street and Eagledale",
+      "description": "A busy west-side corridor with international markets, grocery stores, and everyday retail serving the Wayne Township area.",
+      "strong_categories": ["International Grocery Store", "Grocery Store", "Convenience Store", "Halal Grocery Store"]
+    },
+    {
+      "area_name": "Lafayette Road and Pike Township",
+      "description": "One of the city's densest international commercial districts, with a wide range of ethnic groceries, restaurants, and specialty shops.",
+      "strong_categories": ["International Grocery Store", "Asian Grocery Store", "Indian Grocery Store", "Restaurant"]
+    },
+    {
+      "area_name": "Southside along Southport and Thompson Roads",
+      "description": "A large south-side retail band mixing big-box stores, supermarkets, and neighborhood shops across Decatur and Franklin townships.",
+      "strong_categories": ["Supermarket", "Grocery Store", "Clothing Store", "Furniture Store"]
+    },
+    {
+      "area_name": "Carmel and North suburbs",
+      "description": "Affluent planned communities north of the city with upscale retail, dining, and service businesses concentrated in village centers.",
+      "strong_categories": ["Clothing Store", "Furniture Store", "Jewelry Store", "Restaurant"]
+    },
+    {
+      "area_name": "Greenwood and South Greenwood",
+      "description": "A fast-growing south suburb with a mix of chain retail, independent shops, and specialty markets along its main corridors.",
+      "strong_categories": ["Grocery Store", "International Grocery Store", "Clothing Store", "Convenience Store"]
+    },
+    {
+      "area_name": "Avon, Brownsburg, and Plainfield",
+      "description": "Western and southwestern suburbs absorbing much of the metro's growth, with expanding strip retail and neighborhood commercial centers.",
+      "strong_categories": ["Grocery Store", "Convenience Store", "Hardware Store", "Clothing Store"]
+    }
+  ],
+  "context": {
+    "market_summary": "Indianapolis is a large, decentralized Midwestern metro where retail is spread across neighborhood corridors rather than a single downtown shopping district. The city anchors a broad catchment that includes fast-growing northern suburbs like Carmel and Fishers and southern growth corridors toward Greenwood and Plainfield. Healthcare, logistics, manufacturing, and a growing tech presence shape the local economy, while a diverse population — including significant South Asian, Hispanic, and other immigrant communities — supports a rich mix of international groceries, specialty food markets, and ethnic retail.\n\nThe local business landscape mixes national chains with a substantial independent and family-owned segment, particularly in grocery, specialty food, and neighborhood retail. Commercial activity clusters along west-side international corridors, south-side retail bands, and the village centers of the northern suburbs.",
+    "top_categories": [
+      "Grocery Store",
+      "Restaurant",
+      "Convenience Store",
+      "Clothing Store",
+      "Furniture Store",
+      "Hardware Store",
+      "Pharmacy Store",
+      "Bakery"
+    ],
+    "secondary_categories": [
+      "International Grocery Store",
+      "Indian Grocery Store",
+      "Asian Grocery Store",
+      "Produce Market",
+      "Farmers Market",
+      "Supermarket"
+    ],
+    "keywords": [
+      "Indianapolis businesses",
+      "Indianapolis local shops",
+      "Indianapolis stores near me",
+      "Indianapolis grocery stores",
+      "Indianapolis international markets",
+      "Indianapolis ethnic grocery",
+      "Indianapolis boutiques",
+      "Indianapolis thrift stores",
+      "Indianapolis specialty shops",
+      "Indianapolis business directory"
+    ],
+    "notable_areas": [
+      "W 38th St / Eagledale corridor",
+      "Lafayette Rd / Pike Township International Marketplace district",
+      "W Morris St / Ben Davis",
+      "Southside band: S Meridian / W Southport / E Thompson",
+      "Carmel and Fishers village centers",
+      "Greenwood",
+      "Avon, Brownsburg, and Plainfield"
+    ],
+    "market_notes": "Strong South Asian and Hispanic communities drive demand for international and ethnic grocery retail, concentrated on west-side corridors (W 38th St, Lafayette Rd, W Morris St) and in growing southern suburbs. Northern suburbs (Carmel, Fishers, Zionsville, Whitestown) skew affluent with upscale retail and dining. Independent and family-owned businesses are a meaningful share of the market alongside national chains.",
+    "city_profile": {
+      "metro_description": "major Midwest metro and state capital",
+      "major_industries": ["healthcare", "logistics", "manufacturing", "finance", "growing technology sector"],
+      "growth_trajectory": "steady population and retail growth concentrated in northern and southern suburban corridors",
+      "demographic_character": "diverse population with significant immigrant and diaspora communities, especially South Asian and Hispanic",
+      "market_character": "A large, decentralized retail market spread across neighborhood corridors and suburbs. Independent and family-owned businesses hold a meaningful share alongside national chains, with specialty and international grocery retail well represented."
+    },
+    "market_gaps": [
+      {
+        "category": "Indian Grocery Store",
+        "signal": "Large South Asian community with dedicated demand, but the market is thin on polished, well-indexed storefronts — several operators have minimal web presence",
+        "area": "west side and south suburbs"
+      },
+      {
+        "category": "Halal Grocery Store",
+        "signal": "Halal meat and specialty demand across several communities, with few clearly labeled halal grocery storefronts in directories",
+        "area": "Lafayette Rd corridor"
+      },
+      {
+        "category": "West African Grocery",
+        "signal": "Growing African immigrant population with limited dedicated West African grocery options relative to demand",
+        "area": "southwest side"
+      },
+      {
+        "category": "Asian Grocery Store",
+        "signal": "Diverse Asian communities across the metro, but dedicated Asian grocery retail is concentrated in a few corridors",
+        "area": "west side"
+      },
+      {
+        "category": "Produce Market",
+        "signal": "Demand for fresh, culturally specific produce (Indian vegetables, tropical items) served mainly by small independent markets with weak digital presence",
+        "area": "west and south sides"
+      }
+    ],
+    "metro_context": "Indianapolis anchors a broad central Indiana metro area. To the north, suburbs like Carmel, Fishers, Zionsville, and Whitestown form an affluent, fast-growing belt known for upscale retail and planned village centers. To the south and east, Greenwood, Southport, and Beech Grove extend the retail footprint along busy corridors. To the west, Avon, Brownsburg, Plainfield, and Camby absorb much of the region's population growth with expanding strip retail and new commercial centers.\n\nShoppers often cross municipal lines for specific categories — ethnic groceries cluster on the west and south sides, while upscale shopping concentrates in the northern suburbs — so browsing beyond the city limits is worth it for specialty needs.",
+    "metro_dynamics": [
+      {
+        "city": "Carmel",
+        "state": "IN",
+        "relationship": "northern suburb",
+        "character": "affluent, planned communities",
+        "business_scene": "upscale retail, dining, and services in village centers",
+        "notes": "one of the fastest-growing and wealthiest suburbs in the state"
+      },
+      {
+        "city": "Fishers",
+        "state": "IN",
+        "relationship": "northeastern suburb",
+        "character": "affluent, family-oriented",
+        "business_scene": "suburban retail, restaurants, and services",
+        "notes": "strong schools and steady growth north of the city"
+      },
+      {
+        "city": "Greenwood",
+        "state": "IN",
+        "relationship": "southern suburb",
+        "character": "fast-growing, diverse",
+        "business_scene": "mixed chain and independent retail, ethnic groceries",
+        "notes": "one of the largest suburbs by population; strong South Asian community presence"
+      },
+      {
+        "city": "Plainfield",
+        "state": "IN",
+        "relationship": "southwestern suburb",
+        "character": "fast-growing, developing",
+        "business_scene": "expanding strip retail and new commercial centers",
+        "notes": "rapid residential growth driving new retail development"
+      },
+      {
+        "city": "Avon",
+        "state": "IN",
+        "relationship": "western suburb",
+        "character": "established, mixed-income",
+        "business_scene": "neighborhood retail, services, and dining",
+        "notes": "mature suburb with steady commercial base"
+      },
+      {
+        "city": "Zionsville",
+        "state": "IN",
+        "relationship": "northwestern suburb",
+        "character": "affluent, historic small-town feel",
+        "business_scene": "boutiques, dining, and specialty retail",
+        "notes": "one of the metro's most affluent communities"
+      }
+    ]
+  }
+}

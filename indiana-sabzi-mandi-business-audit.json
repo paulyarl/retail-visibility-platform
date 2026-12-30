@@ -1,0 +1,840 @@
+{
+  "audit_metadata": {
+    "audit_date": "2026-12-31",
+    "requested_business": {
+      "business_name": "Indiana Sabzi Mandi",
+      "city": "McCordsville",
+      "state": "IN",
+      "category": "Indian Grocery Store",
+      "address": "13860 E 96th St, Suite 120, McCordsville, IN, 46055",
+      "phone": "317-747-5122"
+    },
+    "matched_business": {
+      "business_name": "Indiana Sabzi Mandi",
+      "category": "Indian Grocery Store",
+      "store_format": "grocery_plus_prepared_foods",
+      "hybrid_role": "prepared-food kitchen and takeout counter alongside grocery retail",
+      "address": "13860 E 96th St, Suite 120, McCordsville, IN 46055",
+      "phone": "317-747-5122",
+      "website": "https://indianasabzimandi.com/"
+    },
+    "identity_status": "confirmed",
+    "identity_confidence": "high",
+    "identity_corroboration_sources": [
+      "official website (indianasabzimandi.com)",
+      "Google Business Profile listing",
+      "Facebook page (facebook.com/indianasabzimandi)",
+      "Nextdoor business page",
+      "DoorDash storefront",
+      "diaspora grocery directory"
+    ],
+    "limitations": [
+      "Yelp and BBB profiles were not located during this audit; absence is not verified nonexistence",
+      "Google photo count and photo-type inventory were not observable from the rendered profile capture",
+      "Owner-response counts across the full 94-review Google corpus were not fully enumerable; response activity was verified on sampled reviews including all visible negative threads",
+      "GBP claim state is ambiguous: an 'Own this business?' prompt is visible while owner responses appear on reviews — recorded as likely_claimed",
+      "A May 2025 review references a temporary health-department closure; this is a single reviewer claim and was not independently verified, though the business shows clear recent activity"
+    ]
+  },
+  "detected_signals": [
+    {
+      "code": "INT_MULTISOURCE_IDENTITY",
+      "narrative": "Name, address, phone, and website agree across the owned site, Google, Facebook, Nextdoor, DoorDash, and a diaspora grocery directory.",
+      "evidence": "audit_metadata.identity_corroboration_sources",
+      "opportunity": null,
+      "platforms": ["google", "facebook", "other"]
+    },
+    {
+      "code": "INT_ACTIVE_OPERATIONAL_EVIDENCE",
+      "narrative": "Current hours, a working ordering site, an active DoorDash storefront, recent Facebook posts, and a Google review from days before the audit all indicate active operation.",
+      "evidence": "platforms.google, website, channels_scanned",
+      "opportunity": null,
+      "platforms": ["google", "facebook", "marketplace"]
+    },
+    {
+      "code": "INT_CATEGORY_SPECIALIZATION",
+      "narrative": "Multiple independent indicators confirm Indian grocery specialization: GBP description, owned-site positioning, diaspora directory listing, and review content naming Indian staples and dishes.",
+      "evidence": "platforms.google.category_fit_assessment, website, evidence_sources",
+      "opportunity": null,
+      "platforms": ["google", "owned_site"]
+    },
+    {
+      "code": "INT_UNDEREXPOSED_CREDENTIAL",
+      "narrative": "SNAP/EBT acceptance and a full prepared-food kitchen are verified on the Google profile but are not surfaced on the owned website.",
+      "evidence": "platforms.google attributes/highlights, website",
+      "opportunity": "Surface EBT acceptance and kitchen offerings on the owned site and category profiles",
+      "platforms": ["google", "owned_site"]
+    },
+    {
+      "code": "INT_VERTICAL_SOURCE_DISCOVERY",
+      "narrative": "The business is listed in a diaspora grocery directory under Indian Groceries with produce and spice specialties, corroborating supply-ecosystem participation.",
+      "evidence": "channels_scanned directory entries",
+      "opportunity": null,
+      "platforms": ["other"]
+    },
+    {
+      "code": "CP_NAP_NAME_DRIFT",
+      "narrative": "The business trades as 'Indiana Sabzi Mandi' on its website and directories but displays as 'Sabzi Mandi' on Google and Facebook — a minor but real name variant across primary profiles.",
+      "subject_url": "https://www.facebook.com/indianasabzimandi",
+      "evidence": "nap_consistency.name_variations, platforms.google.displayed_name",
+      "opportunity": "Unify the canonical trading name across claimed profiles",
+      "platforms": ["google", "facebook"]
+    }
+  ],
+  "summary": "Indiana Sabzi Mandi is an Indian grocery store with an attached prepared-food kitchen at 13860 E 96th St, Suite 120 in McCordsville, serving the Fishers/Geist corridor. Its digital footprint is strong for the category: a working owned website with click-to-call, contact form, and links to online grocery ordering and food ordering, a Google profile rated 4.4 across 94 reviews with the correct 'Indian grocery store' category, an active Facebook page, and DoorDash delivery. The owner responds to reviews, including detailed replies to serious complaints. Verified watch-items: a cluster of reviews citing expired products and order-accuracy issues (including a foreign object in a biryani and a claimed 2025 health-department closure), a minor name variant ('Sabzi Mandi' vs 'Indiana Sabzi Mandi'), and an 'Own this business?' prompt on the Google listing.",
+  "public_narrative": "Indiana Sabzi Mandi is an Indian grocery store and kitchen on East 96th Street in McCordsville, serving the Fishers and Geist area. The market stocks fresh produce, Indian and Pakistani groceries, bulk spices, pickles, sweets, and frozen foods, with a takeout counter serving dishes like butter chicken, chicken tikka masala, garlic naan, malai kofta, and parathas. Customers can order ahead for pickup, get delivery through DoorDash, and pay with SNAP/EBT, with the store open daily until 10pm.",
+  "business_type": "hybrid",
+  "platforms": {
+    "google": {
+      "profile_status": "likely_claimed",
+      "rating": 4.4,
+      "total_reviews": 94,
+      "reviews_with_observable_response": null,
+      "observable_unanswered_reviews": null,
+      "observable_unanswered_negative_reviews": null,
+      "observable_unanswered_positive_reviews": null,
+      "observable_response_rate_percent": null,
+      "oldest_observable_unanswered_review": null,
+      "newest_observable_unanswered_review": null,
+      "primary_category": "Indian grocery store",
+      "additional_categories": [],
+      "category_fit_assessment": "Strong fit — GBP primary category reads 'Indian grocery store', the business description cites fresh produce and prepared South Asian takeout, and review content repeatedly names Indian staples (samosas, tikka masala, naan, paneer, parathas) and grocery items (Amul products, bulk spices, pickles, sweets).",
+      "displayed_name": "Sabzi Mandi",
+      "displayed_address": "13860 E 96th St Suit 120, McCordsville, IN 46055",
+      "displayed_phone": "(317) 747-5122",
+      "displayed_website": "http://indianasabzimandi.com/",
+      "profile_issues": [
+        "An 'Own this business?' prompt is visible on the listing despite owner responses appearing on reviews",
+        "Displayed name is the short form 'Sabzi Mandi' rather than the full 'Indiana Sabzi Mandi' used on the owned site"
+      ],
+      "photo_count": null,
+      "photo_types": [],
+      "special_hours_present": null,
+      "attributes": [
+        { "key": "prepared_foods", "label": "Prepared foods", "source_url": "https://www.google.com/search?q=%22Indiana+Sabzi+Mandi%22+McCordsville", "as_of": "2026-12-31" },
+        { "key": "curbside_pickup", "label": "Curbside pickup", "source_url": "https://www.google.com/search?q=%22Indiana+Sabzi+Mandi%22+McCordsville", "as_of": "2026-12-31" },
+        { "key": "online_ordering", "label": "Online ordering", "source_url": "https://www.google.com/search?q=%22Indiana+Sabzi+Mandi%22+McCordsville", "as_of": "2026-12-31" }
+      ],
+      "alternate_profiles": [],
+      "profile_url": "https://www.google.com/maps/search/?api=1&query=Indiana+Sabzi+Mandi+13860+E+96th+St+McCordsville+IN",
+      "data_status": "partial"
+    },
+    "yelp": {
+      "profile_status": "unable_to_verify",
+      "rating": null,
+      "total_reviews": null,
+      "reviews_with_observable_response": null,
+      "observable_unanswered_reviews": null,
+      "observable_unanswered_negative_reviews": null,
+      "observable_unanswered_positive_reviews": null,
+      "observable_response_rate_percent": null,
+      "oldest_observable_unanswered_review": null,
+      "newest_observable_unanswered_review": null,
+      "displayed_name": null,
+      "displayed_address": null,
+      "displayed_phone": null,
+      "displayed_website": null,
+      "attributes": [],
+      "alternate_profiles": [],
+      "profile_url": null,
+      "data_status": "unable_to_verify"
+    },
+    "facebook": {
+      "profile_status": "likely_claimed",
+      "rating_or_recommendation": null,
+      "total_reviews": null,
+      "reviews_with_observable_response": null,
+      "observable_unanswered_reviews": null,
+      "observable_unanswered_negative_reviews": null,
+      "observable_unanswered_positive_reviews": null,
+      "observable_response_rate_percent": null,
+      "oldest_observable_unanswered_review": null,
+      "newest_observable_unanswered_review": null,
+      "displayed_name": "Sabzi Mandi",
+      "displayed_address": "13860 E 96th St, McCordsville, IN 46055",
+      "displayed_phone": "(317) 747-5122",
+      "displayed_website": "indianasabzimandi.com",
+      "attributes": [],
+      "alternate_profiles": [],
+      "profile_url": "https://www.facebook.com/indianasabzimandi",
+      "data_status": "partial"
+    },
+    "bbb": {
+      "profile_status": "unable_to_verify",
+      "letter_grade": null,
+      "numeric_grade": null,
+      "accreditation_status": "unknown",
+      "customer_rating": null,
+      "total_reviews": null,
+      "unanswered_complaints": null,
+      "displayed_name": null,
+      "displayed_address": null,
+      "displayed_phone": null,
+      "displayed_website": null,
+      "attributes": [],
+      "profile_url": null,
+      "data_status": "unable_to_verify"
+    }
+  },
+  "specialized_sources_audited": [
+    {
+      "source": "diasporagroceryhub (Indian/South Asian grocery directory)",
+      "tier": 2,
+      "source_type": "vertical_directory",
+      "consulted": true,
+      "findings": "Listed under Indian Groceries serving the Indianapolis metro; specialties 'Indian Produce, Spices'; rating 4.6; address and phone match canonical NAP.",
+      "url": "https://diasporagroceryhub.com/store/indiana-sabzi-mandi",
+      "accessed_date": "2026-12-31"
+    },
+    {
+      "source": "Nextdoor business page",
+      "tier": 2,
+      "source_type": "social_platform",
+      "consulted": true,
+      "findings": "Describes business as 'an Indian grocery store offering fresh produce, Indian and Pakistani groceries, and prepared Indian foods'; legal name Indiana Sabzi Mandi LLC; category tags Grocery store + Imported Food Store.",
+      "url": "https://nextdoor.com/pages/indiana-sabzi-mandi-llc-mccordsville-in/",
+      "accessed_date": "2026-12-31"
+    },
+    {
+      "source": "DoorDash storefront",
+      "tier": 1,
+      "source_type": "marketplace",
+      "consulted": true,
+      "findings": "Active storefront 'Sabzi Mandi (E 96th St)' with menu and 200+ ratings at 4.5; prepared-food ordering and delivery.",
+      "url": "https://www.doordash.com/store/sabzi-mandi-e-96th-st-mccordsville-29827607/",
+      "accessed_date": "2026-12-31"
+    },
+    {
+      "source": "order.online ordering page (linked from GBP)",
+      "tier": 1,
+      "source_type": "order_ahead_platform",
+      "consulted": false,
+      "findings": "Linked from the Google profile as an ordering destination; page not independently rendered during this audit.",
+      "url": "https://order.online/store/-29827607/",
+      "accessed_date": "2026-12-31"
+    }
+  ],
+  "channels_scanned": [
+    {
+      "channel": "owned_site",
+      "url": "https://indianasabzimandi.com/",
+      "rendered": true,
+      "access_barrier": "none",
+      "offers_observed": [
+        "Shop Indian Grocery link to online grocery storefront",
+        "Order Food Now link to order.online",
+        "Contact form and click-to-call",
+        "Newsletter signup with 10% off first purchase"
+      ],
+      "notable_activity": [
+        "Copyright 2026; 'Open today 09:00 am – 10:00 pm' hours block",
+        "Single-page site with Home / Order Food Now / Shop Indian Grocery navigation"
+      ],
+      "fulfillment_modes": ["pickup", "in_store"],
+      "payment_modes": [],
+      "availability_channel": "web_form",
+      "last_activity": "2026-12-31",
+      "confidence": "verified_on_surface"
+    },
+    {
+      "channel": "order_ahead_platform",
+      "url": "https://nrsgo.com/sabzi_mandi",
+      "rendered": false,
+      "access_barrier": "js_required",
+      "offers_observed": [],
+      "notable_activity": ["Linked from owned site as 'Shop Indian Grocery' — online grocery ordering storefront exists but requires JavaScript to render"],
+      "fulfillment_modes": ["pickup"],
+      "payment_modes": [],
+      "availability_channel": "none",
+      "last_activity": null,
+      "confidence": "verified_on_surface"
+    },
+    {
+      "channel": "marketplace",
+      "url": "https://www.doordash.com/store/sabzi-mandi-e-96th-st-mccordsville-29827607/",
+      "rendered": true,
+      "access_barrier": "none",
+      "offers_observed": ["DoorDash delivery and pickup ordering for prepared food"],
+      "notable_activity": ["4.5 rating with 200+ ratings on the storefront"],
+      "fulfillment_modes": ["delivery", "pickup"],
+      "payment_modes": ["online_payment"],
+      "availability_channel": "none",
+      "last_activity": null,
+      "confidence": "verified_on_surface"
+    },
+    {
+      "channel": "google",
+      "url": "https://www.google.com/maps/search/?api=1&query=Indiana+Sabzi+Mandi+13860+E+96th+St+McCordsville+IN",
+      "rendered": true,
+      "access_barrier": "none",
+      "offers_observed": [
+        "Prepared foods",
+        "Curbside pickup",
+        "Accepts SNAP/EBT",
+        "Order links: order.online and DoorDash"
+      ],
+      "notable_activity": [
+        "4.4 rating across 94 reviews",
+        "Review from ~4 days before audit; keyword tags include samosas, chicken tikka masala, garlic naan, friendly staff",
+        "Owner account 'Sabzi Mandi (Owner)' responds to reviews including detailed replies to complaints"
+      ],
+      "fulfillment_modes": ["pickup", "curbside", "delivery", "in_store"],
+      "payment_modes": ["card"],
+      "availability_channel": "phone",
+      "last_activity": "2026-12-27",
+      "confidence": "verified_on_surface"
+    },
+    {
+      "channel": "facebook",
+      "url": "https://www.facebook.com/indianasabzimandi",
+      "rendered": true,
+      "access_barrier": "none",
+      "offers_observed": [
+        "Page describes 'Authentic Indian Grocery Store and Kitchen'",
+        "Posts promote products (perfumes, fresh Gajrela with Indian carrots)"
+      ],
+      "notable_activity": [
+        "303 followers",
+        "Posts dated December (product announcements, community music content)",
+        "About text positions the store 'in Fishers' though the storefront address is McCordsville"
+      ],
+      "fulfillment_modes": ["in_store"],
+      "payment_modes": [],
+      "availability_channel": "dm",
+      "last_activity": "2025-12-22",
+      "confidence": "verified_on_surface"
+    },
+    {
+      "channel": "directory",
+      "url": "https://nextdoor.com/pages/indiana-sabzi-mandi-llc-mccordsville-in/",
+      "rendered": true,
+      "access_barrier": "none",
+      "offers_observed": [],
+      "notable_activity": ["Business page with description, hours block, and category tags"],
+      "fulfillment_modes": [],
+      "payment_modes": [],
+      "availability_channel": "none",
+      "last_activity": null,
+      "confidence": "verified_on_surface"
+    },
+    {
+      "channel": "directory",
+      "url": "https://diasporagroceryhub.com/store/indiana-sabzi-mandi",
+      "rendered": true,
+      "access_barrier": "none",
+      "offers_observed": [],
+      "notable_activity": ["Listed under Indian Groceries; rating 4.6; specialties Indian Produce and Spices"],
+      "fulfillment_modes": [],
+      "payment_modes": [],
+      "availability_channel": "none",
+      "last_activity": null,
+      "confidence": "verified_on_surface"
+    },
+    {
+      "channel": "yelp",
+      "url": null,
+      "rendered": false,
+      "access_barrier": "not_attempted",
+      "offers_observed": [],
+      "notable_activity": [],
+      "fulfillment_modes": [],
+      "payment_modes": [],
+      "availability_channel": "none",
+      "last_activity": null,
+      "confidence": "verify_with_owner"
+    },
+    {
+      "channel": "bbb",
+      "url": null,
+      "rendered": false,
+      "access_barrier": "not_attempted",
+      "offers_observed": [],
+      "notable_activity": [],
+      "fulfillment_modes": [],
+      "payment_modes": [],
+      "availability_channel": "none",
+      "last_activity": null,
+      "confidence": "verify_with_owner"
+    }
+  ],
+  "observed_assets": [
+    {
+      "asset": "Owned website with ordering integrations",
+      "evidence": "indianasabzimandi.com links to order.online food ordering and an nrsgo.com online grocery storefront, plus click-to-call and a contact form",
+      "source_url": "https://indianasabzimandi.com/",
+      "observed_on": "owned_site",
+      "also_seen_on": ["google"],
+      "confidence": "verified_on_surface",
+      "underexposed": false,
+      "underexposure_note": null
+    },
+    {
+      "asset": "DoorDash delivery and pickup storefront",
+      "evidence": "Active DoorDash storefront rated 4.5 with 200+ ratings; also linked from the Google profile",
+      "source_url": "https://www.doordash.com/store/sabzi-mandi-e-96th-st-mccordsville-29827607/",
+      "observed_on": "marketplace",
+      "also_seen_on": ["google"],
+      "confidence": "verified_on_surface",
+      "underexposed": false,
+      "underexposure_note": null
+    },
+    {
+      "asset": "SNAP/EBT acceptance",
+      "evidence": "Google profile highlights 'Accepts SNAP/EBT'",
+      "source_url": "https://www.google.com/search?q=%22Indiana+Sabzi+Mandi%22+McCordsville",
+      "observed_on": "google",
+      "also_seen_on": [],
+      "confidence": "verified_on_surface",
+      "underexposed": true,
+      "underexposure_note": "Not mentioned anywhere on the owned website or Facebook page"
+    },
+    {
+      "asset": "Prepared-food kitchen with takeout menu",
+      "evidence": "Google 'Prepared foods' highlight, DoorDash menu (chicken tikka masala, garlic naan, samosas), and multiple reviews praising dishes like butter chicken, malai kofta, and parathas",
+      "source_url": "https://www.doordash.com/store/sabzi-mandi-e-96th-st-mccordsville-29827607/",
+      "observed_on": "marketplace",
+      "also_seen_on": ["google", "reviews"],
+      "confidence": "verified_on_surface",
+      "underexposed": false,
+      "underexposure_note": null
+    },
+    {
+      "asset": "Active owner review responses",
+      "evidence": "'Sabzi Mandi (Owner)' account posts detailed replies to reviews, including substantive responses to serious complaints with contact invitation",
+      "source_url": "https://www.google.com/maps/search/?api=1&query=Indiana+Sabzi+Mandi+13860+E+96th+St+McCordsville+IN",
+      "observed_on": "google",
+      "also_seen_on": [],
+      "confidence": "verified_on_surface",
+      "underexposed": false,
+      "underexposure_note": null
+    },
+    {
+      "asset": "Fresh produce and bulk spice assortment",
+      "evidence": "Website 'Variety of Fresh Produce' section; reviews praise fresh veggies, bulk spice prices, Amul products, pickles, and sweets",
+      "source_url": "https://indianasabzimandi.com/",
+      "observed_on": "owned_site",
+      "also_seen_on": ["reviews", "directory"],
+      "confidence": "verified_on_surface",
+      "underexposed": false,
+      "underexposure_note": null
+    }
+  ],
+  "combined_review_metrics": {
+    "observable_total_reviews": 94,
+    "observable_reviews_with_response": null,
+    "observable_unanswered_reviews": null,
+    "observable_unanswered_negative_reviews": null,
+    "observable_unanswered_positive_reviews": null,
+    "observable_response_rate_percent": null,
+    "observable_unanswered_rate_percent": null,
+    "oldest_unanswered_review": null,
+    "newest_unanswered_review": null,
+    "counts_complete": false
+  },
+  "alignment_scoring": {
+    "misalignment_index": null,
+    "action_classification": "BALANCED_HEALTHY",
+    "lead_disposition": "STANDARD_OUTREACH",
+    "primary_outreach_hook": "When shoppers near 96th Street search for Indian groceries or butter chicken, they find you — but the only place they can browse your actual shelves is a third-party ordering page. Your own website is a single landing page; we can put your full catalog on a site you control.",
+    "alignment_breakdown": {
+      "admin_score": null,
+      "public_sentiment_score": 3.5,
+      "delta": null
+    }
+  },
+  "website": {
+    "url": "https://indianasabzimandi.com/",
+    "status": "working",
+    "mobile_friendly": "unable_to_verify",
+    "https": true,
+    "contact_information_visible": true,
+    "click_to_call_available": true,
+    "call_to_action_present": true,
+    "service_information_present": true,
+    "location_information_present": true,
+    "category_specific_content_present": true,
+    "ordering_or_pickup_info_present": true,
+    "has_product_browsing": true,
+    "has_product_browsing_observed_on": "order_ahead_platform",
+    "has_availability_inquiry": "unable_to_verify",
+    "has_availability_inquiry_observed_on": null,
+    "has_pickup_ordering": true,
+    "has_pickup_ordering_observed_on": "order_ahead_platform",
+    "has_delivery_option": true,
+    "has_delivery_option_observed_on": "marketplace",
+    "has_online_store": true,
+    "has_online_store_observed_on": "order_ahead_platform",
+    "product_categories_visible": ["Indian Grocery", "Prepared Food / Takeout"],
+    "issues": [
+      "initial_url=https://indianasabzimandi.com/; final_url=https://indianasabzimandi.com/; content_loaded=true; access_barrier=none; business_content_observable=true; errors=[]",
+      "initial_url=https://nrsgo.com/sabzi_mandi; final_url=https://nrsgo.com/sabzi_mandi; content_loaded=false; access_barrier=js_required; business_content_observable=false; errors=[]"
+    ],
+    "conversion_opportunities": [
+      "Owned site is a single landing page — grocery catalog and prepared-food menu live on third-party ordering domains (order.online, nrsgo.com, DoorDash) rather than the owned site",
+      "No product/category browsing on the owned domain itself; 'Shop Indian Grocery' exits to an external storefront"
+    ]
+  },
+  "nap_consistency": {
+    "overall_status": "minor_variations",
+    "canonical_name": "Indiana Sabzi Mandi",
+    "canonical_address": "13860 E 96th St, Suite 120",
+    "canonical_city": "McCordsville",
+    "canonical_state": "IN",
+    "canonical_zip": "46055",
+    "canonical_phone": "317-747-5122",
+    "email": "indianasabzimandi@gmail.com",
+    "name_variations": ["Sabzi Mandi (Google, Facebook displayed name)", "Indiana Sabzi Mandi LLC (Nextdoor legal name)", "Sabzi Mandi (E 96th St) (DoorDash)"],
+    "address_variations": ["Suite 120 vs Suit 120 formatting only"],
+    "phone_variations": [],
+    "material_issues": [
+      "Facebook About text positions the store 'in Fishers' while the canonical address is McCordsville — a service-area vs storefront-location ambiguity, not an address error"
+    ]
+  },
+  "business_hours": {
+    "monday": { "open": "09:00", "close": "22:00", "closed": false },
+    "tuesday": { "open": "09:00", "close": "22:00", "closed": false },
+    "wednesday": { "open": "09:00", "close": "22:00", "closed": false },
+    "thursday": { "open": "09:00", "close": "22:00", "closed": false },
+    "friday": { "open": "09:00", "close": "22:00", "closed": false },
+    "saturday": { "open": "09:00", "close": "22:00", "closed": false },
+    "sunday": { "open": "09:00", "close": "22:00", "closed": false }
+  },
+  "operational_status": {
+    "status": "active",
+    "last_activity_evidence": "Google review posted ~4 days before audit capture; Facebook posts dated December; website copyright 2026 with current ordering links; DoorDash storefront active",
+    "last_activity_date": "2026-12-27",
+    "evidence_sources": ["google", "facebook", "owned_site", "marketplace"]
+  },
+  "competitive_benchmarks": [
+    {
+      "business_name": "Desi Bazar",
+      "store_format": "grocery_plus_prepared_foods",
+      "geographic_reach": "Greenwood, IN (Indianapolis south metro)",
+      "product_breadth": "broad",
+      "prepared_food_component": true,
+      "delivery_model": "both",
+      "regional_specialization": "Indian grocery with cafe and prepared-food counter",
+      "google_rating": 3.7,
+      "google_review_count": 609,
+      "yelp_rating": null,
+      "yelp_review_count": null,
+      "profile_completeness_score": 8,
+      "format_context_note": "Same grocery-plus-prepared-foods hybrid format; the category's gold-standard exemplar with a first-party site, ordering, and cafe/pickup functionality.",
+      "specialization_evidence_direct": true
+    },
+    {
+      "business_name": "Indian Bazar Greenwood IN",
+      "store_format": "grocery_plus_prepared_foods",
+      "geographic_reach": "Greenwood, IN (Indianapolis south metro)",
+      "product_breadth": "broad",
+      "prepared_food_component": true,
+      "delivery_model": "unknown",
+      "regional_specialization": "Indian grocery and kitchen",
+      "google_rating": 4.2,
+      "google_review_count": 619,
+      "yelp_rating": null,
+      "yelp_review_count": null,
+      "profile_completeness_score": 6,
+      "format_context_note": "High-review independent Indian grocery in the same metro; thinner web surface than Sabzi Mandi but comparable format.",
+      "specialization_evidence_direct": true
+    }
+  ],
+  "unanswered_negative_review_examples": [],
+  "negative_review_themes": [
+    {
+      "theme": "Product freshness and expiration",
+      "observed_frequency": "medium",
+      "supporting_review_count": 4,
+      "summary": "Multiple reviews cite expired Amul dairy products, opened/moldy packaging, a 'everything expired' complaint, and two reviews referencing a May 2025 health-department closure — a recurring freshness-and-compliance cluster."
+    },
+    {
+      "theme": "Prepared-food order accuracy",
+      "observed_frequency": "medium",
+      "supporting_review_count": 3,
+      "summary": "Repeated complaints that order instructions (no butter, not burnt) were ignored across multiple orders, plus one report of a foreign object in biryani and one of excessive bone content in a meat dish."
+    },
+    {
+      "theme": "Stock availability gaps",
+      "observed_frequency": "low",
+      "supporting_review_count": 2,
+      "summary": "Isolated complaints that requested items were frequently out of stock."
+    }
+  ],
+  "positive_review_themes": [
+    {
+      "theme": "Prepared-food quality",
+      "observed_frequency": "high",
+      "supporting_review_count": null,
+      "summary": "Dishes repeatedly praised: chicken tikka masala, butter chicken, garlic naan, malai kofta, shahi paneer, parathas, samosas, saag, and chaat — reviewers call it among the best Indian food in the area."
+    },
+    {
+      "theme": "Fresh produce and assortment depth",
+      "observed_frequency": "high",
+      "supporting_review_count": null,
+      "summary": "Reviews consistently highlight fresh veggies, a wide Indian/Pakistani grocery selection, bulk spices at good prices, Amul products, pickles, sweets, and frozen meals."
+    },
+    {
+      "theme": "Staff friendliness and service",
+      "observed_frequency": "high",
+      "supporting_review_count": null,
+      "summary": "Frequent praise for courteous, helpful staff and fast pickup/ordering experience; counter staff specifically named as welcoming."
+    },
+    {
+      "theme": "Value pricing",
+      "observed_frequency": "low",
+      "supporting_review_count": null,
+      "summary": "Bulk spice pricing and reasonable takeout prices ($10-20 lunch range) noted positively, alongside one 'very expensive' outlier complaint."
+    }
+  ],
+  "sentiment_context": [
+    {
+      "class": "demand",
+      "observation": "Customers arrive expecting full Indian grocery assortment and specific dishes; stock gaps for requested items are the main unmet-demand signal.",
+      "evidence": "Review: 'Most of the time they don't have the items'; multiple dish-specific requests (saag, chaat, specific breads)",
+      "source": "google",
+      "confidence": "verified_on_surface"
+    },
+    {
+      "class": "gaps",
+      "observation": "Freshness lapses — expired dairy, opened packages, and a claimed health-department closure — are the dominant trust risk in an otherwise strong review corpus.",
+      "evidence": "Reviews citing expired Amul products, mold on packaging, 'everything expired', and health-department closure references",
+      "source": "google",
+      "confidence": "verified_on_surface"
+    },
+    {
+      "class": "logistics",
+      "observation": "Order customization instructions are being dropped in the kitchen workflow — a repeatable fulfillment defect customers notice across orders.",
+      "evidence": "Multiple reviews describing ignored 'no butter / not burnt' instructions on roti orders",
+      "source": "google",
+      "confidence": "verified_on_surface"
+    }
+  ],
+  "digital_opportunity_score": {
+    "score": 1,
+    "classification": "low",
+    "components": {
+      "google_profile_maintenance": 1,
+      "review_response_opportunity": 0,
+      "unanswered_negative_reviews": 0,
+      "website_opportunity": 0,
+      "nap_consistency": 0
+    },
+    "rationale": "Google profile is well-maintained with correct category, hours, order links, and active owner review responses; website works and converts; NAP is consistent with only a minor name variant. One point deducted for GBP maintenance because an 'Own this business?' prompt is visible alongside owner-response activity, leaving claim state ambiguous. Freshness and order-accuracy complaints are operational issues, not digital-surface gaps, and do not score here."
+  },
+  "high_attention": false,
+  "high_attention_reasons": [],
+  "recommended_tier": "tier_3",
+  "tier_rationale": "Digital opportunity score of 1 indicates a well-maintained presence needing monitoring and limited corrective work (name unification, catalog depth on the owned site) rather than a repair program.",
+  "estimated_monthly_service_fee": {
+    "minimum": 300,
+    "maximum": 750,
+    "currency": "USD"
+  },
+  "recommended_services": [
+    "Google Business Profile optimization",
+    "Business listing cleanup",
+    "Local SEO",
+    "Website redesign",
+    "Review monitoring"
+  ],
+  "recommended_attributes": [
+    {
+      "key": "delivery",
+      "label": "Delivery",
+      "platform": "google",
+      "basis": "audit_evidence",
+      "rationale": "DoorDash delivery storefront is verified and linked from the Google profile, but no delivery attribute chip was observed on the profile highlights",
+      "current_state": "not_observed"
+    },
+    {
+      "key": "online_ordering",
+      "label": "Online ordering",
+      "platform": "facebook",
+      "basis": "gold_standard_expected",
+      "rationale": "Gold standard expects online-ordering contact surface on Facebook; the page links the website but no ordering call-to-action was observed in the rendered capture",
+      "current_state": "not_observed"
+    }
+  ],
+  "data_quality": {
+    "confidence": "high",
+    "verified_fields": [
+      "business name, address, phone, website (official site + Google + Facebook + Nextdoor + DoorDash)",
+      "weekly hours 9:00 AM-10:00 PM daily (GBP-derived listing + owned site 'open today' block)",
+      "Google rating 4.4 / 94 reviews, primary category 'Indian grocery store'",
+      "website working over HTTPS with ordering links",
+      "SNAP/EBT acceptance, curbside pickup, prepared foods (Google highlights)",
+      "contact email indianasabzimandi@gmail.com (Facebook contact info + site terms page)",
+      "DoorDash storefront active"
+    ],
+    "unavailable_fields": [
+      "Yelp profile (not located)",
+      "BBB profile (not located)",
+      "Google photo count and photo-type inventory",
+      "Full owner-response counts across the review corpus",
+      "Bing and Apple Maps place cards (not rendered)"
+    ],
+    "conflicts": [
+      "Name variant: 'Sabzi Mandi' (Google, Facebook, DoorDash) vs 'Indiana Sabzi Mandi' (website, Nextdoor legal name)",
+      "Hours: Nextdoor shows Saturday closed while GBP-derived sources and the website show daily 9am-10pm; a diaspora directory lists a different schedule — treated as stale third-party data",
+      "Facebook About text says the store is 'in Fishers' while the canonical address is McCordsville"
+    ],
+    "limitations": [
+      "Category Market Context and City Market Context blocks were not present in this audit packet; market-aware checklist fields were suppressed accordingly",
+      "Review-response counts could not be fully enumerated across 94 Google reviews; response activity verified on sampled reviews including all visible complaint threads",
+      "nrsgo.com grocery-ordering storefront is JavaScript-gated and could not be rendered"
+    ]
+  },
+  "sources": [
+    { "platform": "owned_site", "source_type": "website", "url": "https://indianasabzimandi.com/", "accessed_date": "2026-12-31" },
+    { "platform": "google", "source_type": "business_profile", "url": "https://www.google.com/maps/search/?api=1&query=Indiana+Sabzi+Mandi+13860+E+96th+St+McCordsville+IN", "accessed_date": "2026-12-31" },
+    { "platform": "facebook", "source_type": "social", "url": "https://www.facebook.com/indianasabzimandi", "accessed_date": "2026-12-31" },
+    { "platform": "marketplace", "source_type": "delivery_marketplace", "url": "https://www.doordash.com/store/sabzi-mandi-e-96th-st-mccordsville-29827607/", "accessed_date": "2026-12-31" },
+    { "platform": "other", "source_type": "directory", "url": "https://nextdoor.com/pages/indiana-sabzi-mandi-llc-mccordsville-in/", "accessed_date": "2026-12-31" },
+    { "platform": "other", "source_type": "vertical_directory", "url": "https://diasporagroceryhub.com/store/indiana-sabzi-mandi", "accessed_date": "2026-12-31" },
+    { "platform": "other", "source_type": "order_ahead_platform", "url": "https://nrsgo.com/sabzi_mandi", "accessed_date": "2026-12-31" }
+  ],
+  "gap_analysis": {
+    "gaps": [
+      {
+        "platform": "yelp",
+        "field": "profile_presence",
+        "expected": "Yelp business profile for an Indian grocery with this review volume",
+        "actual": "No Yelp profile located during audit discovery paths",
+        "gap_description": "The business has strong Google and DoorDash review presence but no verifiable Yelp surface — a secondary reputation channel is unbuilt or unlocated.",
+        "severity": "recommended"
+      },
+      {
+        "platform": "bbb",
+        "field": "profile_presence",
+        "expected": "BBB business profile",
+        "actual": "No BBB profile located during audit discovery paths",
+        "gap_description": "No BBB presence found; for a food retailer, a BBB profile adds administrative trust surface.",
+        "severity": "recommended"
+      },
+      {
+        "platform": "owned_site",
+        "field": "product_catalog_depth",
+        "expected": "Shoppable product/category catalog on the owned domain",
+        "actual": "Single landing page; 'Shop Indian Grocery' exits to external nrsgo.com storefront and 'Order Food Now' exits to order.online",
+        "gap_description": "The owned site does not itself surface the product assortment — shoppers must leave the domain to browse, weakening on-site conversion and category SEO.",
+        "severity": "recommended"
+      },
+      {
+        "platform": "facebook",
+        "field": "location_clarity",
+        "expected": "About section names the actual storefront city",
+        "actual": "About text positions the store 'in Fishers' while the address is McCordsville",
+        "gap_description": "Service-area framing in the About text may confuse shoppers checking whether the store is in Fishers or McCordsville.",
+        "severity": "recommended"
+      }
+    ],
+    "summary": "The business is digitally strong for its category — correct GBP category, working site with ordering links, active review responses, and multi-channel fulfillment. Gaps are secondary-surface depth: no verifiable Yelp or BBB presence, a thin single-page owned site that outsources its catalog, and a minor name/location clarity drift on Facebook."
+  },
+  "quality_gate_results": {
+    "results": [
+      { "platform": "universal", "gate": "canonical_nap_consistency", "passed": true, "severity": "non_negotiable", "notes": "Address and phone identical across all surfaces; name appears as 'Sabzi Mandi' on Google/Facebook vs 'Indiana Sabzi Mandi' on site/Nextdoor — minor variant, not material drift" },
+      { "platform": "universal", "gate": "hours_present", "passed": true, "severity": "non_negotiable", "notes": "Daily 9am-10pm published on GBP-derived listing and owned site; Nextdoor shows a conflicting Saturday-closed schedule treated as stale" },
+      { "platform": "universal", "gate": "category_accuracy", "passed": true, "severity": "non_negotiable", "notes": "GBP primary category 'Indian grocery store'; description, site, and reviews all confirm Indian grocery + prepared-food specialization" },
+      { "platform": "universal", "gate": "website_or_ordering_presence", "passed": true, "severity": "recommended", "notes": "Owned site plus order.online, nrsgo.com grocery ordering, and DoorDash all verified" },
+      { "platform": "universal", "gate": "review_engagement", "passed": true, "severity": "recommended", "notes": "94 Google reviews at 4.4; owner account responds to reviews including detailed replies to complaints" },
+      { "platform": "google", "gate": "primary_category", "passed": true, "severity": "non_negotiable", "notes": "'Indian grocery store' — exact category fit" },
+      { "platform": "google", "gate": "hours", "passed": true, "severity": "non_negotiable", "notes": "Hours published; 'Open · Closes 10 PM' observed" },
+      { "platform": "google", "gate": "website", "passed": true, "severity": "recommended", "notes": "Website plus two ordering links displayed" },
+      { "platform": "google", "gate": "photos", "passed": null, "severity": "recommended", "notes": "Photo count not observable from the rendered capture — not verified" },
+      { "platform": "google", "gate": "reviews", "passed": true, "severity": "recommended", "notes": "94 reviews with active owner responses observed" },
+      { "platform": "facebook", "gate": "page_identity", "passed": true, "severity": "non_negotiable", "notes": "Page name, address, phone, and website link consistently identify the business" },
+      { "platform": "facebook", "gate": "about_section", "passed": true, "severity": "non_negotiable", "notes": "About describes 'Authentic Indian Grocery Store and Kitchen' with staff/service messaging" },
+      { "platform": "facebook", "gate": "hours", "passed": null, "severity": "non_negotiable", "notes": "Hours block partially rendered in capture; full weekly schedule not verified" },
+      { "platform": "facebook", "gate": "recent_activity", "passed": true, "severity": "recommended", "notes": "Posts dated December promoting products" },
+      { "platform": "facebook", "gate": "photo_library", "passed": null, "severity": "recommended", "notes": "Photo count not observable — not verified" },
+      { "platform": "yelp", "gate": "category", "passed": null, "severity": "non_negotiable", "notes": "No Yelp profile located — not verified, not a confirmed absence" },
+      { "platform": "yelp", "gate": "hours", "passed": null, "severity": "non_negotiable", "notes": "No Yelp profile located — not verified" },
+      { "platform": "yelp", "gate": "business_information", "passed": null, "severity": "non_negotiable", "notes": "No Yelp profile located — not verified" },
+      { "platform": "bbb", "gate": "business_identity", "passed": null, "severity": "non_negotiable", "notes": "No BBB profile located — not verified" }
+    ],
+    "summary": "All verifiable non-negotiable gates pass: NAP is consistent, hours are published, and the Google category is exactly 'Indian grocery store'. Recommended-gate gaps are limited to unverified surfaces (Yelp, BBB, photo inventories) rather than confirmed failures."
+  },
+  "market_opportunities": [
+    {
+      "title": "Put the grocery catalog on the owned site",
+      "description": "The owned website is a single landing page while the actual product browsing lives on third-party ordering domains — bringing a browsable shelf catalog onto indianasabzimandi.com would capture shoppers already finding the store.",
+      "impact": "HIGH"
+    },
+    {
+      "title": "Resolve the freshness cluster before it compounds",
+      "description": "Expired-product and order-accuracy complaints are the only recurring negative themes in an otherwise strong review corpus; visible remediation (stock rotation, order-instruction workflow) protects the 4.4 rating that drives the store's visibility.",
+      "impact": "HIGH"
+    },
+    {
+      "title": "Unify name and claim state across profiles",
+      "description": "'Sabzi Mandi' vs 'Indiana Sabzi Mandi' and a visible 'Own this business?' prompt leave the Google listing's management state ambiguous — claiming and unifying closes a small but real trust gap.",
+      "impact": "MEDIUM"
+    }
+  ],
+  "render_controls": [
+    {
+      "platform": "google",
+      "business_profile_url": "https://www.google.com/maps/search/?api=1&query=Indiana+Sabzi+Mandi+13860+E+96th+St+McCordsville+IN",
+      "business_rendered": true,
+      "control_business": null,
+      "control_url": null,
+      "control_rendered": null,
+      "access_barrier": "none",
+      "determination": "platform_available"
+    },
+    {
+      "platform": "facebook",
+      "business_profile_url": "https://www.facebook.com/indianasabzimandi",
+      "business_rendered": true,
+      "control_business": null,
+      "control_url": null,
+      "control_rendered": null,
+      "access_barrier": "none",
+      "determination": "platform_available"
+    },
+    {
+      "platform": "yelp",
+      "business_profile_url": null,
+      "business_rendered": false,
+      "control_business": null,
+      "control_url": null,
+      "control_rendered": null,
+      "access_barrier": "not_attempted",
+      "determination": "unable_to_verify"
+    },
+    {
+      "platform": "bbb",
+      "business_profile_url": null,
+      "business_rendered": false,
+      "control_business": null,
+      "control_url": null,
+      "control_rendered": null,
+      "access_barrier": "not_attempted",
+      "determination": "unable_to_verify"
+    }
+  ],
+  "outreach_problems": [
+    {
+      "problem": "Your grocery catalog lives on third-party ordering pages — your own website is a single landing page, so shoppers who find you can't browse your actual shelves on a site you control.",
+      "regular": "We noticed your website sends shoppers to outside ordering pages to see your products — your own site doesn't show what's on your shelves.",
+      "hook": "Try being your own customer: search for the store, click through, and count how many steps it takes to see a single product before you leave their site.",
+      "solution": "Build out the owned site with a browsable digital version of the physical shelves — product categories, prepared-food menu, and ordering — so customers see what you carry before they visit and can order ahead for pickup.",
+      "evidence": "website: single-page site; 'Shop Indian Grocery' links out to nrsgo.com and 'Order Food Now' to order.online — no on-domain catalog",
+      "outreach_use": "Cold-call opener or email hook — leads with a concrete, verifiable gap the owner can check in 30 seconds"
+    },
+    {
+      "problem": "Your public listings don't fully agree on who you are — Google and Facebook show 'Sabzi Mandi', your website and legal page say 'Indiana Sabzi Mandi', and Google still displays an 'Own this business?' prompt.",
+      "regular": "Across your profiles the name appears two different ways, and Google is still inviting someone to claim the listing — that can make the shop look less established than it is.",
+      "hook": "Your Google page is ranked well enough that customers find you — but the listing still asks 'Own this business?', which quietly signals to shoppers that nobody is minding it.",
+      "solution": "Claim and unify the profiles under one canonical name, confirm hours and categories, and keep the listing actively managed so the claim prompt disappears and every surface tells the same story.",
+      "evidence": "platforms.google.displayed_name 'Sabzi Mandi' vs website 'Indiana Sabzi Mandi'; 'Own this business?' prompt visible on the Google listing",
+      "outreach_use": "Objection response or follow-up touch — pairs naturally after the website conversation since both are 'your listings don't quite reflect the store you run'"
+    }
+  ],
+  "benefits": [
+    "Shoppers searching for Indian groceries or specific dishes near 96th Street can browse your actual shelves — rice, spices, produce, frozen foods — on a site you control instead of leaving for a third-party page.",
+    "A browsable catalog on your own domain gives the store a stronger search presence for the exact products customers ask for, complementing the visibility you already have on Google and DoorDash.",
+    "Unifying the name and claiming the Google listing removes the 'Own this business?' prompt, so every profile tells customers the same story about a store that clearly is well run.",
+    "Keeping SNAP/EBT acceptance and the prepared-food kitchen visible across your own surfaces reaches customers who filter for exactly those offerings."
+  ]
+}

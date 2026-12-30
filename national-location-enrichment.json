@@ -1,0 +1,201 @@
+{
+  "city": "United States",
+  "state": "US",
+  "location_name": "United States",
+  "meta_title": "Local Businesses Across the US — VisibleShelf Directory",
+  "description": "Browse local businesses across the United States — shops, markets, and specialty stores in covered cities and suburbs, listed from public information and organized by state and market.",
+  "keywords": [
+    "local businesses near me",
+    "local business directory",
+    "shops near me",
+    "local stores directory",
+    "small businesses near me",
+    "local shops by state",
+    "businesses in my city",
+    "independent stores directory",
+    "local grocery stores",
+    "find local businesses"
+  ],
+  "secondary_categories": [
+    "Grocery Store",
+    "Convenience Store",
+    "Clothing Store",
+    "Furniture Store",
+    "Hardware Store",
+    "Bakery"
+  ],
+  "schema_type_hint": "CollectionPage",
+  "top_categories": [
+    "Grocery Store",
+    "Convenience Store",
+    "Restaurant",
+    "Clothing Store",
+    "Furniture Store",
+    "Hardware Store",
+    "Bakery",
+    "Thrift Store"
+  ],
+  "body_copy": "VisibleShelf is a national directory of local, owner-operated retail businesses. Coverage is organized by state and market, with the deepest representation in established metros, state capitals, and their surrounding suburbs — where everyday retail, restaurants, specialty shops, and service-adjacent businesses are most concentrated.\n\nEvery listing is compiled from public business information. Shoppers can browse by state, then by market, then by category to find brick-and-mortar stores in their area. Coverage continues to expand into new markets and regions.",
+  "shopper_guide": "Start by choosing your state, then your market — most shoppers will find their nearest covered city or suburb there. Within a market page you can filter by category or browse the businesses area by area.\n\nCoverage depth varies by region: major metros and their suburbs are the most complete, while smaller towns and some regions are still filling in. If your area is not yet covered, checking a neighboring market page is a reasonable next step.",
+  "faq": [
+    {
+      "question": "How do I find businesses in my city on VisibleShelf?",
+      "answer": "Browse by state first, then choose your market from the list. Each market page shows the businesses covered there, organized by category and area."
+    },
+    {
+      "question": "Which parts of the country does VisibleShelf cover?",
+      "answer": "Coverage spans multiple states and is concentrated in major metros, state capitals, and suburban markets. The Midwest has the deepest coverage, with the Southeast expanding and select Western and Northeastern markets also covered."
+    },
+    {
+      "question": "Why is my town or city not listed?",
+      "answer": "Coverage grows market by market, and some smaller towns and regions are still being added. If your area is not covered yet, a neighboring market page may still have relevant businesses."
+    },
+    {
+      "question": "Where does the business information come from?",
+      "answer": "Listings are compiled from public business information, including business profiles and directories. The directory lists from public sources rather than paid placements."
+    },
+    {
+      "question": "What kinds of businesses are listed?",
+      "answer": "The directory focuses on brick-and-mortar retail storefronts — grocery stores, clothing and furniture shops, specialty markets, convenience stores, bakeries, and similar local businesses."
+    },
+    {
+      "question": "Can I browse businesses without knowing my exact city?",
+      "answer": "Yes. You can browse by state and region, or use the category shelves to see what kinds of businesses are covered across markets."
+    }
+  ],
+  "area_breakdown": [
+    {
+      "area_name": "Midwest",
+      "description": "The deepest coverage region, spanning state capitals and major metros with their suburbs — everyday retail, restaurants, specialty shops, and service-adjacent businesses.",
+      "strong_categories": ["Grocery Store", "Convenience Store", "Restaurant", "Clothing Store", "Furniture Store"]
+    },
+    {
+      "area_name": "Southeast",
+      "description": "An expanding coverage region with growing representation in major southern metros and their surrounding suburbs.",
+      "strong_categories": ["Grocery Store", "Restaurant", "Convenience Store", "Thrift Store"]
+    },
+    {
+      "area_name": "Northeast",
+      "description": "Selective coverage concentrated in established metros and state capitals, with dense neighborhood retail scenes.",
+      "strong_categories": ["Grocery Store", "Bakery", "Clothing Store", "Furniture Store"]
+    },
+    {
+      "area_name": "West",
+      "description": "Coverage concentrated in select major metros and suburban markets, with thinner representation in smaller communities.",
+      "strong_categories": ["Grocery Store", "Convenience Store", "Restaurant", "Hardware Store"]
+    },
+    {
+      "area_name": "Mountain West",
+      "description": "The lightest coverage region relative to population, with representation in a smaller set of covered markets.",
+      "strong_categories": ["Grocery Store", "Convenience Store", "Restaurant"]
+    }
+  ],
+  "context": {
+    "market_summary": "VisibleShelf covers local, owner-operated retail businesses across multiple US states, organized by state and market. The listing base is compiled from public business information and continues to expand market by market.\n\nCoverage is deepest in state capitals and major metros, where the full range of retail categories — grocery, restaurants and food service, convenience, specialty shops, and services-adjacent retail — is represented. The Midwest is the strongest region; the Southeast is expanding; the West and Northeast have select coverage; and rural and small-town markets are thinner nationwide.",
+    "top_categories": [
+      "Grocery Store",
+      "Convenience Store",
+      "Restaurant",
+      "Clothing Store",
+      "Furniture Store",
+      "Hardware Store",
+      "Bakery",
+      "Thrift Store"
+    ],
+    "secondary_categories": [
+      "Supermarket",
+      "International Grocery Store",
+      "Produce Market",
+      "Farmers Market",
+      "Home Goods Store",
+      "Pet Store"
+    ],
+    "keywords": [
+      "local businesses near me",
+      "local business directory",
+      "shops near me",
+      "local stores directory",
+      "small businesses near me",
+      "local shops by state",
+      "businesses in my city",
+      "independent stores directory",
+      "local grocery stores",
+      "find local businesses"
+    ],
+    "notable_areas": [
+      "Midwest metros and state capitals",
+      "Southeast major metros",
+      "Northeastern established metros",
+      "Select Western metros",
+      "Suburban retail corridors nationwide"
+    ],
+    "market_notes": "Coverage concentrates in state capitals, major metros, and their contiguous suburbs. Midwest coverage is deepest; Southeast is expanding; Mountain West and rural/small-town markets are thinnest relative to population. Independent and family-owned businesses are a meaningful share of the listing base alongside national chains.",
+    "city_profile": {
+      "metro_description": "multi-state coverage concentrated in US metros and suburban markets",
+      "major_industries": ["everyday retail", "restaurants and food service", "grocery and convenience", "specialty shops", "automotive retail", "trades-adjacent retail"],
+      "growth_trajectory": "expanding into additional markets and states over time",
+      "demographic_character": "varies by market — coverage spans diverse urban, suburban, college-town, and industrial communities",
+      "market_character": "A national directory of local retail storefronts — coverage depth varies by market, with the strongest representation in established metros and growing coverage in suburbs and smaller markets."
+    },
+    "market_gaps": [
+      {
+        "category": "Mountain West",
+        "signal": "Populous western states have fewer covered markets relative to their retail base",
+        "area": "Mountain West region"
+      },
+      {
+        "category": "Rural and small-town markets",
+        "signal": "Coverage concentrates in metros and suburbs; small-town retail is thinner",
+        "area": "rural markets nationwide"
+      },
+      {
+        "category": "Southeastern metros",
+        "signal": "Several large southern metros remain lightly covered while the region expands",
+        "area": "Southeast"
+      }
+    ],
+    "metro_context": "The directory organizes coverage by state, then by market — each market page covers a principal city and its surrounding suburbs. Within a state, markets relate to one another by metro region: shoppers in a suburb may find the nearest covered market is the adjacent city or a neighboring suburb rather than the state capital.\n\nCoverage is not uniform — major metros and state capitals are the most complete, and shoppers in smaller communities may need to check a nearby market page for the closest selection of businesses.",
+    "metro_dynamics": [
+      {
+        "city": "Midwest",
+        "state": "US",
+        "relationship": "deepest coverage region",
+        "character": "established metros and state capitals",
+        "business_scene": "everyday retail, restaurants, specialty shops, strong grocery and convenience representation",
+        "notes": "broadest market coverage of any region"
+      },
+      {
+        "city": "Southeast",
+        "state": "US",
+        "relationship": "expanding coverage region",
+        "character": "growing metros and suburbs",
+        "business_scene": "restaurants, retail, services-adjacent shops",
+        "notes": "coverage depth varies by market"
+      },
+      {
+        "city": "Northeast",
+        "state": "US",
+        "relationship": "selective coverage region",
+        "character": "established metros",
+        "business_scene": "restaurants, specialty retail, dense neighborhood shopping",
+        "notes": "concentrated in larger metropolitan areas"
+      },
+      {
+        "city": "West",
+        "state": "US",
+        "relationship": "selective coverage region",
+        "character": "major metros and suburbs",
+        "business_scene": "retail, specialty shops, restaurants",
+        "notes": "thinner coverage outside major metros"
+      },
+      {
+        "city": "Mountain West",
+        "state": "US",
+        "relationship": "lightest coverage region",
+        "character": "smaller set of covered markets",
+        "business_scene": "everyday retail and services",
+        "notes": "fewer covered markets relative to population"
+      }
+    ]
+  }
+}

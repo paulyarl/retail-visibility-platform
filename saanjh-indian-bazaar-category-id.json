@@ -1,0 +1,168 @@
+{
+  "audit_metadata": {
+    "audit_date": "2026-12-30",
+    "requested_business": {
+      "business_name": "Saanjh Indian Bazaar",
+      "city": "Avon",
+      "state": "IN",
+      "address": "585 S Dan Jones Rd, Avon, IN 46123",
+      "phone": "(317) 268-6489"
+    }
+  },
+  "business_name": "Saanjh Indian Bazaar",
+  "business_type": "hybrid",
+  "candidate_categories": [
+    {
+      "category": "Indian Grocery Store",
+      "confidence": "high",
+      "is_known_category": true,
+      "subcategory": null,
+      "reasoning": "GBP primary category is 'Indian grocery store' with a 'Small business' designator; description confirms 'fresh vegetarian meals and traditional snacks' alongside grocery retail. Avon/Hendricks County peers on this shelf include other Indian and South Asian markets; the Indianapolis-metro Indian-grocery shelf is well populated (Virsa, Apna Bazaar, Desi Bazar, Indiana Sabzi Mandi).",
+      "evidence_sources": [
+        { "source": "google", "url": "https://www.google.com/search?q=%22Saanjh+Indian+Bazaar%22+585+S+Dan+Jones+Rd", "finding": "GBP primary category 'Indian grocery store' + 'Small business' label; 4.5 rating, 210 reviews; highlights On-site parking, Prepared foods, SNAP/EBT" },
+        { "source": "google", "url": "https://www.google.com/search?q=%22Saanjh+Indian+Bazaar%22", "finding": "Review snippets: 'Nice selection and delicious home cooked food', 'Great Variety... Nice clean well organized store'" }
+      ]
+    },
+    {
+      "category": "Indian Restaurant",
+      "confidence": "medium",
+      "is_known_category": true,
+      "subcategory": null,
+      "reasoning": "A dedicated Kitchen schedule (9:30 AM–8:30 PM) and 'Prepared foods' highlight plus reviews praising 'home cooked food' establish a real prepared-food operation — but grocery retail remains the dominant format (GBP category, SNAP/EBT grocery signals), so restaurant is secondary.",
+      "evidence_sources": [
+        { "source": "google", "url": "https://www.google.com/search?q=%22Saanjh+Indian+Bazaar%22", "finding": "Kitchen hours 9:30 AM–8:30 PM published alongside store hours; 'Prepared foods' highlight; review 'delicious home cooked food which is fresh'" }
+      ]
+    },
+    {
+      "category": "International Grocery Store",
+      "confidence": "medium",
+      "is_known_category": true,
+      "subcategory": null,
+      "reasoning": "Indian grocery assortment sits within international-grocery browse intent; weaker than the Indian-specific label but a legitimate adjacent shelf.",
+      "evidence_sources": [
+        { "source": "google", "url": "https://www.google.com/search?q=%22Saanjh+Indian+Bazaar%22", "finding": "'Indian grocery store' category and Indian-market positioning ('bazaar')" }
+      ]
+    },
+    {
+      "category": "Indian Sweets Shop",
+      "confidence": "low",
+      "is_known_category": true,
+      "subcategory": null,
+      "reasoning": "'Traditional snacks' hints at mithai/namkeen but no sweets-specific evidence was verified — included as a low-confidence adjacent shelf only.",
+      "evidence_sources": [
+        { "source": "google", "url": "https://www.google.com/search?q=%22Saanjh+Indian+Bazaar%22", "finding": "GBP description mentions 'traditional snacks'" }
+      ]
+    },
+    {
+      "category": "Grocery Store",
+      "confidence": "medium",
+      "is_known_category": true,
+      "subcategory": null,
+      "reasoning": "Broad parent shelf and fallback — SNAP/EBT acceptance and grocery retail are verified.",
+      "evidence_sources": [
+        { "source": "google", "url": "https://www.google.com/search?q=%22Saanjh+Indian+Bazaar%22", "finding": "GBP highlights: Accepts SNAP/EBT; 'Nice clean well organized store' review" }
+      ]
+    }
+  ],
+  "primary_category": "Indian Grocery Store",
+  "primary_category_confidence": "high",
+  "reasoning": "Unambiguous: GBP's own primary category is 'Indian grocery store', corroborated by the Indian-bazaar name, vegetarian-meals-and-snacks description, and review language around selection and variety. The prepared-foods kitchen is a real secondary facet expressed as its own candidate (Indian Restaurant), matching the hybrid rule — grocery stays canonical. Confidence high; the only notable gap is that the GBP 'website' field points to a TikTok profile rather than an owned domain.",
+  "business_summary": "Saanjh Indian Bazaar is an Indian grocery and prepared-foods hybrid on South Dan Jones Road in Avon (Hendricks County), holding a strong 4.5-star Google profile across 210 reviews with a 'Small business' label. Highlights include a dedicated kitchen (9:30 AM–8:30 PM) serving fresh vegetarian meals, traditional snacks, SNAP/EBT acceptance, and on-site parking. Digital footprint is thin for the review volume: the GBP website field points to a TikTok profile, there is a Facebook page with a single recommendation vote, and no owned website, Yelp, or BBB presence was verified.",
+  "public_narrative": "Saanjh Indian Bazaar is an Indian Grocery Store on South Dan Jones Road in Avon, Indiana, serving the Hendricks County community with Indian pantry staples, fresh vegetarian meals, and traditional snacks. A kitchen on site prepares hot food daily, and the store accepts SNAP/EBT with convenient on-site parking.",
+  "digital_footprint": {
+    "platforms_found": [
+      {
+        "platform": "google",
+        "url": "https://www.google.com/search?q=%22Saanjh+Indian+Bazaar%22+585+S+Dan+Jones+Rd",
+        "claimed": null,
+        "rating": 4.5,
+        "review_count": 210,
+        "has_website": true,
+        "notes": "GBP primary category 'Indian grocery store' with 'Small business' label; website field points to TikTok (social, not owned domain); hours Mon–Sun 9 AM–9 PM, Kitchen 9:30 AM–8:30 PM; highlights On-site parking, Prepared foods, SNAP/EBT; 'Own this business?' prompt visible; live popular-times 'a little busy', typical visit 10 min"
+      },
+      {
+        "platform": "facebook",
+        "url": "https://www.facebook.com/p/Saanjh-Indian-bazaar-100086977660634/",
+        "claimed": null,
+        "rating": 5.0,
+        "review_count": 1,
+        "has_website": null,
+        "notes": "Facebook page exists; surfaced via GBP 'Reviews from the web' (5/5, 1 vote); not independently rendered"
+      },
+      {
+        "platform": "other",
+        "url": "https://www.tiktok.com/@saanjh.bazaar",
+        "claimed": null,
+        "rating": null,
+        "review_count": null,
+        "has_website": null,
+        "notes": "TikTok profile — doubles as the GBP 'website' link and is listed under Profiles; not independently inspected"
+      }
+    ],
+    "website_url": "https://www.tiktok.com/@saanjh.bazaar",
+    "website_status": "unable_to_verify",
+    "social_profiles": [
+      { "platform": "facebook", "url": "https://www.facebook.com/p/Saanjh-Indian-bazaar-100086977660634/" },
+      { "platform": "tiktok", "url": "https://www.tiktok.com/@saanjh.bazaar" }
+    ],
+    "gbp_primary_category": "Indian grocery store",
+    "years_in_business_estimate": null,
+    "signature_products_services": [
+      "fresh vegetarian meals (kitchen)",
+      "traditional snacks",
+      "Indian grocery staples",
+      "SNAP/EBT acceptance",
+      "on-site parking"
+    ]
+  },
+  "nap": {
+    "canonical_name": "Saanjh Indian Bazaar",
+    "address_line1": "585 S Dan Jones Rd",
+    "address_line2": null,
+    "city": "Avon",
+    "state": "IN",
+    "postal_code": "46123",
+    "country_code": "US",
+    "phone": "(317) 268-6489",
+    "website": null,
+    "email": null,
+    "directory_profile_urls": [
+      { "platform": "google", "url": "https://www.google.com/search?q=%22Saanjh+Indian+Bazaar%22+585+S+Dan+Jones+Rd" },
+      { "platform": "facebook", "url": "https://www.facebook.com/p/Saanjh-Indian-bazaar-100086977660634/" },
+      { "platform": "other", "url": "https://www.tiktok.com/@saanjh.bazaar" }
+    ],
+    "field_confidence": [
+      { "field": "business_name", "confidence": "high", "source": "GBP displays 'SAANJH INDIAN BAZAAR' — all-caps styling of same name" },
+      { "field": "address_line1", "confidence": "high", "source": "GBP displays 585 S Dan Jones Rd" },
+      { "field": "city", "confidence": "high", "source": "GBP displays Avon" },
+      { "field": "state", "confidence": "high", "source": "GBP displays IN" },
+      { "field": "postal_code", "confidence": "high", "source": "GBP displays 46123" },
+      { "field": "country_code", "confidence": "high", "source": "US address on GBP" },
+      { "field": "phone", "confidence": "high", "source": "GBP displays (317) 268-6489; matches the business's own 'Phone# 3172686489' profile line" },
+      { "field": "website", "confidence": "low", "source": "No owned domain found — GBP website field points to TikTok profile" },
+      { "field": "email", "confidence": "low", "source": "No email observed on any consulted surface" }
+    ],
+    "provenance": "NAP taken directly from the Google Business Profile listing; the website field on GBP holds a TikTok URL, so no canonical owned domain could be verified."
+  },
+  "evidence_sources": [
+    { "source": "google", "url": "https://www.google.com/search?q=%22Saanjh+Indian+Bazaar%22+585+S+Dan+Jones+Rd", "finding": "GBP: 'Indian grocery store' + 'Small business' category, 4.5/210 reviews, fresh vegetarian meals and traditional snacks, kitchen hours 9:30 AM–8:30 PM, store hours Mon–Sun 9 AM–9 PM, SNAP/EBT + prepared foods + parking highlights, website field = TikTok, FB/IG-style social links" },
+    { "source": "facebook", "url": "https://www.facebook.com/p/Saanjh-Indian-bazaar-100086977660634/", "finding": "Facebook page exists with a 5/5 recommendation surfaced via GBP 'Reviews from the web'" },
+    { "source": "tiktok", "url": "https://www.tiktok.com/@saanjh.bazaar", "finding": "TikTok profile — serves as the GBP website link and listed under Profiles; not independently inspected" }
+  ],
+  "observed_attributes": [
+    { "platform": "google", "key": "on_site_parking", "label": "On-site parking", "source_url": "https://www.google.com/search?q=%22Saanjh+Indian+Bazaar%22", "as_of": "2026-12-30" },
+    { "platform": "google", "key": "prepared_foods", "label": "Prepared foods", "source_url": "https://www.google.com/search?q=%22Saanjh+Indian+Bazaar%22", "as_of": "2026-12-30" },
+    { "platform": "google", "key": "accepts_snap_ebt", "label": "Accepts SNAP/EBT", "source_url": "https://www.google.com/search?q=%22Saanjh+Indian+Bazaar%22", "as_of": "2026-12-30" }
+  ],
+  "data_quality": {
+    "sources_consulted": 3,
+    "limitations": [
+      "WEBSITE FIELD IS A SOCIAL LINK: the GBP 'Website' button points to tiktok.com/@saanjh.bazaar — no owned domain was found or verified. No site content could be audited; website_status recorded as unable_to_verify rather than none_found because a web presence (social) does exist.",
+      "GBP claim status not confirmed — 'Own this business?' prompt is visible, but the business description, hours, kitchen schedule, and social links suggest active management; status likely_claimed.",
+      "Facebook and TikTok profiles were linked from GBP but not independently rendered.",
+      "Yelp and BBB presence not verified.",
+      "Prepared-foods depth verified via GBP highlights, kitchen hours, and review snippets — no menu surface exists to inspect."
+    ],
+    "overall_confidence": "high"
+  }
+}

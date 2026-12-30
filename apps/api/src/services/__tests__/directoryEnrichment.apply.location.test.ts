@@ -6,8 +6,10 @@
  * Covers:
  * - The ('__location__', city, state) row is written literally.
  * - trigger_source='campaign_run' + campaign/execution lineage.
- * - Merge contract: AI wins when non-empty; deterministic aggregates fill
- *   gaps; AI top_categories fill secondary_categories before aggregates.
+ * - Merge contract: AI wins when non-empty for copy fields; category label
+ *   lists union instead of electing a winner — measured shelf categories
+ *   always lead and packet labels can only append (embrace and extend, a
+ *   packet can never hide a shelf category).
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
@@ -261,6 +263,45 @@ describe('applyEnrichmentPacket — national (__all__) location row', () => {
     // text[] fragments serialize their values inside nested Prisma.sql).
     expect(JSON.stringify(upsert!.values)).toContain('restaurants');
   });
+
+  it('unions packet category labels with the measured shelf — extend, never replace', async () => {
+    // The measured shelf carries 'smoke shop' + 'african grocery'; the AI
+    // packet emitted a generic list that forgot both. Under the old
+    // replace contract the shelf categories would disappear from the row.
+    mockQueries([
+      { primary_category: 'smoke shop', cnt: 51n },
+      { primary_category: 'african grocery', cnt: 30n },
+    ]);
+
+    await service.applyEnrichmentPacket({
+      campaign: { id: 'mcamp-loc-merge', city: '__all__', state: '__all__' },
+      packet: {
+        meta_title: 'x',
+        description: 'x',
+        top_categories: ['Grocery Store', 'Convenience Store'],
+        secondary_categories: ['Clothing Store'],
+        context: { top_categories: ['Grocery Store'] },
+      } as any,
+    });
+
+    const upsert = findUpsert();
+    const ctxVal = findContextValue(upsert) as any;
+    expect(ctxVal).toBeDefined();
+    const tops = ctxVal.top_categories as string[];
+    // Measured shelf categories lead in listing order; every packet label
+    // (from context and the packet-level lists) appends — nothing is lost.
+    expect(tops.slice(0, 2)).toEqual(['smoke shop', 'african grocery']);
+    expect(tops).toContain('Grocery Store');
+    expect(tops).toContain('Convenience Store');
+    expect(tops).toContain('Clothing Store');
+
+    // The secondary_categories column unions the same way — aggregate tops
+    // lead, packet extras append.
+    const vals = JSON.stringify(upsert!.values);
+    expect(vals).toContain('smoke shop');
+    expect(vals).toContain('Clothing Store');
+    expect(vals).toContain('Grocery Store');
+  });
 });
 
 describe('enrichLocation — national (__all__) deterministic sync', () => {
@@ -301,6 +342,50 @@ describe('enrichLocation — national (__all__) deterministic sync', () => {
     expect(ctxVal).toBeDefined();
     expect((ctxVal as any).market_summary).toBe('prior context');
     expect(upsert!.values).toContain('pg_sweep');
+  });
+
+  it('self-heals context.top_categories against the measured shelf on restamp', async () => {
+    // The stored row's context was written by a packet that forgot the real
+    // shelf ('smoke shop' has 51 listings). The next deterministic sync must
+    // union the measured set back in — shelf first, prior extras preserved.
+    const existingRow = {
+      ...appliedRow,
+      category_name: 'United States',
+      city: '__all__',
+      state: '__all__',
+      composer_version: 2,
+      context: { top_categories: ['african grocery'], market_summary: 'prior context' },
+    };
+    mockQueryRaw.mockImplementation((...args: any[]) => {
+      const sql = args[0];
+      const tagged = Array.isArray(sql);
+      const text = tagged ? sql.join(' ') : (sql?.strings ?? []).join(' ');
+      const values = tagged ? args.slice(1) : (sql?.values ?? []);
+      sqlCalls.push({ text, values });
+      if (text.includes('INSERT INTO directory_category_enrichment')) {
+        return Promise.resolve([appliedRow]);
+      }
+      if (text.includes('GROUP BY primary_category')) {
+        return Promise.resolve([{ primary_category: 'smoke shop', cnt: 51n }]);
+      }
+      if (text.includes('COUNT(DISTINCT city)') || text.includes('GROUP BY city, state')) {
+        return Promise.resolve([]);
+      }
+      if (text.includes('category_key != ')) {
+        return Promise.resolve([]); // no national category packets
+      }
+      if (text.includes('SELECT * FROM directory_category_enrichment')) {
+        return Promise.resolve([existingRow]);
+      }
+      return Promise.resolve([]);
+    });
+
+    await service.enrichLocation('__all__', '__all__', { triggerSource: 'pg_sweep' });
+
+    const ctxVal = findContextValue(findUpsert()) as any;
+    expect(ctxVal).toBeDefined();
+    expect(ctxVal.top_categories).toEqual(['smoke shop', 'african grocery']);
+    expect(ctxVal.market_summary).toBe('prior context');
   });
 
   it('writes the deterministic baseline packet when no campaign row exists', async () => {

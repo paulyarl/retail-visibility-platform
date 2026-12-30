@@ -1,0 +1,943 @@
+{
+  "audit_metadata": {
+    "audit_date": "2026-12-30",
+    "requested_business": {
+      "business_name": "Virsa Indian Grocery Store",
+      "city": "Plainfield",
+      "state": "IN",
+      "category": "Indian Grocery Store",
+      "address": "2465 E Main St, Plainfield, IN, 46168",
+      "phone": "(317) 742-0024"
+    },
+    "matched_business": {
+      "business_name": "Virsa Indian Grocery Store",
+      "category": "Indian Grocery Store",
+      "store_format": "grocery_plus_prepared_foods",
+      "hybrid_role": "On-site kitchen serving prepared regional dishes plus catering; grocery retail is the dominant format",
+      "address": "2465 E Main St, Plainfield, IN 46168",
+      "phone": "(317) 742-0024",
+      "website": "http://www.virsagrocerystore.com/"
+    },
+    "identity_status": "confirmed",
+    "identity_confidence": "high",
+    "identity_corroboration_sources": ["google", "facebook", "instagram", "tiktok"],
+    "limitations": [
+      "Website domain virsagrocerystore.com is hijacked — resolves to an unrelated Indonesian gambling site; no business website content could be verified.",
+      "Only 3 Google review snippets were observable in the operator-provided capture out of 138 total; review-response metrics cannot be computed and are recorded as null rather than estimated.",
+      "Holiday special-hours values for New Year's Eve and New Year's Day were flagged 'Hours might differ' but not expanded in the capture.",
+      "Facebook page content beyond a 5/5 recommendation vote (surfaced via Google) could not be rendered; Instagram and TikTok profiles were linked but not inspected.",
+      "Yelp and BBB presence not verified; no render controls completed for those platforms.",
+      "No Category Market Context block was provided — signal_checklist is suppressed."
+    ]
+  },
+  "detected_signals": [
+    {
+      "code": "WC_DOMAIN_HIJACKED",
+      "narrative": "The website URL published on the Google profile — virsagrocerystore.com — resolves to 'LELE10', an unrelated Indonesian online-gambling site with slot and game content. Customers who tap the website link on the store's own Google listing land on foreign gambling spam.",
+      "subject_url": "http://www.virsagrocerystore.com/",
+      "evidence": "website.status=hijacked; website.issues[0]",
+      "opportunity": "Reclaim or replace the domain and stand up a real site (or remove the dead link) so the GBP website field stops routing customers to spam.",
+      "platforms": ["google", "owned_site"]
+    },
+    {
+      "code": "INT_MULTISOURCE_IDENTITY",
+      "narrative": "Identity corroborated across Google, Facebook, Instagram, and TikTok — all linked from the GBP and consistent on name and Plainfield location.",
+      "subject_url": null,
+      "evidence": "audit_metadata.identity_corroboration_sources",
+      "opportunity": null,
+      "platforms": ["google", "facebook", "instagram", "tiktok"]
+    },
+    {
+      "code": "INT_CATEGORY_SPECIALIZATION",
+      "narrative": "Indian grocery specialization is directly evidenced: GBP primary category is 'Indian grocery store', the description cites South Asian pantry staples (spices, rice, lentils), and reviews confirm grocery quality plus a kitchen.",
+      "subject_url": null,
+      "evidence": "platforms.google.primary_category; platforms.google.category_fit_assessment",
+      "opportunity": null,
+      "platforms": ["google"]
+    },
+    {
+      "code": "INT_ACTIVE_OPERATIONAL_EVIDENCE",
+      "narrative": "Live 'as busy as it gets' popular-times signal, current hours display, four active marketplace ordering links, and social profiles linked from GBP all indicate current operation.",
+      "subject_url": null,
+      "evidence": "platforms.google; channels_scanned",
+      "opportunity": null,
+      "platforms": ["google", "marketplace"]
+    },
+    {
+      "code": "INT_UNDEREXPOSED_CREDENTIAL",
+      "narrative": "SNAP/EBT acceptance, on-site parking, catering, and the prepared-food kitchen are verified on GBP but the hijacked website means none of it is reachable through the store's own domain — and marketplace storefronts carry only a subset of the story.",
+      "subject_url": "http://www.virsagrocerystore.com/",
+      "evidence": "website.status=hijacked; observed_assets",
+      "opportunity": "A working owned site becomes the canonical surface for SNAP, catering, kitchen menu, and product categories that marketplaces don't fully carry.",
+      "platforms": ["owned_site", "marketplace"]
+    }
+  ],
+  "summary": "Virsa Indian Grocery Store is a healthy, well-exposed Indian grocery and kitchen hybrid at 2465 E Main St in Plainfield — 4.3 stars across 138 Google reviews, an exact 'Indian grocery store' category, SNAP/EBT and credit-card acceptance, on-site parking, and ordering live on four marketplaces (Postmates, DoorDash, order.online, Uber Eats) plus Facebook, Instagram, and TikTok. Two verified defects stand out: the website domain published on the profile is hijacked and resolves to an unrelated Indonesian gambling site, and holiday hours are flagged 'might differ' for New Year's Eve and New Year's Day without confirmed special-hours entries. The primary opportunity is reclaiming that web presence — a working site or a corrected link — because everything else about the digital footprint, including a complete weekly hours grid, is already in place.",
+  "public_narrative": "Virsa Indian Grocery Store is an Indian Grocery Store on East Main Street in Plainfield, Indiana, serving home cooks with South Asian pantry staples, spices, rice, lentils, and fresh produce. An on-site kitchen prepares regional Indian dishes, catering is available for events, and the store accepts SNAP/EBT with on-site parking. Ordering and delivery are offered through major platforms including DoorDash, Uber Eats, and Postmates.",
+  "business_type": "hybrid",
+  "platforms": {
+    "google": {
+      "profile_status": "likely_claimed",
+      "rating": 4.3,
+      "total_reviews": 138,
+      "reviews_with_observable_response": null,
+      "observable_unanswered_reviews": null,
+      "observable_unanswered_negative_reviews": null,
+      "observable_unanswered_positive_reviews": null,
+      "observable_response_rate_percent": null,
+      "oldest_observable_unanswered_review": null,
+      "newest_observable_unanswered_review": null,
+      "primary_category": "Indian grocery store",
+      "additional_categories": [],
+      "category_fit_assessment": "Direct match — the GBP primary category is 'Indian grocery store', corroborated by the description's South Asian pantry-staples positioning, review tags for fresh veggies and quality groceries, and the prepared regional dishes/kitchen offering. No misalignment.",
+      "displayed_name": "Virsa Indian Grocery Store",
+      "displayed_address": "2465 E Main St, Plainfield, IN 46168",
+      "displayed_phone": "(317) 742-0024",
+      "displayed_website": "http://www.virsagrocerystore.com/",
+      "profile_issues": [
+        "Website link resolves to a hijacked domain (Indonesian gambling content) — the profile's own site field routes customers to spam",
+        "'Own this business?' prompt visible despite active management signals (ordering links, description, social links)",
+        "Holiday hours flagged 'Hours might differ' for New Year's Eve and New Year's Day — worth confirming special-hours entries are current"
+      ],
+      "photo_count": null,
+      "photo_types": [],
+      "special_hours_present": true,
+      "attributes": [
+        { "key": "accepts_credit_cards", "label": "Accepts credit cards", "source_url": "https://www.google.com/search?q=%22Virsa+Indian+Grocery+Store%22", "as_of": "2026-12-30" },
+        { "key": "on_site_parking", "label": "On-site parking", "source_url": "https://www.google.com/search?q=%22Virsa+Indian+Grocery+Store%22", "as_of": "2026-12-30" }
+      ],
+      "alternate_profiles": [],
+      "profile_url": "https://www.google.com/maps/search/?api=1&query=Virsa+Indian+Grocery+Store+2465+E+Main+St+Plainfield+IN",
+      "data_status": "partial"
+    },
+    "yelp": {
+      "profile_status": "unable_to_verify",
+      "rating": null,
+      "total_reviews": null,
+      "reviews_with_observable_response": null,
+      "observable_unanswered_reviews": null,
+      "observable_unanswered_negative_reviews": null,
+      "observable_unanswered_positive_reviews": null,
+      "observable_response_rate_percent": null,
+      "oldest_observable_unanswered_review": null,
+      "newest_observable_unanswered_review": null,
+      "displayed_name": null,
+      "displayed_address": null,
+      "displayed_phone": null,
+      "displayed_website": null,
+      "attributes": [],
+      "alternate_profiles": [],
+      "profile_url": null,
+      "data_status": "unable_to_verify"
+    },
+    "facebook": {
+      "profile_status": "unable_to_verify",
+      "rating_or_recommendation": 5.0,
+      "total_reviews": 1,
+      "reviews_with_observable_response": null,
+      "observable_unanswered_reviews": null,
+      "observable_unanswered_negative_reviews": null,
+      "observable_unanswered_positive_reviews": null,
+      "observable_response_rate_percent": null,
+      "oldest_observable_unanswered_review": null,
+      "newest_observable_unanswered_review": null,
+      "displayed_name": "Virsa Indian Grocery Store",
+      "displayed_address": null,
+      "displayed_phone": null,
+      "displayed_website": null,
+      "profile_issues": [
+        "Page content could not be rendered directly; only a 5/5 recommendation vote surfaced via Google's 'Reviews from the web' syndication"
+      ],
+      "attributes": [],
+      "alternate_profiles": [],
+      "profile_url": "https://www.facebook.com/p/Virsa-Indian-Grocery-Store-100095055057072/",
+      "data_status": "partial"
+    },
+    "bbb": {
+      "profile_status": "unable_to_verify",
+      "letter_grade": null,
+      "numeric_grade": null,
+      "accreditation_status": "unknown",
+      "customer_rating": null,
+      "total_reviews": null,
+      "unanswered_complaints": null,
+      "displayed_name": null,
+      "displayed_address": null,
+      "displayed_phone": null,
+      "displayed_website": null,
+      "attributes": [],
+      "profile_url": null,
+      "data_status": "unable_to_verify"
+    }
+  },
+  "specialized_sources_audited": [
+    {
+      "source": "loc8nearme (discovery directory)",
+      "tier": 2,
+      "source_type": "vertical_directory",
+      "consulted": false,
+      "findings": "Discovery-lead source — identity, assortment, and rating corroborated via the operator's GBP capture instead; page not independently rendered.",
+      "url": null,
+      "accessed_date": "2026-12-30"
+    },
+    {
+      "source": "connectmyindia NRI grocery list (community directory)",
+      "tier": 2,
+      "source_type": "professional_network",
+      "consulted": false,
+      "findings": "Discovery-lead corroboration of identity; not independently rendered.",
+      "url": null,
+      "accessed_date": "2026-12-30"
+    },
+    {
+      "source": "a2indy.com category roster",
+      "tier": 3,
+      "source_type": "other",
+      "consulted": false,
+      "findings": "Discovery-lead directory entry with rating/hours snippet; not independently rendered.",
+      "url": null,
+      "accessed_date": "2026-12-30"
+    },
+    {
+      "source": "Google Shopping / Instacart / DoorDash / Uber Eats / Postmates marketplaces",
+      "tier": 2,
+      "source_type": "other",
+      "consulted": true,
+      "findings": "GBP 'Order' section links live storefronts on Postmates, DoorDash, order.online (pickup=true), and Uber Eats — marketplace ordering is verified as a stated offer; storefronts themselves were not rendered.",
+      "url": "https://www.doordash.com/store/virsa-indian-grocery-store-plainfield-26335245/",
+      "accessed_date": "2026-12-30"
+    },
+    {
+      "source": "SNAP / FNS food-retailer listings",
+      "tier": 3,
+      "source_type": "other",
+      "consulted": false,
+      "findings": "Not attempted — SNAP/EBT acceptance is already displayed as a GBP highlight.",
+      "url": null,
+      "accessed_date": "2026-12-30"
+    },
+    {
+      "source": "Indiana business registration records",
+      "tier": 3,
+      "source_type": "other",
+      "consulted": false,
+      "findings": "Not attempted — legal entity name unverified.",
+      "url": null,
+      "accessed_date": "2026-12-30"
+    }
+  ],
+  "channels_scanned": [
+    {
+      "channel": "google",
+      "url": "https://www.google.com/search?q=%22Virsa+Indian+Grocery+Store%22+2465+E+Main+St",
+      "rendered": true,
+      "access_barrier": "none",
+      "offers_observed": ["Indian grocery store category", "prepared regional dishes", "catering", "SNAP/EBT", "credit cards", "on-site parking", "ordering via Postmates/DoorDash/order.online/UberEats"],
+      "notable_activity": ["4.3 rating, 138 reviews", "live popular-times 'as busy as it gets'", "social profiles linked", "business description present"],
+      "fulfillment_modes": ["in_store", "pickup", "delivery"],
+      "payment_modes": ["card"],
+      "availability_channel": "phone",
+      "last_activity": null,
+      "confidence": "verified_on_surface"
+    },
+    {
+      "channel": "owned_site",
+      "url": "http://www.virsagrocerystore.com/",
+      "rendered": true,
+      "access_barrier": "none",
+      "offers_observed": [],
+      "notable_activity": ["Domain resolves to 'LELE10' Indonesian online-gambling content — hijacked, not the business's site"],
+      "fulfillment_modes": [],
+      "payment_modes": [],
+      "availability_channel": "none",
+      "last_activity": null,
+      "confidence": "verified_on_surface"
+    },
+    {
+      "channel": "marketplace",
+      "url": "https://www.doordash.com/store/virsa-indian-grocery-store-plainfield-26335245/",
+      "rendered": false,
+      "access_barrier": "not_attempted",
+      "offers_observed": ["DoorDash storefront", "Uber Eats storefront", "Postmates storefront", "order.online pickup ordering"],
+      "notable_activity": ["Four marketplace ordering links published on GBP"],
+      "fulfillment_modes": ["delivery", "pickup"],
+      "payment_modes": ["online_payment"],
+      "availability_channel": "web_form",
+      "last_activity": null,
+      "confidence": "verified_on_surface"
+    },
+    {
+      "channel": "facebook",
+      "url": "https://www.facebook.com/p/Virsa-Indian-Grocery-Store-100095055057072/",
+      "rendered": false,
+      "access_barrier": "not_attempted",
+      "offers_observed": [],
+      "notable_activity": ["5/5 recommendation vote surfaced via Google 'Reviews from the web'"],
+      "fulfillment_modes": [],
+      "payment_modes": [],
+      "availability_channel": "none",
+      "last_activity": null,
+      "confidence": "verify_with_owner"
+    },
+    {
+      "channel": "instagram",
+      "url": "https://www.instagram.com/virsaindiangrocerystore/",
+      "rendered": false,
+      "access_barrier": "not_attempted",
+      "offers_observed": [],
+      "notable_activity": [],
+      "fulfillment_modes": [],
+      "payment_modes": [],
+      "availability_channel": "none",
+      "last_activity": null,
+      "confidence": "verify_with_owner"
+    },
+    {
+      "channel": "tiktok",
+      "url": "https://www.tiktok.com/@virsaindiangrocerystore",
+      "rendered": false,
+      "access_barrier": "not_attempted",
+      "offers_observed": [],
+      "notable_activity": [],
+      "fulfillment_modes": [],
+      "payment_modes": [],
+      "availability_channel": "none",
+      "last_activity": null,
+      "confidence": "verify_with_owner"
+    },
+    {
+      "channel": "yelp",
+      "url": null,
+      "rendered": false,
+      "access_barrier": "not_attempted",
+      "offers_observed": [],
+      "notable_activity": [],
+      "fulfillment_modes": [],
+      "payment_modes": [],
+      "availability_channel": "none",
+      "last_activity": null,
+      "confidence": "verify_with_owner"
+    },
+    {
+      "channel": "bbb",
+      "url": null,
+      "rendered": false,
+      "access_barrier": "not_attempted",
+      "offers_observed": [],
+      "notable_activity": [],
+      "fulfillment_modes": [],
+      "payment_modes": [],
+      "availability_channel": "none",
+      "last_activity": null,
+      "confidence": "verify_with_owner"
+    }
+  ],
+  "observed_assets": [
+    {
+      "asset": "SNAP/EBT acceptance",
+      "evidence": "GBP highlight 'Accepts SNAP/EBT' displayed on the profile",
+      "source_url": "https://www.google.com/search?q=%22Virsa+Indian+Grocery+Store%22",
+      "observed_on": "google",
+      "also_seen_on": [],
+      "confidence": "verified_on_surface",
+      "underexposed": false,
+      "underexposure_note": null
+    },
+    {
+      "asset": "Four-marketplace ordering coverage",
+      "evidence": "GBP Order section links Postmates, DoorDash, order.online (pickup), and Uber Eats storefronts — delivery and pickup both covered",
+      "source_url": "https://www.google.com/search?q=%22Virsa+Indian+Grocery+Store%22",
+      "observed_on": "google",
+      "also_seen_on": ["marketplace"],
+      "confidence": "verified_on_surface",
+      "underexposed": false,
+      "underexposure_note": null
+    },
+    {
+      "asset": "Prepared-food kitchen and catering",
+      "evidence": "GBP description 'prepared regional dishes'; review 'The kitchen offers great service'; 'catering services they offer are excellent'",
+      "source_url": "https://www.google.com/search?q=%22Virsa+Indian+Grocery+Store%22",
+      "observed_on": "google",
+      "also_seen_on": [],
+      "confidence": "verified_on_surface",
+      "underexposed": true,
+      "underexposure_note": "Catering and the kitchen are mentioned in the description but have no dedicated surface — the hijacked website cannot carry a menu, and marketplace listings may emphasize grocery over catering."
+    },
+    {
+      "asset": "Social trio (Facebook, Instagram, TikTok)",
+      "evidence": "All three profiles linked directly from the GBP Profiles section",
+      "source_url": "https://www.google.com/search?q=%22Virsa+Indian+Grocery+Store%22",
+      "observed_on": "google",
+      "also_seen_on": [],
+      "confidence": "verified_on_surface",
+      "underexposed": false,
+      "underexposure_note": null
+    },
+    {
+      "asset": "Review volume and rating",
+      "evidence": "4.3 stars across 138 Google reviews — meaningful social proof for the category",
+      "source_url": "https://www.google.com/search?q=%22Virsa+Indian+Grocery+Store%22",
+      "observed_on": "google",
+      "also_seen_on": [],
+      "confidence": "verified_on_surface",
+      "underexposed": false,
+      "underexposure_note": null
+    }
+  ],
+  "combined_review_metrics": {
+    "observable_total_reviews": 3,
+    "observable_reviews_with_response": null,
+    "observable_unanswered_reviews": null,
+    "observable_unanswered_negative_reviews": null,
+    "observable_unanswered_positive_reviews": null,
+    "observable_response_rate_percent": null,
+    "observable_unanswered_rate_percent": null,
+    "oldest_unanswered_review": null,
+    "newest_unanswered_review": null,
+    "counts_complete": false
+  },
+  "alignment_scoring": {
+    "misalignment_index": null,
+    "action_classification": "BALANCED_HEALTHY",
+    "lead_disposition": "STANDARD_OUTREACH",
+    "primary_outreach_hook": "The website link on your Google profile doesn't go to Virsa — it lands on an Indonesian gambling site. Every customer who taps it thinks your store's website is gone, or worse.",
+    "alignment_breakdown": {
+      "admin_score": null,
+      "public_sentiment_score": 3.4,
+      "delta": null
+    }
+  },
+  "website": {
+    "url": "http://www.virsagrocerystore.com/",
+    "status": "hijacked",
+    "mobile_friendly": "unable_to_verify",
+    "https": "unable_to_verify",
+    "contact_information_visible": "unable_to_verify",
+    "click_to_call_available": "unable_to_verify",
+    "call_to_action_present": "unable_to_verify",
+    "service_information_present": "unable_to_verify",
+    "location_information_present": "unable_to_verify",
+    "category_specific_content_present": "unable_to_verify",
+    "ordering_or_pickup_info_present": "unable_to_verify",
+    "has_product_browsing": true,
+    "has_product_browsing_observed_on": "marketplace",
+    "has_availability_inquiry": true,
+    "has_availability_inquiry_observed_on": "google",
+    "has_pickup_ordering": true,
+    "has_pickup_ordering_observed_on": "marketplace",
+    "has_delivery_option": true,
+    "has_delivery_option_observed_on": "marketplace",
+    "has_online_store": true,
+    "has_online_store_observed_on": "marketplace",
+    "product_categories_visible": ["South Asian pantry staples", "spices", "rice", "lentils", "prepared regional dishes", "catering"],
+    "issues": [
+      "initial_url=http://www.virsagrocerystore.com/; final_url=http://www.virsagrocerystore.com/; content_loaded=true; access_barrier=none; business_content_observable=false; errors=[] — page renders 'LELE10' Indonesian online-gambling content (slot online, game categories) with co-opted Samsung.com elements; confirmed domain hijack / expired-domain takeover",
+      "The hijacked domain is the URL published on the Google Business Profile — the profile's website field actively routes customers to foreign spam"
+    ],
+    "conversion_opportunities": [
+      "Replace or reclaim the domain and publish a real site — even a single page with menu, hours, phone, and ordering links would convert the hijacked link into an asset",
+      "Surface the kitchen menu, catering inquiry path, and SNAP/EBT acceptance on the owned site — none of these are reachable through the current domain"
+    ]
+  },
+  "nap_consistency": {
+    "overall_status": "consistent",
+    "canonical_name": "Virsa Indian Grocery Store",
+    "canonical_address": "2465 E Main St, Plainfield, IN 46168",
+    "canonical_city": "Plainfield",
+    "canonical_state": "IN",
+    "canonical_zip": "46168",
+    "canonical_phone": "(317) 742-0024",
+    "name_variations": [],
+    "address_variations": [],
+    "phone_variations": [],
+    "material_issues": [
+      "Website domain hijacked — not a NAP issue but a profile-integrity issue recorded under WC_DOMAIN_HIJACKED"
+    ]
+  },
+  "business_hours": {
+    "monday": { "open": "09:00", "close": "21:00", "closed": false },
+    "tuesday": { "open": "09:00", "close": "21:00", "closed": false },
+    "wednesday": { "open": "09:00", "close": "21:00", "closed": false },
+    "thursday": { "open": "09:00", "close": "21:00", "closed": false },
+    "friday": { "open": "09:00", "close": "21:00", "closed": false },
+    "saturday": { "open": "09:00", "close": "21:00", "closed": false },
+    "sunday": { "open": "10:00", "close": "20:00", "closed": false }
+  },
+  "operational_status": {
+    "status": "likely_active",
+    "last_activity_evidence": "Live popular-times 'as busy as it gets' signal, current 'Open · Closes 9 PM' hours display, four live marketplace ordering links, and social profiles linked from GBP",
+    "last_activity_date": null,
+    "evidence_sources": ["google", "marketplace"]
+  },
+  "competitive_benchmarks": [
+    {
+      "business_name": "Desi Bazar",
+      "store_format": "grocery_plus_prepared_foods",
+      "geographic_reach": "Greenwood / south Indianapolis metro",
+      "product_breadth": "broad",
+      "prepared_food_component": true,
+      "delivery_model": "both",
+      "regional_specialization": "Indian grocery with cafe and prepared food",
+      "google_rating": null,
+      "google_review_count": null,
+      "yelp_rating": null,
+      "yelp_review_count": null,
+      "profile_completeness_score": 8,
+      "format_context_note": "Closest format match — independent Indian grocery + prepared food with online ordering; gold-standard exemplar for the category.",
+      "specialization_evidence_direct": true
+    },
+    {
+      "business_name": "Indiana Sabzi Mandi",
+      "store_format": "grocery_plus_prepared_foods",
+      "geographic_reach": "McCordsville / northeast Indianapolis metro",
+      "product_breadth": "broad",
+      "prepared_food_component": true,
+      "delivery_model": "both",
+      "regional_specialization": "Indian grocery with takeout kitchen",
+      "google_rating": 4.4,
+      "google_review_count": 94,
+      "yelp_rating": null,
+      "yelp_review_count": null,
+      "profile_completeness_score": 8,
+      "format_context_note": "Independent Indian grocery + kitchen hybrid with a working owned site — the benchmark Virsa's hijacked domain fails against.",
+      "specialization_evidence_direct": true
+    },
+    {
+      "business_name": "Apna Bazaar",
+      "store_format": "grocery_plus_prepared_foods",
+      "geographic_reach": "Fishers / central Indianapolis metro",
+      "product_breadth": "broad",
+      "prepared_food_component": true,
+      "delivery_model": "both",
+      "regional_specialization": "Indian/Pakistani grocery with halal meat and Apna Kitchen",
+      "google_rating": 4.2,
+      "google_review_count": 396,
+      "yelp_rating": null,
+      "yelp_review_count": null,
+      "profile_completeness_score": 7,
+      "format_context_note": "Same hybrid format at larger review scale; Virsa matches its grocery+kitchen model but Apna Bazaar adds halal meat and catering depth.",
+      "specialization_evidence_direct": true
+    }
+  ],
+  "unanswered_negative_review_examples": [],
+  "negative_review_themes": [],
+  "positive_review_themes": [
+    {
+      "theme": "Grocery quality and value",
+      "observed_frequency": "low",
+      "supporting_review_count": null,
+      "summary": "Observable snippets praise 'great quality groceries', 'fresh veggies', and prices 'low cost compared to other stores' — value positioning resonates."
+    },
+    {
+      "theme": "Kitchen service and catering",
+      "observed_frequency": "low",
+      "supporting_review_count": null,
+      "summary": "Reviews highlight 'great service' from the kitchen and 'excellent' catering — the prepared-food side earns specific praise."
+    }
+  ],
+  "sentiment_context": [
+    {
+      "class": "logistics",
+      "observation": "The store already runs a four-marketplace ordering stack (Postmates, DoorDash, order.online pickup, Uber Eats) — fulfillment coverage is strong but entirely third-party; there is no owned ordering surface because the domain is hijacked.",
+      "evidence": "GBP Order section links four marketplace storefronts; website.status=hijacked",
+      "source": "google",
+      "confidence": "verified_on_surface"
+    },
+    {
+      "class": "demand",
+      "observation": "Catering is a verified, praised service with no dedicated booking or inquiry surface — event customers have only phone or marketplace channels to reach it.",
+      "evidence": "Review: 'the catering services they offer are excellent'; no catering page reachable (website hijacked)",
+      "source": "google",
+      "confidence": "verified_on_surface"
+    }
+  ],
+  "digital_opportunity_score": {
+    "score": 4,
+    "classification": "medium",
+    "components": {
+      "google_profile_maintenance": 1,
+      "review_response_opportunity": 0,
+      "unanswered_negative_reviews": 0,
+      "website_opportunity": 2,
+      "nap_consistency": 0
+    },
+    "rationale": "GBP is well-maintained — exact Indian grocery category, description, attributes, ordering links, complete weekly hours, and holiday flags — with one inconsistent element: the website field points to a hijacked domain (1). Review-response metrics are unverifiable from 3 snippets, so 0 rather than estimated. No observable unanswered negatives. The website is hijacked — effectively unusable — scoring the full 2. NAP is consistent across all observed surfaces. Total 4."
+  },
+  "high_attention": false,
+  "high_attention_reasons": [],
+  "recommended_tier": "tier_2",
+  "tier_rationale": "Score of 4 with a single focused, high-impact need — reclaiming the hijacked domain and standing up a real web presence — fits tier_2's 'focused needs involving website usability or conversion' scope. The business already has strong review volume and marketplace coverage, so no tier_1 breadth is warranted.",
+  "estimated_monthly_service_fee": {
+    "minimum": 750,
+    "maximum": 1500,
+    "currency": "USD"
+  },
+  "recommended_services": [
+    "Website redesign or domain recovery",
+    "Google Business Profile optimization (website field correction, categories, attributes)",
+    "Business listing cleanup",
+    "Local SEO for Indian grocery / catering queries",
+    "Review monitoring"
+  ],
+  "recommended_attributes": [
+    {
+      "key": "online_ordering",
+      "label": "Online ordering",
+      "platform": "google",
+      "basis": "audit_evidence",
+      "rationale": "Four marketplace ordering links are published on GBP, but no owned-site ordering exists (domain hijacked) — enabling the attribute plus a working owned ordering link would consolidate the signal.",
+      "current_state": "verify_with_owner"
+    },
+    {
+      "key": "delivery",
+      "label": "Delivery",
+      "platform": "google",
+      "basis": "audit_evidence",
+      "rationale": "Delivery is live via DoorDash/Uber Eats/Postmates but no delivery attribute chip was observed on the GBP highlights.",
+      "current_state": "not_observed"
+    },
+    {
+      "key": "catering",
+      "label": "Catering",
+      "platform": "google",
+      "basis": "audit_evidence",
+      "rationale": "Catering is verified by review praise and the GBP description but has no attribute or dedicated surface.",
+      "current_state": "not_observed"
+    }
+  ],
+  "data_quality": {
+    "confidence": "medium",
+    "verified_fields": [
+      "business name, address, phone (GBP)",
+      "GBP primary category 'Indian grocery store'",
+      "rating 4.3 and review count 138",
+      "GBP description (South Asian pantry staples, prepared regional dishes)",
+      "weekly hours Mon–Sat 9 AM–9 PM, Sun 10 AM–8 PM (GBP)",
+      "special/holiday hours flagged for New Year's Eve and New Year's Day (GBP)",
+      "SNAP/EBT, credit cards, on-site parking highlights",
+      "ordering links on Postmates, DoorDash, order.online, Uber Eats",
+      "Facebook/Instagram/TikTok profiles linked from GBP",
+      "website domain hijack (content-verified)"
+    ],
+    "unavailable_fields": [
+      "Google photo count and photo types",
+      "review response metrics (only 3 snippets observable; response areas not visible)",
+      "Facebook page content beyond a recommendation vote",
+      "Instagram and TikTok content",
+      "Yelp and BBB profiles",
+      "business website content (domain hijacked)"
+    ],
+    "conflicts": [
+      "GBP website field publishes virsagrocerystore.com, which now serves unrelated gambling content — profile-vs-reality conflict",
+      "Discovery lead suggested 'category_drift' to generic Grocery Store — refuted: current GBP primary category is specifically 'Indian grocery store'"
+    ],
+    "limitations": [
+      "No Category Market Context block was provided — signal_checklist suppressed.",
+      "Review metrics limited to 3 observable snippets of 138 total reviews; counts_complete=false and response fields are null per the no-estimation rule.",
+      "business_hours emitted from the GBP hours block (Mon–Sat 9 AM–9 PM, Sun 10 AM–8 PM); New Year's Eve and New Year's Day display holiday flags ('Hours might differ') whose special-hours values were not expanded in the capture.",
+      "Marketplace storefronts were verified as linked offers but not rendered — their catalog depth is unverified."
+    ]
+  },
+  "sources": [
+    { "platform": "google", "source_type": "mainstream_directory", "url": "https://www.google.com/search?q=%22Virsa+Indian+Grocery+Store%22+2465+E+Main+St", "accessed_date": "2026-12-30" },
+    { "platform": "other", "source_type": "other", "url": "http://www.virsagrocerystore.com/", "accessed_date": "2026-12-30" },
+    { "platform": "facebook", "source_type": "social_platform", "url": "https://www.facebook.com/p/Virsa-Indian-Grocery-Store-100095055057072/", "accessed_date": "2026-12-30" },
+    { "platform": "instagram", "source_type": "social_platform", "url": "https://www.instagram.com/virsaindiangrocerystore/", "accessed_date": "2026-12-30" },
+    { "platform": "other", "source_type": "other", "url": "https://www.tiktok.com/@virsaindiangrocerystore", "accessed_date": "2026-12-30" },
+    { "platform": "other", "source_type": "other", "url": "https://www.doordash.com/store/virsa-indian-grocery-store-plainfield-26335245/", "accessed_date": "2026-12-30" }
+  ],
+  "gap_analysis": {
+    "gaps": [
+      {
+        "platform": "google",
+        "field": "website",
+        "expected": "Functional website, catalog, ordering, or delivery link",
+        "actual": "virsagrocerystore.com resolves to an unrelated Indonesian gambling site (domain hijacked)",
+        "gap_description": "The profile's website field actively routes customers to foreign spam — the single most damaging verified gap. Reclaiming the domain or publishing a replacement site converts a liability into the store's canonical surface.",
+        "severity": "recommended"
+      },
+      {
+        "platform": "google",
+        "field": "photo_library",
+        "expected": "At least 15 current photos of storefront, interior, products, and branding",
+        "actual": "Photo count not observable in captured data",
+        "gap_description": "Photo inventory unverified — a category where shelf/product photography drives browse-to-visit conversion.",
+        "severity": "recommended"
+      },
+      {
+        "platform": "google",
+        "field": "additional_categories",
+        "expected": "Relevant secondary categories for Indian/South Asian grocery and prepared-food discovery",
+        "actual": "No additional categories visible in captured data",
+        "gap_description": "Secondary categories (e.g., prepared foods, international grocery) could widen discovery for the kitchen and catering side.",
+        "severity": "recommended"
+      },
+      {
+        "platform": "facebook",
+        "field": "about_section",
+        "expected": "About section explaining Indian grocery specialization, product categories, and ordering options",
+        "actual": "Page content not rendered — only a 5/5 recommendation vote observed via Google syndication",
+        "gap_description": "Facebook gold-standard expects a descriptive About section; unverified whether one exists.",
+        "severity": "non_negotiable"
+      },
+      {
+        "platform": "yelp",
+        "field": "profile_presence",
+        "expected": "Profile exists and renders",
+        "actual": "unable_to_verify — Yelp not attempted/rendered during this audit",
+        "gap_description": "Yelp presence unverified; not counted as absence.",
+        "severity": "recommended"
+      }
+    ],
+    "summary": "Virsa's digital footprint is unusually complete for the category — exact GBP category, description, attributes, four marketplace order links, and three social profiles. The gaps are concentrated in one place: the hijacked website domain published on the profile, plus unverified depth on hours detail, photos, additional categories, and the Facebook About section."
+  },
+  "quality_gate_results": {
+    "results": [
+      {
+        "platform": "google",
+        "gate": "canonical_nap_consistency",
+        "passed": true,
+        "severity": "non_negotiable",
+        "notes": "Name, address, and phone consistent across GBP and all linked social profiles; no conflicting NAP found."
+      },
+      {
+        "platform": "google",
+        "gate": "hours_present",
+        "passed": true,
+        "severity": "non_negotiable",
+        "notes": "Complete weekly schedule published: Mon–Sat 9 AM–9 PM, Sun 10 AM–8 PM, with holiday-hours flags for New Year's Eve/Day."
+      },
+      {
+        "platform": "google",
+        "gate": "category_accuracy",
+        "passed": true,
+        "severity": "non_negotiable",
+        "notes": "Primary category 'Indian grocery store' is exact and corroborated by description and reviews."
+      },
+      {
+        "platform": "google",
+        "gate": "primary_category",
+        "passed": true,
+        "severity": "non_negotiable",
+        "notes": "Matches benchmark expectation of an Indian/international grocery primary category."
+      },
+      {
+        "platform": "google",
+        "gate": "website",
+        "passed": false,
+        "severity": "recommended",
+        "notes": "Website URL is published but the domain is hijacked — not a functional business site."
+      },
+      {
+        "platform": "google",
+        "gate": "photos",
+        "passed": null,
+        "severity": "recommended",
+        "notes": "Photo count not observable in captured data."
+      },
+      {
+        "platform": "google",
+        "gate": "reviews",
+        "passed": null,
+        "severity": "recommended",
+        "notes": "138 reviews at 4.3 satisfy 'meaningful reviews'; owner-response activity could not be observed from the 3 visible snippets."
+      },
+      {
+        "platform": "facebook",
+        "gate": "page_identity",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "Page existence verified via GBP link and a recommendation vote; full identity fields not rendered."
+      },
+      {
+        "platform": "facebook",
+        "gate": "about_section",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "About content not rendered — not verified."
+      },
+      {
+        "platform": "facebook",
+        "gate": "hours",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "Hours not observed on the Facebook surface."
+      },
+      {
+        "platform": "facebook",
+        "gate": "recent_activity",
+        "passed": null,
+        "severity": "recommended",
+        "notes": "Post activity not observable."
+      },
+      {
+        "platform": "facebook",
+        "gate": "photo_library",
+        "passed": null,
+        "severity": "recommended",
+        "notes": "Photo count not observable."
+      },
+      {
+        "platform": "yelp",
+        "gate": "profile_presence",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "unable_to_verify — Yelp not rendered; no control completed."
+      },
+      {
+        "platform": "bbb",
+        "gate": "profile_presence",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "unable_to_verify — no BBB profile found; not confirmed absent."
+      },
+      {
+        "platform": "apple_maps",
+        "gate": "map_accuracy",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "Not attempted — Apple Maps place card not rendered."
+      },
+      {
+        "platform": "apple_maps",
+        "gate": "hours",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "Not attempted."
+      },
+      {
+        "platform": "apple_maps",
+        "gate": "phone",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "Not attempted."
+      },
+      {
+        "platform": "bing",
+        "gate": "business_identity",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "Not attempted — Bing Places listing not rendered."
+      },
+      {
+        "platform": "bing",
+        "gate": "hours",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "Not attempted."
+      },
+      {
+        "platform": "bing",
+        "gate": "category",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "Not attempted."
+      }
+    ],
+    "summary": "All non-negotiable gates that could be evaluated pass on Google — NAP, category accuracy, and primary category are verified. The one recommended-gate failure is the website (hijacked domain). Hours completeness, photos, review responses, Facebook fields, and all non-rendered platforms return null rather than false, per the absence-is-not-a-negative rule."
+  },
+  "market_opportunities": [
+    {
+      "title": "Reclaim the hijacked domain before it costs walk-ins",
+      "description": "The GBP website link lands on an Indonesian gambling site — every customer who taps it associates Virsa with spam or assumes the store is closed. Recovering the domain or publishing a replacement turns the profile's most-clicked link into an asset.",
+      "impact": "HIGH"
+    },
+    {
+      "title": "Give the kitchen and catering a real surface",
+      "description": "Prepared dishes and catering are praised in reviews but have no dedicated page anywhere — a working site with a menu and catering inquiry path would capture event demand the marketplaces don't serve.",
+      "impact": "MEDIUM"
+    },
+    {
+      "title": "Consolidate the four-marketplace ordering story onto an owned site",
+      "description": "DoorDash, Uber Eats, Postmates, and order.online all carry the ordering load, but a single owned catalog with pickup and delivery options would give the store a canonical surface and reduce commission dependence.",
+      "impact": "MEDIUM"
+    }
+  ],
+  "outreach_problems": [
+    {
+      "problem": "Customers who tap the website link on your Google profile land on an Indonesian gambling site instead of Virsa.",
+      "regular": "I need to tell you something odd we found — the website link on your Google Business Profile goes to a gambling site, not your store. It looks like the domain expired and someone else picked it up. Every customer who clicks it sees that instead of your hours, menu, or phone number.",
+      "hook": "Try this yourself: Google 'Virsa Indian Grocery Plainfield' and tap the website button. It doesn't go to your store — it lands on an Indonesian slot site. Your best profile in the category is sending people to spam.",
+      "solution": "We'd help you reclaim or replace the domain and put a real page behind the link — your hours, the kitchen menu, catering contact, SNAP/EBT, and ordering options — so the profile's website button finally works for you.",
+      "evidence": "website.status=hijacked; website.issues[0] documents virsagrocerystore.com resolving to 'LELE10' gambling content; platforms.google.displayed_website carries that URL",
+      "outreach_use": "Cold-call opener — this is the single most concrete, verifiable, and embarrassing finding in the audit; lead with it and the owner can verify in 10 seconds."
+    },
+    {
+      "problem": "Your kitchen, catering, and SNAP/EBT services have no home on the web — they only exist inside reviews and Google highlights.",
+      "regular": "Your reviews already praise the kitchen and catering, and your profile shows SNAP/EBT — but there's nowhere for a customer to actually see the menu or ask about event food. Right now that demand has to call or dig through four different delivery apps.",
+      "hook": "A customer planning a wedding reads 'catering services are excellent' in your reviews — then looks for a menu or a way to inquire, and finds nothing but a gambling site. The demand is there; the path isn't.",
+      "solution": "Once the domain is fixed, we'd build the page around what you actually sell — the grocery categories, the kitchen menu, catering inquiries, and your SNAP/EBT and parking details — so every service you offer has a public home.",
+      "evidence": "observed_assets: kitchen/catering verified via reviews and GBP description; website.status=hijacked leaves no owned surface; four marketplace links cover ordering but not catering or grocery browsing",
+      "outreach_use": "Follow-up after the domain conversation — naturally extends 'fix the link' into 'fill the page', keeping the website offer as the priority invitation."
+    }
+  ],
+  "benefits": [
+    "When the website link stops landing on a gambling site, every Google searcher who taps it reaches your actual store — hours, menu, phone, and ordering — instead of wondering if you closed.",
+    "A real page gives your kitchen menu and catering service a home, so event customers can inquire without calling during store hours or digging through delivery apps.",
+    "SNAP/EBT acceptance, fresh produce, and your pantry staples become searchable content — shoppers looking for exactly those things find Virsa before they leave home.",
+    "An owned catalog alongside your marketplace listings means customers can browse your shelves and choose pickup or delivery in one place, reducing dependence on any single app.",
+    "Fixing the domain protects the 4.3-star, 138-review reputation you've already built — the strongest asset in this audit is the one the hijacked link currently undermines."
+  ],
+  "render_controls": [
+    {
+      "platform": "google",
+      "business_profile_url": "https://www.google.com/maps/search/?api=1&query=Virsa+Indian+Grocery+Store+2465+E+Main+St+Plainfield+IN",
+      "business_rendered": true,
+      "control_business": "Indiana Sabzi Mandi (gold-standard exemplar)",
+      "control_url": "https://www.google.com/maps/search/?api=1&query=Indiana+Sabzi+Mandi+13860+E+96th+St+McCordsville+IN",
+      "control_rendered": true,
+      "access_barrier": "none",
+      "determination": "platform_available"
+    },
+    {
+      "platform": "yelp",
+      "business_profile_url": null,
+      "business_rendered": false,
+      "control_business": null,
+      "control_url": null,
+      "control_rendered": null,
+      "access_barrier": "not_attempted",
+      "determination": "unable_to_verify"
+    },
+    {
+      "platform": "facebook",
+      "business_profile_url": "https://www.facebook.com/p/Virsa-Indian-Grocery-Store-100095055057072/",
+      "business_rendered": false,
+      "control_business": null,
+      "control_url": null,
+      "control_rendered": null,
+      "access_barrier": "not_attempted",
+      "determination": "unable_to_verify"
+    },
+    {
+      "platform": "bbb",
+      "business_profile_url": null,
+      "business_rendered": false,
+      "control_business": null,
+      "control_url": null,
+      "control_rendered": null,
+      "access_barrier": "not_attempted",
+      "determination": "unable_to_verify"
+    },
+    {
+      "platform": "bing",
+      "business_profile_url": null,
+      "business_rendered": false,
+      "control_business": null,
+      "control_url": null,
+      "control_rendered": null,
+      "access_barrier": "not_attempted",
+      "determination": "unable_to_verify"
+    },
+    {
+      "platform": "apple_maps",
+      "business_profile_url": null,
+      "business_rendered": false,
+      "control_business": null,
+      "control_url": null,
+      "control_rendered": null,
+      "access_barrier": "not_attempted",
+      "determination": "unable_to_verify"
+    }
+  ]
+}

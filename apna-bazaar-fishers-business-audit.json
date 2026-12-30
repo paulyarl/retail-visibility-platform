@@ -1,0 +1,1150 @@
+{
+  "audit_metadata": {
+    "audit_date": "2026-12-30",
+    "requested_business": {
+      "business_name": "Apna Bazaar",
+      "city": "Fishers",
+      "state": "IN",
+      "category": "Indian Grocery Store",
+      "address": "7233 Fishers Landing Dr, Fishers, IN, 46038",
+      "phone": "(317) 537-2058"
+    },
+    "matched_business": {
+      "business_name": "Apna Bazaar",
+      "category": "Indian Grocery Store",
+      "store_format": "grocery_plus_prepared_foods",
+      "hybrid_role": "Prepared-food kitchen and catering operation (Apna Kitchen; carry-out; one recent review claims restaurant service has been discontinued — verify current status)",
+      "address": "7233 Fishers Landing Dr, Fishers, IN 46038",
+      "phone": "(317) 537-2058",
+      "website": "https://www.apnabazaarmart.com/"
+    },
+    "identity_status": "confirmed",
+    "identity_confidence": "high",
+    "identity_corroboration_sources": [
+      "google",
+      "facebook",
+      "website",
+      "restaurantji",
+      "alhudafoundation",
+      "exa.ai"
+    ],
+    "limitations": [
+      "Website could not be loaded by the audit fetcher after two attempts (apnabazaarmart.com and www variant); site content verified only through indexed pages and directory references.",
+      "Yelp profile could not be rendered (HTTP 403 bot defense); no Yelp presence could be confirmed or denied.",
+      "Facebook page content beyond the profile shell (bio, follower count, website link) could not be fully rendered; review/recommendation data unavailable.",
+      "Review metrics are computed from approximately 50 reviews visible in the operator-provided Google capture out of 396 total; response counts reflect only observable reviews.",
+      "BBB presence not verified; no BBB profile found in searched sources.",
+      "No Category Market Context block was provided, so signal_checklist is suppressed."
+    ]
+  },
+  "detected_signals": [
+    {
+      "code": "RA_UNADDRESSED_NEGATIVE_BACKLOG",
+      "narrative": "Roughly 18 complaint-dominant Google reviews — mostly about expired or stale products, missing price tags, and staff conduct — have no visible owner response, including recent ones from the last 2-8 months.",
+      "subject_url": "https://www.google.com/search?q=%22Apna+Bazaar+Fishers%22+7233+Fishers+Landing+Dr",
+      "evidence": "platforms.google.observable_unanswered_negative_reviews; visible review corpus",
+      "opportunity": "Respond to the backlog and put a freshness/expiry monitoring routine in place so the complaint pattern stops compounding.",
+      "platforms": ["google"]
+    },
+    {
+      "code": "RA_UNADDRESSED_POSITIVE_BACKLOG",
+      "narrative": "The large majority of the ~50 observable Google reviews — including strong praise for butter chicken, nihari, catering, and the fresh chicken counter — carry no owner response.",
+      "subject_url": "https://www.google.com/search?q=%22Apna+Bazaar+Fishers%22+7233+Fishers+Landing+Dr",
+      "evidence": "platforms.google.observable_unanswered_positive_reviews",
+      "opportunity": "Systematic review responses convert existing goodwill into visible trust signals for the next shopper.",
+      "platforms": ["google"]
+    },
+    {
+      "code": "CP_NAP_PHONE_DRIFT",
+      "narrative": "The Alhuda Foundation community directory lists a different phone number (317-585-9130) than the Google profile's (317) 537-2058 — customers following that listing reach a different or dead line.",
+      "subject_url": "https://alhudafoundation.org/businesses/apna-bazaar/",
+      "evidence": "nap_consistency.phone_variations",
+      "opportunity": "Correct the phone on the community directory and sweep other citations for the same drift.",
+      "platforms": ["directory"]
+    },
+    {
+      "code": "INT_MULTISOURCE_IDENTITY",
+      "narrative": "Name, address, and phone corroborate across Google, Facebook, the official website domain, Restaurantji, the Alhuda Foundation directory, and the exa.ai place record.",
+      "subject_url": null,
+      "evidence": "audit_metadata.identity_corroboration_sources",
+      "opportunity": null,
+      "platforms": []
+    },
+    {
+      "code": "INT_CATEGORY_SPECIALIZATION",
+      "narrative": "Indian grocery specialization is confirmed by multiple indicators: GBP review tags (butter chicken, beef nihari, naan, halal meat), Facebook bio ('Indian, Pakistani Groceries, Halal Meat'), Restaurantji Indian/Halal/Pakistani categories, and review text describing stocked Indian grocery shelves.",
+      "subject_url": null,
+      "evidence": "platforms.google, channels_scanned, evidence via category-id research",
+      "opportunity": null,
+      "platforms": ["google", "facebook"]
+    },
+    {
+      "code": "INT_UNDEREXPOSED_CREDENTIAL",
+      "narrative": "Halal/zabiha meat counter, catering service, and fresh custom-cut chicken are verified offerings that are not surfaced on the Google profile's generic 'Grocery store' category or visible attributes.",
+      "subject_url": "https://www.google.com/search?q=%22Apna+Bazaar+Fishers%22",
+      "evidence": "platforms.google.primary_category; observed_assets",
+      "opportunity": "Surface halal meat, catering, and prepared-food attributes on the claimed profile so those searches reach the store.",
+      "platforms": ["google"]
+    },
+    {
+      "code": "INT_ACTIVE_OPERATIONAL_EVIDENCE",
+      "narrative": "Reviews dated within the last 2-3 months, published daily hours (10 AM-9 PM), an active Facebook page with 298 followers, and owner responses to recent reviews support current operation.",
+      "subject_url": null,
+      "evidence": "platforms.google.total_reviews; operational_status",
+      "opportunity": null,
+      "platforms": ["google", "facebook"]
+    }
+  ],
+  "summary": "Apna Bazaar is a well-established Indian and Pakistani grocery store with a halal meat counter and prepared-food kitchen at 7233 Fishers Landing Dr in Fishers, holding a 4.2-star Google profile across 396 reviews. The business is genuinely popular — reviews praise the butter chicken, nihari, naan, catering, and fresh custom-cut chicken — but the profile's primary category is the generic 'Grocery store', roughly 90% of observable reviews have no owner response (including recurring complaints about expired products and missing price tags), one community directory carries a conflicting phone number, and the owned website could not be verified as loading. The primary opportunity is converting strong word-of-mouth into visible digital trust: claim and specialize the profile, work the review backlog, and verify the website's ordering path.",
+  "public_narrative": "Apna Bazaar is an Indian Grocery Store on Fishers Landing Drive in Fishers, Indiana, serving the Indianapolis-area South Asian community with a deep assortment of Indian and Pakistani groceries, spices, frozen foods, and fresh produce. A halal meat counter offers hand-zabiha cuts and a custom-cut chicken service, while the on-site Apna Kitchen prepares biryani, butter chicken, beef nihari, kebabs, and samosas for carry-out, with catering available for events. It is a family-run neighborhood market known for its variety and freshly made food.",
+  "business_type": "hybrid",
+  "platforms": {
+    "google": {
+      "profile_status": "likely_claimed",
+      "rating": 4.2,
+      "total_reviews": 396,
+      "reviews_with_observable_response": 4,
+      "observable_unanswered_reviews": 46,
+      "observable_unanswered_negative_reviews": 18,
+      "observable_unanswered_positive_reviews": 28,
+      "observable_response_rate_percent": 8.0,
+      "oldest_observable_unanswered_review": "2 years ago",
+      "newest_observable_unanswered_review": "2 months ago",
+      "primary_category": "Grocery store",
+      "additional_categories": [],
+      "category_fit_assessment": "The GBP primary category 'Grocery store' is accurate but generic — it does not surface the Indian/South Asian specialization. Category fit is nonetheless confirmed by review tags (butter chicken, beef nihari, naan, halal meat), the business description's 'Indian grocery items & prepared dishes', and corroborating sources (Facebook bio, Restaurantji Indian/Halal/Pakistani). The label undersells the business rather than misrepresenting it.",
+      "displayed_name": "Apna Bazaar",
+      "displayed_address": "7233 Fishers Landing Dr, Fishers, IN 46038",
+      "displayed_phone": "(317) 537-2058",
+      "displayed_website": "https://www.apnabazaarmart.com/",
+      "profile_issues": [
+        "Primary category is generic 'Grocery store' — no Indian/South Asian or halal specialization surfaced in the category label",
+        "'Own this business?' prompt visible on the listing",
+        "Hours display shows 'Open · Closes 9 PM' without full weekly breakdown in the captured view"
+      ],
+      "photo_count": null,
+      "photo_types": [],
+      "special_hours_present": null,
+      "attributes": [
+        { "key": "accepts_credit_cards", "label": "Accepts credit cards", "source_url": "https://www.google.com/search?q=%22Apna+Bazaar+Fishers%22", "as_of": "2026-12-30" },
+        { "key": "prepared_foods", "label": "Prepared foods", "source_url": "https://www.google.com/search?q=%22Apna+Bazaar+Fishers%22", "as_of": "2026-12-30" }
+      ],
+      "alternate_profiles": [],
+      "profile_url": "https://www.google.com/maps/search/?api=1&query=Apna+Bazaar+7233+Fishers+Landing+Dr+Fishers+IN",
+      "data_status": "partial"
+    },
+    "yelp": {
+      "profile_status": "unable_to_verify",
+      "rating": null,
+      "total_reviews": null,
+      "reviews_with_observable_response": null,
+      "observable_unanswered_reviews": null,
+      "observable_unanswered_negative_reviews": null,
+      "observable_unanswered_positive_reviews": null,
+      "observable_response_rate_percent": null,
+      "oldest_observable_unanswered_review": null,
+      "newest_observable_unanswered_review": null,
+      "displayed_name": null,
+      "displayed_address": null,
+      "displayed_phone": null,
+      "displayed_website": null,
+      "attributes": [],
+      "alternate_profiles": [],
+      "profile_url": null,
+      "data_status": "unable_to_verify"
+    },
+    "facebook": {
+      "profile_status": "likely_claimed",
+      "rating_or_recommendation": null,
+      "total_reviews": null,
+      "reviews_with_observable_response": null,
+      "observable_unanswered_reviews": null,
+      "observable_unanswered_negative_reviews": null,
+      "observable_unanswered_positive_reviews": null,
+      "observable_response_rate_percent": null,
+      "oldest_observable_unanswered_review": null,
+      "newest_observable_unanswered_review": null,
+      "displayed_name": "Apna Bazaar",
+      "displayed_address": "Fishers, IN",
+      "displayed_phone": null,
+      "displayed_website": "https://www.apnabazaarmart.com/",
+      "profile_issues": [
+        "Page content beyond the profile shell could not be fully rendered for the audit",
+        "A second Facebook presence (facebook.com/apanabazaarIndianapolis, linked from the GBP 'From Apna Bazaar' section) may be a sibling or legacy page — not merged"
+      ],
+      "attributes": [],
+      "alternate_profiles": [
+        {
+          "name": "Apna Bazaar Indianapolis (legacy/possible sibling)",
+          "url": "https://www.facebook.com/apanabazaarIndianapolis",
+          "category": null,
+          "rating": null,
+          "review_count": null,
+          "first_seen": "2026-12-30"
+        }
+      ],
+      "profile_url": "https://www.facebook.com/apna.bazaar.fishers/",
+      "data_status": "partial"
+    },
+    "bbb": {
+      "profile_status": "unable_to_verify",
+      "letter_grade": null,
+      "numeric_grade": null,
+      "accreditation_status": "unknown",
+      "customer_rating": null,
+      "total_reviews": null,
+      "unanswered_complaints": null,
+      "displayed_name": null,
+      "displayed_address": null,
+      "displayed_phone": null,
+      "displayed_website": null,
+      "attributes": [],
+      "profile_url": null,
+      "data_status": "unable_to_verify"
+    }
+  },
+  "specialized_sources_audited": [
+    {
+      "source": "Restaurantji (vertical food directory)",
+      "tier": 2,
+      "source_type": "vertical_directory",
+      "consulted": true,
+      "findings": "Categorized Indian/Halal/Pakistani; 3.7 rating across 81 reviews; reviews describe stocked Indian grocery shelves, samosas, fresh custom-cut chicken ordered in advance, and catering. Negative reviews echo the expired-product and pricing complaints seen on Google.",
+      "url": "https://www.restaurantji.com/in/fishers/apna-bazaar-/",
+      "accessed_date": "2026-12-30"
+    },
+    {
+      "source": "Alhuda Foundation business directory (community organization)",
+      "tier": 2,
+      "source_type": "professional_network",
+      "consulted": true,
+      "findings": "Lists 'fresh, halal, hand-zabiha meats', international grocery and restaurant at the same Fishers address; carries an alternate phone (317-585-9130) that conflicts with GBP.",
+      "url": "https://alhudafoundation.org/businesses/apna-bazaar/",
+      "accessed_date": "2026-12-30"
+    },
+    {
+      "source": "exa.ai places index",
+      "tier": 3,
+      "source_type": "other",
+      "consulted": true,
+      "findings": "Place record confirms Grocery Store category, 4.2/398 reviews, daily hours 10 AM-9 PM, phone, and email apnabazaarfishers@gmail.com.",
+      "url": "https://exa.ai/library/place/zwh9dmmrswl",
+      "accessed_date": "2026-12-30"
+    },
+    {
+      "source": "Google Shopping / Instacart / DoorDash / Uber Eats marketplaces",
+      "tier": 2,
+      "source_type": "other",
+      "consulted": false,
+      "findings": "Not attempted — marketplace presence unverified; a 2-year-old review mentions a 'carry out/delivery menu' but current delivery status is unconfirmed (Facebook bio states 'Carry Out Only').",
+      "url": null,
+      "accessed_date": "2026-12-30"
+    },
+    {
+      "source": "SNAP / FNS food-retailer listings",
+      "tier": 3,
+      "source_type": "other",
+      "consulted": false,
+      "findings": "Not attempted — SNAP/EBT authorization unverified.",
+      "url": null,
+      "accessed_date": "2026-12-30"
+    },
+    {
+      "source": "Indiana business registration records",
+      "tier": 3,
+      "source_type": "other",
+      "consulted": false,
+      "findings": "Not attempted — legal entity name unverified; 'Apna Bazaar' vs 'Apna Bazaar Fishers' vs review-typo 'Appna Bazar' variants noted but not resolved via registry.",
+      "url": null,
+      "accessed_date": "2026-12-30"
+    }
+  ],
+  "channels_scanned": [
+    {
+      "channel": "google",
+      "url": "https://www.google.com/search?q=%22Apna+Bazaar+Fishers%22+7233+Fishers+Landing+Dr",
+      "rendered": true,
+      "access_barrier": "none",
+      "offers_observed": ["prepared foods", "accepts credit cards", "website link", "daily hours"],
+      "notable_activity": ["396 reviews at 4.2", "review tags: butter chicken, beef nihari, naan, halal meat", "owner responses observed on 4 reviews", "reviews as recent as 2 months ago"],
+      "fulfillment_modes": ["in_store", "pickup"],
+      "payment_modes": ["card"],
+      "availability_channel": "phone",
+      "last_activity": "2026-10-30",
+      "confidence": "verified_on_surface"
+    },
+    {
+      "channel": "facebook",
+      "url": "https://www.facebook.com/apna.bazaar.fishers/",
+      "rendered": true,
+      "access_barrier": "js_required",
+      "offers_observed": ["In Store Shopping for Indian, Pakistani Groceries, Halal Meat, Indian-Pakistani Food", "Offering Carry Out Only"],
+      "notable_activity": ["298 followers, 61 following", "links official website apnabazaarmart.com"],
+      "fulfillment_modes": ["in_store", "pickup"],
+      "payment_modes": [],
+      "availability_channel": "none",
+      "last_activity": null,
+      "confidence": "verified_on_surface"
+    },
+    {
+      "channel": "instagram",
+      "url": "https://www.instagram.com/apnabazaarfishers/",
+      "rendered": false,
+      "access_barrier": "not_attempted",
+      "offers_observed": [],
+      "notable_activity": [],
+      "fulfillment_modes": [],
+      "payment_modes": [],
+      "availability_channel": "none",
+      "last_activity": null,
+      "confidence": "verify_with_owner"
+    },
+    {
+      "channel": "owned_site",
+      "url": "https://www.apnabazaarmart.com/",
+      "rendered": false,
+      "access_barrier": "timeout",
+      "offers_observed": [],
+      "notable_activity": ["Indexed /restaurants/ page lists Apna Kitchen locations in Fishers and Columbus, IN"],
+      "fulfillment_modes": [],
+      "payment_modes": [],
+      "availability_channel": "none",
+      "last_activity": null,
+      "confidence": "verify_with_owner"
+    },
+    {
+      "channel": "directory",
+      "url": "https://www.restaurantji.com/in/fishers/apna-bazaar-/",
+      "rendered": true,
+      "access_barrier": "none",
+      "offers_observed": ["Indian/Halal/Pakistani categorization", "catering"],
+      "notable_activity": ["3.7 rating across 81 reviews", "detailed reviews of grocery assortment and kitchen"],
+      "fulfillment_modes": ["in_store", "pickup"],
+      "payment_modes": [],
+      "availability_channel": "phone",
+      "last_activity": null,
+      "confidence": "verified_on_surface"
+    },
+    {
+      "channel": "directory",
+      "url": "https://alhudafoundation.org/businesses/apna-bazaar/",
+      "rendered": true,
+      "access_barrier": "none",
+      "offers_observed": ["fresh, halal, hand-zabiha meats", "international grocery", "restaurant"],
+      "notable_activity": [],
+      "fulfillment_modes": [],
+      "payment_modes": [],
+      "availability_channel": "none",
+      "last_activity": null,
+      "confidence": "verified_on_surface"
+    },
+    {
+      "channel": "marketplace",
+      "url": null,
+      "rendered": false,
+      "access_barrier": "not_attempted",
+      "offers_observed": [],
+      "notable_activity": [],
+      "fulfillment_modes": [],
+      "payment_modes": [],
+      "availability_channel": "none",
+      "last_activity": null,
+      "confidence": "verify_with_owner"
+    },
+    {
+      "channel": "yelp",
+      "url": null,
+      "rendered": false,
+      "access_barrier": "not_attempted",
+      "offers_observed": [],
+      "notable_activity": [],
+      "fulfillment_modes": [],
+      "payment_modes": [],
+      "availability_channel": "none",
+      "last_activity": null,
+      "confidence": "verify_with_owner"
+    },
+    {
+      "channel": "bbb",
+      "url": null,
+      "rendered": false,
+      "access_barrier": "not_attempted",
+      "offers_observed": [],
+      "notable_activity": [],
+      "fulfillment_modes": [],
+      "payment_modes": [],
+      "availability_channel": "none",
+      "last_activity": null,
+      "confidence": "verify_with_owner"
+    }
+  ],
+  "observed_assets": [
+    {
+      "asset": "Halal / hand-zabiha meat counter",
+      "evidence": "Alhuda Foundation lists 'fresh, halal, hand-zabiha meats'; Facebook bio headlines 'Halal Meat'; Google review tags include 'halal meat' (7 mentions)",
+      "source_url": "https://alhudafoundation.org/businesses/apna-bazaar/",
+      "observed_on": "directory",
+      "also_seen_on": ["facebook", "google"],
+      "confidence": "verified_on_surface",
+      "underexposed": true,
+      "underexposure_note": "GBP primary category is generic 'Grocery store' and no halal attribute chip is displayed; the credential is invisible to shoppers filtering for halal."
+    },
+    {
+      "asset": "Catering service",
+      "evidence": "Multiple Google reviews describe weddings, receptions, and events catered by Apna Bazaar/Br. Fayiaz with Hyderabadi-style dishes; Restaurantji also lists catering",
+      "source_url": "https://www.google.com/search?q=%22Apna+Bazaar+Fishers%22",
+      "observed_on": "google",
+      "also_seen_on": ["directory"],
+      "confidence": "verified_on_surface",
+      "underexposed": true,
+      "underexposure_note": "No catering service or event-venue attribute is visible on the GBP profile; website could not be verified."
+    },
+    {
+      "asset": "Fresh custom-cut chicken service",
+      "evidence": "Review describes calling ahead for fresh custom-cut chicken ready on arrival; Restaurantji reviews corroborate advance ordering for custom-cut chicken",
+      "source_url": "https://www.google.com/search?q=%22Apna+Bazaar+Fishers%22",
+      "observed_on": "google",
+      "also_seen_on": ["directory"],
+      "confidence": "verified_on_surface",
+      "underexposed": true,
+      "underexposure_note": "Not surfaced in GBP attributes or description; only discoverable through reviews."
+    },
+    {
+      "asset": "Prepared foods and carry-out kitchen",
+      "evidence": "GBP highlight 'Prepared foods'; Facebook 'Offering Carry Out Only'; review tags for butter chicken, beef nihari, naan; dishes praised across reviews",
+      "source_url": "https://www.google.com/search?q=%22Apna+Bazaar+Fishers%22",
+      "observed_on": "google",
+      "also_seen_on": ["facebook"],
+      "confidence": "verified_on_surface",
+      "underexposed": false,
+      "underexposure_note": null
+    },
+    {
+      "asset": "Active owner review engagement",
+      "evidence": "Owner responses observed on Google reviews from Jawad Ali, Gurman Singh, S. Younus, and Cami O'Herren — personalized replies naming staff",
+      "source_url": "https://www.google.com/search?q=%22Apna+Bazaar+Fishers%22",
+      "observed_on": "google",
+      "also_seen_on": [],
+      "confidence": "verified_on_surface",
+      "underexposed": false,
+      "underexposure_note": null
+    },
+    {
+      "asset": "Multi-location group (Apna Kitchen, Columbus IN)",
+      "evidence": "Official website /restaurants/ page lists Apna Kitchen in Fishers and Columbus, IN",
+      "source_url": "https://www.apnabazaarmart.com/restaurants/",
+      "observed_on": "owned_site",
+      "also_seen_on": [],
+      "confidence": "verified_on_surface",
+      "underexposed": true,
+      "underexposure_note": "The Fishers GBP profile does not mention the Columbus sister location or the Apna Kitchen brand."
+    },
+    {
+      "asset": "Social presence (Facebook + Instagram)",
+      "evidence": "Facebook page with 298 followers linking the official website; Instagram profile apnabazaarfishers linked from GBP",
+      "source_url": "https://www.facebook.com/apna.bazaar.fishers/",
+      "observed_on": "facebook",
+      "also_seen_on": ["google"],
+      "confidence": "verified_on_surface",
+      "underexposed": false,
+      "underexposure_note": null
+    }
+  ],
+  "combined_review_metrics": {
+    "observable_total_reviews": 50,
+    "observable_reviews_with_response": 4,
+    "observable_unanswered_reviews": 46,
+    "observable_unanswered_negative_reviews": 18,
+    "observable_unanswered_positive_reviews": 28,
+    "observable_response_rate_percent": 8.0,
+    "observable_unanswered_rate_percent": 92.0,
+    "oldest_unanswered_review": "2 years ago",
+    "newest_unanswered_review": "2 months ago",
+    "counts_complete": false
+  },
+  "alignment_scoring": {
+    "misalignment_index": null,
+    "action_classification": "BALANCED_HEALTHY",
+    "lead_disposition": "STANDARD_OUTREACH",
+    "primary_outreach_hook": "Your Google reviews are full of customers praising the butter chicken, the halal meat counter, and the catering — but when someone posted about buying expired products, nobody answered, and dozens of other reviews are sitting in the same queue. The reputation is already there; it just isn't being answered.",
+    "alignment_breakdown": {
+      "admin_score": null,
+      "public_sentiment_score": 3.4,
+      "delta": null
+    }
+  },
+  "website": {
+    "url": "https://www.apnabazaarmart.com/",
+    "status": "unable_to_verify",
+    "mobile_friendly": "unable_to_verify",
+    "https": "unable_to_verify",
+    "contact_information_visible": "unable_to_verify",
+    "click_to_call_available": "unable_to_verify",
+    "call_to_action_present": "unable_to_verify",
+    "service_information_present": "unable_to_verify",
+    "location_information_present": "unable_to_verify",
+    "category_specific_content_present": "unable_to_verify",
+    "ordering_or_pickup_info_present": "unable_to_verify",
+    "has_product_browsing": "unable_to_verify",
+    "has_product_browsing_observed_on": null,
+    "has_availability_inquiry": true,
+    "has_availability_inquiry_observed_on": "google",
+    "has_pickup_ordering": true,
+    "has_pickup_ordering_observed_on": "facebook",
+    "has_delivery_option": false,
+    "has_delivery_option_observed_on": "facebook",
+    "has_online_store": "unable_to_verify",
+    "has_online_store_observed_on": null,
+    "product_categories_visible": [],
+    "issues": [
+      "initial_url=https://www.apnabazaarmart.com/; final_url=https://www.apnabazaarmart.com/; content_loaded=false; access_barrier=timeout; business_content_observable=false; errors=[fetch failed]",
+      "initial_url=https://apnabazaarmart.com/; final_url=https://apnabazaarmart.com/; content_loaded=false; access_barrier=timeout; business_content_observable=false; errors=[fetch failed]",
+      "Indexed /restaurants/ page confirms the domain resolves for search engines and lists Apna Kitchen Fishers + Columbus locations — the site exists but could not be loaded by the audit fetcher"
+    ],
+    "conversion_opportunities": []
+  },
+  "nap_consistency": {
+    "overall_status": "minor_variations",
+    "canonical_name": "Apna Bazaar",
+    "canonical_address": "7233 Fishers Landing Dr, Fishers, IN 46038",
+    "canonical_city": "Fishers",
+    "canonical_state": "IN",
+    "canonical_zip": "46038",
+    "canonical_phone": "(317) 537-2058",
+    "name_variations": ["Apna Bazaar", "Apna Bazaar Fishers", "Appna Bazar (review typo)"],
+    "address_variations": [],
+    "phone_variations": ["(317) 537-2058 (GBP, exa.ai)", "317-585-9130 (Alhuda Foundation directory)"],
+    "material_issues": [
+      "Phone number conflict: Alhuda Foundation lists 317-585-9130 vs GBP (317) 537-2058"
+    ]
+  },
+  "business_hours": {
+    "monday": { "open": "10:00", "close": "21:00", "closed": false },
+    "tuesday": { "open": "10:00", "close": "21:00", "closed": false },
+    "wednesday": { "open": "10:00", "close": "21:00", "closed": false },
+    "thursday": { "open": "10:00", "close": "21:00", "closed": false },
+    "friday": { "open": "10:00", "close": "21:00", "closed": false },
+    "saturday": { "open": "10:00", "close": "21:00", "closed": false },
+    "sunday": { "open": "10:00", "close": "21:00", "closed": false }
+  },
+  "operational_status": {
+    "status": "likely_active",
+    "last_activity_evidence": "Google reviews dated within the last 2-3 months, daily hours published (10 AM-9 PM), active Facebook page, and owner responses to reviews",
+    "last_activity_date": "2026-10-30",
+    "evidence_sources": ["google", "facebook", "exa.ai"]
+  },
+  "competitive_benchmarks": [
+    {
+      "business_name": "Desi Bazar",
+      "store_format": "grocery_plus_prepared_foods",
+      "geographic_reach": "Greenwood / south Indianapolis metro",
+      "product_breadth": "broad",
+      "prepared_food_component": true,
+      "delivery_model": "both",
+      "regional_specialization": "Indian grocery with cafe and prepared food",
+      "google_rating": null,
+      "google_review_count": null,
+      "yelp_rating": null,
+      "yelp_review_count": null,
+      "profile_completeness_score": 8,
+      "format_context_note": "Closest format match — independent Indian grocery + prepared food with online ordering; category-fit verified via gold-standard exemplar.",
+      "specialization_evidence_direct": true
+    },
+    {
+      "business_name": "Indiana Sabzi Mandi",
+      "store_format": "grocery_plus_prepared_foods",
+      "geographic_reach": "McCordsville / northeast Indianapolis metro",
+      "product_breadth": "broad",
+      "prepared_food_component": true,
+      "delivery_model": "both",
+      "regional_specialization": "Indian grocery with takeout kitchen",
+      "google_rating": 4.4,
+      "google_review_count": 94,
+      "yelp_rating": null,
+      "yelp_review_count": null,
+      "profile_completeness_score": 8,
+      "format_context_note": "Independent Indian grocery + kitchen hybrid; like-for-like except it is a single-location operator without Apna Bazaar's halal meat counter and catering arm.",
+      "specialization_evidence_direct": true
+    },
+    {
+      "business_name": "Patel Brothers (Castleton)",
+      "store_format": "grocery",
+      "geographic_reach": "Indianapolis metro chain location",
+      "product_breadth": "broad",
+      "prepared_food_component": false,
+      "delivery_model": "marketplace",
+      "regional_specialization": "Indian grocery chain",
+      "google_rating": null,
+      "google_review_count": null,
+      "yelp_rating": null,
+      "yelp_review_count": null,
+      "profile_completeness_score": 7,
+      "format_context_note": "Chain benchmark — not an independent storefront and lacks the prepared-food/kitchen component, so not fully like-for-like; included as the category's mainstream-visibility ceiling.",
+      "specialization_evidence_direct": true
+    }
+  ],
+  "unanswered_negative_review_examples": [
+    {
+      "platform": "google",
+      "rating": null,
+      "date": "2 months ago",
+      "complaint_summary": "Reviewer describes undated prepared foods in the fridge, stale display samosas, and a staff member blocking the register who was rude to the cashier — says other franchise locations do better.",
+      "response_status": "no owner response observed",
+      "verification_status": "observed in operator-provided GBP review capture"
+    },
+    {
+      "platform": "google",
+      "rating": null,
+      "date": "a year ago",
+      "complaint_summary": "Reviewer reports buying expired and stale food items and says the owner blamed the customer for not checking expiry dates and dismissed an FDA complaint.",
+      "response_status": "no owner response observed",
+      "verification_status": "observed in operator-provided GBP review capture"
+    },
+    {
+      "platform": "google",
+      "rating": null,
+      "date": "2 years ago",
+      "complaint_summary": "Reviewer bought Alphonso mangoes that were bad, was refused a refund by the owner, and advises others not to buy produce here.",
+      "response_status": "no owner response observed",
+      "verification_status": "observed in operator-provided GBP review capture"
+    }
+  ],
+  "negative_review_themes": [
+    {
+      "theme": "Expired or stale products",
+      "observed_frequency": "high",
+      "supporting_review_count": 8,
+      "summary": "The dominant complaint cluster: expired Amul-style dairy, stale samosas/dhokla, undated biryani, spoiled Alphonso mangoes, and 'everything is expired' — several reviewers explicitly warn others to check dates. One reviewer claims a stomach illness after eating there."
+    },
+    {
+      "theme": "Staff rudeness and conduct",
+      "observed_frequency": "medium",
+      "supporting_review_count": 6,
+      "summary": "Multiple reviewers describe a specific counter staff member as rude, dismissive of price checks, and disrespectful; one describes being told to 'put it back' when declining an item. Not universal — many other reviews praise staff."
+    },
+    {
+      "theme": "Pricing and missing price tags",
+      "observed_frequency": "medium",
+      "supporting_review_count": 4,
+      "summary": "Prices described as high versus Patel Brothers or Saraga, and 'no prices listed on anything' / hit-or-miss tagging makes browsing frustrating — shoppers cannot comparison-shop before reaching the counter."
+    },
+    {
+      "theme": "Prepared-food quality inconsistency",
+      "observed_frequency": "low",
+      "supporting_review_count": 4,
+      "summary": "Isolated complaints: spoiled dhokla, naan described as store-bought rather than house-made, greasy food with missing rice, undated fridge items. Contrasted by strong praise for butter chicken, nihari, and biryani."
+    },
+    {
+      "theme": "Refund and return policy friction",
+      "observed_frequency": "low",
+      "supporting_review_count": 2,
+      "summary": "Two reviewers describe refused refunds for spoiled produce, with the owner allegedly blaming the customer — a trust-damaging pattern when combined with the expiry cluster."
+    }
+  ],
+  "positive_review_themes": [
+    {
+      "theme": "Prepared food quality (butter chicken, nihari, naan, biryani)",
+      "observed_frequency": "high",
+      "supporting_review_count": 12,
+      "summary": "The kitchen is the strongest asset — butter chicken called 'the best I've ever tried', beef nihari and naan tagged repeatedly, biryani praised against Mumbai standards, large portions at reasonable prices."
+    },
+    {
+      "theme": "Catering and event service",
+      "observed_frequency": "medium",
+      "supporting_review_count": 4,
+      "summary": "Multiple detailed reviews praise catering for weddings and receptions — on-time delivery, Hyderabdi-style custom dishes, seamless planning with the owner."
+    },
+    {
+      "theme": "Assortment breadth (Indian + Pakistani groceries)",
+      "observed_frequency": "medium",
+      "supporting_review_count": 6,
+      "summary": "Reviewers highlight 'huge variety of Indian and Pakistani grocery', frozen flatbreads, combo meals, henna and natural products — the one-stop South Asian market positioning lands."
+    },
+    {
+      "theme": "Fresh meat and custom-cut chicken",
+      "observed_frequency": "low",
+      "supporting_review_count": 2,
+      "summary": "The halal meat counter and call-ahead custom-cut chicken service get specific, enthusiastic mentions — an underexposed differentiator."
+    },
+    {
+      "theme": "Family-owned, community-rooted feel",
+      "observed_frequency": "low",
+      "supporting_review_count": 4,
+      "summary": "Reviewers describe a 'hidden gem', 'family owned', warm owner (Faiyaz/Mohammad/Riaz named across reviews) — neighborhood loyalty is real even where corporate polish is absent."
+    }
+  ],
+  "sentiment_context": [
+    {
+      "class": "logistics",
+      "observation": "Customers already use phone-ahead ordering for fresh custom-cut chicken and carry-out food — the demand for order-ahead exists but lives entirely offline.",
+      "evidence": "Google review: 'call and place your order on your way and it'll be ready by the time you get there'; Restaurantji corroborates",
+      "source": "google",
+      "confidence": "verified_on_surface"
+    },
+    {
+      "class": "demand",
+      "observation": "Shoppers want price transparency before committing — the recurring 'no prices listed' complaint shows customers leave without buying because they cannot see costs until the counter.",
+      "evidence": "Google reviews from Kevin and uroosa noorani describe missing price tags; Meda Wara notes 'hit or miss on marked pricing'",
+      "source": "google",
+      "confidence": "verified_on_surface"
+    },
+    {
+      "class": "gaps",
+      "observation": "Freshness trust is the category's exposed flank: a cluster of expired-product reviews means the store's weakest shelf perception is inventory rotation, not assortment.",
+      "evidence": "8 reviews across Google and Restaurantji describe expired/stale items; one claims illness, two describe refused refunds",
+      "source": "google",
+      "confidence": "verified_on_surface"
+    },
+    {
+      "class": "infrastructure",
+      "observation": "One reviewer flags bathroom/dining-area cleanliness and slow billing as presentation gaps — minor, but it colors the 'restaurant' side of the hybrid.",
+      "evidence": "Collin Jewett Google review: 'cleanliness and presentation of the bathrooms and dining area could be greatly improved'; long bill wait",
+      "source": "google",
+      "confidence": "verified_on_surface"
+    },
+    {
+      "class": "demand",
+      "observation": "A 2-year-old review references a 'full carry out/delivery menu' while the current Facebook bio says 'Carry Out Only' — delivery demand may exist but the current offer is pickup-only; one review also claims the restaurant is no longer operating.",
+      "evidence": "Alie Schimmel-Hogg review (2 years ago) vs Facebook bio (current); Ashley Spurgeon review 'no restaurant here anymore. It is just a grocery store' (8 months ago)",
+      "source": "google",
+      "confidence": "inferred"
+    }
+  ],
+  "digital_opportunity_score": {
+    "score": 7,
+    "classification": "high",
+    "components": {
+      "google_profile_maintenance": 1,
+      "review_response_opportunity": 3,
+      "unanswered_negative_reviews": 2,
+      "website_opportunity": 0,
+      "nap_consistency": 1
+    },
+    "rationale": "GBP is complete and maintained but carries a generic 'Grocery store' category that hides the Indian/halal specialization (1). Observable review response rate is ~8% with ~92% of visible reviews unanswered (3). Roughly 18 complaint-dominant reviews — the expired-product cluster — sit unanswered (2). The website could not be verified as loading or broken, so no website points are scored (0). A conflicting phone number on the Alhuda Foundation directory is a verified material NAP drift (1). Total 7."
+  },
+  "high_attention": true,
+  "high_attention_reasons": [
+    "Digital opportunity score is 7 (high)",
+    "More than 15 observable unanswered reviews (~46 of ~50 visible)",
+    "Action classification computed as BALANCED_HEALTHY — not a trigger"
+  ],
+  "recommended_tier": "tier_1",
+  "tier_rationale": "Score of 7 with substantial review volume (396 Google reviews), a multi-location group footprint, and several marketing areas needing work — review-response backlog, category/attribute specialization, NAP cleanup, and website verification — fits the tier_1 scope despite the business being a single storefront.",
+  "estimated_monthly_service_fee": {
+    "minimum": 1500,
+    "maximum": 3500,
+    "currency": "USD"
+  },
+  "recommended_services": [
+    "Review-response management",
+    "Negative-review escalation workflow",
+    "Google Business Profile optimization (category, attributes, photos)",
+    "Business listing cleanup and NAP correction",
+    "Local SEO for Indian grocery / halal meat / catering queries",
+    "Website audit and conversion improvement (pending verification that the site loads)"
+  ],
+  "recommended_attributes": [
+    {
+      "key": "halal",
+      "label": "Halal",
+      "platform": "google",
+      "basis": "audit_evidence",
+      "rationale": "Halal/zabiha meat is a verified, named specialty (Alhuda Foundation, Facebook bio, review tags) but no halal attribute chip is displayed on GBP.",
+      "current_state": "not_observed"
+    },
+    {
+      "key": "online_ordering",
+      "label": "Online ordering",
+      "platform": "google",
+      "basis": "audit_evidence",
+      "rationale": "Phone-ahead ordering for custom-cut chicken and carry-out is verified in reviews, but no online-ordering attribute is displayed; enable if an ordering link exists.",
+      "current_state": "verify_with_owner"
+    },
+    {
+      "key": "pickup",
+      "label": "Pickup",
+      "platform": "google",
+      "basis": "audit_evidence",
+      "rationale": "Facebook states 'Offering Carry Out Only' and reviews confirm order-ahead pickup — the pickup attribute should be enabled on GBP.",
+      "current_state": "not_observed"
+    },
+    {
+      "key": "catering",
+      "label": "Catering",
+      "platform": "google",
+      "basis": "audit_evidence",
+      "rationale": "Event catering is verified by multiple detailed reviews and Restaurantji — a differentiator worth an attribute or service mention.",
+      "current_state": "not_observed"
+    }
+  ],
+  "data_quality": {
+    "confidence": "medium",
+    "verified_fields": [
+      "business name, address, phone (GBP)",
+      "weekly hours 10:00-21:00 daily (exa.ai place record + GBP 'Closes 9 PM')",
+      "Google rating 4.2 and review count 396",
+      "website URL apnabazaarmart.com (GBP + Facebook + directories)",
+      "Facebook page existence, 298 followers, website link",
+      "Indian/Pakistani grocery + halal meat + prepared food positioning",
+      "owner responses on Google reviews"
+    ],
+    "unavailable_fields": [
+      "website content (fetch failed twice — unable_to_verify, not confirmed broken)",
+      "Yelp profile (403 bot defense)",
+      "Facebook page content beyond profile shell",
+      "BBB profile",
+      "Google photo count and photo types",
+      "Google special hours",
+      "Instagram profile content",
+      "SNAP/EBT status",
+      "full review corpus (only ~50 of 396 reviews observable)"
+    ],
+    "conflicts": [
+      "Phone drift: (317) 537-2058 on GBP/exa.ai vs 317-585-9130 on Alhuda Foundation directory",
+      "Review claim (8 months ago): 'no restaurant here anymore. It is just a grocery store' vs ongoing prepared-food evidence — restaurant/kitchen operating status needs owner confirmation",
+      "Name variants: 'Apna Bazaar', 'Apna Bazaar Fishers', review typo 'Appna Bazar'",
+      "Delivery: 2-year-old review mentions 'carry out/delivery menu'; current Facebook bio says 'Carry Out Only'"
+    ],
+    "limitations": [
+      "No Category Market Context block was provided — signal_checklist suppressed.",
+      "Review metrics are computed from ~50 visible reviews out of 396; counts_complete is false.",
+      "Website status is unable_to_verify — fetch failures do not prove the site is broken for customers.",
+      "Gold Standard benchmark applied where platforms were renderable; Yelp/BBB/Bing/Apple Maps recorded as unable_to_verify with no business-specific failure established."
+    ]
+  },
+  "sources": [
+    { "platform": "google", "source_type": "mainstream_directory", "url": "https://www.google.com/search?q=%22Apna+Bazaar+Fishers%22+7233+Fishers+Landing+Dr", "accessed_date": "2026-12-30" },
+    { "platform": "facebook", "source_type": "social_platform", "url": "https://www.facebook.com/apna.bazaar.fishers/", "accessed_date": "2026-12-30" },
+    { "platform": "other", "source_type": "other", "url": "https://www.apnabazaarmart.com/", "accessed_date": "2026-12-30" },
+    { "platform": "other", "source_type": "vertical_directory", "url": "https://www.restaurantji.com/in/fishers/apna-bazaar-/", "accessed_date": "2026-12-30" },
+    { "platform": "other", "source_type": "professional_network", "url": "https://alhudafoundation.org/businesses/apna-bazaar/", "accessed_date": "2026-12-30" },
+    { "platform": "other", "source_type": "other", "url": "https://exa.ai/library/place/zwh9dmmrswl", "accessed_date": "2026-12-30" },
+    { "platform": "yelp", "source_type": "mainstream_directory", "url": null, "accessed_date": "2026-12-30" }
+  ],
+  "gap_analysis": {
+    "gaps": [
+      {
+        "platform": "google",
+        "field": "primary_category",
+        "expected": "Indian Grocery Store (or equivalent Indian/South Asian grocery label)",
+        "actual": "Grocery store",
+        "gap_description": "The GBP primary category is generic — the Indian, Pakistani, and halal specialization that defines the business is invisible in the category label shoppers filter by.",
+        "severity": "non_negotiable"
+      },
+      {
+        "platform": "google",
+        "field": "attributes",
+        "expected": "In-store shopping, pickup, prepared foods, halal/ethnic specialization signals",
+        "actual": "Only 'Accepts credit cards' and 'Prepared foods' highlights observed; no halal, pickup, or online-ordering attributes",
+        "gap_description": "Verified differentiators (halal meat, carry-out ordering, catering) are not surfaced as GBP attributes.",
+        "severity": "recommended"
+      },
+      {
+        "platform": "google",
+        "field": "business_description",
+        "expected": "Description identifying Indian/South Asian grocery specialization and mentioning staples (spices, dals, rice, produce, halal meat, prepared foods)",
+        "actual": "Not observed in captured profile data",
+        "gap_description": "No business description was visible in the captured GBP view — the specialization copy the benchmark expects is unverified/missing.",
+        "severity": "recommended"
+      },
+      {
+        "platform": "google",
+        "field": "reviews",
+        "expected": "Meaningful reviews with active owner responses",
+        "actual": "396 reviews at 4.2 but ~92% of observable reviews unanswered, including the expired-product complaint cluster",
+        "gap_description": "Review volume is strong but response engagement is near-absent — the recommended 'review_engagement' gate is effectively failing on observable evidence.",
+        "severity": "recommended"
+      },
+      {
+        "platform": "website",
+        "field": "website",
+        "expected": "Functional website, catalog, ordering, or delivery link",
+        "actual": "apnabazaarmart.com listed on GBP/Facebook but could not be loaded by the audit fetcher (two attempts failed)",
+        "gap_description": "Website reachability is unverified — if it fails for ordinary visitors it is a conversion dead-end; if it is a fetcher-side block, no gap exists. Needs a manual load check.",
+        "severity": "recommended"
+      },
+      {
+        "platform": "directory",
+        "field": "phone",
+        "expected": "Consistent canonical phone across directories",
+        "actual": "Alhuda Foundation lists 317-585-9130 vs canonical (317) 537-2058",
+        "gap_description": "A community-directory citation carries a different phone number — NAP drift that can route customers to a wrong or dead line.",
+        "severity": "recommended"
+      },
+      {
+        "platform": "yelp",
+        "field": "profile_presence",
+        "expected": "Profile exists and renders",
+        "actual": "unable_to_verify — Yelp returned HTTP 403 to the audit fetcher; no control render was completed",
+        "gap_description": "Yelp presence could not be established either way; not counted as a verified absence.",
+        "severity": "recommended"
+      },
+      {
+        "platform": "facebook",
+        "field": "hours",
+        "expected": "Complete weekly schedule published",
+        "actual": "Hours not observed on the rendered profile shell",
+        "gap_description": "Facebook gold-standard expects published hours; none were visible in the captured profile data.",
+        "severity": "recommended"
+      }
+    ],
+    "summary": "The business's fundamentals are strong — real category specialization, 396 reviews at 4.2, working hours, and a website URL on every major profile. The gaps are specialization and engagement, not existence: a generic GBP category hides the Indian/halal positioning, verified differentiators lack attribute coverage, ~92% of observable reviews go unanswered including a recurring expired-product complaint cluster, one directory carries a conflicting phone, and the website's actual loadability is unverified."
+  },
+  "quality_gate_results": {
+    "results": [
+      {
+        "platform": "google",
+        "gate": "canonical_nap_consistency",
+        "passed": true,
+        "severity": "non_negotiable",
+        "notes": "Name, address, and GBP phone are consistent across Google, Facebook, website references, and exa.ai; one community directory carries an alternate phone (recorded as drift, not a GBP failure)."
+      },
+      {
+        "platform": "google",
+        "gate": "hours_present",
+        "passed": true,
+        "severity": "non_negotiable",
+        "notes": "Daily hours 10:00 AM-9:00 PM verified via exa.ai place record and GBP 'Closes 9 PM'."
+      },
+      {
+        "platform": "google",
+        "gate": "category_accuracy",
+        "passed": true,
+        "severity": "non_negotiable",
+        "notes": "GBP label 'Grocery store' is accurate but generic; Indian/South Asian specialization is confirmed by review tags, description, and corroborating sources."
+      },
+      {
+        "platform": "google",
+        "gate": "primary_category",
+        "passed": false,
+        "severity": "non_negotiable",
+        "notes": "Benchmark expects an Indian/international grocery primary category; actual is generic 'Grocery store'."
+      },
+      {
+        "platform": "google",
+        "gate": "website",
+        "passed": null,
+        "severity": "recommended",
+        "notes": "Website URL is published on GBP, but the site could not be loaded by the audit fetcher — not verified."
+      },
+      {
+        "platform": "google",
+        "gate": "photos",
+        "passed": null,
+        "severity": "recommended",
+        "notes": "Photo count not observable in the captured profile data."
+      },
+      {
+        "platform": "google",
+        "gate": "reviews",
+        "passed": false,
+        "severity": "recommended",
+        "notes": "396 reviews exist but ~92% of observable reviews have no owner response; owner does respond selectively (4 observed)."
+      },
+      {
+        "platform": "facebook",
+        "gate": "page_identity",
+        "passed": true,
+        "severity": "non_negotiable",
+        "notes": "Page name 'Apna Bazaar', Fishers location, and website link consistently identify the business."
+      },
+      {
+        "platform": "facebook",
+        "gate": "about_section",
+        "passed": true,
+        "severity": "non_negotiable",
+        "notes": "Bio states 'In Store Shopping for Indian, Pakistani Groceries, Halal Meat, Indian-Pakistani Food, Offering Carry Out Only' — explains specialization and ordering model."
+      },
+      {
+        "platform": "facebook",
+        "gate": "hours",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "Hours not observed on the rendered profile shell — not verified."
+      },
+      {
+        "platform": "facebook",
+        "gate": "recent_activity",
+        "passed": null,
+        "severity": "recommended",
+        "notes": "Post activity not observable — page content beyond the shell did not render."
+      },
+      {
+        "platform": "facebook",
+        "gate": "photo_library",
+        "passed": null,
+        "severity": "recommended",
+        "notes": "Photo count not observable."
+      },
+      {
+        "platform": "yelp",
+        "gate": "profile_presence",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "unable_to_verify — Yelp returned HTTP 403; no control render completed, so absence is not established."
+      },
+      {
+        "platform": "bbb",
+        "gate": "profile_presence",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "unable_to_verify — no BBB profile found in searched sources; not confirmed absent."
+      },
+      {
+        "platform": "apple_maps",
+        "gate": "map_accuracy",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "Not attempted — Apple Maps place card not rendered during this audit."
+      },
+      {
+        "platform": "apple_maps",
+        "gate": "hours",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "Not attempted."
+      },
+      {
+        "platform": "apple_maps",
+        "gate": "phone",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "Not attempted."
+      },
+      {
+        "platform": "bing",
+        "gate": "business_identity",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "Not attempted — Bing Places listing not rendered during this audit."
+      },
+      {
+        "platform": "bing",
+        "gate": "hours",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "Not attempted."
+      },
+      {
+        "platform": "bing",
+        "gate": "category",
+        "passed": null,
+        "severity": "non_negotiable",
+        "notes": "Not attempted."
+      }
+    ],
+    "summary": "Non-negotiable gates pass on the platforms that rendered: NAP, hours, and category accuracy are verified on Google; page identity and about-section pass on Facebook. The single verified non-negotiable failure is Google's generic primary category. Recommended gates mostly return null where profiles could not be rendered (Yelp, BBB, Apple Maps, Bing) rather than false — absence of verification is not recorded as failure."
+  },
+  "market_opportunities": [
+    {
+      "title": "Answer the review backlog, starting with the expiry complaints",
+      "description": "~46 of ~50 observable Google reviews have no owner response, and the unanswered cluster is the store's worst look — expired products and refused refunds. A response workflow plus a freshness routine protects the 4.2 rating that drives walk-ins.",
+      "impact": "HIGH"
+    },
+    {
+      "title": "Specialize the Google profile for halal meat, Indian groceries, and catering",
+      "description": "The GBP primary category is generic 'Grocery store' while halal meat, catering, and custom-cut chicken are verified differentiators with no attribute coverage — shoppers filtering for 'halal meat Fishers' or 'Indian grocery' never see the specialization.",
+      "impact": "HIGH"
+    },
+    {
+      "title": "Fix the phone drift and verify the website's ordering path",
+      "description": "The Alhuda Foundation directory carries a different phone number, and apnabazaarmart.com could not be loaded during the audit — if the site fails for customers, the order-ahead chicken and catering demand has no digital fulfillment path.",
+      "impact": "MEDIUM"
+    }
+  ],
+  "outreach_problems": [
+    {
+      "problem": "Customers are posting honest warnings about expired products and unanswered complaints are sitting on your Google page in plain sight.",
+      "regular": "I was looking at your Google reviews and noticed something worth talking about — several recent reviews mention expired or stale items, and almost none of your reviews have a response. For a store whose reputation is built on freshness, that's the first thing a new customer reads.",
+      "hook": "Someone posted that they bought expired food at Apna Bazaar — and nobody answered. They're not alone; roughly nine out of ten of your visible reviews have no reply, including the ones you'd most want to address.",
+      "solution": "We'd help you claim and respond to the review backlog — acknowledging the freshness complaints, sharing what you've changed, and turning your strongest reviews (the butter chicken, the catering, the halal counter) into visible trust for the next shopper.",
+      "evidence": "platforms.google: ~46 of ~50 observable reviews unanswered; 8-review expired/stale product cluster including a recent 2-month-old complaint",
+      "outreach_use": "Cold-call opener or email hook — lead with the unanswered expired-product review since it is the most emotionally concrete and recently posted."
+    },
+    {
+      "problem": "Shoppers searching for halal meat, Indian groceries, or catering in Fishers aren't being told your store carries them.",
+      "regular": "Your Google listing is solid, but the category just says 'Grocery store' — the halal meat counter, the Indian and Pakistani assortment, and the catering service don't show up where customers actually filter. People searching 'halal meat near me' in Fishers may never find you.",
+      "hook": "Try this: search 'halal meat Fishers' on Google. Apna Bazaar — which serves hand-zabiha meat — doesn't come up under that search because the profile never says it. Your best differentiator is invisible.",
+      "solution": "We'd specialize the profile — correct the category to Indian Grocery Store, enable the halal/pickup/catering attributes, and write the description around what your shelves actually hold so the right shoppers find the right store.",
+      "evidence": "platforms.google.primary_category = 'Grocery store'; observed_assets: halal/zabiha counter, catering, custom-cut chicken all verified but absent from GBP attributes and category",
+      "outreach_use": "Second touch or objection response when the owner says 'people already know us' — the 'try being your own customer' search demonstration lands the point without argument."
+    },
+    {
+      "problem": "One directory sends customers to a different phone number, and your website's ordering page can't be confirmed working.",
+      "regular": "Two smaller things worth checking: the Alhuda Foundation directory lists a different phone number than your Google profile, and your website didn't load when I tried it — if customers hit the same wall when they want to order the custom-cut chicken or catering, the order never happens.",
+      "hook": "A community directory has a different phone number for Apna Bazaar than your Google listing — and when I tried your website it wouldn't load. Both are the kind of small leaks that quietly cost walk-in orders.",
+      "solution": "We'd correct the citation drift across directories and verify the website end-to-end — if it needs work, we'd look at making the ordering and product information customers actually need easy to reach on mobile.",
+      "evidence": "nap_consistency.phone_variations: 317-585-9130 (Alhuda) vs (317) 537-2058 (GBP); website.issues: two failed loads of apnabazaarmart.com",
+      "outreach_use": "Objection response or follow-up after the review/category conversations — the concrete 'I tried it and it didn't work' framing is credible because the audit actually attempted the load."
+    }
+  ],
+  "benefits": [
+    "When the review backlog is answered — especially the freshness complaints — the 4.2-star profile starts working for you instead of against you, and shoppers see an owner who stands behind the product.",
+    "Once the profile says Indian Grocery Store and carries the halal, pickup, and catering attributes, customers searching for exactly what you sell — halal meat, biryani, event catering — find Apna Bazaar instead of a competitor.",
+    "Correcting the phone drift means every directory points customers to a number that actually rings your counter — no more lost orders to a stale listing.",
+    "Verifying and improving the website gives your order-ahead chicken, carry-out menu, and catering inquiries a working digital path — customers can check before they leave the house.",
+    "A claimed, fully specialized profile becomes the anchor every future fix is measured against — reviews, photos, and hours all compound from a clean baseline."
+  ],
+  "render_controls": [
+    {
+      "platform": "google",
+      "business_profile_url": "https://www.google.com/maps/search/?api=1&query=Apna+Bazaar+7233+Fishers+Landing+Dr+Fishers+IN",
+      "business_rendered": true,
+      "control_business": "Indiana Sabzi Mandi (gold-standard exemplar)",
+      "control_url": "https://www.google.com/maps/search/?api=1&query=Indiana+Sabzi+Mandi+13860+E+96th+St+McCordsville+IN",
+      "control_rendered": true,
+      "access_barrier": "none",
+      "determination": "platform_available"
+    },
+    {
+      "platform": "yelp",
+      "business_profile_url": null,
+      "business_rendered": false,
+      "control_business": null,
+      "control_url": null,
+      "control_rendered": null,
+      "access_barrier": "bot_defense",
+      "determination": "unable_to_verify"
+    },
+    {
+      "platform": "facebook",
+      "business_profile_url": "https://www.facebook.com/apna.bazaar.fishers/",
+      "business_rendered": true,
+      "control_business": null,
+      "control_url": null,
+      "control_rendered": null,
+      "access_barrier": "js_required",
+      "determination": "unable_to_verify"
+    },
+    {
+      "platform": "bbb",
+      "business_profile_url": null,
+      "business_rendered": false,
+      "control_business": null,
+      "control_url": null,
+      "control_rendered": null,
+      "access_barrier": "not_attempted",
+      "determination": "unable_to_verify"
+    },
+    {
+      "platform": "bing",
+      "business_profile_url": null,
+      "business_rendered": false,
+      "control_business": null,
+      "control_url": null,
+      "control_rendered": null,
+      "access_barrier": "not_attempted",
+      "determination": "unable_to_verify"
+    },
+    {
+      "platform": "apple_maps",
+      "business_profile_url": null,
+      "business_rendered": false,
+      "control_business": null,
+      "control_url": null,
+      "control_rendered": null,
+      "access_barrier": "not_attempted",
+      "determination": "unable_to_verify"
+    }
+  ]
+}

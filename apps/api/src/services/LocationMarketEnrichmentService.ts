@@ -32,6 +32,30 @@ const textArraySql = (arr: string[]) =>
 const jsonbSql = (v: unknown) =>
   v == null ? Prisma.sql`NULL` : Prisma.sql`${JSON.stringify(v)}::jsonb`;
 
+/**
+ * Ordered case-insensitive union — the embrace-and-extend merge for category
+ * label lists. The national/location enrichment layer must never let a
+ * packet's category list replace the measured shelf: earlier lists win
+ * position, later lists can only append. Feed measured shelf names first so
+ * every live category survives a packet apply regardless of what the AI
+ * emitted (or omitted).
+ */
+function mergeLabelLists(...lists: (readonly (string | null | undefined)[] | null | undefined)[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const list of lists) {
+    for (const raw of list ?? []) {
+      const label = (raw ?? '').trim();
+      if (!label) continue;
+      const key = label.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(label);
+    }
+  }
+  return out;
+}
+
 export interface LocationState {
   id: string;
   categoryKey: string;
@@ -225,11 +249,14 @@ class LocationMarketEnrichmentService extends BaseService {
     const keywords = campaignRow
       ? (existing.keywords ?? [])
       : (packet.keywords.length > 0 ? packet.keywords : []);
-    const secondary = campaignRow
-      ? (existing.secondary_categories ?? [])
-      : (packet.secondaryCategories.length > 0 ? packet.secondaryCategories : []);
     const schemaTypeHint = campaignRow ? existing.schema_type_hint : packet.schemaTypeHint;
     const composerVersion = campaignRow ? CAMPAIGN_COMPOSER_VERSION : packet.composerVersion;
+    // secondary_categories merges the same way at city scope — aggregate
+    // tops lead, packet-added shelves append (union, not replacement).
+    const secondary = mergeLabelLists(
+      packet.secondaryCategories,
+      campaignRow ? (existing.secondary_categories ?? []) : [],
+    );
 
     const id = generateCategoryMarketEnrichmentId();
     const enrichedAt = new Date();
@@ -390,17 +417,29 @@ class LocationMarketEnrichmentService extends BaseService {
       categoryEnrichments,
     });
 
-    // Per-field merge: AI wins when non-empty; aggregate fills gaps.
+    // Per-field merge: AI wins when non-empty for copy fields; deterministic
+    // aggregates fill gaps. Category lists are the exception — they merge
+    // instead of electing a winner (embrace and extend): measured shelf
+    // categories always lead (complete + count-ordered) and the AI's labels
+    // append. A packet can add a category the aggregates missed; it can
+    // never hide one that exists on the shelf — the failure mode where a
+    // national packet with generic labels wiped real shelves off the band.
     const aiKeywords = (packet.keywords ?? []).map((k) => k.trim()).filter(Boolean);
     const aiSecondary = (packet.secondary_categories ?? []).map((s) => s.trim()).filter(Boolean);
     const aiTopCategories = (packet.top_categories ?? []).map((s) => s.trim()).filter(Boolean);
+    const shelfCategoryNames = mergeLabelLists(
+      categoryEnrichments.map((e) => e.categoryName),
+    );
+    const mergedSecondaryCategories = mergeLabelLists(
+      aggregatePacket.secondaryCategories,
+      aiSecondary,
+      aiTopCategories,
+    );
     const merged = {
       metaTitle: packet.meta_title?.trim() || aggregatePacket.metaTitle,
       description: packet.description?.trim() || aggregatePacket.description,
       keywords: aiKeywords.length ? aiKeywords : aggregatePacket.keywords,
-      secondaryCategories: aiSecondary.length
-        ? aiSecondary
-        : (aiTopCategories.length ? aiTopCategories : aggregatePacket.secondaryCategories),
+      secondaryCategories: mergedSecondaryCategories,
       schemaTypeHint: packet.schema_type_hint?.trim() || aggregatePacket.schemaTypeHint,
       bodyCopy: packet.body_copy?.trim() || null,
     };
@@ -409,6 +448,28 @@ class LocationMarketEnrichmentService extends BaseService {
     const shopperGuide = packet.shopper_guide?.trim() || null;
     const faq = packet.faq ?? null;
     const areaBreakdown = packet.area_breakdown ?? null;
+    // The packet's context carries AI-authored narrative plus the
+    // top_categories list the city-hero / national chips render — merge that
+    // list the same way (shelf names first, packet extras appended) so the
+    // packet layer can only extend the category set, never replace it.
+    const packetContext = (packet.context ?? {}) as Record<string, any>;
+    const mergedTopCategories = mergeLabelLists(
+      shelfCategoryNames,
+      packetContext.top_categories,
+      aiTopCategories,
+      aiSecondary,
+    );
+    const mergedContextSecondary = mergeLabelLists(
+      aggregatePacket.secondaryCategories,
+      packetContext.secondary_categories,
+      aiSecondary,
+      aiTopCategories,
+    );
+    const mergedContext = {
+      ...packetContext,
+      ...(mergedTopCategories.length ? { top_categories: mergedTopCategories } : {}),
+      ...(mergedContextSecondary.length ? { secondary_categories: mergedContextSecondary } : {}),
+    };
     // National packets carry the measured coverage grid alongside the AI
     // context — the deterministic fact layer the copy must not contradict.
     // panel_copy_mode is an operator flag (setNationalPanelLead) — carry it
@@ -418,11 +479,11 @@ class LocationMarketEnrichmentService extends BaseService {
       : undefined;
     const context = isNational
       ? {
-          ...(packet.context ?? {}),
+          ...mergedContext,
           ...(priorMode ? { panel_copy_mode: priorMode } : {}),
           national_coverage: nationalCoverage,
         }
-      : (packet.context ?? null);
+      : (Object.keys(mergedContext).length ? mergedContext : null);
 
     const id = generateCategoryMarketEnrichmentId();
     const enrichedAt = new Date();
@@ -563,7 +624,22 @@ class LocationMarketEnrichmentService extends BaseService {
     });
 
     const existing = await this.findRow('__all__', '__all__');
-    const context = { ...((existing?.context as any) ?? {}), national_coverage: coverage };
+    const existingContext = (existing?.context as any) ?? {};
+    // Embrace-and-extend restamp: the measured shelf set always leads the
+    // merged top_categories, so a row carrying a damaged/replaced list
+    // self-heals on the next sync instead of staying thin until a re-apply.
+    const shelfCategoryNames = mergeLabelLists(
+      categoryEnrichments.map((e) => e.categoryName),
+    );
+    const mergedTopCategories = mergeLabelLists(
+      shelfCategoryNames,
+      existingContext.top_categories,
+    );
+    const context = {
+      ...existingContext,
+      ...(mergedTopCategories.length ? { top_categories: mergedTopCategories } : {}),
+      national_coverage: coverage,
+    };
 
     // A campaign-applied row (composer_version=2) keeps its AI head copy —
     // this sync refreshes the fact layer (national_coverage + aggregate
@@ -577,9 +653,10 @@ class LocationMarketEnrichmentService extends BaseService {
     const keywords = campaignRow
       ? (existing.keywords ?? [])
       : (packet.keywords.length > 0 ? packet.keywords : []);
-    const secondary = campaignRow
-      ? (existing.secondary_categories ?? [])
-      : (packet.secondaryCategories.length > 0 ? packet.secondaryCategories : []);
+    const secondary = mergeLabelLists(
+      packet.secondaryCategories,
+      campaignRow ? (existing.secondary_categories ?? []) : [],
+    );
     const schemaTypeHint = campaignRow ? existing.schema_type_hint : packet.schemaTypeHint;
     const composerVersion = campaignRow ? CAMPAIGN_COMPOSER_VERSION : packet.composerVersion;
 
@@ -728,12 +805,17 @@ class LocationMarketEnrichmentService extends BaseService {
    */
   async getNationalCoverage(ctx?: RequestCtx): Promise<NationalCoverage> {
     try {
+      // No business_hours gate: the fact layer measures the published shelf
+      // exactly as the public /places surfaces show it — those endpoints do
+      // not exclude null-hours listings, so a category whose listings carry
+      // the 'null' defect must still count (the defect once hid a whole
+      // category from the national band). No cap on categories either —
+      // this is a fact layer, not a display list; the surfaces slice.
       const [stateRows, cityRows, categoryRows] = await Promise.all([
         this.prisma.$queryRaw<{ state: string; city_count: bigint; listing_count: bigint }[]>`
           SELECT state, COUNT(DISTINCT city) AS city_count, COUNT(*) AS listing_count
           FROM directory_listings_list
           WHERE is_published = true
-            AND (business_hours IS NULL OR business_hours::text != 'null')
             AND state IS NOT NULL AND city IS NOT NULL
           GROUP BY state
           ORDER BY listing_count DESC
@@ -742,7 +824,6 @@ class LocationMarketEnrichmentService extends BaseService {
           SELECT city, state, COUNT(*) AS listing_count
           FROM directory_listings_list
           WHERE is_published = true
-            AND (business_hours IS NULL OR business_hours::text != 'null')
             AND city IS NOT NULL AND state IS NOT NULL
           GROUP BY city, state
           ORDER BY listing_count DESC
@@ -752,11 +833,9 @@ class LocationMarketEnrichmentService extends BaseService {
           SELECT primary_category AS category, COUNT(*) AS listing_count
           FROM directory_listings_list
           WHERE is_published = true
-            AND (business_hours IS NULL OR business_hours::text != 'null')
             AND primary_category IS NOT NULL
           GROUP BY primary_category
           ORDER BY listing_count DESC
-          LIMIT 20
         `,
       ]);
       const states = (Array.isArray(stateRows) ? stateRows : []).map((r) => ({
@@ -820,13 +899,14 @@ class LocationMarketEnrichmentService extends BaseService {
     `;
   }
 
-  /** National listing aggregates — category counts across ALL markets. */
+  /** National listing aggregates — category counts across ALL markets.
+   *  Mirrors the published shelf (no business_hours gate — see
+   *  getNationalCoverage). */
   private async getNationalListingAggregates(): Promise<ListingAggregateRow[]> {
     const rows = await this.prisma.$queryRaw<ListingAggregateRow[]>`
       SELECT primary_category, COUNT(*) as cnt
       FROM directory_listings_list
       WHERE is_published = true
-        AND (business_hours IS NULL OR business_hours::text != 'null')
         AND primary_category IS NOT NULL
       GROUP BY primary_category
       ORDER BY cnt DESC
@@ -875,7 +955,6 @@ class LocationMarketEnrichmentService extends BaseService {
       SELECT primary_category, COUNT(*) as cnt
       FROM directory_listings_list
       WHERE is_published = true
-        AND (business_hours IS NULL OR business_hours::text != 'null')
         AND LOWER(city) = LOWER(${city})
         AND LOWER(state) = LOWER(${state})
         AND primary_category IS NOT NULL
