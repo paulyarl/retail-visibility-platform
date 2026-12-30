@@ -344,20 +344,52 @@ export class OutboundAutomationService {
 
   /** Draft preview — the composed email for a concrete seed, exactly as the
    *  real send would render it. */
-  async draft(key: string, seedId: string): Promise<{ subject: string; html: string; text: string; to: string | null; claimUrl: string | null }> {
-    if (key !== 'seed_owner_invite') throw new Error('draft_not_supported');
-    const { seedOwnerInviteService } = await import('./SeedOwnerInviteService');
-    const d = await seedOwnerInviteService.previewForSeed(seedId);
-    if (!d) throw new Error('seed_not_composable');
-    return d;
+  async draft(key: string, seedId: string, actorId?: string): Promise<{ subject: string; html: string; text: string; to: string | null; claimUrl: string | null }> {
+    if (key === 'seed_owner_invite') {
+      const { seedOwnerInviteService } = await import('./SeedOwnerInviteService');
+      const d = await seedOwnerInviteService.previewForSeed(seedId);
+      if (!d) throw new Error('seed_not_composable');
+      return d;
+    }
+    if (key === 'seed_announce_email') {
+      const { default: seedAnnounceService, announceBodyToHtml } = await import('./SeedAnnounceService');
+      const d = await seedAnnounceService.getAnnounceEmailDraft(seedId, { actorType: 'user', actorId });
+      if (!d) throw new Error('seed_not_composable');
+      return {
+        subject: d.subject,
+        html: announceBodyToHtml(d.body),
+        text: d.body,
+        to: d.to || null,
+        claimUrl: d.claimUrl,
+      };
+    }
+    throw new Error('draft_not_supported');
   }
 
   /** Test send — [TEST]-prefixed, no state stamps, lands in the operator
    *  inbox exactly as a recipient sees it. */
   async testSend(key: string, input: { to: string; seedId: string }, actorId?: string): Promise<{ sent: boolean; subject?: string; error?: string }> {
-    if (key !== 'seed_owner_invite') throw new Error('test_send_not_supported');
-    const { seedOwnerInviteService } = await import('./SeedOwnerInviteService');
-    const r = await seedOwnerInviteService.sendTestInvite(input.seedId, input.to);
+    let r: { sent: boolean; subject?: string; error?: string };
+    if (key === 'seed_owner_invite') {
+      const { seedOwnerInviteService } = await import('./SeedOwnerInviteService');
+      r = await seedOwnerInviteService.sendTestInvite(input.seedId, input.to);
+    } else if (key === 'seed_announce_email') {
+      const { default: seedAnnounceService } = await import('./SeedAnnounceService');
+      const d = await seedAnnounceService.getAnnounceEmailDraft(input.seedId, { actorType: 'user', actorId });
+      if (!d) return { sent: false, error: 'seed_not_found' };
+      const res = await seedAnnounceService.sendAnnounceEmail(
+        input.seedId,
+        { to: input.to, subject: d.subject, body: d.body, test: true },
+        { actorType: 'user', actorId },
+      );
+      r = {
+        sent: res.sent,
+        subject: d.subject.startsWith('[TEST]') ? d.subject : `[TEST] ${d.subject}`,
+        error: res.sent ? undefined : (res.reason ?? 'send_failed'),
+      };
+    } else {
+      throw new Error('test_send_not_supported');
+    }
     if (r.sent) {
       audit({
         actor: actorId,
@@ -374,13 +406,13 @@ export class OutboundAutomationService {
     const like = q?.trim() ? `%${q.trim()}%` : null;
     const rows = await prisma.$queryRaw<any[]>`
       SELECT dps.id,
-             COALESCE(dl.business_name, dps.business_name) AS business_name,
+             dl.business_name,
              dps.city, dps.state, dps.owner_email, dps.status
       FROM directory_presence_seeds dps
       LEFT JOIN directory_listings_list dl ON dl.id = dps.listing_id
       WHERE dps.owner_email IS NOT NULL
         AND (${like}::text IS NULL
-             OR COALESCE(dl.business_name, dps.business_name) ILIKE ${like}
+             OR dl.business_name ILIKE ${like}
              OR dps.city ILIKE ${like})
       ORDER BY dps.created_at DESC
       LIMIT ${limit}

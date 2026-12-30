@@ -86,7 +86,7 @@ router.get('/senders/:key/preview', requirePlatformStaff, async (req: Request, r
   try {
     const seedId = String(req.query.seedId || '').trim();
     if (!seedId) return res.status(400).json({ error: 'seedId required' });
-    const draft = await outboundAutomationService.draft(req.params.key, seedId);
+    const draft = await outboundAutomationService.draft(req.params.key, seedId, (req as any).user?.id);
     res.json({ success: true, draft });
   } catch (error: any) {
     if (error?.message === 'draft_not_supported') return res.status(400).json({ error: 'draft_not_supported' });

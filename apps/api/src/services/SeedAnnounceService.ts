@@ -147,6 +147,20 @@ export interface SendAnnounceEmailResult {
   to?: string;
 }
 
+/** The announce body → HTML transform — escaped text, blank-line paragraphs
+ *  become <p>, single newlines <br/>. Shared by sendAnnounceEmail and the
+ *  outbound-automation draft preview so the inspected copy renders exactly
+ *  like the send. */
+export function announceBodyToHtml(body: string): string {
+  return body
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .split(/\n{2,}/)
+    .map((para) => `<p>${para.replace(/\n/g, '<br/>')}</p>`)
+    .join('\n');
+}
+
 interface SeedRow {
   id: string;
   tenant_id: string;
@@ -1109,14 +1123,7 @@ export class SeedAnnounceService extends BaseService {
       isTest && !input.subject.startsWith('[TEST]')
         ? `[TEST] ${input.subject}`
         : input.subject;
-    const escaped = input.body
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
-    const html = escaped
-      .split(/\n{2,}/)
-      .map((para) => `<p>${para.replace(/\n/g, '<br/>')}</p>`)
-      .join('\n');
+    const html = announceBodyToHtml(input.body);
 
     const { emailService } = await import('./email-service.js');
     await emailService.sendEmail({
@@ -1184,14 +1191,7 @@ export class SeedAnnounceService extends BaseService {
     `;
     if (!rows[0]) return { sent: false, error: 'seed_not_found' };
 
-    const escaped = input.body
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
-    const html = escaped
-      .split(/\n{2,}/)
-      .map((para) => `<p>${para.replace(/\n/g, '<br/>')}</p>`)
-      .join('\n');
+    const html = announceBodyToHtml(input.body);
 
     const { emailService } = await import('./email-service.js');
     const result = await emailService.sendEmail({
