@@ -35,8 +35,9 @@ export default function ShelfSiblingsRail({
   if (!places.length) return null;
 
   const shelfRef = `place/category/${shelfSlug}`;
-  const entryHref = (slug: string) =>
-    `/place/${slug}?shelf=${encodeURIComponent(shelfRef)}&source=related`;
+  // Claimed siblings live on /directory — the shelf graph links both ways.
+  const entryHref = (place: PlaceListing) =>
+    `/${place.listingOrigin === 'claimed' ? 'directory' : 'place'}/${place.slug}?shelf=${encodeURIComponent(shelfRef)}&source=related`;
   const shelfHref = shelfHrefFor(shelfSlug, cityScoped ? city ?? undefined : undefined, state ?? undefined);
 
   return (
@@ -57,7 +58,7 @@ export default function ShelfSiblingsRail({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {places.map((place) => (
-            <SiblingCard key={place.slug} place={place} href={entryHref(place.slug)} shelfRef={shelfRef} />
+            <SiblingCard key={place.slug} place={place} href={entryHref(place)} shelfRef={shelfRef} />
           ))}
         </div>
       </div>

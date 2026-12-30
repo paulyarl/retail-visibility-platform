@@ -1175,19 +1175,36 @@ router.get('/places/:categorySlug', async (req: Request, res: Response) => {
     // Decode slug (e.g., african-grocery -> african grocery)
     const decodedSlug = decodeURIComponent(categorySlug);
 
-    // Build query with optional city filter
-    let cityClause = '';
+    // Build query with optional city filter — separate clauses per branch:
+    // seeds file by dps.city, claimed listings by dll.city.
+    let seedCityClause = '';
+    let claimedCityClause = '';
     const params: any[] = [];
     let paramIdx = 1;
     if (city) {
-      cityClause = `AND dps.city = $${paramIdx}`;
+      seedCityClause = `AND dps.city = $${paramIdx}`;
+      claimedCityClause = `AND dll.city = $${paramIdx}`;
       params.push(city);
       paramIdx++;
     }
 
-    // Unclaimed seeds occupy their primary shelf only — secondary shelf
-    // projection is the claim incentive and unlocks on /directory once the
-    // owner claims (listing_origin 'directory_seed' → 'claimed').
+    // Shelf match — same normalization fallbacks applied to any category label
+    // column (seed dps.category, claimed dll.primary_category, or a
+    // secondary_categories element).
+    const catMatch = (col: string) => `(
+      pc.slug = $${paramIdx}
+      OR LOWER(REGEXP_REPLACE(REGEXP_REPLACE(LOWER(${col}), '[^a-z0-9 ]', '', 'g'), '\\s+', '-', 'g')) = LOWER($${paramIdx})
+      OR LOWER(REGEXP_REPLACE(LOWER(${col}), '[^a-z0-9]+', '-', 'g')) = LOWER($${paramIdx})
+      OR LOWER(${col}) = LOWER(REPLACE(REPLACE(LOWER($${paramIdx}), '-', ' '), '  ', ' '))
+    )`;
+
+    // Two-way shelf: unclaimed seeds occupy their primary shelf; claimed
+    // listings stay ON the shelf graph too — matching on primary_category AND
+    // their secondary_categories filings (secondary projection was designed
+    // to unlock on claim). Claimed rows sort first — a verified/paid presence
+    // ranks above unclaimed inventory — then alphabetical. listing_origin is
+    // the href discriminator: seeds link /place/{slug}, claimed link
+    // /directory/{slug}. Claimed rows never carry a claim token.
     const result = await pool.query(
       `SELECT
          dll.id,
@@ -1215,6 +1232,7 @@ router.get('/places/:categorySlug', async (req: Request, res: Response) => {
          pc.slug AS category_slug,
          pc.id AS category_id,
          pc.icon_emoji,
+         'directory_seed' AS listing_origin,
          (SELECT dct.token FROM directory_claim_tokens dct
           WHERE dct.seed_id = dps.id AND dct.consumed_at IS NULL AND dct.expires_at > now()
           LIMIT 1) as active_claim_token
@@ -1223,43 +1241,91 @@ router.get('/places/:categorySlug', async (req: Request, res: Response) => {
        LEFT JOIN platform_categories pc ON LOWER(pc.name) = LOWER(dps.category)
        WHERE dps.status IN ('published', 'invited')
          AND dll.is_published = true
-        
+
+         AND ${catMatch('dps.category')}
+         ${seedCityClause}
+
+       UNION ALL
+
+       SELECT
+         dll.id,
+         dll.tenant_id,
+         dll.business_name,
+         dll.slug,
+         dll.address,
+         dll.city,
+         dll.state,
+         dll.zip_code,
+         dll.phone,
+         dll.latitude,
+         dll.longitude,
+         dll.logo_url,
+         dll.description,
+         dll.snap_ebt_reported,
+         dll.snap_ebt_source,
+         dll.delivery_offered,
+         dll.pickup_offered,
+         dll.attributes,
+         dll.public_disclaimer,
+         dll.primary_category AS category,
+         dll.city as seed_city,
+         dll.state as seed_state,
+         pc.slug AS category_slug,
+         pc.id AS category_id,
+         pc.icon_emoji,
+         dll.listing_origin,
+         NULL AS active_claim_token
+       FROM directory_listings_list dll
+       LEFT JOIN platform_categories pc ON LOWER(pc.name) = LOWER(dll.primary_category)
+       WHERE dll.is_published = true
+         AND dll.listing_origin = 'claimed'
          AND (
-           pc.slug = $${paramIdx}
-           OR LOWER(REGEXP_REPLACE(REGEXP_REPLACE(LOWER(dps.category), '[^a-z0-9 ]', '', 'g'), '\s+', '-', 'g')) = LOWER($${paramIdx})
-           OR LOWER(REGEXP_REPLACE(LOWER(dps.category), '[^a-z0-9]+', '-', 'g')) = LOWER($${paramIdx})
-           OR LOWER(dps.category) = LOWER(REPLACE(REPLACE(LOWER($${paramIdx}), '-', ' '), '  ', ' '))
+           ${catMatch('dll.primary_category')}
+           OR EXISTS (
+             SELECT 1 FROM unnest(dll.secondary_categories) sec(label)
+             WHERE LOWER(REGEXP_REPLACE(REGEXP_REPLACE(LOWER(sec.label), '[^a-z0-9 ]', '', 'g'), '\\s+', '-', 'g')) = LOWER($${paramIdx})
+               OR LOWER(REGEXP_REPLACE(LOWER(sec.label), '[^a-z0-9]+', '-', 'g')) = LOWER($${paramIdx})
+               OR LOWER(sec.label) = LOWER(REPLACE(REPLACE(LOWER($${paramIdx}), '-', ' '), '  ', ' '))
+           )
          )
-         ${cityClause}
-       ORDER BY dll.business_name ASC`,
+         ${claimedCityClause}
+       ORDER BY (listing_origin = 'claimed') DESC, business_name ASC`,
       [...params, decodedSlug],
     );
 
-    const places = result.rows.map((row: any) => ({
-      id: row.id,
-      tenantId: row.tenant_id,
-      businessName: row.business_name,
-      slug: row.slug,
-      address: row.address,
-      city: row.city || row.seed_city,
-      state: row.state || row.seed_state,
-      zipCode: row.zip_code,
-      phone: row.phone,
-      latitude: row.latitude,
-      longitude: row.longitude,
-      logoUrl: row.logo_url,
-      description: row.description,
-      snapEbtReported: row.snap_ebt_reported,
-      snapEbtSource: row.snap_ebt_source,
-      deliveryOffered: row.delivery_offered === true,
-      pickupOffered: row.pickup_offered === true,
-      attributes: Array.isArray(row.attributes) ? row.attributes : [],
-      publicDisclaimer: row.public_disclaimer,
-      category: row.category,
-      categorySlug: row.category_slug || decodedSlug,
-      iconEmoji: row.icon_emoji || null,
-      claimToken: row.active_claim_token,
-    }));
+    const seenSlugs = new Set<string>();
+    const places = result.rows
+      .filter((row: any) => {
+        if (!row.slug || seenSlugs.has(row.slug)) return false;
+        seenSlugs.add(row.slug);
+        return true;
+      })
+      .map((row: any) => ({
+        id: row.id,
+        tenantId: row.tenant_id,
+        businessName: row.business_name,
+        slug: row.slug,
+        address: row.address,
+        city: row.city || row.seed_city,
+        state: row.state || row.seed_state,
+        zipCode: row.zip_code,
+        phone: row.phone,
+        latitude: row.latitude,
+        longitude: row.longitude,
+        logoUrl: row.logo_url,
+        description: row.description,
+        snapEbtReported: row.snap_ebt_reported,
+        snapEbtSource: row.snap_ebt_source,
+        deliveryOffered: row.delivery_offered === true,
+        pickupOffered: row.pickup_offered === true,
+        attributes: Array.isArray(row.attributes) ? row.attributes : [],
+        publicDisclaimer: row.public_disclaimer,
+        category: row.category,
+        categorySlug: row.category_slug || decodedSlug,
+        iconEmoji: row.icon_emoji || null,
+        listingOrigin: row.listing_origin,
+        claimToken: row.active_claim_token,
+      }));
 
     res.json({
       success: true,

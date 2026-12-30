@@ -41,6 +41,12 @@ export interface PlaceListing {
   category: string;
   categorySlug: string;
   iconEmoji: string | null;
+  /**
+   * Provenance + href discriminator — 'directory_seed' cards link to
+   * /place/{slug}, 'claimed' cards link to /directory/{slug}. Older
+   * endpoints/caches may omit it; treat absent as a seed link.
+   */
+  listingOrigin?: 'directory_seed' | 'claimed' | null;
   claimToken: string | null;
 }
 

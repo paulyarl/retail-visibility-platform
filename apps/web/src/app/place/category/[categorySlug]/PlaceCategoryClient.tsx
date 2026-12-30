@@ -563,6 +563,8 @@ function PlaceCard({
   const claimHref = place.claimToken
     ? `/place/claim/${place.claimToken}`
     : '#claim-inquiry';
+  // Claimed listings link to their /directory entry — seeds to /place.
+  const entryHref = `/${place.listingOrigin === 'claimed' ? 'directory' : 'place'}/${place.slug}?shelf=${encodeURIComponent(shelfRef)}`;
 
   return (
     <div className="bg-white dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 overflow-hidden hover:shadow-md transition-shadow">
@@ -581,7 +583,7 @@ function PlaceCard({
       <div className="p-5">
         <div className="flex items-start justify-between gap-2 mb-2">
           <Link
-            href={`/place/${place.slug}?shelf=${encodeURIComponent(shelfRef)}`}
+            href={entryHref}
             onClick={() => reportShelfListingClick(shelfRef)}
             className="text-lg font-semibold text-neutral-900 dark:text-neutral-100 hover:text-blue-600 dark:hover:text-blue-400"
           >
@@ -651,22 +653,32 @@ function PlaceCard({
         {/* Actions */}
         <div className="mt-4 pt-4 border-t border-neutral-100 dark:border-neutral-700 flex items-center justify-between">
           <Link
-            href={`/place/${place.slug}?shelf=${encodeURIComponent(shelfRef)}`}
+            href={entryHref}
             onClick={() => reportShelfListingClick(shelfRef)}
             className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 inline-flex items-center"
           >
             View details
             <ArrowRight className="w-4 h-4 ml-1" />
           </Link>
-          {place.claimToken && (
-            <Link
-              href={claimHref}
-              title="Claim to verify your details and keep the listing current"
-              className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"
+          {place.listingOrigin === 'claimed' ? (
+            <span
+              title="Verified by the owner"
+              className="text-xs font-medium text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
-              Claim this listing
-            </Link>
+              Claimed
+            </span>
+          ) : (
+            place.claimToken && (
+              <Link
+                href={claimHref}
+                title="Claim to verify your details and keep the listing current"
+                className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                Claim this listing
+              </Link>
+            )
           )}
         </div>
 
