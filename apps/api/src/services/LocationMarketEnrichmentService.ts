@@ -81,6 +81,7 @@ export interface NationalCoverage {
   totalListings: number;
   states: { state: string; cityCount: number; listingCount: number }[];
   topCities: { city: string; state: string; listingCount: number }[];
+  topCategories: { category: string; listingCount: number }[];
 }
 
 interface CategoryRow {
@@ -727,7 +728,7 @@ class LocationMarketEnrichmentService extends BaseService {
    */
   async getNationalCoverage(ctx?: RequestCtx): Promise<NationalCoverage> {
     try {
-      const [stateRows, cityRows] = await Promise.all([
+      const [stateRows, cityRows, categoryRows] = await Promise.all([
         this.prisma.$queryRaw<{ state: string; city_count: bigint; listing_count: bigint }[]>`
           SELECT state, COUNT(DISTINCT city) AS city_count, COUNT(*) AS listing_count
           FROM directory_listings_list
@@ -747,6 +748,16 @@ class LocationMarketEnrichmentService extends BaseService {
           ORDER BY listing_count DESC
           LIMIT 50
         `,
+        this.prisma.$queryRaw<{ category: string; listing_count: bigint }[]>`
+          SELECT primary_category AS category, COUNT(*) AS listing_count
+          FROM directory_listings_list
+          WHERE is_published = true
+            AND (business_hours IS NULL OR business_hours::text != 'null')
+            AND primary_category IS NOT NULL
+          GROUP BY primary_category
+          ORDER BY listing_count DESC
+          LIMIT 20
+        `,
       ]);
       const states = (Array.isArray(stateRows) ? stateRows : []).map((r) => ({
         state: r.state,
@@ -758,17 +769,55 @@ class LocationMarketEnrichmentService extends BaseService {
         state: r.state,
         listingCount: Number(r.listing_count),
       }));
+      const categories = (Array.isArray(categoryRows) ? categoryRows : []).map((r) => ({
+        category: r.category,
+        listingCount: Number(r.listing_count),
+      }));
       return {
         totalStates: states.length,
         totalCities: cities.length === 50 ? states.reduce((a, s) => a + s.cityCount, 0) : cities.length,
         totalListings: states.reduce((a, s) => a + s.listingCount, 0),
         states,
         topCities: cities.slice(0, 20),
+        topCategories: categories,
       };
     } catch (err) {
       logger.warn('Failed to compute national coverage', ctx, { error: (err as Error).message });
-      return { totalStates: 0, totalCities: 0, totalListings: 0, states: [], topCities: [] };
+      return { totalStates: 0, totalCities: 0, totalListings: 0, states: [], topCities: [], topCategories: [] };
     }
+  }
+
+  /**
+   * Debounced fact-layer restamp for the national row. Publish/unpublish/
+   * delete mutation points call this so context.national_coverage tracks
+   * the live listing set between enrichment runs — bursts (batch publishes,
+   * dedupe suppressions) coalesce into a single re-measure ~10s after the
+   * last mutation instead of one per row. No-op when no national row exists
+   * (enrichNational owns creation — a restamp must not mint a packet shell).
+   */
+  private nationalCoverageTimer: ReturnType<typeof setTimeout> | null = null;
+
+  requestNationalCoverageRefresh(ctx?: RequestCtx): void {
+    if (this.nationalCoverageTimer) return;
+    this.nationalCoverageTimer = setTimeout(() => {
+      this.nationalCoverageTimer = null;
+      this.refreshNationalCoverageStamp(ctx).catch((err) => {
+        logger.warn('National coverage restamp failed', ctx, { error: (err as Error)?.message });
+      });
+    }, 10_000);
+    this.nationalCoverageTimer.unref?.();
+  }
+
+  private async refreshNationalCoverageStamp(ctx?: RequestCtx): Promise<void> {
+    const existing = await this.findRow('__all__', '__all__');
+    if (!existing) return;
+    const coverage = await this.getNationalCoverage(ctx);
+    const context = { ...((existing.context as any) ?? {}), national_coverage: coverage };
+    await this.prisma.$executeRaw`
+      UPDATE directory_category_enrichment
+      SET context = ${jsonbSql(context)}, updated_at = now()
+      WHERE id = ${existing.id}
+    `;
   }
 
   /** National listing aggregates — category counts across ALL markets. */

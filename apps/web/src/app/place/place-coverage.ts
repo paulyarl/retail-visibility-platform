@@ -20,11 +20,18 @@ export interface PlaceCoverageMarket {
   count: number;
 }
 
+export interface PlaceCoverageCategory {
+  category: string;
+  slug: string;
+  count: number;
+}
+
 export interface PlaceCoverageSummary {
   totalPlaces: number;
   totalCities: number;
   totalStates: number;
   markets: PlaceCoverageMarket[];
+  topCategories: PlaceCoverageCategory[];
   primaryMarket: PlaceCoverageMarket;
   title: string;
   description: string;
@@ -47,6 +54,10 @@ function stateName(state: string): string {
   return STATE_NAMES[normalized.toUpperCase()] ?? titleCase(normalized);
 }
 
+function categorySlug(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-');
+}
+
 function marketLabel(market: PlaceCoverageMarket): string {
   return market.state ? `${market.city}, ${market.state.toUpperCase()}` : market.city;
 }
@@ -61,8 +72,23 @@ export function summarizePlaceCoverage(
   totalPlaces = places.length,
 ): PlaceCoverageSummary | null {
   const byMarket = new Map<string, PlaceCoverageMarket>();
+  const byCategory = new Map<string, PlaceCoverageCategory>();
 
   for (const place of places) {
+    const category = place.category?.trim();
+    if (category) {
+      const key = category.toLowerCase();
+      const existing = byCategory.get(key);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        byCategory.set(key, {
+          category,
+          slug: place.categorySlug || categorySlug(category),
+          count: 1,
+        });
+      }
+    }
     const city = place.city?.trim();
     if (!city) continue;
     const state = place.state?.trim() || null;
@@ -74,6 +100,10 @@ export function summarizePlaceCoverage(
       byMarket.set(key, { city, state, count: 1 });
     }
   }
+
+  const topCategories = [...byCategory.values()].sort(
+    (a, b) => b.count - a.count || a.category.localeCompare(b.category),
+  );
 
   const markets = [...byMarket.values()].sort(
     (a, b) => b.count - a.count || a.city.localeCompare(b.city) || (a.state ?? '').localeCompare(b.state ?? ''),
@@ -110,6 +140,7 @@ export function summarizePlaceCoverage(
     totalCities,
     totalStates,
     markets,
+    topCategories,
     primaryMarket,
     title,
     description,

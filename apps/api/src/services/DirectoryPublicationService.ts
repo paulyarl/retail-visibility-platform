@@ -126,6 +126,11 @@ export class DirectoryPublicationService {
         updated_at = NOW()
     `, [tenantId]);
 
+    // Listing went live — restamp the national coverage fact layer.
+    import('./LocationMarketEnrichmentService.js')
+      .then((m) => m.default.requestNationalCoverageRefresh())
+      .catch(() => undefined);
+
     return { success: true };
   }
 
@@ -148,6 +153,11 @@ export class DirectoryPublicationService {
        WHERE tenant_id = $1`,
       [tenantId],
     );
+
+    // Listing went dark — restamp the national coverage fact layer.
+    import('./LocationMarketEnrichmentService.js')
+      .then((m) => m.default.requestNationalCoverageRefresh())
+      .catch(() => undefined);
 
     return { success: true };
   }

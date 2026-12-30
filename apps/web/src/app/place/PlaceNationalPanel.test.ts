@@ -135,6 +135,49 @@ describe('PlaceNationalPanel', () => {
     expect(html).not.toContain('1 state covered');
   });
 
+  it('renders leading categories from the packet fact layer as shelf links', () => {
+    const enrichment = {
+      ...nationalEnrichment,
+      context: {
+        national_coverage: {
+          ...nationalEnrichment.context.national_coverage,
+          topCategories: [
+            { category: 'Smoke Shop', listingCount: 49 },
+            { category: 'African Grocery', listingCount: 37 },
+          ],
+        },
+      },
+    } as any;
+    const html = renderToStaticMarkup(
+      createElement(PlaceNationalPanel, { enrichment }),
+    );
+
+    expect(html).toContain('Leading categories');
+    expect(html).toContain('Smoke Shop');
+    expect(html).toContain('49');
+    expect(html).toContain('/place/category/smoke-shop');
+    expect(html).toContain('/place/category/african-grocery');
+    expect(html.indexOf('smoke-shop')).toBeLessThan(html.indexOf('african-grocery'));
+  });
+
+  it('renders leading categories from live coverage', () => {
+    const liveCoverage = summarizePlaceCoverage(
+      [
+        { id: 's1', businessName: 'S1', slug: 's1', city: 'Indianapolis', state: 'IN', category: 'Smoke Shop', categorySlug: 'smoke-shop' },
+        { id: 's2', businessName: 'S2', slug: 's2', city: 'Lansing', state: 'MI', category: 'Smoke Shop', categorySlug: 'smoke-shop' },
+        { id: 'a1', businessName: 'A1', slug: 'a1', city: 'Indianapolis', state: 'IN', category: 'African Grocery', categorySlug: 'african-grocery' },
+      ] as any,
+      3,
+    );
+    const html = renderToStaticMarkup(
+      createElement(PlaceNationalPanel, { enrichment: nationalEnrichment, liveCoverage }),
+    );
+
+    expect(html).toContain('Leading categories');
+    expect(html).toContain('/place/category/smoke-shop');
+    expect(html.indexOf('smoke-shop')).toBeLessThan(html.indexOf('african-grocery'));
+  });
+
   it('uses live single-market copy and singular coverage labels', () => {
     const liveCoverage = summarizePlaceCoverage([
       {

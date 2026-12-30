@@ -25,6 +25,7 @@ export default function PlaceNationalPanel({
         totalCities?: number;
         totalListings?: number;
         topCities?: { city: string; state: string; listingCount: number }[];
+        topCategories?: { category: string; slug?: string; listingCount: number }[];
       }
     | undefined;
   // Operator flip (context.panel_copy_mode='packet', set from the national
@@ -48,6 +49,16 @@ export default function PlaceNationalPanel({
   const topCities = packetLeads
     ? (packetTopCities.length ? packetTopCities : liveTopCities)
     : liveCoverage ? liveTopCities : packetTopCities;
+
+  const packetTopCategories = (coverage?.topCategories ?? [])
+    .map((c) => ({ ...c, count: c.listingCount ?? 0 }))
+    .filter((c) => c.count > 0)
+    .sort((a, b) => b.count - a.count || a.category.localeCompare(b.category))
+    .slice(0, 8);
+  const liveTopCategories = (liveCoverage?.topCategories ?? []).slice(0, 8);
+  const topCategories = packetLeads
+    ? (packetTopCategories.length ? packetTopCategories : liveTopCategories)
+    : liveCoverage ? liveTopCategories : packetTopCategories;
 
   const totalListings = packetLeads
     ? coverage?.totalListings ?? liveCoverage?.totalPlaces
@@ -107,6 +118,29 @@ export default function PlaceNationalPanel({
                 >
                   <MapPin className="w-3.5 h-3.5" />
                   {c.city}, {c.state}
+                  <span className="text-neutral-500 dark:text-neutral-400">
+                    {c.count}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {topCategories.length > 0 && (
+          <div className="mt-5">
+            <p className="text-sm font-medium text-neutral-900 dark:text-neutral-100 mb-2">
+              Leading categories
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {topCategories.map((c) => (
+                <Link
+                  key={c.slug || c.category}
+                  href={`/place/category/${c.slug || c.category.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-')}`}
+                  className="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-full bg-neutral-100 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-violet-50 hover:text-violet-700 dark:hover:bg-violet-900/40 dark:hover:text-violet-300 transition-colors"
+                >
+                  <Store className="w-3.5 h-3.5" />
+                  {c.category}
                   <span className="text-neutral-500 dark:text-neutral-400">
                     {c.count}
                   </span>

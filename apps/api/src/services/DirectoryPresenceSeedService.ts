@@ -1399,6 +1399,11 @@ class DirectoryPresenceSeedService {
         .then((m) => m.seedOwnerInviteService.maybeFireOwnerInvite(seedId, { actorType: 'system' }))
         .catch(() => undefined);
     }
+    // National coverage fact layer — the publish just grew the counted set;
+    // debounced so batch publishes coalesce into one re-measure.
+    import('./LocationMarketEnrichmentService.js')
+      .then((m) => m.default.requestNationalCoverageRefresh())
+      .catch(() => undefined);
     logger.info('DirectoryPresenceSeedService.publishSeed', undefined, { seedId });
   }
 
@@ -3615,6 +3620,13 @@ class DirectoryPresenceSeedService {
       await DirectoryChainService.removeMembers([seedId]);
     }
 
+    // draft/suppressed flipped the listing private — restamp the national
+    // coverage fact layer (debounced).
+    if (newStatus === 'draft' || newStatus === 'suppressed') {
+      import('./LocationMarketEnrichmentService.js')
+        .then((m) => m.default.requestNationalCoverageRefresh())
+        .catch(() => undefined);
+    }
     audit({
       actor: ctx?.actorId,
       actorType: ctx?.actorType,
@@ -3967,6 +3979,10 @@ class DirectoryPresenceSeedService {
     // Post-commit side effect — the ticket resolution is not part of the DB
     // transaction and must not roll the delete back if it fails.
     await this.resolveIntakeTickets(seedId);
+    // The listing row is gone — restamp the national coverage fact layer.
+    import('./LocationMarketEnrichmentService.js')
+      .then((m) => m.default.requestNationalCoverageRefresh())
+      .catch(() => undefined);
 
     audit({
       actor: ctx?.actorId,

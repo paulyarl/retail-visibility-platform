@@ -840,6 +840,14 @@ class DirectorySeedCleanupService {
       return revoked;
     });
 
+    // Suppressed listings went dark — restamp the national coverage fact
+    // layer (debounced; the whole batch coalesces into one re-measure).
+    if (suppressSeedIds.length > 0) {
+      import('./LocationMarketEnrichmentService.js')
+        .then((m) => m.default.requestNationalCoverageRefresh())
+        .catch(() => undefined);
+    }
+
     // Verdict AFTER the writes: a verdict that lands while the losers are
     // still live would clear the funnel gate over un-resolved data. A
     // verdict failure after suppression is the safer partial state.
