@@ -401,16 +401,22 @@ export class OutboundAutomationService {
     return r;
   }
 
-  /** Seed picker for the test modal — seeds with a bound owner email. */
-  async seedCandidates(q?: string, limit = 15): Promise<Array<{ id: string; businessName: string; city: string | null; state: string | null; ownerEmail: string | null; status: string }>> {
+  /**
+   * Seed picker for the test modal — seeds with ANY resolvable email
+   * contact: a bound owner email wins; the listing's published email
+   * (dl.email) is the fallback the announce draft resolves anyway.
+   */
+  async seedCandidates(q?: string, limit = 15): Promise<Array<{ id: string; businessName: string; city: string | null; state: string | null; ownerEmail: string | null; contactEmail: string | null; status: string }>> {
     const like = q?.trim() ? `%${q.trim()}%` : null;
     const rows = await prisma.$queryRaw<any[]>`
       SELECT dps.id,
              dl.business_name,
-             dps.city, dps.state, dps.owner_email, dps.status
+             dps.city, dps.state, dps.owner_email, dl.email AS listing_email,
+             COALESCE(dps.owner_email, dl.email) AS contact_email,
+             dps.status
       FROM directory_presence_seeds dps
       LEFT JOIN directory_listings_list dl ON dl.id = dps.listing_id
-      WHERE dps.owner_email IS NOT NULL
+      WHERE (dps.owner_email IS NOT NULL OR dl.email IS NOT NULL)
         AND (${like}::text IS NULL
              OR dl.business_name ILIKE ${like}
              OR dps.city ILIKE ${like})
@@ -423,6 +429,7 @@ export class OutboundAutomationService {
       city: r.city,
       state: r.state,
       ownerEmail: r.owner_email,
+      contactEmail: r.contact_email,
       status: r.status,
     }));
   }

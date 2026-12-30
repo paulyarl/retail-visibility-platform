@@ -42,6 +42,8 @@ export interface CampaignNapSource {
   business_name?: string | null;
   phone?: string | null;
   website_url?: string | null;
+  /** The campaign's business contact email (mkt_campaigns_list.email). */
+  email?: string | null;
   address_line1?: string | null;
   address_line2?: string | null;
   address_city?: string | null;
@@ -62,6 +64,7 @@ export interface NapAuditData {
       state?: string | null;
       phone?: string | null;
       website?: string | null;
+      email?: string | null;
     } | null;
     requested_business?: {
       business_name?: string | null;
@@ -78,6 +81,7 @@ export interface NapAuditData {
     canonical_city?: string | null;
     canonical_state?: string | null;
     canonical_zip?: string | null;
+    canonical_email?: string | null;
   } | null;
   /**
    * category_identification audits emit a structured `nap` block (see
@@ -93,6 +97,7 @@ export interface NapAuditData {
     postal_code?: string | null;
     phone?: string | null;
     website?: string | null;
+    email?: string | null;
   } | null;
   website?: { url?: string | null } | null;
 }
@@ -112,6 +117,13 @@ export interface ResolvedNap {
   zip: string | null;
   phone: string | null;
   website: string | null;
+  /**
+   * The business's published contact email — campaign record first, then
+   * the audit's observed email (nap_consistency.canonical_email /
+   * nap.email / matched_business.email). Feeds the seed's bound owner
+   * contact and the listing's public email — same rail as phone.
+   */
+  email: string | null;
   /** The combined source the street was extracted from; null when a structured column supplied it. */
   combinedAddress: string | null;
 }
@@ -217,6 +229,11 @@ export function resolveCampaignNap(
       clean(auditData?.website?.url) ??
       clean(catNap.website) ??
       clean(matched.website),
+    email:
+      clean(c.email) ??
+      clean(nap.canonical_email) ??
+      clean(catNap.email) ??
+      clean(matched.email),
     combinedAddress:
       cleanStreet(c.address_line1) ?? cleanStreet(catNap.address_line1)
         ? null

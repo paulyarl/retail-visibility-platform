@@ -164,6 +164,10 @@ export interface CreateSeedInput {
   phone?: string;
   whatsapp?: string;
   website?: string;
+  /** The listing's public contact email (directory_listings_list.email) —
+   * audit-observed or verified evidence. The seed's bound owner contact is
+   * `ownerEmail`; both populate from the same resolved value at birth. */
+  email?: string;
   primaryCategory: string;
   secondaryCategories?: string[];
   latitude?: number;
@@ -961,9 +965,12 @@ class DirectoryPresenceSeedService {
 
     // contact_status is derived at ingest per the seed-funnel analytics
     // spec (§7 gap 1): contactable when any outreach route exists (listing
-    // phone or owner phone). Absence is recorded as contact_unverified —
-    // never as unreachable.
-    const contactStatus = input.phone || input.ownerPhone ? 'contactable' : 'contact_unverified';
+    // phone/email or owner phone/email). Absence is recorded as
+    // contact_unverified — never as unreachable.
+    const contactStatus =
+      input.phone || input.ownerPhone || input.email || input.ownerEmail
+        ? 'contactable'
+        : 'contact_unverified';
 
     // Decompose a full single-line address ("7421 Shadeland Ave, Indianapolis,
     // IN 46220") before it lands in the street column — discovery snapshots
@@ -1010,7 +1017,7 @@ class DirectoryPresenceSeedService {
     await tx.$executeRaw`
       INSERT INTO directory_listings_list (
         id, tenant_id, business_name, slug, address, city, state, zip_code,
-        phone, whatsapp_number, website, primary_category, secondary_categories,
+        phone, whatsapp_number, website, email, primary_category, secondary_categories,
         latitude, longitude, business_hours, is_published, listing_origin, public_disclaimer,
         snap_ebt_reported, snap_ebt_as_of, snap_ebt_source, snap_ebt_source_name,
         delivery_offered, pickup_offered,
@@ -1030,6 +1037,7 @@ class DirectoryPresenceSeedService {
         ${input.phone || null},
         ${input.whatsapp || null},
         ${input.website || null},
+        ${input.email || null},
         ${input.primaryCategory},
         ${input.secondaryCategories || []}::text[],
         ${input.latitude || null},
@@ -5163,6 +5171,7 @@ class DirectoryPresenceSeedService {
     const zipCode = resolvedNap.zip;
     const phone = resolvedNap.phone;
     const websiteUrl = resolvedNap.website;
+    const email = resolvedNap.email;
 
     if (!businessName || !address || !city || !state) {
       throw new Error('incomplete_nap');
@@ -5304,6 +5313,11 @@ class DirectoryPresenceSeedService {
       phone: phone || undefined,
       whatsapp: campaign.whatsapp_number || undefined,
       website: websiteUrl || undefined,
+      email: email || undefined,
+      // The published business email binds as the seed's owner contact —
+      // same value the announce/invite senders resolve through their
+      // fallback chain, written at birth so maybeFireOwnerInvite can see it.
+      ownerEmail: email || undefined,
       primaryCategory: campaign.category,
       secondaryCategories: campaignSecondary.length > 0 ? campaignSecondary : undefined,
       snapEbtReported: false,
@@ -5331,6 +5345,7 @@ class DirectoryPresenceSeedService {
         { fieldKey: 'phone', value: phone || undefined, sourceName, sourceUrl, accessedAt, confidence: provenanceConfidence, showOnPublic: !!phone },
         { fieldKey: 'whatsapp', value: campaign.whatsapp_number || undefined, sourceName, sourceUrl, accessedAt, confidence: provenanceConfidence, showOnPublic: !!campaign.whatsapp_number },
         { fieldKey: 'website', value: websiteUrl || undefined, sourceName, sourceUrl, accessedAt, confidence: provenanceConfidence, showOnPublic: !!websiteUrl },
+        { fieldKey: 'email', value: email || undefined, sourceName, sourceUrl, accessedAt, confidence: provenanceConfidence, showOnPublic: !!email },
         { fieldKey: 'hours', value: seedBusinessHours ? JSON.stringify(seedBusinessHours) : undefined, sourceName: campaign.business_hours ? 'campaign_record' : sourceName, sourceUrl, accessedAt, confidence: provenanceConfidence, showOnPublic: !!seedBusinessHours },
         { fieldKey: 'primary_category', value: campaign.category, sourceName, sourceUrl, accessedAt, confidence: provenanceConfidence, showOnPublic: true },
         { fieldKey: 'secondary_categories', value: campaignSecondary.length > 0 ? campaignSecondary.join(', ') : undefined, sourceName, sourceUrl, accessedAt, confidence: provenanceConfidence, showOnPublic: campaignSecondary.length > 0 },
@@ -7345,6 +7360,108 @@ class DirectoryPresenceSeedService {
       payload: { campaignId, renamed, skipped },
     });
     return { renamed, skipped };
+  }
+
+  /**
+   * Null-only email hydration for the seeds linked to a campaign (the same
+   * link set syncLinkedSeedNames owns — this campaign + its children). When
+   * an audit sync or operator edit lands mkt_campaigns_list.email AFTER seed
+   * birth, the linked seeds never saw it: this back-fills dps.owner_email
+   * (the invite gate / announce recipient), dl.email (the public listing
+   * surface), and one directory_field_provenance row so the value carries
+   * its lineage. Null-only — an operator- or verification-entered owner
+   * contact is never clobbered. A first landed channel upgrades
+   * contact_unverified → contactable exactly like
+   * applyVerificationEnrichment.
+   */
+  async hydrateLinkedSeedEmails(
+    campaignId: string,
+    ctx?: SeedAuditCtx,
+  ): Promise<{ hydrated: string[] }> {
+    const campRows = await prisma.$queryRaw<{ email: string | null }[]>`
+      SELECT email FROM mkt_campaigns_list WHERE id = ${campaignId} LIMIT 1
+    `;
+    const email = campRows[0]?.email?.trim() || null;
+    if (!email) return { hydrated: [] };
+
+    const links = await prisma.$queryRaw<
+      { seed_id: string; tenant_id: string | null; listing_id: string }[]
+    >`
+      SELECT DISTINCT dps.id AS seed_id, dps.tenant_id, dps.listing_id
+      FROM directory_seed_campaign_links dscl
+      JOIN directory_presence_seeds dps ON dps.id = dscl.seed_id
+      WHERE dps.status IS DISTINCT FROM 'claimed'
+        AND dps.status IS DISTINCT FROM 'suppressed'
+        AND dscl.campaign_id IN (
+          SELECT c.id FROM mkt_campaigns_list c
+          WHERE c.id = ${campaignId} OR c.parent_campaign_id = ${campaignId}
+        )
+    `;
+    if (links.length === 0) return { hydrated: [] };
+
+    const hydrated: string[] = [];
+    const now = new Date();
+    for (const link of links) {
+      const updated = await prisma.$executeRaw`
+        UPDATE directory_presence_seeds
+        SET owner_email = ${email},
+            contact_status = CASE
+              WHEN contact_status = 'contact_unverified' THEN 'contactable'
+              ELSE contact_status
+            END,
+            contact_status_derived_at = CASE
+              WHEN contact_status = 'contact_unverified' THEN now()
+              ELSE contact_status_derived_at
+            END,
+            updated_at = now()
+        WHERE id = ${link.seed_id}
+          AND owner_email IS NULL
+      `;
+      if (updated === 0) continue;
+      hydrated.push(link.seed_id);
+
+      await prisma.$executeRaw`
+        UPDATE directory_listings_list
+        SET email = ${email}, updated_at = now()
+        WHERE id = ${link.listing_id} AND email IS NULL
+      `;
+
+      // (seed_id, field_key) is UNIQUE — an existing 'email' row (audit-seeded
+      // or operator) wins; this only records the lineage when none exists.
+      if (link.tenant_id) {
+        await prisma.$executeRaw`
+          INSERT INTO directory_field_provenance (
+            id, seed_id, tenant_id, field_key, value,
+            source_name, accessed_at, confidence, show_on_public,
+            created_at, updated_at
+          ) VALUES (
+            ${generateDirectoryFieldProvenanceId(link.tenant_id)},
+            ${link.seed_id},
+            ${link.tenant_id},
+            'email',
+            ${email},
+            'campaign_record',
+            ${now},
+            'high',
+            false,
+            now(), now()
+          )
+          ON CONFLICT (seed_id, field_key) DO NOTHING
+        `;
+      }
+    }
+
+    logger.info('DirectoryPresenceSeedService.hydrateLinkedSeedEmails', undefined, {
+      campaignId,
+      hydrated: hydrated.length,
+    });
+    audit({
+      actor: ctx?.actorId,
+      actorType: ctx?.actorType || 'system',
+      action: 'directory_presence_seed.hydrate_emails',
+      payload: { campaignId, hydrated },
+    });
+    return { hydrated };
   }
 
   /**

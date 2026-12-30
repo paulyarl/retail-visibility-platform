@@ -65,8 +65,11 @@ export const PLACE_ZONE_SPEC: EntryZoneSpec = {
   top: ['coupons', 'flyer', 'unclaimed-banner'],
   main: ['gallery', 'map', 'contact', 'market-intel-square'],
   sidebar: ['hours', 'attributes'],
-  full: ['provenance', 'keywords', 'shelf-siblings', 'claim-card', 'shelf-slots', 'market-intel', 'claim-inquiry', 'gbp-reviews', 'curated-reviews', 'gbp-posts', 'gbp-photos'],
-  trailing: ['browse-places', 'chain-locations', 'last-viewed', 'suggest-add'],
+  // browse-places sits in `full` directly after shelf-siblings — the two
+  // shelf-graph strips (siblings rail → browse chips) stay adjacent rather
+  // than separated by the market-intel / GBP funnel sections.
+  full: ['provenance', 'keywords', 'shelf-siblings', 'browse-places', 'claim-card', 'shelf-slots', 'market-intel', 'claim-inquiry', 'gbp-reviews', 'curated-reviews', 'gbp-posts', 'gbp-photos'],
+  trailing: ['chain-locations', 'last-viewed', 'suggest-add'],
   rest: 'full',
 };
 

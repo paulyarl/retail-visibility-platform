@@ -43,7 +43,10 @@ export interface SeedCandidate {
   businessName: string;
   city: string | null;
   state: string | null;
+  /** The bound owner contact (dps.owner_email) — null when only a listing email exists. */
   ownerEmail: string | null;
+  /** The address the draft resolves to: owner_email ?? listing email. */
+  contactEmail: string | null;
   status: string;
 }
 

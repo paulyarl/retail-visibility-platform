@@ -255,6 +255,7 @@ const matchedBusinessSchema = z.object({
   address: z.string().nullable().optional(),
   phone: z.string().nullable().optional(),
   website: z.string().nullable().optional(),
+  email: z.string().nullable().optional(),
 }).passthrough();
 
 /**
@@ -506,6 +507,11 @@ const napConsistencySchema = z.object({
   canonical_state: z.string().nullable().optional(),
   canonical_zip: z.string().nullable().optional(),
   canonical_phone: z.string().nullable().optional(),
+  // The business's published contact email (site contact page, GBP/profile
+  // email field, footer) — observed evidence like canonical_phone, never
+  // guessed. Feeds the seed's bound owner contact + the listing's public
+  // email at seed birth and audit-sync.
+  canonical_email: z.string().nullable().optional(),
   name_variations: z.array(z.string()).optional(),
   address_variations: z.array(z.string()).optional(),
   phone_variations: z.array(z.string()).optional(),
@@ -1104,7 +1110,8 @@ Return your response as JSON matching this exact schema:
       "hybrid_role": "<string|null>",
       "address": "<string|null>",
       "phone": "<string|null>",
-      "website": "<string|null>"
+      "website": "<string|null>",
+      "email": "<string|null>"
     },
     "identity_status": "confirmed|ambiguous|mismatched",
     "identity_confidence": "high|medium|low",
@@ -1189,6 +1196,7 @@ Return your response as JSON matching this exact schema:
     "canonical_name": "<string|null>",
     "canonical_address": "<string|null>",
     "canonical_phone": "<string|null>",
+    "canonical_email": "<string|null — the business's published contact email when a rendered surface displays it; null otherwise>",
     "name_variations": ["<string>", ...],
     "address_variations": ["<string>", ...],
     "phone_variations": ["<string>", ...],

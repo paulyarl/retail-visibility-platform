@@ -129,6 +129,7 @@ Rules:
 * address_line1 / address_line2 / city / state / postal_code / country_code: the structured street address. Use address_line2 for suite/unit numbers only.
 * phone: the public-facing phone number (prefer GBP displayed phone).
 * website: the canonical website URL (prefer the official domain, not a directory link).
+* email: the business's published contact email when a rendered surface displays it (site contact page, footer, profile email field). Null when none is shown — do NOT guess or construct an address.
 * directory_profile_urls: URLs for each platform profile found (GBP, Yelp, Facebook, BBB, etc.).
 * field_confidence: for each NAP field you populated, record the confidence level and the source you used:
   - high: verified from 2+ independent sources or the authoritative primary source (GBP/website)

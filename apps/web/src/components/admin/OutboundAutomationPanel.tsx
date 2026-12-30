@@ -232,7 +232,7 @@ function SeedPicker({
       <div className="mt-2 max-h-44 overflow-y-auto rounded-md border border-neutral-200">
         {searching && <div className="px-3 py-2 text-xs text-neutral-400">Searching…</div>}
         {!searching && rows.length === 0 && (
-          <div className="px-3 py-2 text-xs text-neutral-400">No seeds with a bound owner email match.</div>
+          <div className="px-3 py-2 text-xs text-neutral-400">No seeds with a resolvable email contact match.</div>
         )}
         {rows.map((r) => (
           <button
@@ -248,7 +248,7 @@ function SeedPicker({
               <span className="text-neutral-500">
                 {' '}
                 — {r.city}
-                {r.state ? `, ${r.state}` : ''} · {r.ownerEmail}
+                {r.state ? `, ${r.state}` : ''} · {r.contactEmail ?? r.ownerEmail}
               </span>
             </span>
             <span className="ml-2 shrink-0 text-neutral-400">{r.status}</span>

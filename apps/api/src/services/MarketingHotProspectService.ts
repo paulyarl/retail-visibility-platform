@@ -70,6 +70,7 @@ interface BusinessJson {
     canonical_city?: string | null;
     canonical_state?: string | null;
     canonical_zip?: string | null;
+    canonical_email?: string | null;
   };
   business_hours?: Record<string, any> | null;
   audit_metadata?: {
@@ -82,6 +83,7 @@ interface BusinessJson {
       state?: string | null;
       zip?: string | null;
       website?: string | null;
+      email?: string | null;
     };
     requested_business?: {
       business_name?: string | null;
@@ -600,6 +602,22 @@ export class MarketingHotProspectService extends BaseService {
       }
     }
 
+    // ── email ───────────────────────────────────────────────────────────
+    // The business's published contact email — same evidence class as phone
+    // (canonical NAP first, then the matched-business record). Lands on
+    // mkt_campaigns_list.email, which resolveCampaignNap prefers, so the
+    // next seed birth binds it as the owner contact.
+    const email =
+      business.nap_consistency?.canonical_email
+      ?? business.audit_metadata?.matched_business?.email
+      ?? null;
+    if (email) {
+      const canOverwrite = isVerified('email');
+      if (canOverwrite || !campaign.email) {
+        data.email = email;
+      }
+    }
+
     // ── address ─────────────────────────────────────────────────────────
     // Structured components the audit carries explicitly win (canonical_nap
     // precedence — same order as lib/canonical-nap's audit tier); the combined
@@ -679,6 +697,13 @@ export class MarketingHotProspectService extends BaseService {
     if (data.business_name && data.business_name !== campaign.business_name) {
       await this.propagateNameToLinkedSeeds(campaign.id, _ctx);
     }
+
+    // A newly-landed email must reach the linked seeds too — the campaign
+    // email only binds at seed birth otherwise. Null-only back-fill so an
+    // operator-entered owner contact is never clobbered.
+    if (data.email && data.email !== campaign.email) {
+      await this.propagateEmailToLinkedSeeds(campaign.id, _ctx);
+    }
   }
 
   /**
@@ -697,6 +722,29 @@ export class MarketingHotProspectService extends BaseService {
       });
     } catch (err) {
       logger.warn('Audit-sync seed name propagation failed (best-effort)', ctx, {
+        error: (err as Error).message,
+        campaignId,
+      });
+    }
+  }
+
+  /**
+   * Push a newly-landed campaign email onto linked seed listings
+   * (DirectoryPresenceSeedService.hydrateLinkedSeedEmails — null-only
+   * owner_email + public dl.email). Dynamic import mirrors
+   * propagateNameToLinkedSeeds — avoids a load-time cycle.
+   */
+  private async propagateEmailToLinkedSeeds(campaignId: string, ctx?: RequestCtx): Promise<void> {
+    try {
+      const { default: DirectoryPresenceSeedService } = await import('./DirectoryPresenceSeedService.js');
+      await DirectoryPresenceSeedService.hydrateLinkedSeedEmails(campaignId, {
+        actorType: 'user',
+        actorId: ctx?.userId,
+        ip: ctx?.ip,
+        userAgent: ctx?.userAgent,
+      });
+    } catch (err) {
+      logger.warn('Audit-sync seed email propagation failed (best-effort)', ctx, {
         error: (err as Error).message,
         campaignId,
       });
@@ -849,6 +897,7 @@ export class MarketingHotProspectService extends BaseService {
         business_name: (campaign as any).business_name,
         phone: (campaign as any).phone,
         website_url: (campaign as any).website_url,
+        email: (campaign as any).email,
         address_line1: (campaign as any).address_line1,
         address_city: (campaign as any).address_city,
         address_state: (campaign as any).address_state,
@@ -862,6 +911,7 @@ export class MarketingHotProspectService extends BaseService {
           business_name: true,
           phone: true,
           website_url: true,
+          email: true,
           address_line1: true,
           address_city: true,
           address_state: true,
@@ -879,6 +929,9 @@ export class MarketingHotProspectService extends BaseService {
         }
         if (afterContacts.website_url && afterContacts.website_url !== beforeContacts.website_url) {
           report.contactsSynced.push('website_url');
+        }
+        if (afterContacts.email && afterContacts.email !== beforeContacts.email) {
+          report.contactsSynced.push('email');
         }
         if (afterContacts.address_line1 && afterContacts.address_line1 !== beforeContacts.address_line1) {
           report.contactsSynced.push('address');
@@ -953,6 +1006,8 @@ export class MarketingHotProspectService extends BaseService {
    *   business_name : nap.canonical_name → business_name (top-level) → audit_metadata.requested_business.business_name
    *   phone         : nap.phone → audit_metadata.requested_business.phone
    *   website_url   : nap.website → digital_footprint.website_url
+   *   email         : nap.email (published contact email — feeds the
+   *                   campaign contact surface + linked-seed owner contact)
    *   address       : nap.address_line1 (structured, no parsing needed)
    *
    * Overwrite policy (mirrors syncContactFields but uses nap.field_confidence
@@ -1037,6 +1092,14 @@ export class MarketingHotProspectService extends BaseService {
         }
       }
 
+      // ── email ───────────────────────────────────────────────────────
+      const email = nap.email ?? null;
+      if (email) {
+        if (isHighConfidence('email') || !campaign.email) {
+          updateData.email = email;
+        }
+      }
+
       // ── address (structured — no parsing needed) ────────────────────
       // Treat address as an all-or-nothing unit (same as syncContactFields):
       // only sync if we can overwrite (high confidence) OR the campaign has
@@ -1100,6 +1163,7 @@ export class MarketingHotProspectService extends BaseService {
           business_name: campaign.business_name,
           phone: campaign.phone,
           website_url: campaign.website_url,
+          email: campaign.email,
           address_line1: campaign.address_line1,
         };
         await this.prisma.mkt_campaigns_list.update({
@@ -1116,6 +1180,9 @@ export class MarketingHotProspectService extends BaseService {
         if (updateData.website_url && updateData.website_url !== beforeContacts.website_url) {
           report.contactsSynced.push('website_url');
         }
+        if (updateData.email && updateData.email !== beforeContacts.email) {
+          report.contactsSynced.push('email');
+        }
         if (updateData.address_line1 && updateData.address_line1 !== beforeContacts.address_line1) {
           report.contactsSynced.push('address');
         }
@@ -1125,6 +1192,9 @@ export class MarketingHotProspectService extends BaseService {
       // business_name must reach primary-linked seed listings.
       if (report.contactsSynced.includes('business_name')) {
         await this.propagateNameToLinkedSeeds(campaign.id, ctx);
+      }
+      if (report.contactsSynced.includes('email')) {
+        await this.propagateEmailToLinkedSeeds(campaign.id, ctx);
       }
 
       logger.info('syncFromCategoryIdentificationAudit complete', ctx, report);

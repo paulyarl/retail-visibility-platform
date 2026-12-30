@@ -119,6 +119,7 @@ const napFieldConfidenceSchema = z.object({
     'country_code',
     'phone',
     'website',
+    'email',
   ]),
   confidence: confidenceEnum,
   source: z.string().nullable().optional(),
@@ -134,6 +135,7 @@ const napSchema = z.object({
   country_code: z.string().nullable().optional(),
   phone: z.string().nullable().optional(),
   website: z.string().nullable().optional(),
+  email: z.string().nullable().optional(),
   directory_profile_urls: z.array(z.object({
     platform: z.string(),
     url: z.string(),
@@ -246,11 +248,12 @@ Return your response as JSON matching this exact schema:
     "country_code": "<string|null>",
     "phone": "<string|null>",
     "website": "<string|null>",
+    "email": "<string|null>",
     "directory_profile_urls": [
       { "platform": "<google|yelp|facebook|bbb|other>", "url": "<string>" }
     ],
     "field_confidence": [
-      { "field": "business_name|address_line1|address_line2|city|state|postal_code|country_code|phone|website", "confidence": "high|medium|low", "source": "<string|null>" }
+      { "field": "business_name|address_line1|address_line2|city|state|postal_code|country_code|phone|website|email", "confidence": "high|medium|low", "source": "<string|null>" }
     ],
     "provenance": "<string|null>"
   },
