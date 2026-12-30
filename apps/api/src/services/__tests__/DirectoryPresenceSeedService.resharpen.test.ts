@@ -250,6 +250,9 @@ describe('syncLinkedSeedNames', () => {
       tenant_id: 'ten-n1',
       seed_name: "Smoker's Choice",
       campaign_name: 'Smoker Friendly',
+      link_role: 'primary',
+      campaign_scope: 'business',
+      has_real_ba_audit: false,
     },
   ];
 
@@ -302,6 +305,45 @@ describe('syncLinkedSeedNames', () => {
 
     expect(res).toEqual({ renamed: [], skipped: ['seed-n1'] });
     expect(callsMatching('UPDATE directory_listings_list')).toHaveLength(0);
+  });
+
+  it('lets a sibling-role audited business campaign own the name over a nameless primary (Smoker\'s Choice topology)', async () => {
+    // The seed's primary link is an intelligence-scope campaign with
+    // business_name NULL; the business-scope campaign carrying the real
+    // audit is attached as 'sibling'. The audited campaign still owns
+    // the seed's facts lane — its corrected name must propagate.
+    wireQueryRaw(
+      [
+        {
+          seed_id: 'seed-n1',
+          listing_id: 'list-n1',
+          tenant_id: 'ten-n1',
+          seed_name: "Smoker's Choice",
+          campaign_name: null,
+          link_role: 'primary',
+          campaign_scope: 'intelligence',
+          has_real_ba_audit: false,
+        },
+        {
+          seed_id: 'seed-n1',
+          listing_id: 'list-n1',
+          tenant_id: 'ten-n1',
+          seed_name: "Smoker's Choice",
+          campaign_name: 'Smoker Friendly',
+          link_role: 'sibling',
+          campaign_scope: 'business',
+          has_real_ba_audit: true,
+        },
+      ],
+      false,
+    );
+
+    const res = await DirectoryPresenceSeedService.syncLinkedSeedNames('camp-1');
+
+    expect(res.renamed).toEqual(['seed-n1']);
+    const listingUpdates = callsMatching('UPDATE directory_listings_list');
+    expect(listingUpdates).toHaveLength(1);
+    expect(listingUpdates[0].slice(1)).toContain('Smoker Friendly');
   });
 
   it('no-ops when no primary-linked seeds exist', async () => {

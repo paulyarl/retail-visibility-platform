@@ -63,6 +63,8 @@ function setupDb(opts: {
   seedId?: string | null;
   siblings: string[];
   linked: string[];
+  primaryScope?: string | null;
+  prospectPrimaryScope?: string | null;
 }) {
   mockQueryRaw.mockImplementation(async (strings: any, ...values: any[]) => {
     const q = sqlText(strings);
@@ -70,11 +72,20 @@ function setupDb(opts: {
     // ('SELECT' prefixes disambiguate: the prospect-id lookup below also
     // carries `dscl.seed_id = …` in its WHERE clause.)
     if (q.includes('SELECT dscl.seed_id')) {
-      return opts.seedId === undefined || opts.seedId === null ? [] : [{ seed_id: opts.seedId }];
+      if (opts.seedId === undefined || opts.seedId === null) return [];
+      return [{
+        seed_id: opts.seedId,
+        scope: opts.prospectPrimaryScope === undefined ? 'business' : opts.prospectPrimaryScope,
+      }];
     }
     // ensureProspectSiblingLinks — resolve the group's prospect id.
     if (q.includes('SELECT mc.business_prospect_id')) {
-      return opts.prospectId ? [{ business_prospect_id: opts.prospectId }] : [];
+      return opts.prospectId
+        ? [{
+            business_prospect_id: opts.prospectId,
+            scope: opts.primaryScope === undefined ? 'business' : opts.primaryScope,
+          }]
+        : [];
     }
     // Sibling roster for the group.
     if (q.includes('WHERE business_prospect_id')) {
@@ -154,6 +165,22 @@ describe('ensureProspectSiblingLinks', () => {
     expect(res.linked).toEqual([]);
     expect(mockExecuteRaw).not.toHaveBeenCalled();
   });
+
+  it('ignores a prospect stamped on a non-business primary (scan campaign)', async () => {
+    // Prod 2026-12-30: the East Lansing smoke-shop intelligence scan carried
+    // the Kloudz chain prospect, so every EL seed's Linked Campaigns panel
+    // auto-attached Kloudz's business campaigns. A scan primary must never
+    // source the prospect family.
+    setupDb({
+      prospectId: 'bp-kloudz',
+      primaryScope: 'intelligence',
+      siblings: ['camp-kloudz-el', 'camp-kloudz-livonia'],
+      linked: ['camp-scan'],
+    });
+    const res = await DirectorySeedCampaignLinkService.ensureProspectSiblingLinks('seed-1');
+    expect(res.linked).toEqual([]);
+    expect(mockExecuteRaw).not.toHaveBeenCalled();
+  });
 });
 
 describe('ensureSeedLinksForProspect', () => {
@@ -174,6 +201,19 @@ describe('ensureSeedLinksForProspect', () => {
 
   it('does nothing when the prospect has no primary-linked seed', async () => {
     setupDb({ prospectId: 'bp-1', seedId: null, siblings: ['camp-a'], linked: [] });
+    const res = await DirectorySeedCampaignLinkService.ensureSeedLinksForProspect('bp-1');
+    expect(res.linked).toEqual([]);
+    expect(mockExecuteRaw).not.toHaveBeenCalled();
+  });
+
+  it('skips a non-business primary when picking the prospect’s seed owner', async () => {
+    setupDb({
+      prospectId: 'bp-1',
+      seedId: 'seed-1',
+      prospectPrimaryScope: 'intelligence',
+      siblings: ['camp-a'],
+      linked: [],
+    });
     const res = await DirectorySeedCampaignLinkService.ensureSeedLinksForProspect('bp-1');
     expect(res.linked).toEqual([]);
     expect(mockExecuteRaw).not.toHaveBeenCalled();

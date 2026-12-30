@@ -466,13 +466,24 @@ class DirectorySeedCampaignLinkService {
     ctx?: LinkAuditCtx,
   ): Promise<{ linked: string[] }> {
     const seedRows = await prisma.$queryRaw<any[]>`
-      SELECT mc.business_prospect_id
+      SELECT mc.business_prospect_id, mc.scope
       FROM directory_seed_campaign_links dscl
       JOIN mkt_campaigns_list mc ON mc.id = dscl.campaign_id
       WHERE dscl.seed_id = ${seedId} AND dscl.link_role = 'primary'
       LIMIT 1
     `;
-    const prospectId = seedRows[0]?.business_prospect_id;
+    // Only a business-scope primary may source the prospect family. A scan /
+    // city / category campaign legitimately primary-links every seed it
+    // birthed; if one ever carries a business_prospect_id (manual merge,
+    // backfill), treating it as the family owner fans that prospect's whole
+    // sibling set onto unrelated seeds — prod 2026-12-30: the East Lansing
+    // smoke-shop scan held the Kloudz chain prospect and every EL seed's
+    // Linked Campaigns panel auto-attached Kloudz's campaigns.
+    const primary = seedRows[0];
+    const prospectId =
+      primary && (primary.scope ?? 'business') === 'business'
+        ? (primary.business_prospect_id as string | null)
+        : null;
     if (!prospectId) return { linked: [] };
 
     const siblings = await prisma.$queryRaw<any[]>`
@@ -510,15 +521,18 @@ class DirectorySeedCampaignLinkService {
     ctx?: LinkAuditCtx,
   ): Promise<{ linked: string[] }> {
     const rows = await prisma.$queryRaw<any[]>`
-      SELECT dscl.seed_id
+      SELECT dscl.seed_id, mc.scope
       FROM directory_seed_campaign_links dscl
       JOIN mkt_campaigns_list mc ON mc.id = dscl.campaign_id
       WHERE mc.business_prospect_id = ${businessProspectId}
         AND dscl.link_role = 'primary'
-      LIMIT 1
     `;
-    if (!rows[0]) return { linked: [] };
-    return this.ensureProspectSiblingLinks(rows[0].seed_id, ctx);
+    // The prospect's seed owner is a business-scope campaign — an
+    // intelligence/market scan sharing the prospect id must not win the
+    // pick (same guard as ensureProspectSiblingLinks).
+    const owner = rows.find((r) => (r.scope ?? 'business') === 'business');
+    if (!owner) return { linked: [] };
+    return this.ensureProspectSiblingLinks(owner.seed_id, ctx);
   }
 
   /**
