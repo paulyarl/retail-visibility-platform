@@ -43,6 +43,7 @@ import { CURATED_REVIEW_SELECTION_SCHEMA_NAME } from '../validators/curated-revi
 import { CALL_SCRIPT_SCHEMA_NAME } from '../validators/call-script.schema';
 import { OUTREACH_HOOKS_SCHEMA_NAME } from '../validators/outreach-hooks.schema';
 import { ANNOUNCE_DRAFT_SCHEMA_NAME } from '../validators/announce-draft.schema';
+import { WEBSITE_PITCH_DRAFT_SCHEMA_NAME } from '../validators/website-pitch-draft.schema';
 import { discoveryContextSchema, type DiscoveryContext } from '../validators/intelligence-discovery.schema';
 import { isStubBusinessAnalysisAudit } from '../lib/marketing-audits';
 
@@ -1268,6 +1269,35 @@ export class MarketingExecutionService extends BaseService {
             }
           }
           for (const k of ['prospect_origin', 'deterministic_draft', 'link_vars', 'place_url', 'claim_url']) {
+            effectiveVariables[k] ??= '';
+          }
+        }
+
+        if (outputSchemaName === WEBSITE_PITCH_DRAFT_SCHEMA_NAME) {
+          // F3 — bronze lanes only, same as announce_draft: weakness keys
+          // never enter this business-facing prompt.
+          fillArtifactVar(
+            'prospect_origin',
+            this.renderProspectOriginBlock(campaignForAttribution, { lanes: 'bronze' }),
+          );
+          // The deterministic spec copy is the floor — hand the analyst the
+          // rendered draft plus the resolved website state + salutation so
+          // they can improve copy without recomputing the A7 classification.
+          if (!effectiveVariables.deterministic_draft || !String(effectiveVariables.deterministic_draft).trim()) {
+            try {
+              const { default: websitePitchEmailService } = await import('./WebsitePitchEmailService');
+              const draft = await websitePitchEmailService.buildDeterministicDraft(input.campaign, ctx);
+              fillArtifactVar(
+                'deterministic_draft',
+                JSON.stringify({ subject: draft.subject, body: draft.body }, null, 2),
+              );
+              fillArtifactVar('website_state', draft.state);
+              fillArtifactVar('salutation', draft.salutation);
+            } catch {
+              fillArtifactVar('deterministic_draft', '(deterministic draft unavailable — write the pitch copy from scratch)');
+            }
+          }
+          for (const k of ['prospect_origin', 'deterministic_draft', 'website_state', 'salutation']) {
             effectiveVariables[k] ??= '';
           }
         }
@@ -3067,7 +3097,7 @@ export class MarketingExecutionService extends BaseService {
           // reach a business-facing prompt (PROSPECT_ORIGIN_ARTIFACT_§5.4).
           const leadsBlock = this.renderDiscoveryLeadsBlock(
             campaignForAttribution,
-            outputSchemaName === ANNOUNCE_DRAFT_SCHEMA_NAME ? { lanes: 'bronze' } : undefined,
+            (outputSchemaName === ANNOUNCE_DRAFT_SCHEMA_NAME || outputSchemaName === WEBSITE_PITCH_DRAFT_SCHEMA_NAME) ? { lanes: 'bronze' } : undefined,
           );
           if (leadsBlock) {
             gsAmplified = gsAmplified + '\n' + leadsBlock;
@@ -3113,7 +3143,7 @@ export class MarketingExecutionService extends BaseService {
       // announce_draft is F3 bronze-only (PROSPECT_ORIGIN_ARTIFACT_§5.4).
       const leadsBlockNoProfile = this.renderDiscoveryLeadsBlock(
         campaignForAttribution,
-        outputSchemaName === ANNOUNCE_DRAFT_SCHEMA_NAME ? { lanes: 'bronze' } : undefined,
+        (outputSchemaName === ANNOUNCE_DRAFT_SCHEMA_NAME || outputSchemaName === WEBSITE_PITCH_DRAFT_SCHEMA_NAME) ? { lanes: 'bronze' } : undefined,
       );
       let noProfileAmplified = leadsBlockNoProfile
         ? baseRendered + '\n' + leadsBlockNoProfile
@@ -3175,7 +3205,7 @@ export class MarketingExecutionService extends BaseService {
     // announce_draft is F3 bronze-only (PROSPECT_ORIGIN_ARTIFACT_§5.4).
     const leadsBlock = this.renderDiscoveryLeadsBlock(
       campaignForAttribution,
-      outputSchemaName === ANNOUNCE_DRAFT_SCHEMA_NAME ? { lanes: 'bronze' } : undefined,
+      (outputSchemaName === ANNOUNCE_DRAFT_SCHEMA_NAME || outputSchemaName === WEBSITE_PITCH_DRAFT_SCHEMA_NAME) ? { lanes: 'bronze' } : undefined,
     );
     if (leadsBlock) {
       amplified = amplified + '\n' + leadsBlock;

@@ -43,7 +43,9 @@ import marketingOpsService, {
 import ProspectChannelTargets from '@/components/marketing-ops/ProspectChannelTargets';
 import SeedAnnounceEmailAction from '@/components/marketing-ops/SeedAnnounceEmailAction';
 import OutreachArtifactsPanel from '@/components/marketing-ops/OutreachArtifactsPanel';
+import WebsitePitchEmailPanel from '@/components/marketing-ops/WebsitePitchEmailPanel';
 import ProspectComposerDrawer from '@/components/marketing-ops/ProspectComposerDrawer';
+import { isWebsiteGapCampaign } from '@/components/marketing-ops/repairCampaignGate';
 
 interface Props {
   campaignId: string;
@@ -343,6 +345,13 @@ export default function OutreachIntelligenceTab({ campaignId, campaignName, camp
           </div>
           <ProspectChannelTargets campaign={campaign} />
         </div>
+      )}
+
+      {/* Website pitch email (PB-08 / A7) — draft/preview/send for the
+          simplified "say yes" pitch; the same website_pitch_draft artifact
+          the artifacts lane produces supplies the copy when present. */}
+      {campaign && isWebsiteGapCampaign(campaign) && (
+        <WebsitePitchEmailPanel campaign={campaign} onSent={onRefresh} />
       )}
 
       {/* Analyst-touch outreach artifacts (call script / hooks / announce

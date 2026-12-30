@@ -145,6 +145,12 @@ import {
   ANNOUNCE_DRAFT_PROMPT_SUFFIX,
   type AnnounceDraftOutput,
 } from './announce-draft.schema';
+import {
+  websitePitchDraftSchema,
+  WEBSITE_PITCH_DRAFT_SCHEMA_NAME,
+  WEBSITE_PITCH_DRAFT_PROMPT_SUFFIX,
+  type WebsitePitchDraftOutput,
+} from './website-pitch-draft.schema';
 
 export {
   profileRepairTriageSchema,
@@ -534,6 +540,15 @@ export const OUTPUT_SCHEMA_REGISTRY: Record<
     // prefers the row over SeedAnnounceService.getAnnounceEmailDraft.
     auditPlatform: 'announce_draft',
     promptSuffix: ANNOUNCE_DRAFT_PROMPT_SUFFIX,
+  },
+  [WEBSITE_PITCH_DRAFT_SCHEMA_NAME]: {
+    validator: websitePitchDraftSchema,
+    // Analyst-touch website-acquisition pitch (PB-08 / A7) — same §5.4
+    // pattern as announce_draft: bronze-lane-only (F3), provenance_refs
+    // enum-validated. The draft/send read prefers the row over
+    // WebsitePitchEmailService's deterministic spec copy.
+    auditPlatform: 'website_pitch_draft',
+    promptSuffix: WEBSITE_PITCH_DRAFT_PROMPT_SUFFIX,
   },
 };
 

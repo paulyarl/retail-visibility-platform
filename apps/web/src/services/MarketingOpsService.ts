@@ -7959,6 +7959,46 @@ class MarketingOpsService extends AdminApiSingleton {
     await this.invalidateCachePattern(`mkt-ops-campaign-${campaignId}`);
   }
 
+  // ─── Website Pitch Email (PB-08 / A7 — WEBSITE_PITCH_EMAIL_SPEC) ────────
+
+  /**
+   * GET /:campaignId/website-gap/pitch-email/draft — the simplified-pitch
+   * email draft. Prefers the latest website_pitch_draft analyst artifact
+   * over the deterministic spec copy.
+   */
+  async getWebsitePitchEmailDraft(campaignId: string): Promise<WebsitePitchEmailDraft> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/${campaignId}/website-gap/pitch-email/draft`,
+      { method: 'GET' },
+    );
+    if (!result.success) {
+      throw new Error(typeof result.error === 'string' ? result.error : 'Failed to build the website pitch draft');
+    }
+    return result.data?.data ?? result.data;
+  }
+
+  /**
+   * POST /:campaignId/website-gap/pitch-email/send — operator send. Test
+   * sends carry a [TEST] subject prefix and skip the outreach ledger.
+   */
+  async sendWebsitePitchEmail(
+    campaignId: string,
+    input: { to: string; subject: string; body: string; test?: boolean },
+  ): Promise<{ sent: boolean; test?: boolean; to?: string; error?: string }> {
+    const result = await this.makeDefaultRequest<any>(
+      `${BASE_URL}/${campaignId}/website-gap/pitch-email/send`,
+      { method: 'POST', body: JSON.stringify(input) },
+    );
+    if (!result.success) {
+      const msg = typeof result.error === 'string'
+        ? result.error
+        : (result.error as any)?.details?.[0]?.message
+          ?? 'Failed to send the website pitch email';
+      throw new Error(msg);
+    }
+    return result.data?.data ?? result.data;
+  }
+
   // ─── Hook Suggestions (Sprint 2 — Light-Score Hook Library) ─────────────
 
   async getHookSuggestions(campaignId: string): Promise<HookSuggestionResult> {
@@ -10172,6 +10212,31 @@ export interface OutreachIntelligenceResult {
   updated_at: string;
   inherited?: boolean;
   sourceCampaignId?: string;
+}
+
+// ─── Website pitch email (PB-08 / A7 — WEBSITE_PITCH_EMAIL_SPEC) ──────────
+
+export type WebsitePitchState =
+  | 'no_website'
+  | 'social_page'
+  | 'hijacked'
+  | 'broken'
+  | 'parked'
+  | 'builder_subdomain'
+  | 'no_audit';
+
+export interface WebsitePitchEmailDraft {
+  subject: string;
+  previewText: string;
+  body: string;
+  state: WebsitePitchState;
+  stateLine: string;
+  salutation: string;
+  senderName: string;
+  /** 'analyst' when a website_pitch_draft artifact audit supplied the copy. */
+  source: 'analyst' | 'deterministic';
+  artifactAuditId?: string;
+  suggestedTo: string | null;
 }
 
 // ─── Project plan contract (spec §12 — mirrors apps/api) ─────────────────

@@ -17,6 +17,8 @@
  *   - Outreach Hooks (outreach_hooks) — F2 dual frame (both lanes)
  *   - Announce Draft (announce_draft) — F3 business-facing, bronze lane only
  *     (no competitive-weakness framing reaches the prompt or the copy)
+ *   - Website Pitch  (website_pitch_draft) — F3 bronze only; website-gap
+ *     campaigns only (PB-08 / A7, isWebsiteGapCampaign)
  *
  * Artifact state reads straight off campaign.audits (latest row per lane
  * platform); executions are loaded once for the campaign so a failed run
@@ -44,9 +46,10 @@ import marketingOpsService, {
 } from '@/services/MarketingOpsService';
 import CollapsiblePanel from './CollapsiblePanel';
 import GroundTruthKnob, { type GroundTruthLevel } from './GroundTruthKnob';
+import { isWebsiteGapCampaign } from './repairCampaignGate';
 
 interface LaneDef {
-  platform: 'call_script' | 'outreach_hooks' | 'announce_draft';
+  platform: 'call_script' | 'outreach_hooks' | 'announce_draft' | 'website_pitch_draft';
   templateId: string;
   schemaName: string;
   title: string;
@@ -85,6 +88,16 @@ const LANES: LaneDef[] = [
     icon: <Mail className="w-4 h-4 text-indigo-500" />,
     floorCopy:
       'No analyst draft — the send modal and composer use the deterministic announce draft.',
+  },
+  {
+    platform: 'website_pitch_draft',
+    templateId: 'mpt-seed-websitepitch-001',
+    schemaName: 'website_pitch_draft',
+    title: 'Website Pitch',
+    frame: 'F3 · bronze only',
+    icon: <Mail className="w-4 h-4 text-emerald-500" />,
+    floorCopy:
+      'No analyst draft — the pitch panel and send modal use the deterministic spec copy.',
   },
 ];
 
@@ -132,7 +145,11 @@ export default function OutreachArtifactsPanel({ campaign, onRefresh }: Props) {
       subtitle="Analyst-touch copy for the outreach lanes — call script, hook suggestions, and the announce email draft. Runs and imports land as artifacts the composer and send modal prefer over the deterministic floors."
     >
       <div className="space-y-3">
-        {LANES.map((lane) => (
+        {LANES.filter(
+          // Website pitch is a PB-08 / A7 lane — hide it on campaigns whose
+          // playbook isn't the website-gap motion.
+          (lane) => lane.platform !== 'website_pitch_draft' || isWebsiteGapCampaign(campaign),
+        ).map((lane) => (
           <LaneCard
             key={lane.platform}
             lane={lane}
@@ -298,7 +315,7 @@ function LaneCard({
         <p className="text-[11px] text-gray-500 dark:text-gray-400">{lane.floorCopy}</p>
       )}
 
-      {lane.platform === 'announce_draft' && (
+      {(lane.platform === 'announce_draft' || lane.platform === 'website_pitch_draft') && (
         <p className="text-[10px] text-gray-400 dark:text-gray-500">
           Business-facing copy — the prompt sees the bronze lane only, so no competitive-weakness
           framing reaches the email the owner reads.
@@ -425,7 +442,8 @@ function ArtifactPreview({ lane, auditData }: { lane: LaneDef; auditData: any })
     );
   }
 
-  // announce_draft
+  // announce_draft / website_pitch_draft — same {subject, body,
+  // provenance_refs[]} shape.
   const body = typeof d.body === 'string' ? d.body : '';
   return (
     <div className="text-[11px] text-gray-600 dark:text-gray-300 space-y-0.5">

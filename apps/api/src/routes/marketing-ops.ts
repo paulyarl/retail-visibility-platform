@@ -227,6 +227,7 @@ import OutreachIntelligenceService, {
 import IdentityEvidenceService from '../services/IdentityEvidenceService';
 import HookSuggestionService from '../services/HookSuggestionService';
 import CallScriptService from '../services/CallScriptService';
+import WebsitePitchEmailService from '../services/WebsitePitchEmailService';
 import ManualOutreachScriptService from '../services/ManualOutreachScriptService';
 import { IntelligenceProfileService, type IntelligenceProfile } from '../services/intelligence/IntelligenceProfileService';
 import { BronzeReasonCatalogService } from '../services/intelligence/BronzeReasonCatalogService';
@@ -1856,6 +1857,47 @@ router.patch('/:id/website-gap/delivery-mode', async (req: any, res: Response) =
       getCtx(req),
     );
     res.json({ success: true, data: campaign });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return res.status(400).json({ success: false, error: 'validation_error', details: error.issues });
+    }
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+// Website Gap (PB-08 / A7) — the simplified-pitch email ("the layouts are
+// already built — setup only; just say yes"). Draft/preview read prefers the
+// website_pitch_draft analyst artifact over WebsitePitchEmailService's
+// deterministic spec copy; send mirrors sendAnnounceEmail (test sends carry
+// a [TEST] prefix and skip the outreach ledger).
+router.get('/:id/website-gap/pitch-email/draft', async (req: any, res: Response) => {
+  try {
+    const draft = await WebsitePitchEmailService.getWebsitePitchEmailDraft(
+      req.params.id,
+      getCtx(req),
+    );
+    res.json({ success: true, data: draft });
+  } catch (error) {
+    handleServiceError(res, error, getCtx(req));
+  }
+});
+
+const websitePitchEmailSendSchema = z.object({
+  to: z.string().trim().email(),
+  subject: z.string().trim().min(1).max(300),
+  body: z.string().trim().min(1).max(10000),
+  test: z.boolean().optional(),
+});
+
+router.post('/:id/website-gap/pitch-email/send', async (req: any, res: Response) => {
+  try {
+    const parsed = websitePitchEmailSendSchema.parse(req.body ?? {});
+    const result = await WebsitePitchEmailService.sendWebsitePitchEmail(
+      req.params.id,
+      parsed,
+      getCtx(req),
+    );
+    res.json({ success: true, data: result });
   } catch (error) {
     if (error instanceof z.ZodError) {
       return res.status(400).json({ success: false, error: 'validation_error', details: error.issues });

@@ -9,6 +9,8 @@
  *     platform='outreach_hooks' (§5.3)
  *   - mpt-seed-announce-001 → output_schema {"name":"announce_draft"} →
  *     platform='announce_draft' (§5.4 — bronze lane only, F3)
+ *   - mpt-seed-websitepitch-001 → output_schema {"name":"website_pitch_draft"}
+ *     → platform='website_pitch_draft' (PB-08 / A7 pitch, same F3 bronze lane)
  *
  * All three are prompt_type 'seek' + business scope, so resolvePrompt's role
  * classification lands them on category_audit — the F1 leads block appends
@@ -36,6 +38,7 @@ import { logger } from '../logger';
 import { CALL_SCRIPT_SCHEMA_NAME } from '../validators/call-script.schema';
 import { OUTREACH_HOOKS_SCHEMA_NAME } from '../validators/outreach-hooks.schema';
 import { ANNOUNCE_DRAFT_SCHEMA_NAME } from '../validators/announce-draft.schema';
+import { WEBSITE_PITCH_DRAFT_SCHEMA_NAME } from '../validators/website-pitch-draft.schema';
 
 interface ArtifactTemplate {
   id: string;
@@ -100,6 +103,25 @@ const TEMPLATES: ArtifactTemplate[] = [
     variables: [
       'business_name', 'city', 'state', 'category',
       'deterministic_draft', 'link_vars', 'place_url', 'claim_url',
+      'prospect_origin',
+    ],
+  },
+  {
+    id: 'mpt-seed-websitepitch-001',
+    name: 'Website Pitch Draft (Analyst)',
+    bodyFile: 'website-pitch-draft-default-body.md',
+    marker: '<!-- seed-version: website-pitch-draft-default-2026-12-24-v1 -->',
+    outputSchema: {
+      name: WEBSITE_PITCH_DRAFT_SCHEMA_NAME,
+      description:
+        'Analyst-touch website-acquisition pitch (PB-08 / A7) — ' +
+        '{subject, body, provenance_refs[]}; business-facing F3, bronze ' +
+        'provenance only (weakness keys are enum-rejected). Supersedes ' +
+        'WebsitePitchEmailService’s deterministic spec copy on presence only.',
+    },
+    variables: [
+      'business_name', 'city', 'state', 'category',
+      'deterministic_draft', 'website_state', 'salutation',
       'prospect_origin',
     ],
   },
