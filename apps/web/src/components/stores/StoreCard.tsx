@@ -8,6 +8,7 @@ import { useStoreStatus } from '@/hooks/useStoreStatus';
 import { Card, Group, Text, ActionIcon, Button, Badge as MantineBadge } from '@mantine/core';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import HoursStatusMessage from '@/components/storefront/HoursStatusMessage';
+import { resolveStatusVisual } from '@/lib/store-status';
 import DemoBadge from '@/components/shared/DemoBadge';
 import ListingClaimBadge from '@/components/directory/ListingClaimBadge';
 import SuggestionBadge from '@/components/directory/SuggestionBadge';
@@ -123,6 +124,7 @@ export function StoreCard({
 }: StoreCardProps) {
   // Get business hours status
   const { status: hoursStatus } = useStoreStatus(store.tenantId, true);
+  const statusVisible = resolveStatusVisual(hoursStatus) != null;
   // console.log(`StoreCard: ${store.name}`, store);
   
   // Derived data
@@ -195,7 +197,7 @@ export function StoreCard({
   // ==================== GRID VIEW ====================
   if (viewMode === 'grid') {
     return (
-      <div className={`bg-white dark:bg-neutral-800 rounded-lg shadow-sm border border-neutral-200 dark:border-neutral-700 overflow-hidden hover:shadow-md transition-shadow ${className}`}>
+      <div className={`bg-white dark:bg-neutral-800 rounded-lg shadow-sm border border-neutral-200 dark:border-neutral-700 overflow-hidden hover:shadow-md transition-shadow h-full flex flex-col ${className}`}>
         {/* Store Header */}
         <div className="relative h-32">
           {store.bannerUrl ? (
@@ -252,10 +254,18 @@ export function StoreCard({
               </span>
             </div>
           )}
+
+          {/* Hours sign — hung in the band's top-left corner (FEATURED owns
+              top-right, the logo tile owns bottom-left). */}
+          {statusVisible && (
+            <div className="vs-hours-sign-plate absolute top-0 left-4 border border-neutral-800 dark:border-neutral-600 border-t-0 bg-transparent px-2 py-1 shadow-[2px_3px_0_0_rgba(0,0,0,0.14)]">
+              <HoursStatusBadge status={hoursStatus} />
+            </div>
+          )}
         </div>
 
         {/* Store Info */}
-        <div className="p-6">
+        <div className="p-6 flex-1 flex flex-col">
           <div className="mb-4">
             <Link
               href={entryHref}
@@ -310,8 +320,7 @@ export function StoreCard({
               <div className="flex items-center gap-1 mt-2 text-sm text-neutral-600 dark:text-neutral-400">
                 <MapPin className="w-4 h-4" />
                 <span>{store.city}, {store.state}</span>
-                {/* Hours Badge - Status */}
-            <HoursStatusBadge status={hoursStatus} />
+                {/* Hours badge hangs as a sign in the header band. */}
               </div>
             )}
             <HoursStatusMessage status={hoursStatus} className="mt-1" />
@@ -387,11 +396,12 @@ export function StoreCard({
             </div>
           )}
 
-          {/* Action Button */}
+          {/* Action Button — mt-auto pins it to the card bottom so CTAs align
+              across the grid row; flat square box like the other cards. */}
           <Link
             href={entryHref}
             onClick={handleEntryClick}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-none shadow-[2px_3px_0_0_rgba(0,0,0,0.14)] transition-colors mt-auto"
           >
             Visit Store
             <ChevronRight className="w-4 h-4" />

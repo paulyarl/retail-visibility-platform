@@ -10,6 +10,7 @@ import type { PlaceListing } from '@/services/PlacesBrowsePublicService';
 import { useStoreStatus } from '@/hooks/useStoreStatus';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import HoursStatusMessage from '@/components/storefront/HoursStatusMessage';
+import { resolveStatusVisual } from '@/lib/store-status';
 
 /**
  * ShelfSiblingsRail — "More {shelf} in {city}" onward-navigation strip on the
@@ -79,10 +80,17 @@ function SiblingCard({
     .filter(Boolean)
     .join(', ');
   const { status: hoursStatus } = useStoreStatus(place.tenantId ?? undefined, true);
+  const statusVisible = resolveStatusVisual(hoursStatus) != null;
 
   return (
-    <div className="rounded-xl border border-neutral-200 p-5 hover:shadow-md transition-shadow">
-      <div className="flex items-start justify-between gap-2 mb-2">
+    <div className="relative rounded-xl border border-neutral-200 p-5 hover:shadow-md transition-shadow h-full flex flex-col">
+      {/* Hours sign — hung from the card's top-right corner. */}
+      {statusVisible && (
+        <div className="vs-hours-sign-plate absolute top-0 right-4 border border-neutral-800 dark:border-neutral-600 border-t-0 bg-transparent px-2 py-1 shadow-[2px_3px_0_0_rgba(0,0,0,0.14)]">
+          <HoursStatusBadge status={hoursStatus} />
+        </div>
+      )}
+      <div className={`flex items-start justify-between gap-2 mb-2 ${statusVisible ? 'pr-14' : ''}`}>
         <Link
           href={href}
           onClick={() => reportShelfListingClick(shelfRef)}
@@ -98,10 +106,7 @@ function SiblingCard({
         )}
       </div>
 
-      {/* Hours Badge - Status */}
-      <div className="mb-2">
-        <HoursStatusBadge status={hoursStatus} />
-      </div>
+      {/* Hours badge hangs as a sign at the card's top-right corner. */}
 
       <div className="space-y-1.5 text-sm text-neutral-600">
         {fullAddress && (
@@ -123,11 +128,11 @@ function SiblingCard({
       {/* Status message — bottom of the card */}
       <HoursStatusMessage status={hoursStatus} className="mt-3" />
 
-      <div className="mt-4 pt-3 border-t border-neutral-100">
+      <div className="mt-auto pt-3 border-t border-neutral-100">
         <Link
           href={href}
           onClick={() => reportShelfListingClick(shelfRef)}
-          className="text-sm font-medium text-blue-600 hover:text-blue-700 inline-flex items-center"
+          className="inline-flex items-center rounded-none border border-neutral-800 bg-white px-3 py-1.5 text-sm font-medium text-blue-600 shadow-[2px_3px_0_0_rgba(0,0,0,0.14)] hover:bg-neutral-50 transition-colors"
         >
           View details
           <ArrowRight className="w-4 h-4 ml-1" />
