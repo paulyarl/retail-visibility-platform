@@ -346,10 +346,47 @@
       "city": "East Lansing",
       "state": "MI",
       "address": "1101 E Grand River Ave, East Lansing, MI 48823",
-      "phone": null,
+      "phone": "(517) 580-4833",
       "website": null,
       "gbp_url": null,
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "09:00",
+          "close": "22:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:00",
+          "close": "22:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:00",
+          "close": "22:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:00",
+          "close": "22:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "09:00",
+          "close": "22:00",
+          "closed": false
+        }
+      },
       "description": "A two-location smoke shop on the Grand River corridor carrying the full counter — vapes, glass, hookah, tobacco and papers — with a second storefront down on S Cedar St in Lansing.",
       "location_status": "inside_city",
       "ownership_type": "local_chain",
@@ -390,6 +427,17 @@
           ],
           "url": "https://www.shisha.com/",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "exa.ai",
+          "role": "hours_verification",
+          "url": "https://exa.ai/library/place/qftm60nxrgx",
+          "evidence_types": [
+            "hours",
+            "phone",
+            "reviews"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [
@@ -476,10 +524,47 @@
       "city": "East Lansing",
       "state": "MI",
       "address": "919 E Grand River Ave, East Lansing, MI 48823",
-      "phone": null,
+      "phone": "(517) 977-8501",
       "website": "https://risessmokeshop.godaddysites.com",
       "gbp_url": null,
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "11:00",
+          "close": "19:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "11:00",
+          "close": "19:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "11:00",
+          "close": "19:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "11:00",
+          "close": "19:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "11:00",
+          "close": "19:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "11:00",
+          "close": "19:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "11:00",
+          "close": "19:00",
+          "closed": false
+        }
+      },
       "description": "A growing Michigan smoke-shop group anchored at 919 E Grand River — disposables, e-liquid, glass and hookah with same-day delivery, and about six stores across the state.",
       "location_status": "inside_city",
       "ownership_type": "local_chain",
@@ -520,6 +605,16 @@
           ],
           "url": "https://statenews.com/",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "shisha.com",
+          "role": "hours_verification",
+          "url": "https://www.shisha.com/listing/michigan/east-lansing/rise-smokevape-shop/",
+          "evidence_types": [
+            "hours",
+            "phone"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [
@@ -610,7 +705,44 @@
       "phone": "(517) 253-7266",
       "website": null,
       "gbp_url": null,
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "11:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "11:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "11:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "11:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "11:00",
+          "close": "22:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "11:00",
+          "close": "22:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "11:00",
+          "close": "19:00",
+          "closed": false
+        }
+      },
       "description": "A vapor lounge on M.A.C. Ave stocking vape kits, mods, tanks, digital volcanoes, glass pipes and e-juice — a social-format shop that draws mixed reviews but keeps regulars.",
       "location_status": "inside_city",
       "ownership_type": "independent",
@@ -654,6 +786,17 @@
           ],
           "url": "https://www.chamberofcommerce.com/",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "cannapages.com",
+          "role": "hours_verification",
+          "url": "https://cannapages.com/vape-shops/excape-1/",
+          "evidence_types": [
+            "hours",
+            "phone",
+            "reviews"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [
@@ -740,7 +883,44 @@
       "phone": "(517) 318-6359",
       "website": "http://sweetfiretobacco.com",
       "gbp_url": null,
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "10:00",
+          "close": "19:00",
+          "closed": false
+        }
+      },
       "description": "A small tobacco and vape shop in the Patriarche Park storefront on E Saginaw St — cigarettes, cigars, pipes, vapes and accessories with a second location in the area.",
       "location_status": "inside_city",
       "ownership_type": "local_chain",
@@ -1715,10 +1895,47 @@
       "city": "Lansing",
       "state": "MI",
       "address": "5101 S Pennsylvania Ave, Lansing, MI 48911",
-      "phone": null,
+      "phone": "(517) 882-9710",
       "website": null,
       "gbp_url": null,
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "10:00",
+          "close": "18:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "10:00",
+          "close": "18:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "10:00",
+          "close": "18:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "10:00",
+          "close": "18:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "10:00",
+          "close": "18:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "10:00",
+          "close": "18:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "00:00",
+          "close": "00:00",
+          "closed": true
+        }
+      },
       "description": "A smoke shop sharing a storefront with a tire shop on S Pennsylvania Ave — vapes, glass and tobacco accessories with a perfect 5.0 rating across a deep review base.",
       "location_status": "adjacent_city",
       "ownership_type": "independent",
@@ -1828,10 +2045,47 @@
       "city": "Lansing",
       "state": "MI",
       "address": "1824 S Pennsylvania Ave, Lansing, MI 48911",
-      "phone": null,
-      "website": null,
+      "phone": "(517) 580-4620",
+      "website": "https://everydaytobacco.com/",
       "gbp_url": null,
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "09:00",
+          "close": "19:00",
+          "closed": false
+        }
+      },
       "description": "A well-reviewed tobacco shop on S Pennsylvania Ave — cigarettes, cigars and smoking essentials with one of the deepest review bases on this corridor.",
       "location_status": "adjacent_city",
       "ownership_type": "independent",
@@ -2137,7 +2391,44 @@
       "phone": "(517) 705-6054",
       "website": "https://minimartlansing.com",
       "gbp_url": null,
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "07:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "07:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "07:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "07:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "07:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "07:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "07:00",
+          "close": "23:00",
+          "closed": false
+        }
+      },
       "description": "A locally owned vapor and convenience hybrid on E Jolly Rd — disposables, e-liquid and smoke-shop shelves inside a mini-mart format, with fresh 2026 reviews.",
       "location_status": "adjacent_city",
       "ownership_type": "local_chain",
@@ -2284,10 +2575,47 @@
       "city": "Lansing",
       "state": "MI",
       "address": "6334 W Saginaw Hwy Ste E, Lansing, MI 48917",
-      "phone": null,
+      "phone": "(517) 347-7650",
       "website": null,
       "gbp_url": null,
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "12:00",
+          "close": "17:00",
+          "closed": false
+        }
+      },
       "description": "A vapor shop on the far-west Saginaw Hwy corridor — name and directory trace indicate vape retail; detailed assortment and hours are not published in indexed sources.",
       "location_status": "adjacent_city",
       "ownership_type": "unknown",
@@ -2319,6 +2647,17 @@
           ],
           "url": "https://findsmokeshop.com/",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "vapersmap.com",
+          "role": "hours_verification",
+          "url": "https://www.vapersmap.com/shops/joost-vapor-6334-west-saginaw-highway-suite-e-lansing",
+          "evidence_types": [
+            "hours",
+            "phone",
+            "reviews"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [
@@ -2344,8 +2683,8 @@
       ],
       "business_seek_recommended": false,
       "business_seek_priority": "hold",
-      "rating": null,
-      "review_count": null,
+      "rating": 4.6,
+      "review_count": 72,
       "gold_standard_match": false,
       "gold_standard_gate_results": [
         {
@@ -2396,10 +2735,47 @@
       "city": "Lansing",
       "state": "MI",
       "address": "3107 S MLK Jr Blvd, Lansing, MI 48910",
-      "phone": null,
+      "phone": "(517) 220-2173",
       "website": null,
       "gbp_url": null,
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "10:00",
+          "close": "22:00",
+          "closed": false
+        }
+      },
       "description": "A smoke and vape shop on S MLK Jr Blvd with a near-perfect rating — counter culture name, steady reviews, and a storefront serving the south-Lansing corridor.",
       "location_status": "adjacent_city",
       "ownership_type": "unknown",
@@ -2430,6 +2806,17 @@
           ],
           "url": "https://www.shisha.com/",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "exa.ai",
+          "role": "hours_verification",
+          "url": "https://exa.ai/library/place/f4ykchh2w00",
+          "evidence_types": [
+            "hours",
+            "phone",
+            "reviews"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [
@@ -2650,10 +3037,47 @@
       "city": "Lansing",
       "state": "MI",
       "address": "3020 E Saginaw St, Lansing, MI 48912",
-      "phone": null,
-      "website": null,
+      "phone": "(517) 483-2200",
+      "website": "https://wildbillstobacco.com/",
       "gbp_url": null,
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "10:00",
+          "close": "18:00",
+          "closed": false
+        }
+      },
       "description": "A Michigan tobacco-and-smoke chain store on E Saginaw St with the deepest review base in the market — cigarettes, cigars, vapes and accessories under one roof.",
       "location_status": "adjacent_city",
       "ownership_type": "local_chain",
@@ -2683,6 +3107,17 @@
           ],
           "url": "https://www.shisha.com/",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "wildbillstobacco.com",
+          "role": "first_party",
+          "url": "https://wildbillstobacco.com/locations/wild-bills-of-lansing-3/",
+          "evidence_types": [
+            "hours",
+            "phone",
+            "website"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [
@@ -2760,10 +3195,47 @@
       "city": "Lansing",
       "state": "MI",
       "address": "2110 N Larch St, Lansing, MI 48906",
-      "phone": null,
+      "phone": "(517) 993-6650",
       "website": null,
       "gbp_url": null,
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "12:00",
+          "close": "17:00",
+          "closed": false
+        }
+      },
       "description": "A vape and smoking-cessation retail chain with about 17 regional locations — the Lansing store on N Larch St carries devices, e-liquid and accessories.",
       "location_status": "adjacent_city",
       "ownership_type": "regional_chain",
@@ -2794,6 +3266,16 @@
           ],
           "url": "https://www.yelp.com/brands/a-clean-cigarette",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "vapersmap.com",
+          "role": "hours_verification",
+          "url": "https://www.vapersmap.com/shops/a-clean-cigarette-2110-north-larch-street-lansing",
+          "evidence_types": [
+            "hours",
+            "phone"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [
@@ -3214,10 +3696,47 @@
       "city": "East Lansing",
       "state": "MI",
       "address": "1101 E Grand River Ave, East Lansing, MI 48823",
-      "phone": null,
+      "phone": "(517) 580-4833",
       "website": null,
       "gbp_url": null,
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "09:00",
+          "close": "22:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:00",
+          "close": "22:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:00",
+          "close": "22:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:00",
+          "close": "22:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "09:00",
+          "close": "22:00",
+          "closed": false
+        }
+      },
       "description": "A two-location smoke shop on the Grand River corridor carrying the full counter — vapes, glass, hookah, tobacco and papers — with a second storefront down on S Cedar St in Lansing.",
       "location_status": "inside_city",
       "ownership_type": "local_chain",
@@ -3258,6 +3777,17 @@
           ],
           "url": "https://www.shisha.com/",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "exa.ai",
+          "role": "hours_verification",
+          "url": "https://exa.ai/library/place/qftm60nxrgx",
+          "evidence_types": [
+            "hours",
+            "phone",
+            "reviews"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [
@@ -3344,10 +3874,47 @@
       "city": "East Lansing",
       "state": "MI",
       "address": "919 E Grand River Ave, East Lansing, MI 48823",
-      "phone": null,
+      "phone": "(517) 977-8501",
       "website": "https://risessmokeshop.godaddysites.com",
       "gbp_url": null,
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "11:00",
+          "close": "19:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "11:00",
+          "close": "19:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "11:00",
+          "close": "19:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "11:00",
+          "close": "19:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "11:00",
+          "close": "19:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "11:00",
+          "close": "19:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "11:00",
+          "close": "19:00",
+          "closed": false
+        }
+      },
       "description": "A growing Michigan smoke-shop group anchored at 919 E Grand River — disposables, e-liquid, glass and hookah with same-day delivery, and about six stores across the state.",
       "location_status": "inside_city",
       "ownership_type": "local_chain",
@@ -3388,6 +3955,16 @@
           ],
           "url": "https://statenews.com/",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "shisha.com",
+          "role": "hours_verification",
+          "url": "https://www.shisha.com/listing/michigan/east-lansing/rise-smokevape-shop/",
+          "evidence_types": [
+            "hours",
+            "phone"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [
@@ -3478,7 +4055,44 @@
       "phone": "(517) 253-7266",
       "website": null,
       "gbp_url": null,
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "11:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "11:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "11:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "11:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "11:00",
+          "close": "22:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "11:00",
+          "close": "22:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "11:00",
+          "close": "19:00",
+          "closed": false
+        }
+      },
       "description": "A vapor lounge on M.A.C. Ave stocking vape kits, mods, tanks, digital volcanoes, glass pipes and e-juice — a social-format shop that draws mixed reviews but keeps regulars.",
       "location_status": "inside_city",
       "ownership_type": "independent",
@@ -3522,6 +4136,17 @@
           ],
           "url": "https://www.chamberofcommerce.com/",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "cannapages.com",
+          "role": "hours_verification",
+          "url": "https://cannapages.com/vape-shops/excape-1/",
+          "evidence_types": [
+            "hours",
+            "phone",
+            "reviews"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [
@@ -3608,7 +4233,44 @@
       "phone": "(517) 318-6359",
       "website": "http://sweetfiretobacco.com",
       "gbp_url": null,
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "10:00",
+          "close": "19:00",
+          "closed": false
+        }
+      },
       "description": "A small tobacco and vape shop in the Patriarche Park storefront on E Saginaw St — cigarettes, cigars, pipes, vapes and accessories with a second location in the area.",
       "location_status": "inside_city",
       "ownership_type": "local_chain",
@@ -4486,10 +5148,47 @@
       "city": "Lansing",
       "state": "MI",
       "address": "5101 S Pennsylvania Ave, Lansing, MI 48911",
-      "phone": null,
+      "phone": "(517) 882-9710",
       "website": null,
       "gbp_url": null,
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "10:00",
+          "close": "18:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "10:00",
+          "close": "18:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "10:00",
+          "close": "18:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "10:00",
+          "close": "18:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "10:00",
+          "close": "18:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "10:00",
+          "close": "18:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "00:00",
+          "close": "00:00",
+          "closed": true
+        }
+      },
       "description": "A smoke shop sharing a storefront with a tire shop on S Pennsylvania Ave — vapes, glass and tobacco accessories with a perfect 5.0 rating across a deep review base.",
       "location_status": "adjacent_city",
       "ownership_type": "independent",
@@ -4599,10 +5298,47 @@
       "city": "Lansing",
       "state": "MI",
       "address": "1824 S Pennsylvania Ave, Lansing, MI 48911",
-      "phone": null,
-      "website": null,
+      "phone": "(517) 580-4620",
+      "website": "https://everydaytobacco.com/",
       "gbp_url": null,
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "09:00",
+          "close": "19:00",
+          "closed": false
+        }
+      },
       "description": "A well-reviewed tobacco shop on S Pennsylvania Ave — cigarettes, cigars and smoking essentials with one of the deepest review bases on this corridor.",
       "location_status": "adjacent_city",
       "ownership_type": "independent",
@@ -4908,7 +5644,44 @@
       "phone": "(517) 705-6054",
       "website": "https://minimartlansing.com",
       "gbp_url": null,
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "07:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "07:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "07:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "07:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "07:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "07:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "07:00",
+          "close": "23:00",
+          "closed": false
+        }
+      },
       "description": "A locally owned vapor and convenience hybrid on E Jolly Rd — disposables, e-liquid and smoke-shop shelves inside a mini-mart format, with fresh 2026 reviews.",
       "location_status": "adjacent_city",
       "ownership_type": "local_chain",
@@ -5055,10 +5828,47 @@
       "city": "Lansing",
       "state": "MI",
       "address": "6334 W Saginaw Hwy Ste E, Lansing, MI 48917",
-      "phone": null,
+      "phone": "(517) 347-7650",
       "website": null,
       "gbp_url": null,
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "12:00",
+          "close": "17:00",
+          "closed": false
+        }
+      },
       "description": "A vapor shop on the far-west Saginaw Hwy corridor — name and directory trace indicate vape retail; detailed assortment and hours are not published in indexed sources.",
       "location_status": "adjacent_city",
       "ownership_type": "unknown",
@@ -5090,6 +5900,17 @@
           ],
           "url": "https://findsmokeshop.com/",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "vapersmap.com",
+          "role": "hours_verification",
+          "url": "https://www.vapersmap.com/shops/joost-vapor-6334-west-saginaw-highway-suite-e-lansing",
+          "evidence_types": [
+            "hours",
+            "phone",
+            "reviews"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [
@@ -5115,8 +5936,8 @@
       ],
       "business_seek_recommended": false,
       "business_seek_priority": "hold",
-      "rating": null,
-      "review_count": null,
+      "rating": 4.6,
+      "review_count": 72,
       "gold_standard_match": false,
       "gold_standard_gate_results": [
         {
@@ -5167,10 +5988,47 @@
       "city": "Lansing",
       "state": "MI",
       "address": "3107 S MLK Jr Blvd, Lansing, MI 48910",
-      "phone": null,
+      "phone": "(517) 220-2173",
       "website": null,
       "gbp_url": null,
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "10:00",
+          "close": "22:00",
+          "closed": false
+        }
+      },
       "description": "A smoke and vape shop on S MLK Jr Blvd with a near-perfect rating — counter culture name, steady reviews, and a storefront serving the south-Lansing corridor.",
       "location_status": "adjacent_city",
       "ownership_type": "unknown",
@@ -5201,6 +6059,17 @@
           ],
           "url": "https://www.shisha.com/",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "exa.ai",
+          "role": "hours_verification",
+          "url": "https://exa.ai/library/place/f4ykchh2w00",
+          "evidence_types": [
+            "hours",
+            "phone",
+            "reviews"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [
@@ -5421,10 +6290,47 @@
       "city": "Lansing",
       "state": "MI",
       "address": "3020 E Saginaw St, Lansing, MI 48912",
-      "phone": null,
-      "website": null,
+      "phone": "(517) 483-2200",
+      "website": "https://wildbillstobacco.com/",
       "gbp_url": null,
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "10:00",
+          "close": "18:00",
+          "closed": false
+        }
+      },
       "description": "A Michigan tobacco-and-smoke chain store on E Saginaw St with the deepest review base in the market — cigarettes, cigars, vapes and accessories under one roof.",
       "location_status": "adjacent_city",
       "ownership_type": "local_chain",
@@ -5454,6 +6360,17 @@
           ],
           "url": "https://www.shisha.com/",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "wildbillstobacco.com",
+          "role": "first_party",
+          "url": "https://wildbillstobacco.com/locations/wild-bills-of-lansing-3/",
+          "evidence_types": [
+            "hours",
+            "phone",
+            "website"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [

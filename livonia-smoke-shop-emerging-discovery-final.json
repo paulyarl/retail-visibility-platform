@@ -13,10 +13,47 @@
       "city": "Livonia",
       "state": "MI",
       "address": "33463 W Seven Mile Rd, Livonia, MI 48152",
-      "phone": null,
+      "phone": "(248) 987-4159",
       "website": null,
       "gbp_url": "https://www.google.com/maps/search/?api=1&query=The+Smoke+Shop+33463+7+Mile+Rd+Livonia+MI",
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "08:30",
+          "close": "21:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "08:30",
+          "close": "21:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "08:30",
+          "close": "21:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "08:30",
+          "close": "21:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "08:30",
+          "close": "21:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "08:30",
+          "close": "21:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "10:00",
+          "close": "18:00",
+          "closed": false
+        }
+      },
       "description": "Full-line tobacco and accessory shop on Seven Mile — roll-your-own, cigarettes, cigars, hookah, vape, CBD, kratom, glass and lottery, with a dedicated cigar room. Family-run for about a decade, and regulars come for the selection as much as the prices.",
       "location_status": "inside_city",
       "ownership_type": "independent",
@@ -48,6 +85,17 @@
           ],
           "url": "https://sativauniversity.com/smoke-shops/michigan/livonia/",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "exa.ai",
+          "role": "hours_verification",
+          "url": "https://exa.ai/library/place/drhp4th6ltv",
+          "evidence_types": [
+            "hours",
+            "phone",
+            "reviews"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [
@@ -288,10 +336,47 @@
       "city": "Livonia",
       "state": "MI",
       "address": "37617 Five Mile Rd, Livonia, MI 48154",
-      "phone": null,
+      "phone": "(734) 644-5050",
       "website": "https://infinitecloudsmokers.com",
       "gbp_url": "https://www.google.com/maps/search/?api=1&query=Infinite+Clouds+Smoke+and+Vape+37617+Five+Mile+Rd+Livonia+MI",
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "08:00",
+          "close": "22:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "08:00",
+          "close": "22:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "08:00",
+          "close": "22:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "08:00",
+          "close": "22:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "08:00",
+          "close": "22:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "10:00",
+          "close": "21:00",
+          "closed": false
+        }
+      },
       "description": "Modern smoke and vape shop on Five Mile with online ordering and same-day delivery — hundreds of disposable vapes plus glass, hookah and tobacco. The most digitally built-out shop in the Livonia core.",
       "location_status": "inside_city",
       "ownership_type": "independent",
@@ -322,6 +407,18 @@
           ],
           "url": "https://infinitecloudsmokers.com",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "exa.ai",
+          "role": "hours_verification",
+          "url": "https://exa.ai/library/place/l8jlxy0zy41",
+          "evidence_types": [
+            "hours",
+            "phone",
+            "website",
+            "reviews"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [
@@ -527,10 +624,47 @@
       "city": "Livonia",
       "state": "MI",
       "address": "37464 Five Mile Rd, Livonia, MI 48154",
-      "phone": null,
-      "website": null,
+      "phone": "(734) 744-7149",
+      "website": "https://smokeymoes.com/",
       "gbp_url": "https://www.google.com/maps/search/?api=1&query=Smoky+Moe+Vape+and+Smoke+Shop+37464+Five+Mile+Rd+Livonia+MI",
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "08:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "08:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "08:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "08:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "08:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "08:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        }
+      },
       "description": "Vape and smoke shop on Five Mile with a near-perfect local rating — disposables, e-liquid and tobacco accessories in a compact storefront. Staff get named in reviews for product knowledge.",
       "location_status": "inside_city",
       "ownership_type": "independent",
@@ -551,6 +685,18 @@
           ],
           "url": "https://www.google.com/maps/search/?api=1&query=Smoky+Moe+Vape+and+Smoke+Shop+37464+Five+Mile+Rd+Livonia+MI",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "smokeymoes.com",
+          "role": "first_party",
+          "url": "https://smokeymoes.com/",
+          "evidence_types": [
+            "hours",
+            "phone",
+            "website",
+            "reviews"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [
@@ -1246,10 +1392,47 @@
       "city": "Westland",
       "state": "MI",
       "address": "240 N Wayne Rd, Westland, MI 48185",
-      "phone": null,
+      "phone": "(734) 329-2170",
       "website": "https://city-smoker.com",
       "gbp_url": null,
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "10:00",
+          "close": "18:00",
+          "closed": false
+        }
+      },
       "description": "Westland smoke shop on North Wayne — vapes, kratom, cigars, glass and wraps, with same-day delivery across the metro. A second location trades as City Smoker II on Warren Road.",
       "location_status": "adjacent_city",
       "ownership_type": "local_chain",
@@ -1281,6 +1464,18 @@
           ],
           "url": "https://city-smoker.com/",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "exa.ai",
+          "role": "hours_verification",
+          "url": "https://exa.ai/library/place/pkn4ldbz7m9",
+          "evidence_types": [
+            "hours",
+            "phone",
+            "website",
+            "reviews"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [
@@ -2383,10 +2578,47 @@
       "city": "Redford Township",
       "state": "MI",
       "address": "18950 Inkster Rd, Redford Township, MI 48240",
-      "phone": null,
+      "phone": "(313) 286-3200",
       "website": "https://vapemartllc.com",
       "gbp_url": "https://www.google.com/maps/search/?api=1&query=Vape+Mart+18950+Inkster+Rd+Redford+Township+MI",
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "09:30",
+          "close": "20:30",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:30",
+          "close": "20:30",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:30",
+          "close": "20:30",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:30",
+          "close": "20:30",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:30",
+          "close": "20:30",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "11:00",
+          "close": "18:00",
+          "closed": false
+        }
+      },
       "description": "Inkster Road vape shop under new ownership — disposables, e-liquid and hardware, though recent reviews flag price complaints the new owner is working through. A real storefront with walk-in access.",
       "location_status": "adjacent_city",
       "ownership_type": "independent",
@@ -2440,8 +2672,8 @@
       ],
       "business_seek_recommended": true,
       "business_seek_priority": "medium",
-      "rating": null,
-      "review_count": null,
+      "rating": 4.9,
+      "review_count": 166,
       "observed_attributes": [],
       "gold_standard_match": null,
       "gold_standard_gate_results": [
@@ -2463,10 +2695,47 @@
       "city": "Dearborn Heights",
       "state": "MI",
       "address": "8530 N Telegraph Rd, Dearborn Heights, MI 48127",
-      "phone": null,
-      "website": null,
+      "phone": "(313) 436-5151",
+      "website": "http://shopsmokestop.com/",
       "gbp_url": "https://www.google.com/maps/search/?api=1&query=Smoke+Stop+8530+N+Telegraph+Rd+Dearborn+Heights+MI",
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "10:00",
+          "close": "04:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "10:00",
+          "close": "04:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "10:00",
+          "close": "04:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "10:00",
+          "close": "04:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "10:00",
+          "close": "04:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "10:00",
+          "close": "04:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "10:00",
+          "close": "04:00",
+          "closed": false
+        }
+      },
       "description": "Telegraph Road smoke shop offering same-day delivery across the area — tobacco, vape and accessories in a straightforward storefront. Apple Maps users rate it solidly.",
       "location_status": "adjacent_city",
       "ownership_type": "independent",
@@ -2495,6 +2764,18 @@
           ],
           "url": "https://sativauniversity.com/smoke-shops/michigan/",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "exa.ai",
+          "role": "hours_verification",
+          "url": "https://exa.ai/library/place/s5d0rhpks5s",
+          "evidence_types": [
+            "hours",
+            "phone",
+            "website",
+            "reviews"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [
@@ -2550,10 +2831,47 @@
       "city": "Westland",
       "state": "MI",
       "address": "35265 Warren Rd, Westland, MI 48185",
-      "phone": null,
+      "phone": "(734) 398-1824",
       "website": null,
       "gbp_url": "https://www.google.com/maps/search/?api=1&query=Westland+Hookah+And+Tobacco+35265+Warren+Rd+Westland+MI",
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "08:00",
+          "close": "24:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "08:00",
+          "close": "24:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "08:00",
+          "close": "24:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "08:00",
+          "close": "24:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "08:00",
+          "close": "01:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "08:00",
+          "close": "01:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "08:00",
+          "close": "24:00",
+          "closed": false
+        }
+      },
       "description": "Warren Road hookah and tobacco shop — shisha setups, accessories and cigarettes in a dedicated storefront. Strong directory rating from the local shisha crowd.",
       "location_status": "adjacent_city",
       "ownership_type": "independent",
@@ -2574,6 +2892,17 @@
           ],
           "url": "https://www.shisha.com/listing/michigan/westland/",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "exa.ai",
+          "role": "hours_verification",
+          "url": "https://exa.ai/library/place/pc91dfgdtrn",
+          "evidence_types": [
+            "hours",
+            "phone",
+            "reviews"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [
@@ -2621,10 +2950,47 @@
       "city": "Westland",
       "state": "MI",
       "address": "35120 Warren Rd, Westland, MI 48185",
-      "phone": null,
+      "phone": "(734) 266-7008",
       "website": "https://metrosmokersshop.com",
       "gbp_url": "https://www.google.com/maps/search/?api=1&query=Metro+Smokers+and+Vape+35120+Warren+Rd+Westland+MI",
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "10:00",
+          "close": "19:00",
+          "closed": false
+        }
+      },
       "description": "Long-running Warren Road smoke and vape shop — operating since 1997 with its own website and '21+ to shop' signage. A veteran independent in a corridor of newer competitors.",
       "location_status": "adjacent_city",
       "ownership_type": "independent",
@@ -2678,8 +3044,8 @@
       ],
       "business_seek_recommended": false,
       "business_seek_priority": "low",
-      "rating": null,
-      "review_count": null,
+      "rating": 4.7,
+      "review_count": 132,
       "observed_attributes": [
         {
           "platform": "google",
@@ -2903,10 +3269,47 @@
       "city": "Redford Township",
       "state": "MI",
       "address": "25501 W Warren Ave, Redford Township, MI 48239",
-      "phone": null,
+      "phone": "(313) 286-3444",
       "website": null,
       "gbp_url": "https://www.google.com/maps/search/?api=1&query=Joes+Smoke+Shop+25501+W+Warren+Ave+Redford+Township+MI",
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "09:00",
+          "close": "19:30",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:00",
+          "close": "19:30",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:00",
+          "close": "19:30",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:00",
+          "close": "19:30",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:00",
+          "close": "19:30",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "19:30",
+          "closed": false
+        },
+        "sunday": {
+          "open": "10:00",
+          "close": "18:00",
+          "closed": false
+        }
+      },
       "description": "Warren Avenue smoke shop in Redford — tobacco, vapes and accessories, recently upgraded with a new humidor. A neighborhood fixture for local tobacco buyers.",
       "location_status": "adjacent_city",
       "ownership_type": "independent",
@@ -2960,8 +3363,8 @@
       ],
       "business_seek_recommended": true,
       "business_seek_priority": "low",
-      "rating": null,
-      "review_count": null,
+      "rating": 4.8,
+      "review_count": 50,
       "observed_attributes": [],
       "gold_standard_match": null,
       "gold_standard_gate_results": [
@@ -2983,10 +3386,47 @@
       "city": "Taylor",
       "state": "MI",
       "address": "10263 Telegraph Rd, Taylor, MI 48180",
-      "phone": null,
+      "phone": "(313) 722-4520",
       "website": "https://taylorsmoke.com",
       "gbp_url": "https://www.google.com/maps/search/?api=1&query=Taylor+Smoke+and+Vape+10263+Telegraph+Rd+Taylor+MI",
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:00",
+          "close": "24:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "24:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        }
+      },
       "description": "Telegraph Road smoke and vape shop — vapes, e-liquid, glass and tobacco with same-day delivery, and a second location under the same ownership in Westland. One of the most-reviewed independents in the catchment.",
       "location_status": "adjacent_city",
       "ownership_type": "local_chain",
@@ -3025,6 +3465,18 @@
           ],
           "url": "https://www.shisha.com/",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "exa.ai",
+          "role": "hours_verification",
+          "url": "https://exa.ai/library/place/ggjljmzcmrq",
+          "evidence_types": [
+            "hours",
+            "phone",
+            "website",
+            "reviews"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [
@@ -3239,10 +3691,47 @@
       "city": "Livonia",
       "state": "MI",
       "address": "33463 W Seven Mile Rd, Livonia, MI 48152",
-      "phone": null,
+      "phone": "(248) 987-4159",
       "website": null,
       "gbp_url": "https://www.google.com/maps/search/?api=1&query=The+Smoke+Shop+33463+7+Mile+Rd+Livonia+MI",
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "08:30",
+          "close": "21:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "08:30",
+          "close": "21:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "08:30",
+          "close": "21:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "08:30",
+          "close": "21:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "08:30",
+          "close": "21:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "08:30",
+          "close": "21:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "10:00",
+          "close": "18:00",
+          "closed": false
+        }
+      },
       "description": "Full-line tobacco and accessory shop on Seven Mile — roll-your-own, cigarettes, cigars, hookah, vape, CBD, kratom, glass and lottery, with a dedicated cigar room. Family-run for about a decade, and regulars come for the selection as much as the prices.",
       "location_status": "inside_city",
       "ownership_type": "independent",
@@ -3274,6 +3763,17 @@
           ],
           "url": "https://sativauniversity.com/smoke-shops/michigan/livonia/",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "exa.ai",
+          "role": "hours_verification",
+          "url": "https://exa.ai/library/place/drhp4th6ltv",
+          "evidence_types": [
+            "hours",
+            "phone",
+            "reviews"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [
@@ -3514,10 +4014,47 @@
       "city": "Livonia",
       "state": "MI",
       "address": "37617 Five Mile Rd, Livonia, MI 48154",
-      "phone": null,
+      "phone": "(734) 644-5050",
       "website": "https://infinitecloudsmokers.com",
       "gbp_url": "https://www.google.com/maps/search/?api=1&query=Infinite+Clouds+Smoke+and+Vape+37617+Five+Mile+Rd+Livonia+MI",
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "08:00",
+          "close": "22:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "08:00",
+          "close": "22:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "08:00",
+          "close": "22:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "08:00",
+          "close": "22:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "08:00",
+          "close": "22:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "10:00",
+          "close": "21:00",
+          "closed": false
+        }
+      },
       "description": "Modern smoke and vape shop on Five Mile with online ordering and same-day delivery — hundreds of disposable vapes plus glass, hookah and tobacco. The most digitally built-out shop in the Livonia core.",
       "location_status": "inside_city",
       "ownership_type": "independent",
@@ -3548,6 +4085,18 @@
           ],
           "url": "https://infinitecloudsmokers.com",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "exa.ai",
+          "role": "hours_verification",
+          "url": "https://exa.ai/library/place/l8jlxy0zy41",
+          "evidence_types": [
+            "hours",
+            "phone",
+            "website",
+            "reviews"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [
@@ -3753,10 +4302,47 @@
       "city": "Livonia",
       "state": "MI",
       "address": "37464 Five Mile Rd, Livonia, MI 48154",
-      "phone": null,
-      "website": null,
+      "phone": "(734) 744-7149",
+      "website": "https://smokeymoes.com/",
       "gbp_url": "https://www.google.com/maps/search/?api=1&query=Smoky+Moe+Vape+and+Smoke+Shop+37464+Five+Mile+Rd+Livonia+MI",
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "08:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "08:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "08:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "08:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "08:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "08:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        }
+      },
       "description": "Vape and smoke shop on Five Mile with a near-perfect local rating — disposables, e-liquid and tobacco accessories in a compact storefront. Staff get named in reviews for product knowledge.",
       "location_status": "inside_city",
       "ownership_type": "independent",
@@ -3777,6 +4363,18 @@
           ],
           "url": "https://www.google.com/maps/search/?api=1&query=Smoky+Moe+Vape+and+Smoke+Shop+37464+Five+Mile+Rd+Livonia+MI",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "smokeymoes.com",
+          "role": "first_party",
+          "url": "https://smokeymoes.com/",
+          "evidence_types": [
+            "hours",
+            "phone",
+            "website",
+            "reviews"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [
@@ -4472,10 +5070,47 @@
       "city": "Westland",
       "state": "MI",
       "address": "240 N Wayne Rd, Westland, MI 48185",
-      "phone": null,
+      "phone": "(734) 329-2170",
       "website": "https://city-smoker.com",
       "gbp_url": null,
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "10:00",
+          "close": "18:00",
+          "closed": false
+        }
+      },
       "description": "Westland smoke shop on North Wayne — vapes, kratom, cigars, glass and wraps, with same-day delivery across the metro. A second location trades as City Smoker II on Warren Road.",
       "location_status": "adjacent_city",
       "ownership_type": "local_chain",
@@ -4507,6 +5142,18 @@
           ],
           "url": "https://city-smoker.com/",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "exa.ai",
+          "role": "hours_verification",
+          "url": "https://exa.ai/library/place/pkn4ldbz7m9",
+          "evidence_types": [
+            "hours",
+            "phone",
+            "website",
+            "reviews"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [
@@ -5609,10 +6256,47 @@
       "city": "Redford Township",
       "state": "MI",
       "address": "18950 Inkster Rd, Redford Township, MI 48240",
-      "phone": null,
+      "phone": "(313) 286-3200",
       "website": "https://vapemartllc.com",
       "gbp_url": "https://www.google.com/maps/search/?api=1&query=Vape+Mart+18950+Inkster+Rd+Redford+Township+MI",
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "09:30",
+          "close": "20:30",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:30",
+          "close": "20:30",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:30",
+          "close": "20:30",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:30",
+          "close": "20:30",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:30",
+          "close": "20:30",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "21:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "11:00",
+          "close": "18:00",
+          "closed": false
+        }
+      },
       "description": "Inkster Road vape shop under new ownership — disposables, e-liquid and hardware, though recent reviews flag price complaints the new owner is working through. A real storefront with walk-in access.",
       "location_status": "adjacent_city",
       "ownership_type": "independent",
@@ -5666,8 +6350,8 @@
       ],
       "business_seek_recommended": true,
       "business_seek_priority": "medium",
-      "rating": null,
-      "review_count": null,
+      "rating": 4.9,
+      "review_count": 166,
       "observed_attributes": [],
       "gold_standard_match": null,
       "gold_standard_gate_results": [
@@ -5689,10 +6373,47 @@
       "city": "Dearborn Heights",
       "state": "MI",
       "address": "8530 N Telegraph Rd, Dearborn Heights, MI 48127",
-      "phone": null,
-      "website": null,
+      "phone": "(313) 436-5151",
+      "website": "http://shopsmokestop.com/",
       "gbp_url": "https://www.google.com/maps/search/?api=1&query=Smoke+Stop+8530+N+Telegraph+Rd+Dearborn+Heights+MI",
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "10:00",
+          "close": "04:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "10:00",
+          "close": "04:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "10:00",
+          "close": "04:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "10:00",
+          "close": "04:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "10:00",
+          "close": "04:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "10:00",
+          "close": "04:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "10:00",
+          "close": "04:00",
+          "closed": false
+        }
+      },
       "description": "Telegraph Road smoke shop offering same-day delivery across the area — tobacco, vape and accessories in a straightforward storefront. Apple Maps users rate it solidly.",
       "location_status": "adjacent_city",
       "ownership_type": "independent",
@@ -5721,6 +6442,18 @@
           ],
           "url": "https://sativauniversity.com/smoke-shops/michigan/",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "exa.ai",
+          "role": "hours_verification",
+          "url": "https://exa.ai/library/place/s5d0rhpks5s",
+          "evidence_types": [
+            "hours",
+            "phone",
+            "website",
+            "reviews"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [
@@ -5776,10 +6509,47 @@
       "city": "Westland",
       "state": "MI",
       "address": "35265 Warren Rd, Westland, MI 48185",
-      "phone": null,
+      "phone": "(734) 398-1824",
       "website": null,
       "gbp_url": "https://www.google.com/maps/search/?api=1&query=Westland+Hookah+And+Tobacco+35265+Warren+Rd+Westland+MI",
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "08:00",
+          "close": "24:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "08:00",
+          "close": "24:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "08:00",
+          "close": "24:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "08:00",
+          "close": "24:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "08:00",
+          "close": "01:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "08:00",
+          "close": "01:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "08:00",
+          "close": "24:00",
+          "closed": false
+        }
+      },
       "description": "Warren Road hookah and tobacco shop — shisha setups, accessories and cigarettes in a dedicated storefront. Strong directory rating from the local shisha crowd.",
       "location_status": "adjacent_city",
       "ownership_type": "independent",
@@ -5800,6 +6570,17 @@
           ],
           "url": "https://www.shisha.com/listing/michigan/westland/",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "exa.ai",
+          "role": "hours_verification",
+          "url": "https://exa.ai/library/place/pc91dfgdtrn",
+          "evidence_types": [
+            "hours",
+            "phone",
+            "reviews"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [
@@ -5847,10 +6628,47 @@
       "city": "Westland",
       "state": "MI",
       "address": "35120 Warren Rd, Westland, MI 48185",
-      "phone": null,
+      "phone": "(734) 266-7008",
       "website": "https://metrosmokersshop.com",
       "gbp_url": "https://www.google.com/maps/search/?api=1&query=Metro+Smokers+and+Vape+35120+Warren+Rd+Westland+MI",
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "20:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "10:00",
+          "close": "19:00",
+          "closed": false
+        }
+      },
       "description": "Long-running Warren Road smoke and vape shop — operating since 1997 with its own website and '21+ to shop' signage. A veteran independent in a corridor of newer competitors.",
       "location_status": "adjacent_city",
       "ownership_type": "independent",
@@ -5904,8 +6722,8 @@
       ],
       "business_seek_recommended": false,
       "business_seek_priority": "low",
-      "rating": null,
-      "review_count": null,
+      "rating": 4.7,
+      "review_count": 132,
       "observed_attributes": [
         {
           "platform": "google",
@@ -6129,10 +6947,47 @@
       "city": "Redford Township",
       "state": "MI",
       "address": "25501 W Warren Ave, Redford Township, MI 48239",
-      "phone": null,
+      "phone": "(313) 286-3444",
       "website": null,
       "gbp_url": "https://www.google.com/maps/search/?api=1&query=Joes+Smoke+Shop+25501+W+Warren+Ave+Redford+Township+MI",
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "09:00",
+          "close": "19:30",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:00",
+          "close": "19:30",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:00",
+          "close": "19:30",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:00",
+          "close": "19:30",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:00",
+          "close": "19:30",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "19:30",
+          "closed": false
+        },
+        "sunday": {
+          "open": "10:00",
+          "close": "18:00",
+          "closed": false
+        }
+      },
       "description": "Warren Avenue smoke shop in Redford — tobacco, vapes and accessories, recently upgraded with a new humidor. A neighborhood fixture for local tobacco buyers.",
       "location_status": "adjacent_city",
       "ownership_type": "independent",
@@ -6186,8 +7041,8 @@
       ],
       "business_seek_recommended": true,
       "business_seek_priority": "low",
-      "rating": null,
-      "review_count": null,
+      "rating": 4.8,
+      "review_count": 50,
       "observed_attributes": [],
       "gold_standard_match": null,
       "gold_standard_gate_results": [
@@ -6209,10 +7064,47 @@
       "city": "Taylor",
       "state": "MI",
       "address": "10263 Telegraph Rd, Taylor, MI 48180",
-      "phone": null,
+      "phone": "(313) 722-4520",
       "website": "https://taylorsmoke.com",
       "gbp_url": "https://www.google.com/maps/search/?api=1&query=Taylor+Smoke+and+Vape+10263+Telegraph+Rd+Taylor+MI",
-      "hours": null,
+      "hours": {
+        "timezone": "America/Detroit",
+        "monday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "tuesday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "wednesday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "thursday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        },
+        "friday": {
+          "open": "09:00",
+          "close": "24:00",
+          "closed": false
+        },
+        "saturday": {
+          "open": "09:00",
+          "close": "24:00",
+          "closed": false
+        },
+        "sunday": {
+          "open": "09:00",
+          "close": "23:00",
+          "closed": false
+        }
+      },
       "description": "Telegraph Road smoke and vape shop — vapes, e-liquid, glass and tobacco with same-day delivery, and a second location under the same ownership in Westland. One of the most-reviewed independents in the catchment.",
       "location_status": "adjacent_city",
       "ownership_type": "local_chain",
@@ -6251,6 +7143,18 @@
           ],
           "url": "https://www.shisha.com/",
           "accessed_at": "2026-12-26"
+        },
+        {
+          "source": "exa.ai",
+          "role": "hours_verification",
+          "url": "https://exa.ai/library/place/ggjljmzcmrq",
+          "evidence_types": [
+            "hours",
+            "phone",
+            "website",
+            "reviews"
+          ],
+          "accessed_at": "2026-12-30"
         }
       ],
       "suggested_categories": [
