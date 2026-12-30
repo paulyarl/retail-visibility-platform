@@ -1236,6 +1236,13 @@ class DirectorySeedCampaignLinkService {
       );
     }
 
+    // A campaign NAP projection is an address write — geocode the pin if the
+    // listing still lacks coordinates (fill-only; operator coords win).
+    if (projected.includes('address') && listingId) {
+      const { geocodeListingIfMissing } = await import('../lib/geocode-listing');
+      await geocodeListingIfMissing(listingId);
+    }
+
     // If primary category changed, mirror to seed row
     if (fields.includes('primaryCategory') && r.camp_category) {
       await prisma.$executeRaw`

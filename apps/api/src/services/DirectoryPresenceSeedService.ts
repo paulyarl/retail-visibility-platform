@@ -1414,91 +1414,14 @@ class DirectoryPresenceSeedService {
   }
 
   /**
-   * Geocode the seed listing when its coordinates are missing. A published
-   * seed without lat/lng is invisible on the shelf map surfaces, so publish
-   * triggers the same Google-geocode step the cockpit's "Get Coordinates"
-   * button runs manually. Never stomps operator-set coordinates; non-fatal —
-   * a geocode failure must never block a publish (the pin just stays off the
-   * map until the operator geocodes from Edit Sourced Fields).
+   * Geocode the seed listing when its coordinates are missing — delegates to
+   * the shared lib/geocode-listing helper (fill-only, non-fatal). A seed
+   * without lat/lng is invisible on the shelf map surfaces, so every
+   * address-write point triggers it.
    */
   private async geocodeSeedListingIfMissing(listingId: string): Promise<void> {
-    try {
-      const rows = await prisma.$queryRaw<any[]>`
-        SELECT business_name, address, city, state, zip_code, latitude, longitude
-        FROM directory_listings_list
-        WHERE id = ${listingId} LIMIT 1
-      `;
-      const listing = rows[0];
-      if (!listing || (listing.latitude != null && listing.longitude != null)) return;
-      // Too vague to resolve — need at least a ZIP or city+state.
-      if (!listing.zip_code && !(listing.city && listing.state)) return;
-
-      const fullAddress = [
-        // 'Address not available' is a createSeed placeholder, not a street.
-        /^address not available$/i.test(listing.address || '') ? null : listing.address,
-        listing.city, listing.state, listing.zip_code, 'USA',
-      ].filter(Boolean).join(', ');
-
-      const loc = await this.geocodeAddressText(fullAddress)
-        // Nominatim is format-strict on US street syntax — a POI name search
-        // resolves many storefronts the address string misses.
-        ?? await this.geocodeAddressText(
-          [listing.business_name, listing.city, listing.state, 'USA'].filter(Boolean).join(', '),
-        );
-      if (!loc) {
-        logger.warn('DirectoryPresenceSeedService.geocodeSeedListingIfMissing — no result', undefined, { listingId });
-        return;
-      }
-      // Guard against a concurrent write (operator "Get Coordinates" racing
-      // publish) — never overwrite coordinates that landed since the SELECT.
-      await prisma.$executeRaw`
-        UPDATE directory_listings_list
-        SET latitude = ${loc.lat}, longitude = ${loc.lng}, updated_at = now()
-        WHERE id = ${listingId} AND (latitude IS NULL OR longitude IS NULL)
-      `;
-    } catch (err: any) {
-      logger.warn('DirectoryPresenceSeedService.geocodeSeedListingIfMissing failed', undefined, {
-        listingId,
-        error: err?.message,
-      });
-    }
-  }
-
-  /**
-   * Address text → lat/lng. Google Geocoding API when a server-usable key
-   * exists (the NEXT_PUBLIC fallback key is referrer-restricted and Google
-   * answers REQUEST_DENIED — detected and skipped to the same fallback),
-   * then Nominatim — the same geocoder OpenStreetMapService already uses.
-   */
-  private async geocodeAddressText(fullAddress: string): Promise<{ lat: number; lng: number } | null> {
-    try {
-      const { unifiedConfig } = await import('../config/unifiedConfig');
-      const apiKey = unifiedConfig.googleMapsApiKey;
-      if (apiKey) {
-        const url = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(fullAddress)}&key=${apiKey}`;
-        const data = await (await fetch(url)).json() as {
-          status: string;
-          results?: Array<{ geometry: { location: { lat: number; lng: number } } }>;
-        };
-        const loc = data.results?.[0]?.geometry?.location;
-        if (data.status === 'OK' && loc) return loc;
-      }
-    } catch {
-      // Fall through to Nominatim.
-    }
-    try {
-      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(fullAddress)}`;
-      const data = await (await fetch(url, {
-        headers: { 'User-Agent': 'retail-visibility-platform seed-geocode' },
-      })).json() as Array<{ lat: string; lon: string }>;
-      const hit = data?.[0];
-      if (!hit) return null;
-      const lat = parseFloat(hit.lat);
-      const lng = parseFloat(hit.lon);
-      return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
-    } catch {
-      return null;
-    }
+    const { geocodeListingIfMissing } = await import('../lib/geocode-listing');
+    await geocodeListingIfMissing(listingId);
   }
 
   /**
@@ -3225,6 +3148,16 @@ class DirectoryPresenceSeedService {
           );
         }
       }
+    }
+
+    // A verified address arriving is a geocode trigger — same fill-only
+    // semantics as createSeed/updateFields/publishSeed. A corrected street
+    // is precisely the evidence that fixes an unpinnable seed.
+    if (
+      listingId &&
+      corrected.some(([, k]) => k === 'address' || k === 'city' || k === 'state' || k === 'zip_code')
+    ) {
+      await this.geocodeSeedListingIfMissing(listingId);
     }
 
     // Seed-row mirrors for corrected identity — the listing UPDATE above
