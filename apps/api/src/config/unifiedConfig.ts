@@ -90,7 +90,10 @@ class UnifiedConfig {
   // ─── Google Maps ──────────────────────────────────────────────────────
 
   get googleMapsApiKey(): string | undefined {
-    return this.env.GOOGLE_MAPS_API_KEY;
+    // The web geocodes client-side with the NEXT_PUBLIC key; server-side
+    // callers (seed geocode-on-write, tenant geocode) reuse it when no
+    // dedicated server key exists.
+    return this.env.GOOGLE_MAPS_API_KEY ?? this.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
   }
 
   // ─── HasData (Google Maps ground truth — TOUCH LADDER §14) ────────────
