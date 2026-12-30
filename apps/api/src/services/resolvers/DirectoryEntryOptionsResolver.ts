@@ -75,6 +75,12 @@ export function resolveDirectoryEntryOptions(
   const ctaDestination: DirectoryEntryCtaDestination =
     externalLinkTierAllowed && merchantPrefs?.cta_destination === 'website' ? 'website' : 'storefront';
 
+  // Shelf-siblings rail removal — paid-gated (migration 456). The rail itself
+  // is default-on for every claimed entry; this flag is only the permission
+  // to hide it (editor + render enforcement). flexible carriers get the pick
+  // like every other module pick; free bags carry neither key → pinned on.
+  const canHideShelfSiblings = mainOn && (flexible || !!features.directory_entry_shelf_siblings_hide);
+
   const prefs = {
     directory_entry_opt_enabled: merchantPrefs?.directory_entry_opt_enabled !== false,
     directory_entry_layout: merchantPrefs?.directory_entry_layout || 'classic',
@@ -138,6 +144,8 @@ export function resolveDirectoryEntryOptions(
     cta_enabled: ctaEnabled,
     cta_destination: ctaDestination,
     can_use_cta_website: externalLinkTierAllowed,
+    // Shelf-siblings rail — tier-gated permission to hide/remove the section
+    can_hide_shelf_siblings: canHideShelfSiblings,
     merchant_preferences: prefs,
   };
 }

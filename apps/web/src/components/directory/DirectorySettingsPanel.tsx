@@ -414,7 +414,7 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
 
   // Section render gates — tier/capability gates grey + lock the row in the
   // Pages & Sections editor; merchant display toggles show a muted hint.
-  const dirSectionGates: Record<string, { locked?: boolean; reason: string }> = {};
+  const dirSectionGates: Record<string, { locked?: boolean; pinned?: boolean; reason: string }> = {};
   const needs = (n: string) => `Requires the ${n} capability on your plan`;
   const hidden = (n: string) => `Off in ${n} settings — enable it there for this section to render`;
   if (capState) {
@@ -425,6 +425,11 @@ export default function DirectorySettingsPanel({ tenantId }: DirectorySettingsPa
     if (!capState.canShowQr) dirSectionGates['qr-share'] = { locked: true, reason: needs('QR sharing') };
     if (!capState.canShowAbout) dirSectionGates['description'] = { locked: true, reason: needs('about section') };
     if (capState.attributesBadgeEnabled === false) dirSectionGates['attributes'] = { locked: true, reason: needs('key facts') };
+    // Free plans keep the shelf-siblings rail pinned on — only paid tiers get
+    // the hide option (migration 456; render-side pin enforces it regardless).
+    if (!capState.canHideShelfSiblings) {
+      dirSectionGates['shelf-siblings'] = { pinned: true, reason: 'Always shown on your plan — removing it requires a paid listing upgrade' };
+    }
   }
   if (!dirSectionGates['hours'] && rawSettings.hours_display === false) dirSectionGates['hours'] = { reason: hidden('display') };
   if (!dirSectionGates['map'] && rawSettings.map_display === false) dirSectionGates['map'] = { reason: hidden('display') };

@@ -598,6 +598,9 @@ export interface EffectiveDirectoryEntryOptions {
   cta_enabled: boolean;
   cta_destination: DirectoryEntryCtaDestination;
   can_use_cta_website: boolean;
+  // Shelf-siblings rail — paid tiers (flexible or directory_entry_shelf_siblings_hide
+  // key) may hide/remove the section; free bags have it pinned on (migration 456).
+  can_hide_shelf_siblings: boolean;
   merchant_preferences: Record<string, any>;
 }
 

@@ -399,6 +399,8 @@ export interface DirectoryEntryOptionsState {
   ctaEnabled: boolean;
   ctaDestination: 'storefront' | 'website';
   canUseCtaWebsite: boolean;
+  // Shelf-siblings rail — paid tiers may hide/remove the section; free bags pinned on
+  canHideShelfSiblings: boolean;
   merchantPreferences: {
     directory_entry_opt_enabled: boolean;
     directory_entry_layout: DirectoryEntryLayoutKey;

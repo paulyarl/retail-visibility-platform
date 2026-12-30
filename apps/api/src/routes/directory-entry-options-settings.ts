@@ -184,18 +184,39 @@ router.put('/:tenantId/directory-entry-options', authenticateToken, checkTenantA
       data.sections = result.config;
     }
 
-    // Enforce the capability gate for layout selection against the same
-    // effective contract the settings UI reads — so a layout the picker
-    // offered (via purchase, override, or org/inherited tier) never 403s.
+    // Enforce capability gates against the same effective contract the
+    // settings UI reads (tier + inheritance + purchases + overrides + vetoes).
+    // Resolved once for the layout gate and the shelf-siblings pin.
+    const needsCapabilities = !!data.directory_entry_layout || (data.sections !== undefined && data.sections !== null);
+    const dirState = needsCapabilities
+      ? (await resolveEffectiveCapabilities(tenantId))?.effective.directory_entry
+      : undefined;
+
+    // Layout gate — a layout the picker offered never 403s.
     if (data.directory_entry_layout) {
-      const eff = await resolveEffectiveCapabilities(tenantId);
-      const dirState = eff?.effective.directory_entry;
       if (!dirState?.enabled || !dirState.allowed_layouts.includes(data.directory_entry_layout)) {
         return res.status(403).json({
           success: false,
           error: 'tier_restricted',
           message: `Layout '${data.directory_entry_layout}' is not available on your current plan`,
         });
+      }
+    }
+
+    // Shelf-siblings rail — pinned on for tiers without the paid hide
+    // capability (migration 456): silently restore it in the stored entry
+    // config so a crafted sections map can't remove or disable it.
+    if (data.sections && !dirState?.can_hide_shelf_siblings) {
+      const entry = (data.sections as any)?.entry;
+      if (entry && Array.isArray(entry.sections)) {
+        const list = entry.sections as any[];
+        const idx = list.findIndex((s) => s?.key === 'shelf-siblings');
+        if (idx === -1) {
+          const tail = list.findIndex((s) => s?.key === 'last-viewed');
+          list.splice(tail === -1 ? list.length : tail, 0, { key: 'shelf-siblings' });
+        } else if (list[idx]?.enabled === false) {
+          list[idx] = { ...list[idx], enabled: true };
+        }
       }
     }
 

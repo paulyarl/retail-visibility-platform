@@ -26,10 +26,12 @@ interface PagesSectionsEditorProps {
   previewHref: (pageKey: string, isAnchor: boolean) => string;
   /**
    * Per-section render gates — `locked` greys the row and disables the toggle
-   * (tier/capability gate the merchant cannot fix here); a bare `reason` shows
-   * a muted hint (e.g. merchant display toggle off in another section).
+   * (tier/capability gate the merchant cannot fix here); `pinned` forces the
+   * row ON and blocks removal (tier-gated-off in reverse — e.g. a rail the
+   * platform keeps on free plans); a bare `reason` shows a muted hint
+   * (e.g. merchant display toggle off in another section).
    */
-  sectionGates?: Record<string, { locked?: boolean; reason: string }>;
+  sectionGates?: Record<string, { locked?: boolean; pinned?: boolean; reason: string }>;
   value: SectionsConfig | null;
   onChange: (next: SectionsConfig) => void;
 }
@@ -39,7 +41,21 @@ export default function PagesSectionsEditor({ surface, sectionMeta, editablePage
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   const page = mergeWithDefaults(surface, activePage, value?.[activePage]);
-  const sections = page.sections || [];
+  // Pinned sections can't be absent from the config — mirror the render-side
+  // pin so a stored config that dropped them still shows the row enabled.
+  const sections = [...(page.sections || [])];
+  if (sectionGates) {
+    for (const [key, gate] of Object.entries(sectionGates)) {
+      if (!gate?.pinned || !sectionMeta[key]?.pages.includes(activePage)) continue;
+      const idx = sections.findIndex((s) => s.key === key);
+      if (idx === -1) {
+        const tail = sections.findIndex((s) => s.key === 'last-viewed');
+        sections.splice(tail === -1 ? sections.length : tail, 0, { key, enabled: true });
+      } else if (sections[idx].enabled === false) {
+        sections[idx] = { ...sections[idx], enabled: true };
+      }
+    }
+  }
   const activePageDef = editablePages.find((p) => p.key === activePage);
   const isAnchor = !!activePageDef?.anchor;
 
@@ -157,6 +173,7 @@ export default function PagesSectionsEditor({ surface, sectionMeta, editablePage
             const enabled = s.enabled !== false;
             const gate = sectionGates?.[s.key];
             const locked = !!gate?.locked;
+            const pinned = !!gate?.pinned;
             return (
               <div key={rowId} className={`rounded-lg border ${enabled && !locked ? 'border-neutral-200 dark:border-neutral-700' : 'border-neutral-200 dark:border-neutral-700 opacity-60'}`}>
                 <div className="flex items-center gap-2 px-3 py-2.5">
@@ -166,11 +183,11 @@ export default function PagesSectionsEditor({ surface, sectionMeta, editablePage
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-neutral-900 dark:text-white truncate flex items-center gap-1.5">
                       {meta.label}
-                      {locked && <Lock className="h-3 w-3 text-amber-500 flex-shrink-0" />}
+                      {(locked || pinned) && <Lock className="h-3 w-3 text-amber-500 flex-shrink-0" />}
                     </p>
                     <p className="text-xs text-neutral-500 truncate">{meta.description}</p>
                     {gate && (
-                      <p className={`text-xs mt-0.5 ${locked ? 'text-amber-600' : 'text-neutral-400'}`}>{gate.reason}</p>
+                      <p className={`text-xs mt-0.5 ${locked || pinned ? 'text-amber-600' : 'text-neutral-400'}`}>{gate.reason}</p>
                     )}
                   </div>
                   <div className="flex flex-col">
@@ -181,15 +198,17 @@ export default function PagesSectionsEditor({ surface, sectionMeta, editablePage
                       <ChevronDown className="h-4 w-4" />
                     </button>
                   </div>
-                  <Switch checked={enabled} onCheckedChange={(v) => updateSection(i, { enabled: v })} disabled={locked} />
-                  <button
-                    type="button"
-                    onClick={() => updateSections(sections.filter((_, j) => j !== i))}
-                    className="p-1.5 text-neutral-400 hover:text-red-600"
-                    aria-label={`Remove ${meta.label}`}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                  <Switch checked={enabled} onCheckedChange={(v) => updateSection(i, { enabled: v })} disabled={locked || pinned} />
+                  {!pinned && (
+                    <button
+                      type="button"
+                      onClick={() => updateSections(sections.filter((_, j) => j !== i))}
+                      className="p-1.5 text-neutral-400 hover:text-red-600"
+                      aria-label={`Remove ${meta.label}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
                 </div>
                 {isOpen && meta.editableFields && meta.editableFields.length > 0 && (
                   <div className="border-t border-neutral-200 dark:border-neutral-700 px-4 py-3 space-y-3 bg-neutral-50 dark:bg-neutral-900/50 rounded-b-lg">

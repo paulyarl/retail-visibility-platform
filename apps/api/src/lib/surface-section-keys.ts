@@ -77,6 +77,7 @@ export const SECTION_PAGES: Record<SurfaceKey, Record<string, readonly string[]>
     'qr-share': ['entry'],
     'chain-locations': ['entry'],
     'related-stores': ['entry', 'about'],
+    'shelf-siblings': ['entry'],
     'last-viewed': ['entry'],
     // place-only keys (P6) — ride this same row; inert on directory pages
     // (no renderer → skipped silently) but must survive sanitation.
@@ -117,6 +118,7 @@ export const SECTION_PAGES: Record<SurfaceKey, Record<string, readonly string[]>
     'browse-places': ['entry', 'about'],
     'chain-locations': ['entry'],
     'related-stores': ['entry'],
+    'shelf-siblings': ['entry'],
     'last-viewed': ['entry'],
     'suggest-add': ['entry'],
   },

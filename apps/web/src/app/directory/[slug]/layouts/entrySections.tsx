@@ -563,6 +563,19 @@ export function useEntryPageSetup(props: DirectoryEntryLayoutProps, spec?: Entry
 
   const storedSections = (directoryEntryOptions?.merchantPreferences?.sections as any) ?? null;
   const entryPageConfig = mergeWithDefaults('directory', 'entry', storedSections?.entry);
+  // Shelf-siblings rail is pinned on for tiers without the paid hide capability
+  // (migration 456) — a stored sections config can't remove or disable it.
+  if (directoryEntryOptions?.canHideShelfSiblings !== true) {
+    const sections = [...(entryPageConfig.sections || [])];
+    const idx = sections.findIndex((s) => s.key === 'shelf-siblings');
+    if (idx === -1) {
+      const tail = sections.findIndex((s) => s.key === 'last-viewed');
+      sections.splice(tail === -1 ? sections.length : tail, 0, { key: 'shelf-siblings' });
+    } else if (sections[idx].enabled === false) {
+      sections[idx] = { ...sections[idx], enabled: true };
+    }
+    entryPageConfig.sections = sections;
+  }
   const zones = partitionEntrySections(entryPageConfig.sections || [], spec);
   // slugForRelated is the resolved tenantId, not a slug — nav uses the
   // canonical listing slug so header links don't round-trip through tid-

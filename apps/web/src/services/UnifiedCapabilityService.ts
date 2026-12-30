@@ -513,6 +513,7 @@ interface BackendEffectiveDirectoryEntry {
   cta_enabled?: boolean;
   cta_destination?: 'storefront' | 'website';
   can_use_cta_website?: boolean;
+  can_hide_shelf_siblings?: boolean;
   merchant_preferences: BackendEffectiveDirectoryEntryMerchantPrefs;
 }
 
@@ -966,6 +967,7 @@ function mapDirectoryEntry(b: BackendEffectiveDirectoryEntry): DirectoryEntryOpt
     ctaEnabled: b.cta_enabled ?? true,
     ctaDestination: b.cta_destination ?? 'storefront',
     canUseCtaWebsite: b.can_use_cta_website ?? false,
+    canHideShelfSiblings: b.can_hide_shelf_siblings ?? false,
     merchantPreferences: {
       directory_entry_opt_enabled: b.merchant_preferences.directory_entry_opt_enabled,
       directory_entry_layout: (b.merchant_preferences.directory_entry_layout as DirectoryEntryLayoutKey) || 'classic',

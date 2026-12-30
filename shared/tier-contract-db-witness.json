@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T13:09:08.479Z",
+  "generated_at": "2026-12-30T13:33:41.436Z",
   "env": "prd",
   "tiers": [
     {
@@ -1149,6 +1149,10 @@
       },
       {
         "feature_key": "dedicated_account_manager",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "directory_entry_shelf_siblings_hide",
         "is_enabled": true
       },
       {
@@ -6324,6 +6328,10 @@
         "is_enabled": true
       },
       {
+        "feature_key": "directory_entry_shelf_siblings_hide",
+        "is_enabled": true
+      },
+      {
         "feature_key": "payment_gateway_enabled",
         "is_enabled": true
       },
@@ -7101,6 +7109,10 @@
       },
       {
         "feature_key": "directory_entry_posts_on",
+        "is_enabled": true
+      },
+      {
+        "feature_key": "directory_entry_shelf_siblings_hide",
         "is_enabled": true
       },
       {
@@ -13914,6 +13926,10 @@
         "is_enabled": true
       },
       {
+        "feature_key": "directory_entry_shelf_siblings_hide",
+        "is_enabled": true
+      },
+      {
         "feature_key": "directory_entry_social_enabled",
         "is_enabled": false
       },
@@ -16072,6 +16088,10 @@
       {
         "feature_key": "directory_entry_seo_on",
         "is_enabled": false
+      },
+      {
+        "feature_key": "directory_entry_shelf_siblings_hide",
+        "is_enabled": true
       },
       {
         "feature_key": "directory_entry_social_enabled",
@@ -20123,6 +20143,7 @@
       "directory_entry_qr_on",
       "directory_entry_seo_enabled",
       "directory_entry_seo_on",
+      "directory_entry_shelf_siblings_hide",
       "directory_entry_social_enabled",
       "directory_entry_social_on",
       "directory_entry_whatsapp_disabled",
