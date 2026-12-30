@@ -80,6 +80,9 @@ interface UniversalExpectedFields {
   canonical_phone?: string | null;
   hours_present?: boolean | null;
   website_present?: boolean | null;
+  email_present?: boolean | null;
+  /** Where the benchmark businesses display a public contact email. */
+  email_surfaces?: string[];
   quality_gates?: QualityGate[];
   fields?: ExpectedField[];
 }
@@ -108,6 +111,7 @@ interface PlatformEvaluation {
   platform_config?: Record<string, any>;
   quality_gates_passed?: string[];
   quality_gates_failed?: string[];
+  contact_email_surface?: string | null;
 }
 
 interface Candidate {
@@ -118,6 +122,8 @@ interface Candidate {
     name?: string | null;
     address?: string | null;
     phone?: string | null;
+    email?: string | null;
+    email_surface?: string | null;
   };
   ownership_type?: 'independent' | 'small_group' | 'franchise' | 'chain' | null;
   location_count_estimate?: number | null;
@@ -474,6 +480,11 @@ function CandidateCard({
               {candidate.nap?.phone && (
                 <Text size="xs" c="dimmed">{candidate.nap.phone}</Text>
               )}
+              {candidate.nap?.email && (
+                <Text size="xs" c="dimmed">
+                  {candidate.nap.email}{candidate.nap.email_surface ? ` (${candidate.nap.email_surface})` : ''}
+                </Text>
+              )}
               {candidate.nap?.address && (
                 <Text size="xs" c="dimmed">{candidate.nap.address}</Text>
               )}
@@ -566,6 +577,20 @@ function CandidateCard({
               ))}
             </Table.Tbody>
           </Table>
+        )}
+
+        {/* Where each platform surfaces a contact email */}
+        {evaluations.some((e) => e.contact_email_surface) && (
+          <Group gap="xs" wrap="wrap">
+            <Text size="xs" fw={500} c="dimmed">Email shown on:</Text>
+            {evaluations
+              .filter((e) => e.contact_email_surface)
+              .map((pe, i) => (
+                <Badge key={i} size="xs" variant="light" color="gray">
+                  {platformLabel(pe.platform)}: {pe.contact_email_surface}
+                </Badge>
+              ))}
+          </Group>
         )}
 
         {/* Quality gates passed/failed summary */}
@@ -747,6 +772,15 @@ export default function GoldStandardProfileView({ profile }: Props) {
                   )}
                   <Group gap={4}><Text size="xs" c="dimmed">Hours:</Text><YesNo value={universal.hours_present} /></Group>
                   <Group gap={4}><Text size="xs" c="dimmed">Website:</Text><YesNo value={universal.website_present} /></Group>
+                  <Group gap={4}><Text size="xs" c="dimmed">Email:</Text><YesNo value={universal.email_present} /></Group>
+                  {universal.email_surfaces && universal.email_surfaces.length > 0 && (
+                    <Group gap={4} wrap="wrap">
+                      <Text size="xs" c="dimmed">Email shown on:</Text>
+                      {universal.email_surfaces.map((s, i) => (
+                        <Badge key={i} size="xs" variant="light" color="gray">{s}</Badge>
+                      ))}
+                    </Group>
+                  )}
                 </Group>
                 {universal.quality_gates && universal.quality_gates.length > 0 && (
                   <Stack gap={4}>

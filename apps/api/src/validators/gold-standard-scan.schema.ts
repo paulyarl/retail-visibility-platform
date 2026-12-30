@@ -120,6 +120,16 @@ const universalExpectedFieldsSchema = z.object({
   hours_present: z.boolean().nullable().optional(),
   /** Website should be present and functional. */
   website_present: z.boolean().nullable().optional(),
+  /** A public contact email should be reachable. */
+  email_present: z.boolean().nullable().optional(),
+  /**
+   * Where the top candidates publish their contact email — the guidance the
+   * benchmark hands to audits ("the best show it here"): 'contact_page',
+   * 'footer', 'about_page', 'gbp_email_field', 'facebook_about',
+   * 'yelp_business_info', 'website_header', etc. Derived per scan scope, so a
+   * nationwide profile and a local one can differ.
+   */
+  email_surfaces: z.array(z.string()).optional(),
   /** Universal quality gates (apply to all platforms). */
   quality_gates: z.array(qualityGateSchema).optional(),
   /** Universal expected fields. */
@@ -147,6 +157,13 @@ const platformEvaluationSchema = z.object({
   quality_gates_passed: z.array(z.string()).optional(),
   /** Quality gates this candidate failed on this platform. */
   quality_gates_failed: z.array(z.string()).optional(),
+  /**
+   * Where a contact email is displayed ON this platform's surface
+   * ('gbp_email_field', 'facebook_about', 'yelp_business_info', …) —
+   * null/'not_displayed' when the platform shows none. Feeds the
+   * universal email_surfaces guidance.
+   */
+  contact_email_surface: z.string().nullable().optional(),
 }).passthrough();
 
 // ─── Candidate Business ──────────────────────────────────────────────────
@@ -160,6 +177,10 @@ const candidateBusinessSchema = z.object({
     name: z.string().nullable().optional(),
     address: z.string().nullable().optional(),
     phone: z.string().nullable().optional(),
+    /** The candidate's published contact email when displayed. */
+    email: z.string().nullable().optional(),
+    /** Where that email is displayed ('contact_page', 'footer', 'gbp_email_field', …). */
+    email_surface: z.string().nullable().optional(),
   }).passthrough().optional(),
   /** Ownership type — independent, small_group, franchise, or chain. */
   ownership_type: z.enum(['independent', 'small_group', 'franchise', 'chain']).nullable().optional(),
@@ -241,6 +262,8 @@ Return a single JSON object with this structure (the Gold Standard Scan result):
       "canonical_phone": "<string|null>",
       "hours_present": <boolean|null>,
       "website_present": <boolean|null>,
+      "email_present": <boolean|null>,
+      "email_surfaces": ["contact_page|footer|about_page|gbp_email_field|facebook_about|yelp_business_info|website_header|...", ...],
       "quality_gates": [
         { "field": "<string>", "description": "<string>", "severity": "non_negotiable|recommended" }
       ],
@@ -285,7 +308,9 @@ Return a single JSON object with this structure (the Gold Standard Scan result):
       "nap": {
         "name": "<string|null>",
         "address": "<string|null>",
-        "phone": "<string|null>"
+        "phone": "<string|null>",
+        "email": "<string|null>",
+        "email_surface": "<string|null — where the email is displayed>"
       },
       "ownership_type": "independent|small_group|franchise|chain",
       "location_count_estimate": <number|null>,
@@ -315,7 +340,8 @@ Return a single JSON object with this structure (the Gold Standard Scan result):
             "<other config keys>": "<value>"
           },
           "quality_gates_passed": ["<gate field name>", ...],
-          "quality_gates_failed": ["<gate field name>", ...]
+          "quality_gates_failed": ["<gate field name>", ...],
+          "contact_email_surface": "<string|null — where an email shows on this platform, or not_displayed>"
         }
       ],
       "category_notes": "<string|null>"
@@ -368,6 +394,16 @@ Rules:
   where observed, as_of date). NEVER infer attributes from category labels —
   record only what the profile itself shows. An empty array is valid when the
   profile displays no attribute chips.
+- EMAIL SURFACES — REQUIRED. For every candidate, record WHERE a public
+  contact email is displayed: nap.email + nap.email_surface per candidate,
+  contact_email_surface per platform evaluation (null or "not_displayed"
+  when the platform shows none). Then aggregate into
+  expected_fields.universal.email_present (does the gold standard publish
+  one?) and email_surfaces (the union of places the top candidates show
+  it — 'contact_page', 'footer', 'facebook_about', etc.). This guidance
+  differs by scope: a nationwide profile and a market-scoped one may reach
+  different surfaces — derive each from ITS OWN candidate pool, never
+  copied between scopes.
 - quality_gates use severity "non_negotiable" for must-have fields and
   "recommended" for nice-to-have fields. Quality gates are aspirational targets
   derived from the top candidates — they do NOT filter is_gold_standard. A

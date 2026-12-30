@@ -156,11 +156,6 @@ export default function StoreCardV2({
               : ''
           }`}
         >
-          {/* Hours sign — hung centered from the band's top edge; the corners
-              belong to Sponsored/Featured (left) and distance (right). */}
-          <div className="absolute top-0 left-1/2 -translate-x-1/2">
-            <HoursStatusBadge status={hoursStatus} className="shadow-md" />
-          </div>
           {bannerUrl ? (
             <img
               src={bannerUrl}
@@ -182,6 +177,14 @@ export default function StoreCardV2({
               <Package className="w-12 h-12 text-neutral-300 dark:text-neutral-600" />
             </div>
           )}
+
+          {/* Hours sign — hung centered from the band's top edge; the corners
+              belong to Sponsored/Featured (left) and distance (right). Must
+              stay AFTER the media nodes — .vs-store-card-no-media > div:first-child
+              hides the package placeholder, and first position steals that rule. */}
+          <div className="absolute top-0 left-1/2 -translate-x-1/2">
+            <HoursStatusBadge status={hoursStatus} className="shadow-md" />
+          </div>
 
           {/* Promoted badge */}
           {store.isPromoted && (

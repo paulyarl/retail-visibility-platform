@@ -80,6 +80,7 @@ const CANDIDATE_EVALUATION_SECTION = `Evaluate each candidate per platform:
 - branding_artifacts: what the candidate has (logo, cover photo, photo count, photo types)
 - platform_config: categories, attributes, description quality. Attributes are evidence, not inference — record each one only when the candidate's profile itself displays it, as { key, label, source_url, as_of }; never infer from category or likelihood. These prospects feed the proving-ground pipeline, so the evidence captured here is what their seed listings will carry.
 - quality_gates_passed/failed: which gates this candidate passed/failed (informational — does NOT filter is_gold_standard)
+- contact_email_surface: WHERE the candidate publishes a public contact email on this platform's surface — 'gbp_email_field', 'facebook_about', 'yelp_business_info', 'profile_bio', etc. — or 'not_displayed'. Separately, nap.email + nap.email_surface capture the email itself and where it lives on their website (contact_page, footer, about_page, website_header). This is benchmark guidance, not a quality gate — it tells audits and operators where the best-in-class make themselves reachable.
 - ownership_type, location_count_estimate, independence_rationale: recorded per candidate (see ELIGIBILITY)`;
 
 // ALL-PLATFORM SLOT COVERAGE — the platform's slot system derives per-platform
@@ -168,7 +169,7 @@ Prioritize (in rough order):
 - Independent or owner-operated businesses (see ELIGIBILITY section — locally-owned multi-location groups DO qualify; only national/corporate franchises, chains, and subsidiaries are excluded)
 - Operating a physical retail outlet with walk-in customer access (see PHYSICAL RETAIL OUTLET — non-storefront businesses are disqualified)
 - Correct primary category and clear category-specific positioning
-- Functional website and published hours
+- Functional website, published hours, and a reachable public contact email
 - Recognizable branding (logo, photos)
 - Active community presence (reviews, social engagement, local recognition)
 - Geographic diversity within the search scope (see SEARCH SCOPE section)
@@ -179,7 +180,7 @@ ${CANDIDATE_EVALUATION_SECTION}
 
 === EXPECTED FIELDS ===
 Derive expected_fields from the top candidates:
-- universal: fields every gold-standard profile should have (canonical NAP, hours, website)
+- universal: fields every gold-standard profile should have (canonical NAP, hours, website, contact email + WHERE the top candidates display it — aggregate their nap.email_surface / contact_email_surface observations into email_present + email_surfaces)
 - platforms: per-platform expected fields (primary category, attributes, description, photo count, branding)
 - quality_gates: non_negotiable (must-have) and recommended (nice-to-have) gates
 
@@ -248,7 +249,7 @@ Prioritize (in rough order):
 - Operating a physical retail outlet with walk-in customer access (see PHYSICAL RETAIL OUTLET — non-storefront businesses are disqualified)
 - Were NOT already evaluated in the establishment scan (find new candidates, not duplicates)
 - Correct primary category and clear category-specific positioning
-- Functional website and published hours
+- Functional website, published hours, and a reachable public contact email
 - Recognizable branding (logo, photos)
 - Active community presence
 - Geographic diversity within the search scope (see SEARCH SCOPE section)
