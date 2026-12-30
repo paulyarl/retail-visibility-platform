@@ -187,7 +187,7 @@ export default function StoreCardV2({
               stay AFTER the media nodes — .vs-store-card-no-media > div:first-child
               hides the package placeholder, and first position steals that rule. */}
           {statusVisible && (
-            <div className="vs-hours-sign-plate absolute top-0 left-1/2 -translate-x-1/2 border border-neutral-800 dark:border-neutral-600 border-t-0 bg-white dark:bg-neutral-900 px-2 py-1 shadow-[2px_3px_0_0_rgba(0,0,0,0.14)]">
+            <div className="vs-hours-sign-plate absolute top-0 left-1/2 -translate-x-1/2 border border-neutral-800 dark:border-neutral-600 border-t-0 bg-transparent px-2 py-1 shadow-[2px_3px_0_0_rgba(0,0,0,0.14)]">
               <HoursStatusBadge status={hoursStatus} />
             </div>
           )}

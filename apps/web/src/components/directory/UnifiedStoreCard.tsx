@@ -225,7 +225,7 @@ export function UnifiedStoreCard({
           {/* Hours sign — hung from the card's top-right corner (list view has
               no media band to host it). */}
           {statusVisible && (
-            <div className="vs-hours-sign-plate absolute top-0 right-4 border border-neutral-800 dark:border-neutral-600 border-t-0 bg-white dark:bg-neutral-900 px-2 py-1 shadow-[2px_3px_0_0_rgba(0,0,0,0.14)]">
+            <div className="vs-hours-sign-plate absolute top-0 right-4 border border-neutral-800 dark:border-neutral-600 border-t-0 bg-transparent px-2 py-1 shadow-[2px_3px_0_0_rgba(0,0,0,0.14)]">
               <HoursStatusBadge status={hoursStatus} />
             </div>
           )}
@@ -403,7 +403,7 @@ export function UnifiedStoreCard({
               {/* Hours sign — a small tag hung in the window's top-left corner,
                   kept inside the band since the card clips overflow. */}
               {statusVisible && (
-                <div className="vs-hours-sign-plate absolute top-0 left-4 border border-neutral-800 dark:border-neutral-600 border-t-0 bg-white dark:bg-neutral-900 px-2 py-1 shadow-[2px_3px_0_0_rgba(0,0,0,0.14)]">
+                <div className="vs-hours-sign-plate absolute top-0 left-4 border border-neutral-800 dark:border-neutral-600 border-t-0 bg-transparent px-2 py-1 shadow-[2px_3px_0_0_rgba(0,0,0,0.14)]">
                   <HoursStatusBadge status={hoursStatus} />
                 </div>
               )}
