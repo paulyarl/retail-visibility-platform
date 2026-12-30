@@ -1476,6 +1476,29 @@ class MarketingProspectQueueServiceClass extends BaseService {
       // on the entry (source_scope), defaulting to 'business' for legacy rows.
       if (!entry.source_campaign_id) {
         const campaignScope = (entry.source_scope as any) ?? 'business';
+        // The discovery snapshot's flat `address` is a full single-line
+        // address ("7421 Shadeland Ave, Indianapolis, IN 46220") — decompose
+        // it so the street column doesn't carry city/state/zip that then
+        // render duplicated downstream. Verified values still win.
+        const rawAddressLine1 =
+          (verifiedNap.address as string) ?? (snapshot.address as string) ?? undefined;
+        const parsedAddressLine1 = rawAddressLine1
+          ? addressParser.parseComponents(rawAddressLine1)
+          : null;
+        const effAddressLine1 = parsedAddressLine1
+          ? [parsedAddressLine1.address_line1?.trim(), parsedAddressLine1.address_line2?.trim()]
+              .filter(Boolean)
+              .join(', ') || rawAddressLine1
+          : rawAddressLine1;
+        const effAddressCity =
+          (verifiedNap.city as string) ?? (snapshot.address_city as string)
+          ?? parsedAddressLine1?.city ?? undefined;
+        const effAddressState =
+          (verifiedNap.state as string) ?? (snapshot.address_state as string)
+          ?? parsedAddressLine1?.state ?? undefined;
+        const effAddressZip =
+          (verifiedNap.zip as string) ?? (snapshot.address_zip as string)
+          ?? parsedAddressLine1?.postal_code ?? undefined;
         const campaign = await MarketingCampaignService.createCampaign({
           scope: campaignScope,
           title: entry.title ?? undefined,
@@ -1493,10 +1516,10 @@ class MarketingProspectQueueServiceClass extends BaseService {
           // Verified street address carries too — without this a correction
           // captured on the verification call was dropped for parentless
           // entries (city/state rode along via the top-level columns only).
-          addressLine1: (verifiedNap.address as string) ?? (snapshot.address as string) ?? undefined,
-          addressCity: (verifiedNap.city as string) ?? (snapshot.address_city as string) ?? undefined,
-          addressState: (verifiedNap.state as string) ?? (snapshot.address_state as string) ?? undefined,
-          addressZip: (verifiedNap.zip as string) ?? (snapshot.address_zip as string) ?? undefined,
+          addressLine1: effAddressLine1,
+          addressCity: effAddressCity,
+          addressState: effAddressState,
+          addressZip: effAddressZip,
           ownerNames,
           // Authoritative identity enrichment captured on the verification call.
           socialProfiles: verifiedSocialProfiles,

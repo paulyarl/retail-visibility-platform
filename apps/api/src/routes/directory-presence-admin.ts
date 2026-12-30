@@ -661,10 +661,11 @@ router.post('/presence-seeds/resolve-duplicates', requirePlatformAdmin, async (r
 /**
  * POST /api/admin/directory/presence-seeds/backfill-enrichment
  *
- * Bring thin seeds up to the createFromCampaign birth standard: canonical
- * provenance (insert-only, never clobbers operator/owner rows), sourced
- * attributes from the linked queue snapshot, then the shared resharpen
- * lane for SEO per primary-linked campaign.
+ * Bring thin seeds up to the createFromCampaign birth standard: decomposes
+ * a full single-line address out of the street column (fills zip_code when
+ * empty), canonical provenance (insert-only, never clobbers
+ * operator/owner rows), sourced attributes from the linked queue snapshot,
+ * then the shared resharpen lane for SEO per primary-linked campaign.
  */
 const backfillEnrichmentSchema = z.object({
   seedIds: z.array(z.string().min(1)).min(1).max(500),

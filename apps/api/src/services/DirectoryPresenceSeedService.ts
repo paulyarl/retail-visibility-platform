@@ -965,6 +965,21 @@ class DirectoryPresenceSeedService {
     // never as unreachable.
     const contactStatus = input.phone || input.ownerPhone ? 'contactable' : 'contact_unverified';
 
+    // Decompose a full single-line address ("7421 Shadeland Ave, Indianapolis,
+    // IN 46220") before it lands in the street column — discovery snapshots
+    // carry the whole string, and writing it verbatim duplicates city/state
+    // at render time while the zip column stays empty. Explicit caller values
+    // win; parsed components fill gaps (including 'Unknown *' placeholders).
+    const parsedNap = input.address ? addressParser.parseComponents(input.address) : null;
+    const isNapPlaceholder = (v?: string | null) => !v || /^unknown\b/i.test(v.trim());
+    const effAddress =
+      [parsedNap?.address_line1?.trim(), parsedNap?.address_line2?.trim()]
+        .filter(Boolean)
+        .join(', ') || input.address;
+    const effCity = isNapPlaceholder(input.city) ? parsedNap?.city || input.city : input.city;
+    const effState = isNapPlaceholder(input.state) ? parsedNap?.state || input.state : input.state;
+    const effZip = input.zipCode || parsedNap?.postal_code || null;
+
     // One transaction: tenant → listing → settings → profile → seed →
     // provenance. A mid-create failure previously left an orphaned
     // directory_seed tenant (sometimes with a listing) and no seed row —
@@ -1008,10 +1023,10 @@ class DirectoryPresenceSeedService {
         ${tenantId},
         ${input.businessName},
         ${slug},
-        ${input.address},
-        ${input.city},
-        ${input.state},
-        ${input.zipCode || null},
+        ${effAddress},
+        ${effCity},
+        ${effState},
+        ${effZip},
         ${input.phone || null},
         ${input.whatsapp || null},
         ${input.website || null},
@@ -1070,10 +1085,10 @@ class DirectoryPresenceSeedService {
       ) VALUES (
         ${tenantId},
         ${input.businessName},
-        ${input.address},
-        ${input.city},
-        ${input.state},
-        ${input.zipCode || ''},
+        ${effAddress},
+        ${effCity},
+        ${effState},
+        ${effZip || ''},
         'US',
         ${input.phone || null},
         ${input.website || null},
@@ -1103,8 +1118,8 @@ class DirectoryPresenceSeedService {
         ${tenantId},
         ${listingId},
         ${input.primaryCategory},
-        ${input.city},
-        ${input.state},
+        ${effCity},
+        ${effState},
         ${input.seedBatch},
         'draft',
         ${input.identityConfidence},

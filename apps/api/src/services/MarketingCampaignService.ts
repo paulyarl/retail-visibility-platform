@@ -2304,6 +2304,23 @@ export class MarketingCampaignService extends BaseService {
       }
       const notes = noteParts.filter(Boolean).join('\n');
 
+      // A flat discovery `address` ("7421 Shadeland Ave, Indianapolis, IN
+      // 46220") arrives as addressLine1 with city/state/zip unset — writing
+      // it whole doubles city/state in every composed display downstream and
+      // drops the zip. Decompose it at the write boundary, same contract as
+      // the verification paths; explicit structured fields still win.
+      const rawLine1 = input.addressLine1?.trim() || '';
+      const parsedLine1 =
+        rawLine1 && !input.addressLine2 ? addressParser.parseComponents(rawLine1) : null;
+      const effAddressLine1 = parsedLine1
+        ? [parsedLine1.address_line1?.trim(), parsedLine1.address_line2?.trim()]
+            .filter(Boolean)
+            .join(', ') || rawLine1
+        : rawLine1 || undefined;
+      const effAddressCity = input.addressCity || parsedLine1?.city || undefined;
+      const effAddressState = input.addressState || parsedLine1?.state || undefined;
+      const effAddressZip = input.addressZip || parsedLine1?.postal_code || undefined;
+
       const child = await this.createCampaign({
         scope: 'business',
         businessName: input.businessName,
@@ -2330,11 +2347,11 @@ export class MarketingCampaignService extends BaseService {
         whatsappNumber: input.whatsappNumber,
         email: input.email,
         websiteUrl: input.websiteUrl,
-        addressLine1: input.addressLine1,
+        addressLine1: effAddressLine1,
         addressLine2: input.addressLine2,
-        addressCity: input.addressCity,
-        addressState: input.addressState,
-        addressZip: input.addressZip,
+        addressCity: effAddressCity,
+        addressState: effAddressState,
+        addressZip: effAddressZip,
         addressCountry: input.addressCountry,
         socialProfiles: input.socialProfiles,
         ownerNames: input.ownerNames,

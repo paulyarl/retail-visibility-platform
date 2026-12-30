@@ -39,6 +39,8 @@
  *       a real customer.
  *   - backfillEnrichment({seedIds})
  *       Brings thin seeds up to the createFromCampaign birth standard:
+ *       decomposes a full single-line address out of the street column
+ *       (stored city/state win; zip_code fills only when empty), then
  *       canonical provenance INSERT ... ON CONFLICT DO NOTHING (never
  *       overwrites an existing or operator-overridden row), sourced
  *       attributes mined from the linked queue entry's business_snapshot,
@@ -58,6 +60,7 @@ import DirectorySeedCampaignLinkService from './DirectorySeedCampaignLinkService
 import ProvingGroundDedupService, { type DedupMatchKey } from './ProvingGroundDedupService';
 import DirectoryChainService, { computeChainSignals } from './DirectoryChainService';
 import { isJunkAddress } from './directory/seedPublishability';
+import { addressParser } from '../lib/address-parser';
 import {
   ATTRIBUTE_AUDIT_PLATFORMS,
   extractAttributesFromAudits,
@@ -1169,6 +1172,7 @@ class DirectorySeedCleanupService {
       secondaryCategoriesWritten?: number;
       hoursWritten?: boolean;
       seoSharpened?: boolean;
+      addressNormalized?: boolean;
     }>;
   }> {
     const seedIds = [...new Set(input.seedIds)];
@@ -1176,6 +1180,7 @@ class DirectorySeedCleanupService {
       SELECT dps.id, dps.tenant_id, dps.listing_id, dps.status,
              dps.identity_confidence, dps.seo_enrichment,
              dl.business_name, dl.address, dl.phone, dl.website, dl.city,
+             dl.state, dl.zip_code,
              dl.primary_category, dl.secondary_categories, dl.business_hours,
              dl.attributes, dl.description, dl.keywords, dl.same_as,
              (
@@ -1272,6 +1277,50 @@ class DirectorySeedCleanupService {
       const sourceName = queue ? 'prospect_queue' : 'cleanup_backfill';
       const confidence = s.identity_confidence === 'high' ? 'high' : 'medium';
       const prov = provBySeed.get(seedId) ?? new Set<string>();
+
+      // Address normalization — discovery-born listings can carry the full
+      // single-line address ("7421 Shadeland Ave, Indianapolis, IN 46220")
+      // in the street column: city/state then render a second time at display
+      // and zip_code stays empty. Decompose it the same way createSeed now
+      // does at birth. Stored city/state columns win; zip_code fills only
+      // when empty. Runs before fieldRows so the provenance 'address' row
+      // records the corrected value.
+      let addressNormalized = false;
+      const parsedAddr = typeof s.address === 'string' && s.address.trim()
+        ? addressParser.parseComponents(s.address)
+        : null;
+      if (parsedAddr) {
+        const street = [parsedAddr.address_line1?.trim(), parsedAddr.address_line2?.trim()]
+          .filter(Boolean)
+          .join(', ');
+        const isGap = (v: any) => !v || /^unknown\b/i.test(String(v).trim());
+        const nextAddress = street || s.address;
+        const nextCity = isGap(s.city) && parsedAddr.city ? parsedAddr.city : s.city;
+        const nextState = isGap(s.state) && parsedAddr.state ? parsedAddr.state : s.state;
+        const nextZip = s.zip_code || parsedAddr.postal_code || null;
+        if (
+          nextAddress !== s.address || nextCity !== s.city
+          || nextState !== s.state || nextZip !== s.zip_code
+        ) {
+          await prisma.$executeRaw`
+            UPDATE directory_listings_list
+            SET address = ${nextAddress}, city = ${nextCity}, state = ${nextState},
+                zip_code = ${nextZip}, updated_at = now()
+            WHERE id = ${s.listing_id}
+          `;
+          await prisma.$executeRaw`
+            UPDATE tenant_business_profiles_list
+            SET address_line1 = ${nextAddress}, city = ${nextCity}, state = ${nextState},
+                postal_code = ${nextZip || ''}, updated_at = now()
+            WHERE tenant_id = ${s.tenant_id}
+          `;
+          s.address = nextAddress;
+          s.city = nextCity;
+          s.state = nextState;
+          s.zip_code = nextZip;
+          addressNormalized = true;
+        }
+      }
 
       const secondary = Array.isArray(s.secondary_categories)
         ? s.secondary_categories.filter((c: any) => typeof c === 'string' && c.trim())
@@ -1621,6 +1670,7 @@ class DirectorySeedCleanupService {
         secondaryCategoriesWritten,
         hoursWritten,
         seoSharpened: seoWritten,
+        addressNormalized,
       });
     }
 
@@ -1635,6 +1685,7 @@ class DirectorySeedCleanupService {
         secondaryCategoriesWritten: results.reduce((n, r) => n + (r.secondaryCategoriesWritten ?? 0), 0),
         hoursWritten: results.filter((r) => r.hoursWritten).map((r) => r.seedId),
         seoSharpened: results.filter((r) => r.seoSharpened).map((r) => r.seedId),
+        addressNormalized: results.filter((r) => r.addressNormalized).map((r) => r.seedId),
       },
     });
     logger.info('DirectorySeedCleanupService.backfillEnrichment', undefined, {
