@@ -42,7 +42,7 @@ const CLASSIC_ZONE_SPEC: EntryZoneSpec = {
   top: ['coupons', 'flyer'],
   main: ['gallery', 'map', 'contact', 'inquiry', 'description'],
   sidebar: ['hours', 'attributes', 'qr-share'],
-  trailing: ['chain-locations', 'related-stores', 'last-viewed'],
+  trailing: ['chain-locations', 'related-stores', 'shelf-siblings', 'last-viewed'],
   rest: 'full',
 };
 

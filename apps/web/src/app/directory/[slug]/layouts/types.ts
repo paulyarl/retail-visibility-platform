@@ -1,5 +1,6 @@
 import type { PublicFaqOptionsFlags, PublicCrmOptionsFlags, FeaturedOptionsState, DirectoryEntryOptionsState } from '@/services/CapabilityResolutionService';
 import type { ActiveFeaturedResult } from '@/services/ActiveFeaturedService';
+import type { ShelfSiblings } from '@/lib/place-shelves';
 
 export type DirectoryEntryLayoutKey = 'classic' | 'editorial' | 'immersive' | 'premium';
 
@@ -37,4 +38,6 @@ export interface DirectoryEntryLayoutProps {
   spotlightCoupon?: any;
   directoryEntryOptions?: DirectoryEntryOptionsState | null;
   isStorefrontEnabled?: boolean;
+  /** "More {shelf} in {city}" seed-siblings rail — entry page only. */
+  shelfSiblings?: ShelfSiblings | null;
 }

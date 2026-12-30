@@ -28,6 +28,7 @@ import DemoBadge from '@/components/shared/DemoBadge';
 import SuggestionBadge from '@/components/directory/SuggestionBadge';
 import CouponSpotlight from '@/components/storefront/CouponSpotlight';
 import FlyerSection from '@/components/storefront/FlyerSection';
+import ShelfSiblingsRail from '@/components/place/ShelfSiblingsRail';
 
 import type { SectionInstance } from '@/lib/page-sections/types';
 import type { DirectoryEntryLayoutProps } from './types';
@@ -73,7 +74,7 @@ export interface EntrySectionCtx extends DirectoryEntryLayoutProps {
 /** Sections rendered above the main column (between hero band and container). */
 export const ENTRY_ZONE_TOP = ['coupons', 'flyer'];
 /** Sections rendered after the main surface closes (trailing strips). */
-export const ENTRY_ZONE_TRAILING = ['chain-locations', 'related-stores', 'last-viewed'];
+export const ENTRY_ZONE_TRAILING = ['chain-locations', 'related-stores', 'shelf-siblings', 'last-viewed'];
 /** Sections grid layouts (editorial/immersive/premium) place in the sidebar column. */
 export const ENTRY_ZONE_SIDEBAR = ['contact', 'hours', 'attributes', 'map', 'inquiry', 'qr-share'];
 /** Sections consumed by the layout's own hero chrome rather than the section stream. */
@@ -484,6 +485,13 @@ export const ENTRY_SECTION_RENDERERS: Record<string, (c: EntrySectionCtx, props?
 
   'related-stores': (c) =>
     !c.showStatusPanel && <RelatedStores currentSlug={c.slugForRelated} limit={3} title="Similar Stores" />,
+
+  // Seed-shelf siblings rail (SHELF_TRAFFIC_GROWTH_SPEC P1) — claimed entries
+  // adopt the place-page pattern so they link back into the seed shelf graph.
+  'shelf-siblings': (c) =>
+    !c.showStatusPanel && c.shelfSiblings && (
+      <ShelfSiblingsRail siblings={c.shelfSiblings} city={c.listing.city} state={c.listing.state} />
+    ),
 
   'last-viewed': () => <LastViewed />,
 };

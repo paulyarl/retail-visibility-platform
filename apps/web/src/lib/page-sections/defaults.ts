@@ -100,6 +100,7 @@ export const DEFAULT_PAGE_CONFIGS: Record<SurfaceKey, Record<string, PageConfig>
         { key: 'qr-share' },
         { key: 'chain-locations' },
         { key: 'related-stores' },
+        { key: 'shelf-siblings' },
         { key: 'last-viewed' },
       ],
     },

@@ -8,6 +8,9 @@ import { tenantPublicService } from '@/services/TenantPublicService';
 import { tenantDirectoryService } from '@/services/TenantDirectorySingletonService';
 import { clientLogger } from '@/lib/client-logger';
 import { canonicalStorefrontHome } from '@/lib/storefront-routing';
+import { isUnclaimedSeedListing } from '@/lib/directory-seed';
+import { fetchShelfSiblings } from '@/lib/shelf-siblings';
+import placesBrowsePublicService from '@/services/PlacesBrowsePublicService';
 
 import StoreDetailClient, { StoreComingSoon } from './StoreDetailClient';
 
@@ -194,6 +197,7 @@ export default async function StoreDetailPage({ params }: StoreDetailPageProps) 
     info,
     idResolvedBySlug,
     canonical,
+    placesIndex,
   ] = await Promise.all([
     publicTenantInfoService.getTenantLogoFromDiscovery(listing.tenantId).catch(() => null),
     getBusinessProfile(listing.tenantId),
@@ -208,7 +212,16 @@ export default async function StoreDetailPage({ params }: StoreDetailPageProps) 
     tenantPublicService.getPublicTenantInfo(listing.tenantId).catch(() => null),
     publicDirectoryService.resolveBySlug(identifier).catch(() => null),
     tenantPublicService.getStorefrontCanonical(identifier).catch(() => null),
+    // Live shelf index for the "More {shelf} in {city}" siblings rail —
+    // claimed entries adopt the place-page pattern so they link back into
+    // the seed shelf graph instead of dead-ending (SHELF_TRAFFIC_GROWTH P1).
+    placesBrowsePublicService.getCategories().catch(() => null),
   ]);
+
+  // Unclaimed seeds render DirectoryNotAvailable — skip the rail fetch.
+  const shelfSiblings = isUnclaimedSeedListing(listing)
+    ? null
+    : await fetchShelfSiblings(listing, undefined, placesIndex?.categories ?? [], null);
 
   // §18 precedence (custom → subdomain → platform path) is resolved by the
   // single shared ladder, not re-derived here. The external website is the
@@ -233,6 +246,7 @@ export default async function StoreDetailPage({ params }: StoreDetailPageProps) 
       crmFlags={crmOptionFlags}
       directoryEntryOptions={dirEntryOptions}
       storefrontHomeUrl={storefrontHomeUrl}
+      shelfSiblings={shelfSiblings}
     />
   );
 }

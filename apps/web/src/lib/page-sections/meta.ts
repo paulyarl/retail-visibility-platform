@@ -172,6 +172,7 @@ export const DIRECTORY_SECTION_META: Record<string, SectionMeta> = {
   'qr-share': { key: 'qr-share', surface: 'directory', label: 'QR Share', description: 'QR code share card and claim report CTA.', pages: ['entry'] },
   'chain-locations': { key: 'chain-locations', surface: 'directory', label: 'Other Locations', description: 'Sibling chain locations strip.', pages: ['entry'] },
   'related-stores': { key: 'related-stores', surface: 'directory', label: 'Similar Stores', description: 'Related store recommendations.', pages: ['entry', 'about'] },
+  'shelf-siblings': { key: 'shelf-siblings', surface: 'directory', label: 'Shelf Siblings', description: 'Same-shelf places rail + full-shelf link.', pages: ['entry'] },
   'last-viewed': { key: 'last-viewed', surface: 'directory', label: 'Recently Viewed', description: 'Visitor recently-viewed items.', pages: ['entry'] },
 };
 
