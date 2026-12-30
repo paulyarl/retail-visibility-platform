@@ -9,6 +9,7 @@ import { MapPin, Star, Package, ExternalLink, Heart, Phone, Store, Tag, Lightbul
 import { useStoreStatus } from "@/hooks/useStoreStatus";
 import HoursStatusBadge from '../storefront/HoursStatusBadge';
 import HoursStatusMessage from '../storefront/HoursStatusMessage';
+import { resolveStatusVisual } from '@/lib/store-status';
 import { DirectoryPromotionService } from '@/services/DirectoryPromotionService';
 import DemoBadge from '@/components/shared/DemoBadge';
 import ListingClaimBadge from '@/components/directory/ListingClaimBadge';
@@ -120,6 +121,7 @@ export function UnifiedStoreCard({
 }: UnifiedStoreCardProps) {
   // Use centralized status hook instead of complex local logic
   const { status: hoursStatus } = useStoreStatus(listing.tenantId, true); // Public scope
+  const statusVisible = resolveStatusVisual(hoursStatus) != null;
   const impressionFired = useRef(false);
   // console.log(`UnifiedStoreCard - hoursStatus:`, hoursStatus);
   // console.log(`UnifiedStoreCard - listing:`, listing);
@@ -222,9 +224,11 @@ export function UnifiedStoreCard({
         <Card withBorder padding="md" radius="md" className="vs-store-card hover:shadow-md transition-shadow dark:bg-gray-800 dark:border-gray-700">
           {/* Hours sign — hung from the card's top-right corner (list view has
               no media band to host it). */}
-          <div className="vs-hours-sign-plate absolute top-0 right-4 border border-neutral-800 dark:border-neutral-600 border-t-0 bg-white dark:bg-neutral-900 px-2 py-1 shadow-[2px_3px_0_0_rgba(0,0,0,0.14)]">
-            <HoursStatusBadge status={hoursStatus} />
-          </div>
+          {statusVisible && (
+            <div className="vs-hours-sign-plate absolute top-0 right-4 border border-neutral-800 dark:border-neutral-600 border-t-0 bg-white dark:bg-neutral-900 px-2 py-1 shadow-[2px_3px_0_0_rgba(0,0,0,0.14)]">
+              <HoursStatusBadge status={hoursStatus} />
+            </div>
+          )}
           <div className="flex items-center space-x-4">
               {/* Logo - conditionally shown */}
               {showLogo && (
@@ -398,9 +402,11 @@ export function UnifiedStoreCard({
               )}
               {/* Hours sign — a small tag hung in the window's top-left corner,
                   kept inside the band since the card clips overflow. */}
-              <div className="vs-hours-sign-plate absolute top-0 left-4 border border-neutral-800 dark:border-neutral-600 border-t-0 bg-white dark:bg-neutral-900 px-2 py-1 shadow-[2px_3px_0_0_rgba(0,0,0,0.14)]">
-                <HoursStatusBadge status={hoursStatus} />
-              </div>
+              {statusVisible && (
+                <div className="vs-hours-sign-plate absolute top-0 left-4 border border-neutral-800 dark:border-neutral-600 border-t-0 bg-white dark:bg-neutral-900 px-2 py-1 shadow-[2px_3px_0_0_rgba(0,0,0,0.14)]">
+                  <HoursStatusBadge status={hoursStatus} />
+                </div>
+              )}
               {isPromoted && (
                 <div className="absolute top-3 right-3">
                   <MantineBadge variant="default" className={`text-xs ${
