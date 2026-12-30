@@ -107,7 +107,7 @@ export default function StoreCardV2({
               </h3>
               {store.distance != null && (
                 <span className="text-xs text-blue-600 dark:text-blue-400 font-medium shrink-0">
-                  {store.distance.toFixed(1)} mi
+                  {store.distance.toFixed(1)} mi away
                 </span>
               )}
             </div>
@@ -147,7 +147,7 @@ export default function StoreCardV2({
       onClick={handleEntryClick}
       className={`block group focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-neutral-950 rounded-2xl ${cardSize}`}
     >
-      <div className="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-shadow duration-200">
+      <div className="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-shadow duration-200 h-full flex flex-col">
         {/* Banner / Logo header */}
         <div
           className={`relative ${
@@ -214,8 +214,9 @@ export default function StoreCardV2({
 
         </div>
 
-        {/* Content */}
-        <div className="p-4 space-y-2">
+        {/* Content — flex column + gap (space-y would override mt-auto on the
+            CTA row, so the spacing utility is gap instead). */}
+        <div className="p-4 flex-1 flex flex-col gap-2">
           {/* Name + Rating */}
           <div className="flex items-start justify-between gap-2">
             <h3
@@ -263,14 +264,16 @@ export default function StoreCardV2({
             {store.distance != null && (
               <span className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 dark:text-blue-300 shrink-0">
                 <Navigation className="w-3 h-3" />
-                {store.distance.toFixed(1)} mi
+                {store.distance.toFixed(1)} mi away
               </span>
             )}
           </div>
           <HoursStatusMessage status={hoursStatus} />
 
-          {/* Product count + CTA — hide the stat when the store has no products */}
-          <div className="flex items-center justify-between pt-2">
+          {/* Product count + CTA — hide the stat when the store has no products;
+              mt-auto pins the row to the card bottom so CTAs align across a
+              grid row no matter how much content sits above. */}
+          <div className="flex items-center justify-between pt-2 mt-auto">
             {Number(store.productCount) > 0 && (
               <span className="flex items-center gap-1 text-sm text-neutral-500 dark:text-neutral-400">
                 <Package className="w-3.5 h-3.5" />
@@ -280,7 +283,7 @@ export default function StoreCardV2({
             )}
             <button
               onClick={handleDirectoryClick}
-              className="ml-auto inline-flex items-center gap-1 text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
+              className="ml-auto inline-flex items-center gap-1 rounded-none border border-neutral-800 dark:border-neutral-600 bg-white dark:bg-neutral-900 px-3 py-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 shadow-[2px_3px_0_0_rgba(0,0,0,0.14)] hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors"
             >
               Visit Store
               <ChevronRight className="w-3.5 h-3.5" />

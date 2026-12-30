@@ -33,6 +33,7 @@ import { getPlaceCityShelfUrl } from '@/utils/slug';
 import { useStoreStatus } from '@/hooks/useStoreStatus';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import HoursStatusMessage from '@/components/storefront/HoursStatusMessage';
+import { resolveStatusVisual } from '@/lib/store-status';
 
 interface PlaceCategoryClientProps {
   categorySlug: string;
@@ -559,6 +560,7 @@ function PlaceCard({
     .filter(Boolean)
     .join(', ');
   const { status: hoursStatus } = useStoreStatus(place.tenantId ?? undefined, true);
+  const statusVisible = resolveStatusVisual(hoursStatus) != null;
 
   const claimHref = place.claimToken
     ? `/place/claim/${place.claimToken}`
@@ -567,7 +569,7 @@ function PlaceCard({
   const entryHref = `/${place.listingOrigin === 'claimed' ? 'directory' : 'place'}/${place.slug}?shelf=${encodeURIComponent(shelfRef)}`;
 
   return (
-    <div className="bg-white dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 overflow-hidden hover:shadow-md transition-shadow">
+    <div className="relative bg-white dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 overflow-hidden hover:shadow-md transition-shadow h-full flex flex-col">
       {/* Logo — no empty media slab when the seed has no image. */}
       {place.logoUrl && (
         <div className="h-32 bg-gradient-to-br from-blue-50 to-neutral-100 dark:from-blue-900/20 dark:to-neutral-700 flex items-center justify-center">
@@ -579,9 +581,17 @@ function PlaceCard({
         </div>
       )}
 
+      {/* Hours sign — hung from the card's top-right corner; over the logo band
+          when the seed has one, over the body's top edge when it doesn't. */}
+      {statusVisible && (
+        <div className="vs-hours-sign-plate absolute top-0 right-4 border border-neutral-800 dark:border-neutral-600 border-t-0 bg-transparent px-2 py-1 shadow-[2px_3px_0_0_rgba(0,0,0,0.14)]">
+          <HoursStatusBadge status={hoursStatus} />
+        </div>
+      )}
+
       {/* Body */}
-      <div className="p-5">
-        <div className="flex items-start justify-between gap-2 mb-2">
+      <div className="p-5 flex-1 flex flex-col">
+        <div className={`flex items-start justify-between gap-2 mb-2 ${statusVisible && !place.logoUrl ? 'pr-14' : ''}`}>
           <Link
             href={entryHref}
             onClick={() => reportShelfListingClick(shelfRef)}
@@ -617,8 +627,7 @@ function PlaceCard({
           {categoryName}
         </div>
 
-        {/* Hours Badge - Status */}
-        <HoursStatusBadge status={hoursStatus} />
+        {/* Hours badge hangs as a sign at the card's top-right corner. */}
 
         {place.description && (
           <p className="text-sm text-neutral-600 dark:text-neutral-400 line-clamp-2 mb-3">
@@ -650,12 +659,13 @@ function PlaceCard({
         {/* Status message — bottom of the card, above the actions */}
         <HoursStatusMessage status={hoursStatus} className="mt-4" />
 
-        {/* Actions */}
-        <div className="mt-4 pt-4 border-t border-neutral-100 dark:border-neutral-700 flex items-center justify-between">
+        {/* Actions — mt-auto pins the row to the card bottom so CTAs align
+            across the grid row regardless of content above. */}
+        <div className="mt-auto pt-4 border-t border-neutral-100 dark:border-neutral-700 flex items-center justify-between">
           <Link
             href={entryHref}
             onClick={() => reportShelfListingClick(shelfRef)}
-            className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 inline-flex items-center"
+            className="inline-flex items-center rounded-none border border-neutral-800 dark:border-neutral-600 bg-white dark:bg-neutral-900 px-3 py-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 shadow-[2px_3px_0_0_rgba(0,0,0,0.14)] hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors"
           >
             View details
             <ArrowRight className="w-4 h-4 ml-1" />
