@@ -101,6 +101,7 @@ export const DEFAULT_PAGE_CONFIGS: Record<SurfaceKey, Record<string, PageConfig>
         { key: 'chain-locations' },
         { key: 'related-stores' },
         { key: 'shelf-siblings' },
+        { key: 'browse-places' },
         { key: 'last-viewed' },
       ],
     },

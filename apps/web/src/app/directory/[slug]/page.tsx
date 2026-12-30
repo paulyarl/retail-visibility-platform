@@ -9,7 +9,8 @@ import { tenantDirectoryService } from '@/services/TenantDirectorySingletonServi
 import { clientLogger } from '@/lib/client-logger';
 import { canonicalStorefrontHome } from '@/lib/storefront-routing';
 import { isUnclaimedSeedListing } from '@/lib/directory-seed';
-import { fetchShelfSiblings } from '@/lib/shelf-siblings';
+import { fetchShelfSiblings, primaryCategoryLabel } from '@/lib/shelf-siblings';
+import { resolveSecondaryShelves, secondaryCategoryNames } from '@/lib/place-shelves';
 import placesBrowsePublicService from '@/services/PlacesBrowsePublicService';
 
 import StoreDetailClient, { StoreComingSoon } from './StoreDetailClient';
@@ -223,6 +224,17 @@ export default async function StoreDetailPage({ params }: StoreDetailPageProps) 
     ? null
     : await fetchShelfSiblings(listing, undefined, placesIndex?.categories ?? [], null);
 
+  // "Browse more places" secondary-shelf chips — the claimed listing's
+  // secondary_categories resolved to live shelves (market-scoped first).
+  const secondaryShelves = isUnclaimedSeedListing(listing)
+    ? []
+    : resolveSecondaryShelves(secondaryCategoryNames(listing), {
+        shelves: placesIndex?.categories ?? [],
+        city: listing.city,
+        state: listing.state,
+        exclude: primaryCategoryLabel(listing),
+      });
+
   // §18 precedence (custom → subdomain → platform path) is resolved by the
   // single shared ladder, not re-derived here. The external website is the
   // fallback beneath it and is applied in the layout only when the merchant
@@ -247,6 +259,7 @@ export default async function StoreDetailPage({ params }: StoreDetailPageProps) 
       directoryEntryOptions={dirEntryOptions}
       storefrontHomeUrl={storefrontHomeUrl}
       shelfSiblings={shelfSiblings}
+      secondaryShelves={secondaryShelves}
     />
   );
 }

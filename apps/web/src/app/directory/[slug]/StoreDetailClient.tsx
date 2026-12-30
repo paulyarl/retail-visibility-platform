@@ -31,7 +31,7 @@ import { usePublicStorefrontCapability } from '@/hooks/tenant-access/usePublicCa
 import { useIsTenantHost } from '@/components/storefront/StorefrontUrlContext';
 import { clientLogger } from '@/lib/client-logger';
 import { isUnclaimedSeedListing } from '@/lib/directory-seed';
-import type { ShelfSiblings } from '@/lib/place-shelves';
+import type { ShelfSiblings, SecondaryShelf } from '@/lib/place-shelves';
 
 import { filterFeaturedProductsByMerchantPreferences } from './lib/featuredFilter';
 
@@ -170,6 +170,8 @@ interface StoreDetailClientProps {
   storefrontHomeUrl?: string | null;
   /** "More {shelf} in {city}" seed-siblings rail — server-fetched, entry only. */
   shelfSiblings?: ShelfSiblings | null;
+  /** Secondary-shelf chips for the "Browse more places" strip. */
+  secondaryShelves?: SecondaryShelf[];
 }
 
 export default function StoreDetailClient({
@@ -189,6 +191,7 @@ export default function StoreDetailClient({
   directoryEntryOptions,
   storefrontHomeUrl,
   shelfSiblings,
+  secondaryShelves,
 }: StoreDetailClientProps) {
   const [layoutPreview, setLayoutPreview] = useState<DirectoryEntryLayoutKey | null>(null);
 
@@ -312,6 +315,7 @@ export default function StoreDetailClient({
     isStorefrontEnabled,
     storefrontHomeUrl,
     shelfSiblings,
+    secondaryShelves,
   };
 
   switch (effectiveLayout) {

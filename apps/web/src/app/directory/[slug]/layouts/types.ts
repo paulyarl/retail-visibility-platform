@@ -1,6 +1,6 @@
 import type { PublicFaqOptionsFlags, PublicCrmOptionsFlags, FeaturedOptionsState, DirectoryEntryOptionsState } from '@/services/CapabilityResolutionService';
 import type { ActiveFeaturedResult } from '@/services/ActiveFeaturedService';
-import type { ShelfSiblings } from '@/lib/place-shelves';
+import type { ShelfSiblings, SecondaryShelf } from '@/lib/place-shelves';
 
 export type DirectoryEntryLayoutKey = 'classic' | 'editorial' | 'immersive' | 'premium';
 
@@ -40,4 +40,7 @@ export interface DirectoryEntryLayoutProps {
   isStorefrontEnabled?: boolean;
   /** "More {shelf} in {city}" seed-siblings rail — entry page only. */
   shelfSiblings?: ShelfSiblings | null;
+  /** Secondary-shelf chips for the "Browse more places" strip — the claimed
+   *  listing's secondary_categories resolved to live shelves. */
+  secondaryShelves?: SecondaryShelf[];
 }

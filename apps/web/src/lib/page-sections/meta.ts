@@ -173,6 +173,7 @@ export const DIRECTORY_SECTION_META: Record<string, SectionMeta> = {
   'chain-locations': { key: 'chain-locations', surface: 'directory', label: 'Other Locations', description: 'Sibling chain locations strip.', pages: ['entry'] },
   'related-stores': { key: 'related-stores', surface: 'directory', label: 'Similar Stores', description: 'Related store recommendations.', pages: ['entry', 'about'] },
   'shelf-siblings': { key: 'shelf-siblings', surface: 'directory', label: 'Shelf Siblings', description: 'Same-shelf places rail + full-shelf link.', pages: ['entry'] },
+  'browse-places': { key: 'browse-places', surface: 'directory', label: 'Browse Places', description: 'Category/city/shelf browse chips.', pages: ['entry'] },
   'last-viewed': { key: 'last-viewed', surface: 'directory', label: 'Recently Viewed', description: 'Visitor recently-viewed items.', pages: ['entry'] },
 };
 

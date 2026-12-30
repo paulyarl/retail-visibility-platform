@@ -29,6 +29,9 @@ import SuggestionBadge from '@/components/directory/SuggestionBadge';
 import CouponSpotlight from '@/components/storefront/CouponSpotlight';
 import FlyerSection from '@/components/storefront/FlyerSection';
 import ShelfSiblingsRail from '@/components/place/ShelfSiblingsRail';
+import { MapPin, Tag } from 'lucide-react';
+import { getCategoryUrl, getPlaceCityShelfUrl } from '@/utils/slug';
+import { primaryCategoryLabel } from '@/lib/shelf-siblings';
 
 import type { SectionInstance } from '@/lib/page-sections/types';
 import type { DirectoryEntryLayoutProps } from './types';
@@ -74,7 +77,7 @@ export interface EntrySectionCtx extends DirectoryEntryLayoutProps {
 /** Sections rendered above the main column (between hero band and container). */
 export const ENTRY_ZONE_TOP = ['coupons', 'flyer'];
 /** Sections rendered after the main surface closes (trailing strips). */
-export const ENTRY_ZONE_TRAILING = ['chain-locations', 'related-stores', 'shelf-siblings', 'last-viewed'];
+export const ENTRY_ZONE_TRAILING = ['chain-locations', 'related-stores', 'shelf-siblings', 'browse-places', 'last-viewed'];
 /** Sections grid layouts (editorial/immersive/premium) place in the sidebar column. */
 export const ENTRY_ZONE_SIDEBAR = ['contact', 'hours', 'attributes', 'map', 'inquiry', 'qr-share'];
 /** Sections consumed by the layout's own hero chrome rather than the section stream. */
@@ -492,6 +495,53 @@ export const ENTRY_SECTION_RENDERERS: Record<string, (c: EntrySectionCtx, props?
     !c.showStatusPanel && c.shelfSiblings && (
       <ShelfSiblingsRail siblings={c.shelfSiblings} city={c.listing.city} state={c.listing.state} />
     ),
+
+  // "Browse more places" chips — same strip the /place entry renders so the
+  // claimed page hands shoppers back to the shelf graph by primary shelf,
+  // secondary shelves (the claim-unlock projection), and city.
+  'browse-places': (c) => {
+    const primaryLabel = primaryCategoryLabel(c.listing);
+    return !c.showStatusPanel &&
+      (primaryLabel || (c.secondaryShelves?.length ?? 0) > 0 || (c.listing.city && c.listing.state)) && (
+      <div className="bg-white border-t">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
+          <h2 className="vs-section-plaque text-sm mb-3">Browse more places</h2>
+          <p className="text-neutral-600 mb-8">
+            Browse more local businesses by category or city.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            {primaryLabel && (
+              <Link href={getCategoryUrl({ name: primaryLabel }, '/place/category')}
+                onClick={() => c.trackCategoryClick(`category:${primaryLabel}`)}
+                className="vs-shelf-block inline-flex items-center gap-2 px-5 py-2.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-full text-sm font-medium text-blue-700 transition-colors">
+                <Tag className="w-4 h-4" />
+                {primaryLabel}
+              </Link>
+            )}
+            {c.secondaryShelves?.map(
+              (shelf) =>
+                shelf.href && (
+                  <Link key={shelf.label} href={shelf.href}
+                    onClick={() => c.trackCategoryClick(`shelf:${shelf.label}`)}
+                    className="vs-shelf-block inline-flex items-center gap-2 px-5 py-2.5 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 rounded-full text-sm font-medium text-neutral-700 transition-colors">
+                    <Tag className="w-4 h-4" />
+                    {shelf.label}
+                  </Link>
+                ),
+            )}
+            {c.listing.city && c.listing.state && (
+              <Link href={getPlaceCityShelfUrl(c.listing.city, c.listing.state)}
+                onClick={() => c.trackCategoryClick(`city:${c.listing.city}, ${c.listing.state}`)}
+                className="vs-shelf-block inline-flex items-center gap-2 px-5 py-2.5 bg-green-50 hover:bg-green-100 border border-green-200 rounded-full text-sm font-medium text-green-700 transition-colors">
+                <MapPin className="w-4 h-4" />
+                Places in {c.listing.city}
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  },
 
   'last-viewed': () => <LastViewed />,
 };
