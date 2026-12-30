@@ -47,6 +47,8 @@ interface PlaceResult {
   category: string;
   categorySlug: string;
   iconEmoji: string | null;
+  /** 'claimed' links to /directory/{slug}; absent/'directory_seed' to /place/{slug}. */
+  listingOrigin?: string | null;
 }
 
 interface CityResponse {
@@ -339,7 +341,7 @@ export default function PlaceCityClient({ citySlug: citySlugProp, marketIntelTea
                       {cat.repeats.map((p) => (
                         <li key={p.id}>
                           <Link
-                            href={`/place/${p.slug}?shelf=place/city/${encodeURIComponent(citySlug)}`}
+                            href={`/${p.listingOrigin === 'claimed' ? 'directory' : 'place'}/${p.slug}?shelf=place/city/${encodeURIComponent(citySlug)}`}
                             onClick={() => reportShelfListingClick(`place/city/${citySlug}`)}
                             className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-neutral-50"
                           >
@@ -440,7 +442,7 @@ function CityPlaceCard({ place, citySlug }: { place: PlaceResult; citySlug: stri
 
   return (
     <Link
-      href={`/place/${place.slug}?shelf=${encodeURIComponent(shelfRef)}`}
+      href={`/${place.listingOrigin === 'claimed' ? 'directory' : 'place'}/${place.slug}?shelf=${encodeURIComponent(shelfRef)}`}
       onClick={() => reportShelfListingClick(shelfRef)}
       className="block bg-white border border-neutral-200 rounded-xl p-4 hover:shadow-md transition-shadow"
     >

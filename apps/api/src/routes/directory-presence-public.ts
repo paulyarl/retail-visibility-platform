@@ -906,9 +906,10 @@ router.post('/claim-requests/verify', async (req: Request, res: Response) => {
 router.get('/places', async (req: Request, res: Response) => {
   try {
     const pool = getDirectPool();
-    // Primary-shelf coverage only — multi-shelf projection (secondary
-    // categories) is a claim-gated benefit: it unlocks on /directory when the
-    // owner claims (listing_origin flips 'directory_seed' → 'claimed').
+    // Two-way shelf coverage — seeds file on their primary shelf; claimed
+    // listings stay on the index via primary_category + secondary_categories
+    // (the claim-gated multi-shelf projection). DISTINCT listing+label so a
+    // duplicated label in both fields can't double-count a business.
     const result = await pool.query(
       `SELECT
          shelf.category,
@@ -921,11 +922,22 @@ router.get('/places', async (req: Request, res: Response) => {
          shelf.state,
          COUNT(*) as place_count
        FROM (
-         SELECT dps.category AS category, dps.city, dps.state
+         SELECT DISTINCT dll.id AS listing_id, dps.category AS category, dps.city, dps.state
          FROM directory_presence_seeds dps
          JOIN directory_listings_list dll ON dll.id = dps.listing_id
          WHERE dps.status IN ('published', 'invited') AND dll.is_published = true
-          
+
+         UNION ALL
+
+         SELECT DISTINCT dll.id AS listing_id, cat.label AS category, dll.city, dll.state
+         FROM directory_listings_list dll
+         JOIN LATERAL (
+           SELECT dll.primary_category AS label
+           UNION SELECT s.label FROM unnest(dll.secondary_categories) s(label)
+         ) cat ON true
+         WHERE dll.is_published = true
+           AND dll.listing_origin = 'claimed'
+           AND cat.label IS NOT NULL AND btrim(cat.label) <> ''
        ) shelf
        LEFT JOIN platform_categories pc ON LOWER(pc.name) = LOWER(shelf.category)
        GROUP BY shelf.category, pc.slug, pc.id, pc.icon_emoji, pc.parent_id, pc.level, shelf.city, shelf.state
@@ -1024,12 +1036,15 @@ router.get('/places/search', async (req: Request, res: Response) => {
 
     const pool = getDirectPool();
 
-    // Build query with optional full-text search
-    let whereClause = `WHERE dps.status IN ('published', 'invited') AND dll.is_published = true`;
+    // Two-way pool — the search covers unclaimed seeds AND claimed listings
+    // (claimed rows match q/name/category/city on their listing columns; their
+    // secondary_categories filings legitimately match the category filter).
+    // Each branch gets its own WHERE over the same shared params.
     const params: any[] = [];
     let paramIdx = 1;
 
     let productMatchExpr = 'false';
+    let qClause = '';
     if (q) {
       const productTerms = productAttributionTerms(q);
       const productParamIdx = paramIdx + 1;
@@ -1048,7 +1063,7 @@ router.get('/places/search', async (req: Request, res: Response) => {
             coalesce(attr->>'label', '') || ' ' || replace(coalesce(attr->>'key', ''), '_', ' ')
           ) @@ plainto_tsquery('english', $${productParamIdx})
       )`;
-      whereClause += ` AND (
+      qClause = ` AND (
         to_tsvector('english', coalesce(dll.business_name,'') || ' ' || coalesce(dll.city,'') || ' ' || coalesce(dll.state,'') || ' ' || coalesce(dll.slug,'')) @@ plainto_tsquery('english', $${paramIdx})
         OR dll.business_name ILIKE '%' || $${paramIdx} || '%'
         OR similarity(dll.business_name, $${paramIdx}) > 0.3
@@ -1057,57 +1072,98 @@ router.get('/places/search', async (req: Request, res: Response) => {
       params.push(q, productTerms);
       paramIdx += 2;
     }
+
+    let categoryParamIdx = 0;
     if (category) {
-      // Primary only — secondary-shelf matches unlock on claim (they live on
-      // the /directory surfaces, which all rows here have left).
-      whereClause += ` AND LOWER(dps.category) = LOWER($${paramIdx})`;
+      categoryParamIdx = paramIdx;
       params.push(category);
       paramIdx++;
     }
+    let cityParamIdx = 0;
     if (city) {
-      whereClause += ` AND LOWER(dps.city) = LOWER($${paramIdx})`;
+      cityParamIdx = paramIdx;
       params.push(city);
       paramIdx++;
     }
-    if (snapEbt) {
-      whereClause += ` AND dll.snap_ebt_reported = true`;
-    }
-    if (delivery) {
-      whereClause += ` AND dll.delivery_offered = true`;
-    }
-    if (pickup) {
-      whereClause += ` AND dll.pickup_offered = true`;
-    }
 
-    let orderBy = q ? 'product_match DESC, dll.business_name ASC' : 'dll.business_name ASC';
-    if (sort === 'city') orderBy = 'dll.city ASC, dll.business_name ASC';
-    if (sort === 'recent') orderBy = 'dps.published_at DESC';
-    if (sort === 'snap') orderBy = 'dll.snap_ebt_reported DESC, dll.business_name ASC';
+    const flagClause =
+      (snapEbt ? ` AND dll.snap_ebt_reported = true` : '') +
+      (delivery ? ` AND dll.delivery_offered = true` : '') +
+      (pickup ? ` AND dll.pickup_offered = true` : '');
+
+    const buildWhere = (origin: 'seed' | 'claimed') => {
+      let w = origin === 'seed'
+        ? `WHERE dps.status IN ('published', 'invited') AND dll.is_published = true`
+        : `WHERE dll.is_published = true AND dll.listing_origin = 'claimed'`;
+      w += qClause;
+      if (categoryParamIdx) {
+        w += origin === 'seed'
+          ? ` AND LOWER(dps.category) = LOWER($${categoryParamIdx})`
+          : ` AND (
+               LOWER(dll.primary_category) = LOWER($${categoryParamIdx})
+               OR EXISTS (
+                 SELECT 1 FROM unnest(dll.secondary_categories) sec(label)
+                 WHERE LOWER(sec.label) = LOWER($${categoryParamIdx})
+               )
+             )`;
+      }
+      if (cityParamIdx) {
+        w += ` AND LOWER(${origin === 'seed' ? 'dps.city' : 'dll.city'}) = LOWER($${cityParamIdx})`;
+      }
+      return w + flagClause;
+    };
+
+    const seedWhere = buildWhere('seed');
+    const claimedWhere = buildWhere('claimed');
+
+    // Claimed rows rank above unclaimed seeds on ranked sorts; `recent` stays
+    // pure recency (claimed rows emit created_at as their published_at).
+    const claimedFirst = `(listing_origin = 'claimed') DESC, `;
+    let orderBy = q ? `product_match DESC, ${claimedFirst}business_name ASC` : `${claimedFirst}business_name ASC`;
+    if (sort === 'city') orderBy = `${claimedFirst}city ASC, business_name ASC`;
+    if (sort === 'recent') orderBy = 'published_at DESC';
+    if (sort === 'snap') orderBy = `${claimedFirst}snap_ebt_reported DESC, business_name ASC`;
+
+    const unionSql = `SELECT * FROM (
+        SELECT 'directory_seed' AS listing_origin,
+          dps.id AS seed_id, dps.status AS seed_status, dps.published_at,
+          dll.id, dll.tenant_id, dll.business_name, dll.slug, dll.address,
+          dll.city, dll.state, dll.zip_code, dll.phone, dll.latitude, dll.longitude,
+          dll.logo_url, dll.description, dll.snap_ebt_reported, dll.snap_ebt_source,
+          dll.delivery_offered, dll.pickup_offered,
+          dll.attributes, dll.public_disclaimer,
+          ${productMatchExpr} AS product_match,
+          dps.category, dps.city as seed_city, dps.state as seed_state,
+          pc.slug AS category_slug, pc.icon_emoji
+        FROM directory_presence_seeds dps
+        JOIN directory_listings_list dll ON dll.id = dps.listing_id
+        LEFT JOIN platform_categories pc ON LOWER(pc.name) = LOWER(dps.category)
+        ${seedWhere}
+
+        UNION ALL
+
+        SELECT 'claimed' AS listing_origin,
+          NULL AS seed_id, 'claimed' AS seed_status, dll.created_at AS published_at,
+          dll.id, dll.tenant_id, dll.business_name, dll.slug, dll.address,
+          dll.city, dll.state, dll.zip_code, dll.phone, dll.latitude, dll.longitude,
+          dll.logo_url, dll.description, dll.snap_ebt_reported, dll.snap_ebt_source,
+          dll.delivery_offered, dll.pickup_offered,
+          dll.attributes, dll.public_disclaimer,
+          ${productMatchExpr} AS product_match,
+          dll.primary_category AS category, dll.city as seed_city, dll.state as seed_state,
+          pc.slug AS category_slug, pc.icon_emoji
+        FROM directory_listings_list dll
+        LEFT JOIN platform_categories pc ON LOWER(pc.name) = LOWER(dll.primary_category)
+        ${claimedWhere}
+      ) combined`;
 
     // Count total
-    const countQuery = `SELECT COUNT(*) as total
-      FROM directory_presence_seeds dps
-      JOIN directory_listings_list dll ON dll.id = dps.listing_id
-      ${whereClause}`;
+    const countQuery = `SELECT COUNT(*) as total FROM (${unionSql}) u`;
     const countResult = await pool.query(countQuery, params);
     const total = parseInt(countResult.rows[0].total) || 0;
 
     // Fetch page
-    const dataQuery = `SELECT
-        dps.id AS seed_id,
-        dll.id, dll.tenant_id, dll.business_name, dll.slug, dll.address,
-        dll.city, dll.state, dll.zip_code, dll.phone, dll.latitude, dll.longitude,
-        dll.logo_url, dll.description, dll.snap_ebt_reported, dll.snap_ebt_source,
-        dll.delivery_offered, dll.pickup_offered,
-        dll.attributes, dll.public_disclaimer,
-        ${productMatchExpr} AS product_match,
-        dps.category, dps.city as seed_city, dps.state as seed_state,
-        dps.status AS seed_status,
-        pc.slug AS category_slug, pc.icon_emoji
-      FROM directory_presence_seeds dps
-      JOIN directory_listings_list dll ON dll.id = dps.listing_id
-      LEFT JOIN platform_categories pc ON LOWER(pc.name) = LOWER(dps.category)
-      ${whereClause}
+    const dataQuery = `${unionSql}
       ORDER BY ${orderBy}
       LIMIT $${paramIdx} OFFSET $${paramIdx + 1}`;
     params.push(perPage, offset);
@@ -1145,6 +1201,7 @@ router.get('/places/search', async (req: Request, res: Response) => {
       seedId: row.seed_id,
       categorySlug: row.category_slug || (row.category || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-'),
       iconEmoji: row.icon_emoji || null,
+      listingOrigin: row.listing_origin,
     }));
 
     res.json({
@@ -1468,22 +1525,55 @@ router.get('/places/city/:citySlug', async (req: Request, res: Response) => {
     // State-qualified slugs filter on dps.state too; bare city slugs keep the
     // legacy city-only match. The city compare is punctuation-insensitive so
     // slugified punctuation ('Coeur d'Alene' → 'coeur-d-alene') still matches.
-    const cityClause = `btrim(regexp_replace(lower(dps.city), '[^a-z0-9]+', ' ', 'g')) = $1`;
-    const stateClause = stateVariants ? ` AND lower(dps.state) = ANY($2::text[])` : '';
+    // Two-way pool — seeds file by dps.city/dps.state; claimed listings by
+    // dll.city/dll.state (same punctuation-insensitive compare).
+    const cityClauseFor = (col: string) => `btrim(regexp_replace(lower(${col}), '[^a-z0-9]+', ' ', 'g')) = $1`;
+    const stateClauseFor = (col: string) => (stateVariants ? ` AND lower(${col}) = ANY($2::text[])` : '');
     const marketParams: any[] = stateVariants ? [cityName, stateVariants] : [cityName];
 
-    let orderBy = 'dll.business_name ASC';
-    if (sort === 'recent') orderBy = 'dps.published_at DESC';
-    if (sort === 'snap') orderBy = 'dll.snap_ebt_reported DESC, dll.business_name ASC';
+    // Claimed rows rank above unclaimed seeds on name/snap sorts; `recent`
+    // stays pure recency (claimed rows emit created_at as published_at).
+    const claimedFirst = `(listing_origin = 'claimed') DESC, `;
+    let orderBy = `${claimedFirst}business_name ASC`;
+    if (sort === 'recent') orderBy = 'published_at DESC';
+    if (sort === 'snap') orderBy = `${claimedFirst}snap_ebt_reported DESC, business_name ASC`;
+
+    const marketUnionSql = `SELECT * FROM (
+       SELECT 'directory_seed' AS listing_origin, dps.category, dps.city AS seed_city, dps.state AS seed_state,
+         dps.published_at, dps.id AS seed_id,
+         dll.id, dll.tenant_id, dll.business_name, dll.slug, dll.address,
+         dll.city, dll.state, dll.zip_code, dll.phone, dll.latitude, dll.longitude,
+         dll.logo_url, dll.description, dll.snap_ebt_reported, dll.snap_ebt_source,
+         dll.delivery_offered, dll.pickup_offered,
+         dll.attributes, dll.public_disclaimer,
+         NULL::text[] AS secondary_categories,
+         pc.slug AS category_slug, pc.id AS category_id, pc.icon_emoji
+       FROM directory_presence_seeds dps
+       JOIN directory_listings_list dll ON dll.id = dps.listing_id
+       LEFT JOIN platform_categories pc ON LOWER(pc.name) = LOWER(dps.category)
+       WHERE dps.status IN ('published', 'invited') AND dll.is_published = true
+         AND ${cityClauseFor('dps.city')}${stateClauseFor('dps.state')}
+
+       UNION ALL
+
+       SELECT 'claimed' AS listing_origin, dll.primary_category AS category, dll.city AS seed_city, dll.state AS seed_state,
+         dll.created_at AS published_at, NULL AS seed_id,
+         dll.id, dll.tenant_id, dll.business_name, dll.slug, dll.address,
+         dll.city, dll.state, dll.zip_code, dll.phone, dll.latitude, dll.longitude,
+         dll.logo_url, dll.description, dll.snap_ebt_reported, dll.snap_ebt_source,
+         dll.delivery_offered, dll.pickup_offered,
+         dll.attributes, dll.public_disclaimer,
+         dll.secondary_categories,
+         pc.slug AS category_slug, pc.id AS category_id, pc.icon_emoji
+       FROM directory_listings_list dll
+       LEFT JOIN platform_categories pc ON LOWER(pc.name) = LOWER(dll.primary_category)
+       WHERE dll.is_published = true AND dll.listing_origin = 'claimed'
+         AND ${cityClauseFor('dll.city')}${stateClauseFor('dll.state')}
+     ) combined`;
 
     // Count total
     const countResult = await pool.query(
-      `SELECT COUNT(*) as total
-       FROM directory_presence_seeds dps
-       JOIN directory_listings_list dll ON dll.id = dps.listing_id
-       WHERE dps.status IN ('published', 'invited') AND dll.is_published = true
-        
-         AND ${cityClause}${stateClause}`,
+      `SELECT COUNT(*) as total FROM (${marketUnionSql}) u`,
       marketParams,
     );
     const total = parseInt(countResult.rows[0].total) || 0;
@@ -1496,13 +1586,9 @@ router.get('/places/city/:citySlug', async (req: Request, res: Response) => {
     // city. Then the location enrichment packet (same row the
     // /directory/location page renders) for SEO metadata + on-page copy.
     const stateResult = await pool.query(
-      `SELECT dps.city AS city, dps.state AS state, COUNT(*) AS cnt
-       FROM directory_presence_seeds dps
-       JOIN directory_listings_list dll ON dll.id = dps.listing_id
-       WHERE dps.status IN ('published', 'invited') AND dll.is_published = true
-        
-         AND ${cityClause}${stateClause}
-       GROUP BY dps.city, dps.state
+      `SELECT combined.city AS city, combined.state AS state, COUNT(*) AS cnt
+       FROM (${marketUnionSql}) combined
+       GROUP BY combined.city, combined.state
        ORDER BY cnt DESC
        LIMIT 1`,
       marketParams,
@@ -1550,20 +1636,7 @@ router.get('/places/city/:citySlug', async (req: Request, res: Response) => {
     }
 
     const result = await pool.query(
-      `SELECT
-         dll.id, dll.tenant_id, dll.business_name, dll.slug, dll.address,
-         dll.city, dll.state, dll.zip_code, dll.phone, dll.latitude, dll.longitude,
-         dll.logo_url, dll.description, dll.snap_ebt_reported, dll.snap_ebt_source,
-         dll.delivery_offered, dll.pickup_offered,
-         dll.attributes, dll.public_disclaimer,
-         dps.category, dps.city as seed_city, dps.state as seed_state,
-         pc.slug AS category_slug, pc.id AS category_id, pc.icon_emoji
-       FROM directory_presence_seeds dps
-       JOIN directory_listings_list dll ON dll.id = dps.listing_id
-       LEFT JOIN platform_categories pc ON LOWER(pc.name) = LOWER(dps.category)
-       WHERE dps.status IN ('published', 'invited') AND dll.is_published = true
-        
-         AND ${cityClause}${stateClause}
+      `${marketUnionSql}
        ORDER BY ${orderBy}
        LIMIT $${marketParams.length + 1} OFFSET $${marketParams.length + 2}`,
       [...marketParams, perPage, offset],
@@ -1590,21 +1663,30 @@ router.get('/places/city/:citySlug', async (req: Request, res: Response) => {
       attributes: Array.isArray(row.attributes) ? row.attributes : [],
       publicDisclaimer: row.public_disclaimer,
       category: row.category,
-      // Claim-gated — secondary shelves unlock when the owner claims; the
-      // unclaimed /place surface never projects them.
-      secondaryCategories: [] as string[],
+      // Secondary shelves unlock on claim — claimed rows carry their real
+      // filings; seeds project their primary shelf only.
+      secondaryCategories: Array.isArray(row.secondary_categories) ? row.secondary_categories : [],
       categorySlug: row.category_slug || (row.category || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-'),
       iconEmoji: row.icon_emoji || null,
+      listingOrigin: row.listing_origin,
     }));
 
-    // Group by category — the primary shelf only while the seed is unclaimed
-    // (mirrors /places/:categorySlug; secondary filings go live on claim).
+    // Group by category — seeds file on the primary shelf only; claimed rows
+    // also project each secondary filing as its own shelf group.
     const categoryMap: Record<string, { category: string; slug: string; iconEmoji: string | null; places: any[] }> = {};
     for (const p of places) {
+      const seen = new Set<string>();
       const shelfCats = [
         { name: p.category, slug: p.categorySlug, iconEmoji: p.iconEmoji },
+        ...(p.secondaryCategories as string[]).map((label: string) => ({
+          name: label,
+          slug: (label || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-'),
+          iconEmoji: null as string | null,
+        })),
       ];
       for (const shelf of shelfCats) {
+        if (!shelf.name || seen.has(shelf.name)) continue;
+        seen.add(shelf.name);
         if (!categoryMap[shelf.name]) {
           categoryMap[shelf.name] = { category: shelf.name, slug: shelf.slug, iconEmoji: shelf.iconEmoji, places: [] };
         }
@@ -1695,32 +1777,70 @@ router.get('/places-map', async (req: Request, res: Response) => {
     const city = req.query.city as string | undefined;
     const pool = getDirectPool();
 
-    let whereClause = `WHERE dps.status IN ('published', 'invited') AND dll.is_published = true AND dll.latitude IS NOT NULL AND dll.longitude IS NOT NULL`;
+    // Two-way pool — claimed listings pin too; their secondary_categories
+    // filings match the category filter (the claim-gated projection).
     const params: any[] = [];
     let paramIdx = 1;
 
+    let categoryParamIdx = 0;
     if (category) {
-      // Primary only — secondary filings are claim-gated.
-      whereClause += ` AND LOWER(dps.category) = LOWER($${paramIdx})`;
+      categoryParamIdx = paramIdx;
       params.push(category);
       paramIdx++;
     }
+    let cityParamIdx = 0;
     if (city) {
-      whereClause += ` AND LOWER(dps.city) = LOWER($${paramIdx})`;
+      cityParamIdx = paramIdx;
       params.push(city);
       paramIdx++;
     }
 
+    const buildWhere = (origin: 'seed' | 'claimed') => {
+      let w = origin === 'seed'
+        ? `WHERE dps.status IN ('published', 'invited') AND dll.is_published = true`
+        : `WHERE dll.is_published = true AND dll.listing_origin = 'claimed'`;
+      w += ` AND dll.latitude IS NOT NULL AND dll.longitude IS NOT NULL`;
+      if (categoryParamIdx) {
+        w += origin === 'seed'
+          ? ` AND LOWER(dps.category) = LOWER($${categoryParamIdx})`
+          : ` AND (
+               LOWER(dll.primary_category) = LOWER($${categoryParamIdx})
+               OR EXISTS (
+                 SELECT 1 FROM unnest(dll.secondary_categories) sec(label)
+                 WHERE LOWER(sec.label) = LOWER($${categoryParamIdx})
+               )
+             )`;
+      }
+      if (cityParamIdx) {
+        w += ` AND LOWER(${origin === 'seed' ? 'dps.city' : 'dll.city'}) = LOWER($${cityParamIdx})`;
+      }
+      return w;
+    };
+
     const result = await pool.query(
-      `SELECT
-         dll.id, dll.business_name, dll.slug, dll.latitude, dll.longitude,
-         dll.address, dll.city, dll.state, dll.snap_ebt_reported,
-         dps.category,
-         pc.slug AS category_slug
-       FROM directory_presence_seeds dps
-       JOIN directory_listings_list dll ON dll.id = dps.listing_id
-       LEFT JOIN platform_categories pc ON LOWER(pc.name) = LOWER(dps.category)
-       ${whereClause}
+      `SELECT * FROM (
+         SELECT 'directory_seed' AS listing_origin,
+           dll.id, dll.business_name, dll.slug, dll.latitude, dll.longitude,
+           dll.address, dll.city, dll.state, dll.snap_ebt_reported,
+           dps.category,
+           pc.slug AS category_slug
+         FROM directory_presence_seeds dps
+         JOIN directory_listings_list dll ON dll.id = dps.listing_id
+         LEFT JOIN platform_categories pc ON LOWER(pc.name) = LOWER(dps.category)
+         ${buildWhere('seed')}
+
+         UNION ALL
+
+         SELECT 'claimed' AS listing_origin,
+           dll.id, dll.business_name, dll.slug, dll.latitude, dll.longitude,
+           dll.address, dll.city, dll.state, dll.snap_ebt_reported,
+           dll.primary_category AS category,
+           pc.slug AS category_slug
+         FROM directory_listings_list dll
+         LEFT JOIN platform_categories pc ON LOWER(pc.name) = LOWER(dll.primary_category)
+         ${buildWhere('claimed')}
+       ) combined
+       ORDER BY (listing_origin = 'claimed') DESC
        LIMIT 500`,
       params,
     );
@@ -1737,6 +1857,7 @@ router.get('/places-map', async (req: Request, res: Response) => {
       snapEbt: row.snap_ebt_reported,
       category: row.category,
       categorySlug: row.category_slug || (row.category || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-'),
+      listingOrigin: row.listing_origin,
     }));
 
     res.json({ success: true, pins, count: pins.length });

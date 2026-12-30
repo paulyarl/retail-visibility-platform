@@ -28,6 +28,8 @@ interface PlaceResult {
   description: string | null;
   attributes?: Array<{ key?: string; label?: string; ownerConfirmed?: boolean; sourcePlatform?: string }>;
   productMatch?: boolean;
+  /** 'claimed' links to /directory/{slug}; absent/'directory_seed' to /place/{slug}. */
+  listingOrigin?: string | null;
 }
 
 interface SearchResponse {
@@ -301,7 +303,7 @@ function SearchPlaceCard({ place: p }: { place: PlaceResult }) {
 
   return (
     <Link
-      href={`/place/${p.slug}?source=search`}
+      href={`/${p.listingOrigin === 'claimed' ? 'directory' : 'place'}/${p.slug}?source=search`}
       className="bg-white border border-neutral-200 rounded-xl p-4 hover:border-violet-300 hover:shadow-md transition-all"
     >
       <div className="flex items-start gap-3">

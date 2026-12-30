@@ -391,6 +391,11 @@ export function UnifiedStoreCard({
                   <Store className="w-10 h-10 text-blue-600 dark:text-blue-400" />
                 </div>
               )}
+              {/* Hours sign — a small tag hung in the window's top-left corner,
+                  kept inside the band since the card clips overflow. */}
+              <div className="absolute top-0 left-4">
+                <HoursStatusBadge status={hoursStatus} className="shadow-md" />
+              </div>
               {isPromoted && (
                 <div className="absolute top-3 right-3">
                   <MantineBadge variant="default" className={`text-xs ${
@@ -427,14 +432,16 @@ export function UnifiedStoreCard({
                 {listing.businessName}
                 {listing.isDemo && <DemoBadge isDemo={listing.isDemo} demoExpiresAt={listing.demoExpiresAt} size="sm" />}
               </Text></Link>
-              <Group gap={4} mt={1}>
-                <MapPin size={14} className="text-gray-500" />
-                <Text size="sm" c="dimmed" lineClamp={1}>
+              <Group gap={4} mt={1} wrap="nowrap">
+                <MapPin size={14} className="text-gray-500 shrink-0" />
+                <Text size="sm" c="dimmed" lineClamp={1} className="flex-1 min-w-0">
                   {formattedAddress || 'Location not available'}
                 </Text>
-                 <HoursStatusBadge status={hoursStatus} />
               </Group>
-              <HoursStatusMessage status={hoursStatus} className="mt-1" />
+              <Group gap={6} mt={1} align="center" wrap="nowrap">
+                {!showLogo && <HoursStatusBadge status={hoursStatus} className="shrink-0" />}
+                <HoursStatusMessage status={hoursStatus} className="min-w-0 flex-1" />
+              </Group>
             </div>
             {!showLogo && isPromoted && (
               <MantineBadge
@@ -489,11 +496,11 @@ export function UnifiedStoreCard({
         </Card.Section>
 
         {/* Features Section - Enhanced Badge Card Pattern */}
-        <Card.Section mb="md">
+        <Card.Section mb="md" className="mt-auto">
           <Text mb="xs" size="sm" fw={500} c="dimmed">
             Store Highlights
           </Text>
-          <Group gap={6} wrap="nowrap">
+          <Group gap={6}>
             {/* Category Badge - Primary */}
             <MantineBadge 
               className="vs-store-highlight-chip"

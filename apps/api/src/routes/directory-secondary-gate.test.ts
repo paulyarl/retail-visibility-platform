@@ -8,9 +8,12 @@
  *      secondary arm on `org_standing_mode IS DISTINCT FROM 'directory_seed'`
  *      (the canonical unclaimed-seed marker — covers volunteered listing
  *      origins, not just 'directory_seed').
- *   2. /place surfaces (seed-only rows) never read dll.secondary_categories
- *      at all — the shelf index, category shelf, search, map, city shelf and
- *      the places sitemap all file seeds by primary only.
+ *   2. /place surfaces are two-way unions (seeds + claimed listings). The
+ *      SEED branch still files by primary only — it never reads
+ *      dll.secondary_categories/unnest; the CLAIMED branch legitimately
+ *      projects secondary_categories (the claim-gated multi-shelf benefit),
+ *      always inside a `listing_origin = 'claimed'` arm. The places sitemap
+ *      remains seed-only (claimed listings are sitemap'd under /directory).
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import express from 'express';
@@ -135,56 +138,66 @@ describe('GET /api/directory/mv/categories/:slug — shelf membership claim-gate
   });
 });
 
-describe('/place surfaces — primary-only while unclaimed', () => {
-  it('/places shelf index never reads dll.secondary_categories', async () => {
+describe('/place surfaces — seeds primary-only; claimed project all shelves', () => {
+  it('/places shelf index: seed branch files primary-only, claimed branch projects', async () => {
     const res = await request(placesApp()).get('/api/public/directory/places');
 
     expect(res.status).toBe(200);
-    for (const sql of sqlCalls()) {
-      expect(sql).not.toContain('dll.secondary_categories');
-    }
+    const sql = sqlCalls().find((s) => s.includes('UNION ALL'))!;
+    const [seedArm, claimedArm] = sql.split('UNION ALL');
+    expect(seedArm).not.toContain('secondary_categories');
+    expect(seedArm).not.toContain('unnest');
+    expect(claimedArm).toContain('dll.secondary_categories');
+    expect(claimedArm).toContain("listing_origin = 'claimed'");
   });
 
-  it('/places/:categorySlug matches the primary shelf only', async () => {
+  it('/places/:categorySlug: seed branch primary-only, claimed branch projects', async () => {
     const res = await request(placesApp()).get(
       '/api/public/directory/places/halal-grocery',
     );
 
     expect(res.status).toBe(200);
-    for (const sql of sqlCalls()) {
-      expect(sql).not.toContain('dll.secondary_categories');
-      expect(sql).not.toContain('unnest');
-    }
+    const sql = sqlCalls().find((s) => s.includes('UNION ALL'))!;
+    const [seedArm, claimedArm] = sql.split('UNION ALL');
+    expect(seedArm).not.toContain('dll.secondary_categories');
+    expect(seedArm).not.toContain('unnest');
+    expect(claimedArm).toContain('unnest(dll.secondary_categories)');
+    expect(claimedArm).toContain("listing_origin = 'claimed'");
   });
 
-  it('/places/search?category= matches the primary shelf only', async () => {
+  it('/places/search?category=: seed branch primary-only, claimed branch projects', async () => {
     const res = await request(placesApp()).get(
       '/api/public/directory/places/search?category=Halal%20Grocery',
     );
 
     expect(res.status).toBe(200);
-    for (const sql of sqlCalls()) {
-      expect(sql).not.toContain('dll.secondary_categories');
-    }
+    const sql = sqlCalls().find((s) => s.includes('UNION ALL'))!;
+    const [seedArm, claimedArm] = sql.split('UNION ALL');
+    expect(seedArm).not.toContain('dll.secondary_categories');
+    expect(claimedArm).toContain('unnest(dll.secondary_categories)');
+    expect(claimedArm).toContain("listing_origin = 'claimed'");
   });
 
-  it('/places-map?category= matches the primary shelf only', async () => {
+  it('/places-map?category=: seed branch primary-only, claimed branch projects', async () => {
     const res = await request(placesApp()).get(
       '/api/public/directory/places-map?category=Halal%20Grocery',
     );
 
     expect(res.status).toBe(200);
-    for (const sql of sqlCalls()) {
-      expect(sql).not.toContain('dll.secondary_categories');
-    }
+    const sql = sqlCalls().find((s) => s.includes('UNION ALL'))!;
+    const [seedArm, claimedArm] = sql.split('UNION ALL');
+    expect(seedArm).not.toContain('dll.secondary_categories');
+    expect(seedArm).not.toContain('unnest');
+    expect(claimedArm).toContain('unnest(dll.secondary_categories)');
+    expect(claimedArm).toContain("listing_origin = 'claimed'");
   });
 
-  it('/places/city/:citySlug emits empty secondaryCategories on every place', async () => {
+  it('/places/city/:citySlug projects secondaries for claimed rows only', async () => {
     poolQuery.mockImplementation(async (sql: string) => {
       const s = String(sql);
-      if (s.includes('COUNT(*) as total')) return { rows: [{ total: '1' }] };
+      if (s.includes('COUNT(*) as total')) return { rows: [{ total: '2' }] };
       if (s.includes('COUNT(*) AS cnt')) {
-        return { rows: [{ city: 'Indianapolis', state: 'Indiana', cnt: '1' }] };
+        return { rows: [{ city: 'Indianapolis', state: 'Indiana', cnt: '2' }] };
       }
       if (s.includes('dll.business_name')) {
         return {
@@ -197,6 +210,19 @@ describe('/place surfaces — primary-only while unclaimed', () => {
               category: 'Halal Grocery',
               seed_city: 'Indianapolis',
               seed_state: 'Indiana',
+              listing_origin: 'directory_seed',
+              secondary_categories: null,
+            },
+            {
+              id: 'dll-2',
+              tenant_id: 't-2',
+              business_name: 'Claimed Mart',
+              slug: 'claimed-mart',
+              category: 'Halal Grocery',
+              seed_city: 'Indianapolis',
+              seed_state: 'Indiana',
+              listing_origin: 'claimed',
+              secondary_categories: ['African Goods'],
             },
           ],
         };
@@ -209,10 +235,13 @@ describe('/place surfaces — primary-only while unclaimed', () => {
     );
 
     expect(res.status).toBe(200);
-    expect(res.body.places[0].secondaryCategories).toEqual([]);
-    // Shelf grouping is primary-only — a place lands in exactly one group.
-    expect(res.body.categories).toHaveLength(1);
-    expect(res.body.categories[0].category).toBe('Halal Grocery');
+    const seed = res.body.places.find((p: any) => p.listingOrigin === 'directory_seed');
+    const claimed = res.body.places.find((p: any) => p.listingOrigin === 'claimed');
+    expect(seed.secondaryCategories).toEqual([]);
+    expect(claimed.secondaryCategories).toEqual(['African Goods']);
+    // Seed lands in one group; the claimed row projects its secondary shelf.
+    expect(res.body.categories).toHaveLength(2);
+    expect(res.body.categories.map((c: any) => c.category).sort()).toEqual(['African Goods', 'Halal Grocery']);
   });
 });
 
