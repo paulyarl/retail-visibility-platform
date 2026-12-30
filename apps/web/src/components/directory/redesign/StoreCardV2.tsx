@@ -64,6 +64,10 @@ export default function StoreCardV2({
   const logoUrl = store.logoUrl || store.logo;
   const bannerUrl = store.bannerUrl || store.coverImage;
 
+  const formattedAddress = [store.address, store.city, store.state, store.zipCode]
+    .filter(Boolean)
+    .join(', ');
+
   const handleDirectoryClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -150,7 +154,7 @@ export default function StoreCardV2({
             isEditorial ? 'aspect-[16/10]' : 'aspect-video'
           } bg-neutral-100 dark:bg-neutral-800 overflow-hidden ${
             !bannerUrl && !logoUrl
-              ? (store.isPromoted || store.isFeatured || store.distance != null || statusVisible)
+              ? (store.isPromoted || store.isFeatured || statusVisible)
                 ? 'vs-store-card-no-media'
                 : 'vs-store-card-no-media-plain'
               : ''
@@ -206,13 +210,6 @@ export default function StoreCardV2({
             </span>
           )}
 
-          {/* Distance badge */}
-          {store.distance != null && (
-            <span className="absolute top-3 right-3 inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium bg-white/90 dark:bg-neutral-900/90 text-blue-700 dark:text-blue-300 shadow-sm">
-              <Navigation className="w-3 h-3" />
-              {store.distance.toFixed(1)} mi
-            </span>
-          )}
         </div>
 
         {/* Content */}
@@ -253,14 +250,18 @@ export default function StoreCardV2({
               <SuggestionBadge listingOrigin={store.listingOrigin} communitySuggested={store.communitySuggested} />
           </div>
 
-          {/* Location + Hours */}
-          <div className="flex items-center gap-2 flex-wrap">
-            {(store.city || store.state) && (
-              <span className="flex items-center gap-1 text-sm text-neutral-500 dark:text-neutral-400">
-                <MapPin className="w-3.5 h-3.5" />
-                {store.city}
-                {store.city && store.state ? ', ' : ''}
-                {store.state}
+          {/* Location + Hours — full street line, ellipsis past the distance */}
+          <div className="flex items-center gap-2 flex-nowrap">
+            <span className="flex items-center gap-1 min-w-0 flex-1 text-sm text-neutral-500 dark:text-neutral-400">
+              <MapPin className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">
+                {formattedAddress || 'Location not available'}
+              </span>
+            </span>
+            {store.distance != null && (
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 dark:text-blue-300 shrink-0">
+                <Navigation className="w-3 h-3" />
+                {store.distance.toFixed(1)} mi
               </span>
             )}
           </div>
