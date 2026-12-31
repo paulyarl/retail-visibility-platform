@@ -1162,6 +1162,29 @@ export class MarketingHotProspectService extends BaseService {
         fillIfEmpty(campaign.address_country, nap.country_code, 'address_country');
       }
 
+      // ── social_profiles ─────────────────────────────────────────────
+      // digital_footprint.social_profiles ({platform,url}) is the analyst's
+      // found-social inventory. Merge, don't overwrite: existing campaign
+      // entries (often owner-verified via the queue path) are preserved and
+      // audit entries fill platforms/URLs the campaign lacks.
+      const auditSocials = (Array.isArray(digitalFootprint.social_profiles)
+        ? digitalFootprint.social_profiles
+        : [])
+        .filter((s: any) => s && typeof s.platform === 'string' && typeof s.url === 'string' && s.url.trim())
+        .map((s: any) => ({ platform: s.platform, url: s.url }));
+      if (auditSocials.length > 0) {
+        const existingSocials = Array.isArray(campaign.social_profiles) ? campaign.social_profiles : [];
+        const seenSocials = new Set(
+          existingSocials.map((s: any) => `${String(s?.platform ?? '').toLowerCase()}|${String(s?.url ?? '').toLowerCase()}`),
+        );
+        const socialAdditions = auditSocials.filter(
+          (s: any) => !seenSocials.has(`${s.platform.toLowerCase()}|${s.url.toLowerCase()}`),
+        );
+        if (socialAdditions.length > 0) {
+          updateData.social_profiles = [...existingSocials, ...socialAdditions];
+        }
+      }
+
       if (Object.keys(updateData).length > 0) {
         const beforeContacts = {
           business_name: campaign.business_name,
@@ -1169,6 +1192,7 @@ export class MarketingHotProspectService extends BaseService {
           website_url: campaign.website_url,
           email: campaign.email,
           address_line1: campaign.address_line1,
+          social_profiles: campaign.social_profiles,
         };
         await this.prisma.mkt_campaigns_list.update({
           where: { id: campaign.id },
@@ -1189,6 +1213,12 @@ export class MarketingHotProspectService extends BaseService {
         }
         if (updateData.address_line1 && updateData.address_line1 !== beforeContacts.address_line1) {
           report.contactsSynced.push('address');
+        }
+        if (
+          updateData.social_profiles
+          && JSON.stringify(updateData.social_profiles) !== JSON.stringify(beforeContacts.social_profiles ?? [])
+        ) {
+          report.contactsSynced.push('social_profiles');
         }
       }
 

@@ -2905,6 +2905,15 @@ router.post('/:id/category-identification/act', async (req: any, res: Response) 
       review_count: null,
     }));
 
+    // Social profiles ride the same handoff — the analyst emits them under
+    // digital_footprint.social_profiles ({platform,url}); entries with no URL
+    // carry nothing the campaign can use.
+    const auditSocialProfiles = (Array.isArray(auditDigitalFootprint.social_profiles)
+      ? auditDigitalFootprint.social_profiles
+      : [])
+      .filter((s: any) => s && typeof s.platform === 'string' && typeof s.url === 'string' && s.url.trim())
+      .map((s: any) => ({ platform: s.platform, url: s.url }));
+
     // Dual-lane attribution carry (COMPETITIVE_WEAKNESS_ATTRIBUTION_SPEC §8):
     // a prospect found by both discovery lanes carries merged attribution on
     // its queue row. Category identification re-routes the same business
@@ -3065,6 +3074,7 @@ router.post('/:id/category-identification/act', async (req: any, res: Response) 
           addressZip: auditNap.postal_code ?? undefined,
           addressCountry: auditNap.country_code ?? undefined,
           directoryProfiles: napDirectoryProfiles.length > 0 ? napDirectoryProfiles : undefined,
+          socialProfiles: auditSocialProfiles.length > 0 ? auditSocialProfiles : undefined,
           // Carried dual-lane discovery attribution (spec §8) — the spawned
           // campaign is born with the merged evidence + partial verdict a
           // queue promotion would produce, not attribution-free.
@@ -3279,6 +3289,10 @@ router.post('/:id/category-identification/act', async (req: any, res: Response) 
         address_country: auditNap.country_code ?? null,
         // Structured NAP block for downstream consumers / UI display
         nap: auditNap,
+        // Social profiles from the audit's digital_footprint — read by
+        // createCampaignFromQueue as verifiedSocialProfiles and written to
+        // the promoted campaign's social_profiles.
+        social_profiles: auditSocialProfiles.length > 0 ? auditSocialProfiles : undefined,
         // Carried dual-lane attribution (spec §8) — keeps the merged
         // discovery evidence on the new category's row so promotion
         // produces the same discovery_context + partial verdict.
