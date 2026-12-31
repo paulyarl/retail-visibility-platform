@@ -149,6 +149,11 @@ export interface ApiResult<T> {
      * `message` is the developer-facing description of the same failure.
      */
     userMessage?: string;
+    /**
+     * Conflict passthrough — a structural-duplicate 409 carries the existing
+     * campaign's id so callers can link to it instead of just showing text.
+     */
+    existingCampaignId?: string;
   };
   status?: number;
   metadata?: {

@@ -135,6 +135,13 @@ export const globalErrorHandler = (
     (response as any).details = err.details;
   }
 
+  // ConflictError carries the existing campaign id on structural-duplicate
+  // 409s (stamped by MarketingCampaignService.createCampaign) — surface it so
+  // clients can hotlink the holder instead of only printing the message.
+  if ((err as any).existingCampaignId) {
+    (response as any).existing_campaign_id = (err as any).existingCampaignId;
+  }
+
   // Log error (logger routes to console, file, DB, Sentry transports)
   const logMeta = {
     method: req.method,

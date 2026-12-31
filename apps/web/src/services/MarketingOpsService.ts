@@ -3096,7 +3096,23 @@ class MarketingOpsService extends AdminApiSingleton {
       0,
     );
     if (!result.success) {
-      throw new Error(typeof result.error === 'string' ? result.error : 'Failed to create campaign');
+      const apiErr = typeof result.error === 'object' && result.error ? result.error : null;
+      const message = apiErr?.message
+        || (typeof result.error === 'string' ? result.error : null)
+        || 'Failed to create campaign';
+      const err: any = new Error(message);
+      if (apiErr) {
+        if (apiErr.status) err.status = apiErr.status;
+        if (apiErr.code) err.code = apiErr.code;
+        if (apiErr.existingCampaignId) err.existingCampaignId = apiErr.existingCampaignId;
+      }
+      // Older API builds only embed the holder's id in the conflict message
+      // text — parse it so callers can still hotlink.
+      if (!err.existingCampaignId && apiErr?.code === 'conflict') {
+        const m = message.match(/\((?:id|display_id)=([a-z0-9_-]+)\)/i);
+        if (m) err.existingCampaignId = m[1];
+      }
+      throw err;
     }
     await this.invalidateCachePattern('mkt-ops-campaign');
     return result.data?.data ?? result.data;
@@ -7516,33 +7532,50 @@ class MarketingOpsService extends AdminApiSingleton {
     state?: string;
     title?: string;
     parentCampaignId?: string;
-  }): Promise<Campaign> {
+  }): Promise<{ campaign: Campaign; created: boolean }> {
     const isLocation = input.kind === 'location';
     const isNational = input.city.trim().toLowerCase() === '__all__';
     const title = input.title?.trim() || (isLocation
       ? `Location Enrichment - ${isNational ? 'National' : `${input.city}${input.state ? `, ${input.state}` : ''}`}`
       : `Category Enrichment - ${input.category ?? 'Category'} - ${isNational ? 'National' : `${input.city}${input.state ? `, ${input.state}` : ''}`}`);
 
-    const campaign = await this.createCampaign({
-      scope: isLocation ? 'city' : 'category',
-      campaign_category: 'directory_enrichment',
-      category: isLocation ? '__location__' : (input.category ?? ''),
-      city: input.city,
-      state: input.state,
-      title,
-      parent_campaign_id: input.parentCampaignId,
-    });
+    let campaign: Campaign;
+    let created = true;
+    try {
+      campaign = await this.createCampaign({
+        scope: isLocation ? 'city' : 'category',
+        campaign_category: 'directory_enrichment',
+        category: isLocation ? '__location__' : (input.category ?? ''),
+        city: input.city,
+        state: input.state,
+        title,
+        parent_campaign_id: input.parentCampaignId,
+      });
+    } catch (err: any) {
+      // Structural-duplicate 409 — the signature holder already exists.
+      // Surface it (callers hotlink to it) instead of failing; the id is
+      // stamped on the thrown error by createCampaign above.
+      if (!err?.existingCampaignId) throw err;
+      created = false;
+      try {
+        campaign = await this.getCampaign(err.existingCampaignId);
+      } catch {
+        campaign = { id: err.existingCampaignId, title: null } as unknown as Campaign;
+      }
+    }
 
     if (input.parentCampaignId) {
       // Belt-and-suspenders: attach via the guarded endpoint too so the
       // child relationship is validated even if the passthrough is removed.
+      // Runs on the already-exists path too — the endpoint 409s (ignored) if
+      // the holder is parented elsewhere.
       try {
         await this.attachProvingGroundChild(input.parentCampaignId, campaign.id);
       } catch {
         // Already parented via the create passthrough — ignore.
       }
     }
-    return campaign;
+    return { campaign, created };
   }
 
   /** POST /:id/enrich-sweep — PG shelf coverage sweep. First-fills every

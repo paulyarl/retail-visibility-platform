@@ -263,7 +263,7 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
   const [enrichCampaignBusy, setEnrichCampaignBusy] = useState<'category' | 'location' | 'national' | 'national-location' | null>(null);
   const [enrichMenuOpen, setEnrichMenuOpen] = useState<'location' | 'category' | 'national' | null>(null);
   const [enrichCampaignError, setEnrichCampaignError] = useState<string | null>(null);
-  const [enrichCampaignCreated, setEnrichCampaignCreated] = useState<{ id: string; title: string | null } | null>(null);
+  const [enrichCampaignCreated, setEnrichCampaignCreated] = useState<{ id: string; title: string | null; existed?: boolean } | null>(null);
   // Shelf sweep — one-click coverage for the PG's full category × market
   // domain (declared ∪ per-prospect categories incl. secondaries).
   const [sweepBusy, setSweepBusy] = useState(false);
@@ -630,14 +630,14 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
     setEnrichCampaignError(null);
     setEnrichCampaignCreated(null);
     try {
-      const created = await marketingOpsService.createEnrichmentCampaign({
+      const { campaign: created, created: wasCreated } = await marketingOpsService.createEnrichmentCampaign({
         kind: kind === 'national' ? 'category' : kind === 'national-location' ? 'location' : kind,
         category: kind === 'location' || kind === 'national-location' ? undefined : campaign.category ?? undefined,
         city: isNationalKind ? '__all__' : campaign.city!,
         state: isNationalKind ? '__all__' : (campaign.state ?? undefined),
         parentCampaignId: campaignId,
       });
-      setEnrichCampaignCreated({ id: created.id, title: created.title });
+      setEnrichCampaignCreated({ id: created.id, title: created.title, existed: !wasCreated });
       await load();
     } catch (err: any) {
       setEnrichCampaignError(err.message || 'Failed to create enrichment campaign');
@@ -1400,7 +1400,9 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
               <div className="mt-2">
                 {enrichCampaignCreated && (
                   <p className="text-xs text-green-700 dark:text-green-400">
-                    Enrichment campaign created and attached —{' '}
+                    {enrichCampaignCreated.existed
+                      ? 'A matching campaign already exists — re-run it to produce a versioned output: '
+                      : 'Enrichment campaign created and attached — '}
                     <Link
                       href={`/settings/admin/marketing-ops/campaigns/${enrichCampaignCreated.id}`}
                       className="font-medium underline"

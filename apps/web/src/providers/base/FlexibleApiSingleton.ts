@@ -193,6 +193,7 @@ export abstract class FlexibleApiSingleton extends EnhancedFlexibleApiSingleton 
         let errorMessage = `HTTP ${response.status}: ${response.statusText}`;
         let errorCode = 'HTTP_ERROR';
         let errorUserMessage: string | undefined;
+        let existingCampaignId: string | undefined;
 
         try {
           const errorData = await response.json();
@@ -232,6 +233,11 @@ export abstract class FlexibleApiSingleton extends EnhancedFlexibleApiSingleton 
           if (typeof errorData.userMessage === 'string') {
             errorUserMessage = errorData.userMessage;
           }
+          // Conflict passthrough — a structural-duplicate 409 stamps the
+          // holder campaign's id so callers can link to it.
+          if (typeof errorData.existing_campaign_id === 'string') {
+            existingCampaignId = errorData.existing_campaign_id;
+          }
         } catch (parseError) {
           // If we can't parse JSON, use default message
           clientLogger.warn('[FlexibleApiSingleton] Could not parse error response:', { detail: parseError });
@@ -244,7 +250,8 @@ export abstract class FlexibleApiSingleton extends EnhancedFlexibleApiSingleton 
             status: response.status,
             message: errorMessage,
             code: errorCode,
-            userMessage: errorUserMessage
+            userMessage: errorUserMessage,
+            existingCampaignId
           }
         } as ApiResult<T>;
       }
