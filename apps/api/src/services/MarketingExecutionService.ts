@@ -17,7 +17,7 @@ import { MarketingPromptService, extractJsonCandidates, stripLlmJsonArtifacts } 
 import MarketingCampaignService from './MarketingCampaignService';
 import { generateMarketingAuditId } from '../lib/id-generator';
 import { formatCampaignAddress } from '../lib/canonical-nap';
-import { CATEGORY_ENRICHMENT_SCHEMA_NAME, LOCATION_ENRICHMENT_SCHEMA_NAME, CATEGORY_SET_ENRICHMENT_SCHEMA_NAME } from '../validators/directory-enrichment.schema';
+import { CATEGORY_ENRICHMENT_SCHEMA_NAME, LOCATION_ENRICHMENT_SCHEMA_NAME, CATEGORY_SET_ENRICHMENT_SCHEMA_NAME, NATIONAL_LOCATION_ENRICHMENT_PROMPT_SUFFIX } from '../validators/directory-enrichment.schema';
 import aiProviderFactory from './ai-providers';
 import { unifiedConfig } from '../config/unifiedConfig';
 import { ScopeMismatchError, assertScopeCompatible, SCOPE_VARIABLES } from './scope-utils';
@@ -2543,7 +2543,10 @@ export class MarketingExecutionService extends BaseService {
 
         locBlocks.push(this.formatNationalSurfaceBlock('location'));
         return {
-          renderedPrompt: this.appendPromptSuffix(baseRendered + '\n' + locBlocks.join('\n\n') + enrichmentVocabSuffix, promptSuffix),
+          // National packets get the national-flavored schema suffix — the
+          // shared location suffix asks for a city name + "Columbus, OH"
+          // example, which invites a wrong guess the applier would strip.
+          renderedPrompt: this.appendPromptSuffix(baseRendered + '\n' + locBlocks.join('\n\n') + enrichmentVocabSuffix, NATIONAL_LOCATION_ENRICHMENT_PROMPT_SUFFIX),
           resolution: { profile_id: null, profile_version: null, intelligence_mode: 'none' },
         };
       }

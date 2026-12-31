@@ -325,6 +325,14 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
   // Category filter for the flat (non-cascade) campaign dropdown — narrows
   // long same-scope lists (e.g. directory_enrichment set campaigns).
   const [flatCategoryFilter, setFlatCategoryFilter] = useState('');
+  // National ('__all__') campaigns make the category filter meaningless —
+  // the packet resolves from the campaign's national scope, not a category
+  // pick. Hide the dropdown so it can't imply otherwise, and clear any
+  // prior filter so it can't silently narrow the campaign list.
+  const isNationalCampaign = (selectedCampaign?.city ?? '').trim().toLowerCase() === '__all__';
+  useEffect(() => {
+    if (isNationalCampaign && flatCategoryFilter) setFlatCategoryFilter('');
+  }, [isNationalCampaign, flatCategoryFilter]);
   const flatCategories = useMemo(() => {
     const seen = new Set<string>();
     const list: string[] = [];
@@ -512,6 +520,14 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
       return;
     }
     setSelectedCampaignId(match.id);
+    // Narrow the flat campaign list to the deep-linked campaign's own
+    // category — the workspace opens focused on its lane instead of
+    // "All categories". Purely a list filter; resolution always uses the
+    // selected campaign's category regardless. National ('__all__')
+    // campaigns skip it — the dropdown is hidden for them anyway.
+    if (match.category && (match.city ?? '').trim().toLowerCase() !== '__all__') {
+      setFlatCategoryFilter(match.category);
+    }
     setAutoSelected(true);
   }, [autoSelected, initialCampaignId, loading, template, campaigns]);
 
@@ -1108,7 +1124,7 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
                 <>
                   {/* Default: flat campaign dropdown (business/category/city
                       scopes + intelligence establishment template) */}
-                  {flatCategories.length > 1 && (
+                  {flatCategories.length > 1 && !isNationalCampaign && (
                     <div>
                       <label className="block text-xs font-medium text-gray-500 dark:text-gray-500 mb-1">Category</label>
                       <select
@@ -1118,7 +1134,7 @@ export default function PromptWorkspaceClient({ templateId, initialCampaignId, i
                       >
                         <option value="">All categories</option>
                         {flatCategories.map((cat) => (
-                          <option key={cat} value={cat}>{cat}</option>
+                          <option key={cat} value={cat}>{cat === '__location__' ? 'Location (all categories)' : cat}</option>
                         ))}
                       </select>
                     </div>

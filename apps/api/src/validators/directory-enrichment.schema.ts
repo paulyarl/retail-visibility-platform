@@ -390,3 +390,64 @@ Return your response as JSON matching this exact schema:
 }
 
 Return ONLY the JSON object, no markdown fences, no commentary.`;
+
+/**
+ * National ('__all__') variant — substituted at render time for campaigns
+ * whose city is '__all__' (same seam as the NATIONAL LOCATION template
+ * swap in MarketingExecutionService). The location echoes are pinned to
+ * the national literals so the model can't invent a city; field guidance
+ * matches the national template body (market_gaps carry regions,
+ * metro_dynamics carry covered states/metros, city_profile is the
+ * platform's national coverage profile). The applier ignores the echoes
+ * regardless — campaign city/state are authoritative.
+ */
+export const NATIONAL_LOCATION_ENRICHMENT_PROMPT_SUFFIX = `
+
+Return your response as JSON matching this exact schema — this is the NATIONAL (all-markets) packet; the location echoes are fixed literals:
+{
+  "city": "__all__",
+  "state": "__all__",
+  "location_name": "United States",
+  "meta_title": "<SEO title, <= 70 chars — no city or state name>",
+  "description": "<meta description, <= 300 chars, browse-oriented copy for the national coverage page>",
+  "keywords": ["<keyword>", ...],
+  "secondary_categories": ["<category strong across the national business mix>", ...],
+  "schema_type_hint": "<schema.org type hint, e.g. CollectionPage>",
+  "top_categories": ["<category>", ...],
+  "body_copy": "<1-2 short paragraphs of visible on-page copy for the national page top>",
+  "shopper_guide": "<1-2 paragraphs of 'how to browse nationally' guidance for shoppers>",
+  "faq": [
+    {"question": "<question>", "answer": "<answer>"},
+    ...
+  ],
+  "area_breakdown": [
+    {"area_name": "<covered state or metro>", "description": "<what this state/metro's coverage is known for>", "strong_categories": ["<category>", ...]},
+    ...
+  ],
+  "context": {
+    "market_summary": "<analyst-facing summary of the platform's national coverage>",
+    "top_categories": ["<category>", ...],
+    "secondary_categories": ["<category>", ...],
+    "keywords": ["<national-level search term>", ...],
+    "notable_areas": ["<covered metro or market>", ...],
+    "market_notes": "<optional free-text notes for downstream work>",
+    "city_profile": {
+      "metro_description": "<qualitative: e.g. 'multi-state coverage concentrated in Midwest metros'>",
+      "major_industries": ["<industry>", ...],
+      "growth_trajectory": "<qualitative: e.g. 'expanding into adjacent metros'>",
+      "demographic_character": "<qualitative>",
+      "market_character": "<1-2 sentences: overall national market character>"
+    },
+    "market_gaps": [
+      {"category": "<uncovered or thin region or market>", "signal": "<why it reads as a gap>", "area": "<optional area>"},
+      ...
+    ],
+    "metro_context": "<shopper-facing: how the directory organizes geographically — coverage by state, how markets relate within a state>",
+    "metro_dynamics": [
+      {"city": "<covered state or metro name>", "state": "<2-letter state>", "relationship": "<coverage role, e.g. 'largest covered market'>", "character": "<qualitative>", "business_scene": "<optional: dominant business types>", "notes": "<optional: coverage notes>"},
+      ...
+    ]
+  }
+}
+
+Return ONLY the JSON object, no markdown fences, no commentary.`;
