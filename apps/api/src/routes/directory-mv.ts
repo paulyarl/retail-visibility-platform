@@ -89,13 +89,16 @@ export function normalizeListingHours(businessHours: any): any | null {
       }
     }
   }
-  // Period-array shape (tenant-style hours) — computeStoreStatus reads
-  // `periods` directly when the listing carries no day-map.
-  const hasDayMap = Object.keys(normalized).some((key) => key !== 'timezone');
-  if (!hasDayMap && Array.isArray(businessHours.periods)) {
+  // Period-array shape (tenant-style hours) — computeStoreStatus prefers
+  // `periods` when present, so keep it alongside the day-map (multi-period
+  // days) and pass special overrides through so holiday closures apply.
+  if (Array.isArray(businessHours.periods) && businessHours.periods.length > 0) {
     normalized.periods = businessHours.periods;
   }
-  return Object.keys(normalized).length > 0 ? normalized : null;
+  if (Array.isArray(businessHours.special) && businessHours.special.length > 0) {
+    normalized.special = businessHours.special;
+  }
+  return Object.keys(normalized).some((key) => key !== 'timezone') ? normalized : null;
 }
 
 /**

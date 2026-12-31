@@ -230,7 +230,7 @@ class PublicTenantInfoService extends PublicApiSingleton {
         `/api/public/tenants/${tenantId}/business-hours`,
         {},
         `public-business-hours-${tenantId}`,
-        this.cacheTTL
+        60 * 1000 // 60s — hours must reflect a merchant's save promptly
       );
       if (!result.success){
         clientLogger.error('[PublicTenantInfoService] Failed to get business hours:', { detail: result.error });

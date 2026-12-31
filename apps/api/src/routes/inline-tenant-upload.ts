@@ -55,6 +55,7 @@ const tenantProfileSchema = z.object({
   logo_url: nullableOptionalString,
   banner_url: nullableOptionalString,
   social_links: z.record(z.string(), z.string()).nullable().optional(),
+  hours: z.any().optional(),
   latitude: optionalCoordinate,
   longitude: optionalCoordinate,
   display_map: z.boolean().optional(),
@@ -183,6 +184,7 @@ router.patch("/api/tenant/profile", authenticateToken, checkTenantAccess, async 
         business_description: delta.business_description,
         seo_title: delta.seo_title,
         social_links: delta.social_links,
+        hours: delta.hours,
       };
 
       Object.entries(optionalMappings).forEach(([field, value]) => {
@@ -211,6 +213,15 @@ router.patch("/api/tenant/profile", authenticateToken, checkTenantAccess, async 
         basePrisma.$queryRaw`SELECT tenant_id, business_name, address_line1, address_line2, city, state, postal_code, country_code, phone_number, email, website, contact_person, logo_url, banner_url, business_description, seo_title, hours, social_links, seo_tags, latitude, longitude, display_map, map_privacy_mode, gbp_category_id, gbp_category_name, gbp_category_last_mirrored, gbp_category_sync_status, updated_at FROM "tenant_business_profiles_list" WHERE tenant_id = ${tenant_id}`
       );
       console.log(`[PATCH /tenant/profile] Created new profile:`, result);
+    }
+
+    // Hours were part of the profile delta — drop hours/status caches.
+    if (delta.hours !== undefined) {
+      const { invalidateBusinessHoursCaches, syncDirectoryListingHours } = await import('../utils/business-hours-utils');
+      const slug = await syncDirectoryListingHours(tenant_id);
+      await invalidateBusinessHoursCaches(tenant_id);
+      const { triggerRevalidate } = await import('../utils/revalidate');
+      void triggerRevalidate(tenant_id, slug ? [`/directory/${slug}`] : undefined).catch(() => {});
     }
 
     // Update tenant name if business_name changed

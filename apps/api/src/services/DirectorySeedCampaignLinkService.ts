@@ -1333,8 +1333,14 @@ class DirectorySeedCampaignLinkService {
           updated_at: new Date(),
         },
       });
-      const { updateBusinessProfileHours } = await import('../utils/business-hours-utils');
+      const {
+        updateBusinessProfileHours,
+        syncDirectoryListingHours,
+        invalidateBusinessHoursCaches,
+      } = await import('../utils/business-hours-utils');
       await updateBusinessProfileHours(tenantId);
+      await syncDirectoryListingHours(tenantId);
+      await invalidateBusinessHoursCaches(tenantId);
     }
 
     // Write provenance rows (upsert by seed_id + field_key)

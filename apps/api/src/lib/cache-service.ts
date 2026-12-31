@@ -146,6 +146,8 @@ export const set = async (key: string, data: any, ttl?: number): Promise<void> =
   if (redisClient) {
     try {
       await redisClient.setEx(key, cacheTtl, JSON.stringify({ data, timestamp: Date.now() }));
+      // Drop any stale fallback entry so a later Redis miss cannot resurrect it.
+      fallbackCache.delete(key);
       return;
     } catch (error) {
       // console.warn('[CacheService] Redis set failed, using fallback:', error);
@@ -170,13 +172,13 @@ export const del = async (key: string): Promise<void> => {
   if (redisClient) {
     try {
       await redisClient.del(key);
-      return;
     } catch (error) {
       // console.warn('[CacheService] Redis del failed, using fallback:', error);
     }
   }
 
-  // Fallback to in-memory cache
+  // Always drop the fallback entry too — otherwise a Redis miss falls through
+  // to a stale in-memory copy of the key we just invalidated.
   fallbackCache.delete(key);
 };
 
@@ -231,15 +233,17 @@ export const clear = async (pattern: string): Promise<void> => {
       if (keys.length > 0) {
         await redisClient.del(keys);
       }
-      return;
     } catch (error) {
       // console.warn('[CacheService] Redis clear failed, using fallback:', error);
     }
   }
 
-  // Fallback to in-memory cache
+  // Always sweep the fallback too (glob `*` wildcards, literal everything else).
+  const regex = new RegExp(
+    '^' + pattern.split('*').map(seg => seg.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$'
+  );
   for (const [key] of fallbackCache.entries()) {
-    if (key.startsWith(pattern)) {
+    if (regex.test(key)) {
       fallbackCache.delete(key);
     }
   }

@@ -69,6 +69,13 @@ router.post("/api/tenant/profile", authenticateToken, checkTenantAccess, async (
           updated_at: new Date(),
         }
       });
+      if (profileData.hours !== undefined) {
+        const { invalidateBusinessHoursCaches, syncDirectoryListingHours } = await import('../utils/business-hours-utils');
+        const slug = await syncDirectoryListingHours(tenant_id);
+        await invalidateBusinessHoursCaches(tenant_id);
+        const { triggerRevalidate } = await import('../utils/revalidate');
+        void triggerRevalidate(tenant_id, slug ? [`/directory/${slug}`] : undefined).catch(() => {});
+      }
       return res.json({ success: true, profile: updated });
     } else {
       const created = await prisma.tenant_business_profiles_list.create({
@@ -95,6 +102,13 @@ router.post("/api/tenant/profile", authenticateToken, checkTenantAccess, async (
           updated_at: new Date(),
         }
       });
+      if (profileData.hours !== undefined) {
+        const { invalidateBusinessHoursCaches, syncDirectoryListingHours } = await import('../utils/business-hours-utils');
+        const slug = await syncDirectoryListingHours(tenant_id);
+        await invalidateBusinessHoursCaches(tenant_id);
+        const { triggerRevalidate } = await import('../utils/revalidate');
+        void triggerRevalidate(tenant_id, slug ? [`/directory/${slug}`] : undefined).catch(() => {});
+      }
       return res.json({ success: true, profile: created });
     }
   } catch (error: any) {

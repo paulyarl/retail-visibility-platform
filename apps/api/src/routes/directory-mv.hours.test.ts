@@ -45,6 +45,24 @@ describe('normalizeListingHours', () => {
       }),
     ).toBeNull();
   });
+
+  it('keeps periods and special overrides alongside the day-map', () => {
+    const periods = [{ day: 'MONDAY', open: '09:00', close: '17:00' }];
+    const special = [{ date: '2026-12-31', isClosed: true, note: "New Year's Eve" }];
+    expect(
+      normalizeListingHours({
+        monday: { open: '09:00', close: '17:00' },
+        periods,
+        special,
+        timezone: 'America/New_York',
+      }),
+    ).toEqual({
+      timezone: 'America/New_York',
+      Monday: { open: '09:00', close: '17:00' },
+      periods,
+      special,
+    });
+  });
 });
 
 describe('computeIsOpenFromHours', () => {
@@ -77,6 +95,35 @@ describe('computeIsOpenFromHours', () => {
   it('returns null when the listing has no usable hours', () => {
     expect(computeIsOpenFromHours(null)).toBeNull();
     expect(computeIsOpenFromHours({})).toBeNull();
+  });
+
+  it('honors special-hours closures over the regular schedule', () => {
+    vi.useFakeTimers();
+    // Monday 2026-10-26 12:00 UTC = 08:00 EDT — regular hours are open.
+    vi.setSystemTime(new Date('2026-10-26T12:00:00Z'));
+    expect(
+      computeIsOpenFromHours({
+        monday: { open: '08:00', close: '20:00', closed: false },
+        special: [{ date: '2026-10-26', isClosed: true, note: 'Holiday' }],
+        timezone: 'America/New_York',
+      }),
+    ).toBe(false);
+  });
+
+  it('uses the periods array for multi-period days', () => {
+    vi.useFakeTimers();
+    // Monday 2026-10-26 16:30 UTC = 12:30 EDT — between the two periods.
+    vi.setSystemTime(new Date('2026-10-26T16:30:00Z'));
+    expect(
+      computeIsOpenFromHours({
+        monday: { open: '09:00', close: '12:00' },
+        periods: [
+          { day: 'MONDAY', open: '09:00', close: '12:00' },
+          { day: 'MONDAY', open: '13:00', close: '17:00' },
+        ],
+        timezone: 'America/New_York',
+      }),
+    ).toBe(false);
   });
 });
 

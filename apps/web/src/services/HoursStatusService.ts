@@ -7,6 +7,7 @@
 
 import { PublicApiSingleton } from '@/providers/base/PublicApiSingleton';
 import { AppContext, CacheIsolation } from '@/utils/contextCacheManager';
+import { contextAwareCacheService } from '@/services/contextAwareCacheService';
 import { clientLogger } from '@/lib/client-logger';
 import type { StoreStatus } from '@/lib/store-status';
 
@@ -34,8 +35,9 @@ class HoursStatusService extends PublicApiSingleton {
   // In-flight promise deduplication cache (prevents waterfall requests)
   private inFlightPromises = new Map<string, Promise<StoreStatus | null>>();
 
-  // TTL constants for different data types
-  private readonly HOURS_STATUS_TTL = 15 * 60 * 1000; // 15 minutes for hours status (changes throughout the day)
+  // TTL constants for different data types. Status flips at open/close
+  // boundaries and must not outlive a merchant's hours edit in another browser.
+  private readonly HOURS_STATUS_TTL = 2 * 60 * 1000; // 2 minutes for hours status (changes throughout the day)
 
   private constructor() {
     super('hours-status-service');
@@ -171,20 +173,16 @@ class HoursStatusService extends PublicApiSingleton {
    * Invalidate cache for a specific tenant
    */
   async invalidateCache(tenantId: string): Promise<void> {
-    const cacheKey = `hours-status-${tenantId}`;
-    await this.invalidateCache(cacheKey);
+    await contextAwareCacheService.removeByPattern(`hours-status-v2-${tenantId}*`);
     this.hoursStatus.delete(tenantId);
+    this.inFlightPromises.delete(tenantId);
   }
 
   /**
    * Invalidate all hours status cache
    */
   async invalidateAllCache(): Promise<void> {
-    // Clear all tenant-specific cache keys
-    const tenantIds = this.getCachedTenantIds();
-    const promises = tenantIds.map(tenantId => this.invalidateCache(tenantId));
-    
-    await Promise.all(promises);
+    await contextAwareCacheService.removeByPattern('hours-status-v2-*');
     this.clearAllCachedStatus();
   }
 

@@ -1,6 +1,19 @@
 import { prisma } from '../prisma';
 import { logger } from '../logger';
 import { usStateTimezone } from '../lib/us-timezone';
+import CacheService, { CacheKeys } from '../lib/cache-service';
+import { memoryCache, cacheKeys } from './cache';
+
+const DAY_NAMES = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+
+function normalizePeriodDay(day: unknown): string | undefined {
+  if (typeof day === 'number') return DAY_NAMES[day];
+  if (typeof day === 'string') {
+    const lower = day.toLowerCase();
+    return DAY_NAMES.includes(lower) ? lower : undefined;
+  }
+  return undefined;
+}
 
 /**
  * Builds combined business hours object for business profile storage
@@ -34,17 +47,15 @@ export async function buildCombinedHoursObject(tenantId: string): Promise<any | 
     if (regularHours?.periods) {
       const periods = regularHours.periods as any[];
       if (Array.isArray(periods)) {
-        // Convert periods array to day-based structure
+        // Convert periods array to day-based structure. Periods arrive with
+        // numeric days (0=Sunday, Google) or day-name strings (MONDAY).
         periods.forEach((period: any) => {
-          if (period.day && typeof period.day === 'number') {
-            const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-            const dayName = dayNames[period.day];
-            if (dayName) {
-              combinedHours[dayName] = {
-                open: period.open,
-                close: period.close,
-              };
-            }
+          const dayName = normalizePeriodDay(period?.day);
+          if (dayName && !period?.closed && !combinedHours[dayName]) {
+            combinedHours[dayName] = {
+              open: period.open,
+              close: period.close,
+            };
           }
         });
       }
@@ -173,5 +184,95 @@ export async function updateBusinessProfileHours(tenantId: string): Promise<void
     }
   } catch (error) {
     logger.error('[updateBusinessProfileHours] Error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
+  }
+}
+
+/**
+ * Clear every API-side cache that can hold a tenant's hours/status verdict.
+ * The public status endpoint (`GET /api/public/tenant/:tenantId/business-hours/status`)
+ * caches in `memoryCache` (per-process) and the authenticated/alias status
+ * endpoints cache through CacheService (Redis + fallback) — both must be
+ * dropped on any hours write so the next read reflects the save immediately
+ * instead of waiting out the TTL.
+ */
+export async function invalidateBusinessHoursCaches(tenantId: string): Promise<void> {
+  try {
+    memoryCache.delete(cacheKeys.businessHoursStatus(tenantId));
+    memoryCache.delete(cacheKeys.businessHoursData(tenantId));
+    await Promise.all([
+      CacheService.del(CacheKeys.BUSINESS_HOURS(tenantId)),
+      CacheService.del(CacheKeys.BUSINESS_HOURS_STATUS(tenantId)),
+    ]);
+  } catch (error) {
+    logger.error('[invalidateBusinessHoursCaches] Error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
+  }
+}
+
+/**
+ * Mirror the canonical hours (business_hours_list + business_hours_special_list)
+ * onto the tenant's directory listing. directory_listings_list.business_hours
+ * backs directory search's open-now chip/filter and the consolidated listing
+ * payload, and was otherwise only refreshed by an explicit profile sync or
+ * republish. Returns the listing slug (for web cache revalidation).
+ */
+export async function syncDirectoryListingHours(tenantId: string): Promise<string | null> {
+  try {
+    const [row, specials, listing] = await Promise.all([
+      prisma.business_hours_list.findUnique({ where: { tenant_id: tenantId } }),
+      prisma.business_hours_special_list.findMany({
+        where: { tenant_id: tenantId },
+        orderBy: [{ date: 'asc' }, { period_index: 'asc' }],
+      }),
+      prisma.directory_listings_list.findFirst({
+        where: { tenant_id: tenantId },
+        select: { slug: true, business_hours: true },
+      }),
+    ]);
+
+    if (!listing) return null;
+
+    const periods = Array.isArray(row?.periods) ? (row!.periods as any[]) : [];
+    const existing = (listing.business_hours && typeof listing.business_hours === 'object')
+      ? { ...(listing.business_hours as Record<string, any>) }
+      : {};
+
+    const listingHours: Record<string, any> = { ...existing };
+    delete listingHours.special;
+
+    if (row?.timezone) listingHours.timezone = row.timezone;
+
+    if (periods.length > 0) {
+      for (const day of DAY_NAMES) delete listingHours[day];
+      for (const period of periods) {
+        const dayName = normalizePeriodDay(period?.day);
+        if (!dayName || period?.closed || !period?.open || !period?.close) continue;
+        if (!listingHours[dayName]) listingHours[dayName] = { open: period.open, close: period.close };
+      }
+      listingHours.periods = periods;
+    }
+
+    if (specials.length > 0) {
+      listingHours.special = specials.map((sh: any) => ({
+        date: sh.date.toISOString().slice(0, 10),
+        endDate: sh.end_date ? sh.end_date.toISOString().slice(0, 10) : null,
+        open: sh.open,
+        close: sh.close,
+        isClosed: sh.isClosed,
+        note: sh.note,
+        holidayKey: sh.holiday_key,
+        occasionLabel: sh.occasion_label,
+      }));
+    }
+
+    await prisma.$executeRaw`
+      UPDATE directory_listings_list
+      SET business_hours = ${JSON.stringify(listingHours)}::jsonb,
+          updated_at = now()
+      WHERE tenant_id = ${tenantId}
+    `;
+    return listing.slug || null;
+  } catch (error) {
+    logger.error('[syncDirectoryListingHours] Error:', undefined, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
+    return null;
   }
 }

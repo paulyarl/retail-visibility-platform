@@ -2864,8 +2864,14 @@ class DirectoryPresenceSeedService {
       });
 
       // Keep the legacy business profile hours in sync.
-      const { updateBusinessProfileHours } = await import('../utils/business-hours-utils');
+      const {
+        updateBusinessProfileHours,
+        syncDirectoryListingHours,
+        invalidateBusinessHoursCaches,
+      } = await import('../utils/business-hours-utils');
       await updateBusinessProfileHours(tenantId);
+      await syncDirectoryListingHours(tenantId);
+      await invalidateBusinessHoursCaches(tenantId);
     }
 
     // If primary category changed, also update the seed's category column so

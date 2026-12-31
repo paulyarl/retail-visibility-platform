@@ -1413,6 +1413,10 @@ router.post('/:tenantId/business-hours/propagate', requireTenantAdmin, requirePr
     const { modeForChannel, applyModeFor } = await import('../services/OrgPropagationPolicyService');
     const hoursPolicyMode = modeForChannel(tenant.organizations_list?.metadata, 'hours');
     const hoursApplyMode = applyModeFor(hoursPolicyMode);
+    const {
+      invalidateBusinessHoursCaches,
+      syncDirectoryListingHours,
+    } = await import('../utils/business-hours-utils');
 
     // Propagate business hours to each location
     const results = {
@@ -1515,6 +1519,11 @@ router.post('/:tenantId/business-hours/propagate', requireTenantAdmin, requirePr
             }
           }
         }
+
+        // Propagated hours must show immediately on the member location.
+        const slug = await syncDirectoryListingHours(location.id);
+        await invalidateBusinessHoursCaches(location.id);
+        void triggerRevalidate(location.id, slug ? [`/directory/${slug}`] : undefined).catch(() => {});
       } catch (error: any) {
         logger.error(`Error propagating to tenant ${location.id}:`, req.ctx, { error: { name: (error as any)?.name || 'Error', message: (error as any)?.message || String(error), stack: (error as any)?.stack } });
         results.errors.push({

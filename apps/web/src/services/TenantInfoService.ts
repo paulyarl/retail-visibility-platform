@@ -392,7 +392,7 @@ class TenantInfoService extends TenantApiSingleton {
         `/api/tenant/${tenantId}/business-hours`,
         {},
         `tenant-business-hours-${tenantId}`,
-        this.cacheTTL,
+        60 * 1000, // 60s — hours must reflect a merchant's save promptly
         {
           context: AppContext.TENANT,
           isolation: CacheIsolation.TENANT,

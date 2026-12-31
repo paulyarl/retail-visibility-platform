@@ -69,7 +69,7 @@ class BusinessHoursService extends TenantApiSingleton {
 
   private constructor() {
     super('business-hours-service', {
-      ttl: 10 * 60 * 1000 // 10 minutes for business hours
+      ttl: 2 * 60 * 1000 // 2 minutes for business hours (invalidated on save)
     });
   }
 

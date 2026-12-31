@@ -26,6 +26,7 @@ const router = Router();
 
 // GET /api/public/tenant/:tenantId/business-hours/status
 router.get('/api/public/tenant/:tenantId/business-hours/status', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   const { tenantId } = req.params;
 
   try {

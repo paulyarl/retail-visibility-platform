@@ -122,7 +122,7 @@ class TenantPublicService extends PublicApiSingleton {
 
   // TTL for public tenant data (longer since it changes less frequently)
   private readonly PROFILE_TTL = 15 * 60 * 1000; // 15 minutes for public profiles
-  private readonly HOURS_TTL = 10 * 60 * 1000; // 10 minutes for business hours
+  private readonly HOURS_TTL = 60 * 1000; // 60s for business hours — must reflect a merchant's save promptly
 
   protected constructor() {
     super('tenant-public-singleton');

@@ -129,6 +129,10 @@ const adapters: Record<string, WriteBehindAdapter> = {
         }
       }
 
+      const { invalidateBusinessHoursCaches, syncDirectoryListingHours } = await import('../../utils/business-hours-utils');
+      await syncDirectoryListingHours(adapterCtx.tenantId);
+      await invalidateBusinessHoursCaches(adapterCtx.tenantId);
+
       logger.info('business_hours_write: hours written', adapterCtx.ctx, {
         tenantId: adapterCtx.tenantId,
         campaignId: adapterCtx.campaignId,

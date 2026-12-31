@@ -950,7 +950,7 @@ class DirectorySingletonService extends PublicApiSingleton {
       `/api/public/tenants/${tenantId}/business-hours`,
       {},
       `business-hours-v2-${tenantId}`, // v2 for timezone enhancement
-      this.CACHE_TTL_MEDIUM,
+      60 * 1000, // 60s — hours must reflect a merchant's save promptly on SSR
       {
         context: AppContext.SHOP,
         isolation: CacheIsolation.SHOP

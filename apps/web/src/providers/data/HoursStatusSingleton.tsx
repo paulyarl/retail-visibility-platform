@@ -26,7 +26,7 @@ class HoursStatusSingleton extends PublicApiSingleton {
 
   static getInstance(): HoursStatusSingleton {
     if (!HoursStatusSingleton.instance) {
-      HoursStatusSingleton.instance = new HoursStatusSingleton('hours-status-singleton');
+      HoursStatusSingleton.instance = new HoursStatusSingleton('hours-status-singleton', { ttl: 2 * 60 * 1000 });
     }
     return HoursStatusSingleton.instance;
   }

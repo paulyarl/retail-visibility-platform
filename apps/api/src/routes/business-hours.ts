@@ -5,12 +5,13 @@ import { generateGbpHoursSyncLogId, generateQuickStart, generateSpecialHoursId }
 import CacheService, { CacheKeys } from '../lib/cache-service';
 import BotKnowledgeEmbeddingService from '../services/BotKnowledgeEmbeddingService';
 import { logger } from '../logger';
+import { triggerRevalidate } from '../utils/revalidate';
 
-// Cache TTL constants
+// Cache TTL constants (seconds — CacheService.set expects seconds)
 const CACHE_TTL = {
-  BUSINESS_HOURS_STATUS: 5 * 60 * 1000, // 5 minutes
-  BUSINESS_HOURS_SPECIAL: 15 * 60 * 1000, // 15 minutes
-  BUSINESS_HOURS: 30 * 60 * 1000 // 30 minutes
+  BUSINESS_HOURS_STATUS: 5 * 60, // 5 minutes
+  BUSINESS_HOURS_SPECIAL: 15 * 60, // 15 minutes
+  BUSINESS_HOURS: 30 * 60 // 30 minutes
 };
 
 import { getTenantBusinessHours } from '../utils/business-hours-utils';
@@ -26,6 +27,7 @@ const mirrorAttempts = new Map<string, number>()
 // GET /api/public/tenants/:tenantId/business-hours
 publicBusinessHoursRouter.get('/business-hours',
   async (req: Request<{ tenantId: string }>, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store')
   const { tenantId } = req.params
   const { timezone, periods } = await getTenantBusinessHours(tenantId)
   res.json({ success: true, data: { timezone, periods } })
@@ -34,6 +36,7 @@ publicBusinessHoursRouter.get('/business-hours',
 // GET /api/tenant/:tenantId/business-hours (kept for authenticated callers)
 router.get('/tenant/:tenantId/business-hours',
   async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store')
   const { tenantId } = req.params
   const { timezone, periods } = await getTenantBusinessHours(tenantId)
   res.json({ success: true, data: { timezone, periods } })
@@ -42,6 +45,7 @@ router.get('/tenant/:tenantId/business-hours',
 // Alias: GET /api/business-hours/:tenantId (for frontend compatibility)
 router.get('/business-hours/:tenantId',
   async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store')
   const { tenantId } = req.params
   const { timezone, periods } = await getTenantBusinessHours(tenantId)
   res.json({ success: true, data: { timezone, periods } })
@@ -75,17 +79,23 @@ router.put('/tenant/:tenantId/business-hours',
     },
   })
 
-  // Invalidate cache for this tenant's business hours status
-  const cacheKey = CacheKeys.BUSINESS_HOURS(tenantId)
-  await CacheService.del(cacheKey);
-  // Also invalidate the status cache
-  const cacheKeyStatus = CacheKeys.BUSINESS_HOURS_STATUS(tenantId)
-  await CacheService.del(cacheKeyStatus);
-  console.log(`[Business Hours] Invalidated cache for tenant ${tenantId}`)
-
   // Update business profile hours
-  const { updateBusinessProfileHours } = await import('../utils/business-hours-utils');
+  const {
+    updateBusinessProfileHours,
+    syncDirectoryListingHours,
+    invalidateBusinessHoursCaches,
+  } = await import('../utils/business-hours-utils');
   await updateBusinessProfileHours(tenantId);
+
+  // Mirror canonical hours onto the directory listing (open-now chip / consolidated payload)
+  const slug = await syncDirectoryListingHours(tenantId);
+
+  // Drop every API-side hours/status cache (public memoryCache + CacheService)
+  await invalidateBusinessHoursCaches(tenantId);
+  console.log(`[Business Hours] Invalidated cache for tenant ${tenantId}`);
+
+  // Ask the web tier to drop its per-tenant hours caches too
+  void triggerRevalidate(tenantId, slug ? [`/directory/${slug}`] : undefined).catch(() => {});
 
   // Fire-and-forget: sync hours to Google Business Profile (gated by storefront + hours + GBP capabilities)
   import('../lib/google/capability-gate').then(({ isGBPHoursSyncAllowed }) => {
@@ -147,6 +157,7 @@ const mapSpecialRow = (r: any) => ({
 // GET /api/public/tenants/:tenantId/business-hours/special
 publicBusinessHoursRouter.get('/business-hours/special',
   async (req: Request<{ tenantId: string }>, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store')
   const { tenantId } = req.params
   const rows = await prisma.business_hours_special_list.findMany({ where: { tenant_id: tenantId }, orderBy: [{ date: 'asc' }, { period_index: 'asc' }] })
   res.json({ success: true, data: { overrides: rows.map(mapSpecialRow) } })
@@ -155,6 +166,7 @@ publicBusinessHoursRouter.get('/business-hours/special',
 // GET /api/tenant/:tenantId/business-hours/special (kept for authenticated callers)
 router.get('/tenant/:tenantId/business-hours/special',
   async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store')
   const { tenantId } = req.params
   const rows = await prisma.business_hours_special_list.findMany({ where: { tenant_id: tenantId }, orderBy: [{ date: 'asc' }, { period_index: 'asc' }] })
   res.json({ success: true, data: { overrides: rows.map(mapSpecialRow) } })
@@ -221,8 +233,15 @@ router.put('/tenant/:tenantId/business-hours/special',
   })
 
   // Update business profile hours
-  const { updateBusinessProfileHours } = await import('../utils/business-hours-utils');
+  const {
+    updateBusinessProfileHours,
+    syncDirectoryListingHours,
+    invalidateBusinessHoursCaches,
+  } = await import('../utils/business-hours-utils');
   await updateBusinessProfileHours(tenantId);
+
+  // Mirror canonical hours (regular + special) onto the directory listing
+  const slug = await syncDirectoryListingHours(tenantId);
 
   // Fire-and-forget: sync hours to Google Business Profile (gated by storefront + hours + GBP capabilities)
   import('../lib/google/capability-gate').then(({ isGBPHoursSyncAllowed }) => {
@@ -247,14 +266,12 @@ router.put('/tenant/:tenantId/business-hours/special',
   // Refresh hours embeddings (fire-and-forget)
   BotKnowledgeEmbeddingService.getInstance().refreshHoursEmbeddings(tenantId).catch(() => {});
 
-  // Invalidate cache for this tenant's business hours status
-  const cacheKey = CacheKeys.BUSINESS_HOURS(tenantId)
-  await CacheService.del(cacheKey);
+  // Drop every API-side hours/status cache (public memoryCache + CacheService)
+  await invalidateBusinessHoursCaches(tenantId);
 
-  // Also invalidate the status cache
-  const cacheKeyStatus = CacheKeys.BUSINESS_HOURS_STATUS(tenantId)
-  await CacheService.del(cacheKeyStatus);
-  
+  // Ask the web tier to drop its per-tenant hours caches too
+  void triggerRevalidate(tenantId, slug ? [`/directory/${slug}`] : undefined).catch(() => {});
+
   console.log(`[Business Hours] Invalidated cache for tenant ${tenantId} (special hours update)`)
 
   res.json({ success: true })
@@ -322,6 +339,7 @@ router.get('/tenant/:tenantId/gbp/hours/status',
 // GET /api/tenant/:tenantId/business-hours/status
 router.get('/tenant/:tenantId/business-hours/status',
   async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store')
   const { tenantId } = req.params
 
   try {
@@ -465,6 +483,7 @@ router.get('/tenant/:tenantId/business-hours/status',
 // Alias: GET /api/business-hours/status/:tenantId
 router.get('/business-hours/status/:tenantId',
   async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store')
   const { tenantId } = req.params
 
   try {

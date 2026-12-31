@@ -1,5 +1,8 @@
 import { AppContext, CacheIsolation } from '@/utils/contextCacheManager';
 import { TenantApiSingleton } from '../providers/base/TenantApiSingleton';
+import { contextAwareCacheService } from '@/services/contextAwareCacheService';
+import { hoursStatusService } from '@/services/HoursStatusService';
+import { hoursStatusSingleton } from '@/providers/data/HoursStatusSingleton';
 import { StoreStatus } from '@/hooks/useStoreStatus';
 import { Tenant } from './TenantTierService';
 import { clientLogger } from '@/lib/client-logger';
@@ -548,21 +551,34 @@ class TenantManagementService extends TenantApiSingleton {
   }
 
   /**
-   * Helper to invalidate all business hours related caches
+   * Helper to invalidate all business hours related caches.
+   * Keys are composed as `<semanticKey>|<url>:<context>:<isolation>` and live
+   * in several contexts (tenant, store, shop, directory, public), so sweep the
+   * context-aware cache service (all managers) by the semantic key prefix.
    */
   private async invalidateBusinessHoursCaches(tenantId: string): Promise<void> {
-    await this.invalidateCache(`tenant-profile-${tenantId}`);
-
-    const cacheKeys = [
-      `/api/${AppContext.TENANT}/${tenantId}/business-hours`,
-      `/api/${AppContext.TENANT}/${tenantId}/business-hours/status`,
-      `/api/${AppContext.PUBLIC}/${AppContext.TENANT}/${tenantId}/business-hours`,
-      `/api/${AppContext.PUBLIC}/${AppContext.TENANT}/${tenantId}/business-hours/status`
+    const patterns = [
+      `tenant-profile-${tenantId}*`,
+      `current-tenant-${tenantId}*`,
+      `business-hours-${tenantId}*`,
+      `business-hours-special-${tenantId}*`,
+      `tenant-business-hours-${tenantId}*`,
+      `public-business-hours-${tenantId}*`,
+      `tenant-hours-${tenantId}*`,
+      `tenant-store-status-${tenantId}*`,
+      `store-status-${tenantId}*`,
+      `hours-status-v2-${tenantId}*`,
+      `hours-status-${tenantId}*`,
+      `business-hours-v2-${tenantId}*`,
     ];
 
-    for (const key of cacheKeys) {
-      await this.invalidateCacheWithContext(`${key}`);
+    for (const pattern of patterns) {
+      await contextAwareCacheService.removeByPattern(pattern);
     }
+
+    // In-memory status maps outside the context cache (refresh on next read).
+    hoursStatusService.clearCachedStatus(tenantId);
+    await hoursStatusSingleton.clearTenantStatus(tenantId).catch(() => {});
   }
 
   /**
