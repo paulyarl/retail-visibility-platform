@@ -15,7 +15,7 @@
  * before scrolling — see HASH_TABS.
  */
 
-import { useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef, Fragment, type ReactNode } from 'react';
 import Link from 'next/link';
 import {
   Loader2, RefreshCw, X, ListChecks, GitBranch, AlertTriangle,
@@ -35,6 +35,7 @@ import directoryPresenceAdminService, {
   type CohortFunnelResponse,
   type PotentialDuplicateSeed,
 } from '@/services/DirectoryPresenceAdminService';
+import placesBrowsePublicService from '@/services/PlacesBrowsePublicService';
 import CampaignChecklistTab from '@/app/(platform)/settings/admin/marketing-ops/campaigns/[id]/CampaignChecklistTab';
 import IntelligenceDiscoveryAuditCard from '@/components/marketing-ops/IntelligenceDiscoveryAuditCard';
 import ProspectArtifactChips from '@/components/marketing-ops/ProspectArtifactChips';
@@ -253,6 +254,14 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
 
   // Category market enrichment status for this proving ground's (category, city, state)
   const [marketStatus, setMarketStatus] = useState<any | null>(null);
+  // Deploy-sequence lane coverage — the remaining enrichment slots this PG
+  // can deploy (local location + both national rows), shown as the ordered
+  // checklist strip in the enrichment block.
+  const [laneStatus, setLaneStatus] = useState<{
+    localLocation: any | null;
+    nationalCategory: any | null;
+    nationalLocation: any | null;
+  } | null>(null);
   const [enrichBusy, setEnrichBusy] = useState(false);
   const [enrichResult, setEnrichResult] = useState<string | null>(null);
   const [enrichError, setEnrichError] = useState<string | null>(null);
@@ -450,6 +459,18 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
           // Non-blocking: enrichment status is optional observability.
           setMarketStatus(null);
         }
+
+        // Deploy-sequence lanes — the local location row plus both national
+        // ('__all__') slots. Same optional-observability posture as
+        // marketStatus; each fetch fails soft so one miss can't blank the strip.
+        const soft = <T,>(p: Promise<T>) => p.catch(() => null as T | null);
+        Promise.all([
+          soft(placesBrowsePublicService.getLocationEnrichment(camp.city, camp.state)),
+          soft(directoryPresenceAdminService.getMarket({ category: camp.category, city: '__all__', state: '__all__' })),
+          soft(placesBrowsePublicService.getLocationEnrichment('__all__', '__all__')),
+        ]).then(([localLocation, nationalCategory, nationalLocation]) => {
+          setLaneStatus({ localLocation, nationalCategory, nationalLocation });
+        });
       }
 
       // Profile readiness — reuse the coverage endpoint (same data the
@@ -1379,23 +1400,80 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
                   onToggle={() => setEnrichMenuOpen(enrichMenuOpen === 'national' ? null : 'national')}
                   items={[
                     {
+                      key: 'location',
+                      title: 'Location — national coverage',
+                      sub: "National location campaign ('__all__') — the platform-wide coverage narrative packet (run first — it grounds category packets)",
+                      busy: enrichCampaignBusy === 'national-location',
+                      onClick: () => handleCreateEnrichmentCampaign('national-location'),
+                    },
+                    {
                       key: 'category',
                       title: `Category — ${campaign.category}`,
                       sub: "National category campaign ('__all__') — the packet the bare /place/category/<slug> page reads",
                       busy: enrichCampaignBusy === 'national',
                       onClick: () => handleCreateEnrichmentCampaign('national'),
                     },
-                    {
-                      key: 'location',
-                      title: 'Location — national coverage',
-                      sub: "National location campaign ('__all__') — the platform-wide coverage narrative packet",
-                      busy: enrichCampaignBusy === 'national-location',
-                      onClick: () => handleCreateEnrichmentCampaign('national-location'),
-                    },
                   ]}
                 />
               </div>
             </div>
+
+            {/* Deploy sequence — ordered lane coverage for this PG.
+                local before national, location before category; the shared
+                national location row grounds every national category packet. */}
+            {laneStatus && (() => {
+              const setChild = children.find((c) => (c.title ?? '').includes('Set Enrichment'));
+              const marketState = (m: any | null | undefined) =>
+                !m
+                  ? 'missing' as const
+                  : (m.triggerSource === 'campaign_run' || (m.composerVersion ?? 1) >= 2)
+                    ? 'done' as const
+                    : 'baseline' as const;
+              const dateOf = (m: any) => m?.enrichedAt ? new Date(m.enrichedAt).toLocaleDateString() : null;
+              const lanes: { key: string; label: string; title?: string; state: 'done' | 'baseline' | 'partial' | 'missing'; detail: string }[] = [
+                // Location lanes: the public endpoint doesn't expose
+                // provenance — a row means live copy, shown as done.
+                { key: 'loc-local', label: 'Local location', state: laneStatus.localLocation ? 'done' : 'missing', detail: dateOf(laneStatus.localLocation) ?? '—' },
+                { key: 'cat-local', label: 'Local category', state: marketState(marketStatus), detail: dateOf(marketStatus) ?? '—' },
+                {
+                  key: 'set', label: 'Set sweep',
+                  state: !setChild ? 'missing' : (setChild.audit_count ?? 0) > 0 ? 'done' : 'partial',
+                  detail: !setChild ? '—' : (setChild.audit_count ?? 0) > 0 ? 'set ran' : 'set created',
+                },
+                { key: 'loc-nat', label: 'National location', title: 'Shared national row — re-running its campaign refreshes it for every market', state: laneStatus.nationalLocation ? 'done' : 'missing', detail: dateOf(laneStatus.nationalLocation) ?? '—' },
+                { key: 'cat-nat', label: 'National category', state: marketState(laneStatus.nationalCategory), detail: dateOf(laneStatus.nationalCategory) ?? '—' },
+              ];
+              const nextIdx = lanes.findIndex((l) => l.state !== 'done');
+              return (
+                <div className="mt-2">
+                  <div className="flex flex-wrap items-center gap-x-1 gap-y-1.5">
+                    {lanes.map((l, i) => {
+                      const isNext = i === nextIdx;
+                      const cls = l.state === 'done'
+                        ? 'border-green-200 bg-green-50 text-green-700 dark:border-green-800 dark:bg-green-900/20 dark:text-green-400'
+                        : isNext
+                          ? 'border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-400'
+                          : 'border-gray-200 bg-gray-50 text-gray-400 dark:border-neutral-700 dark:bg-neutral-800 dark:text-gray-500';
+                      return (
+                        <Fragment key={l.key}>
+                          {i > 0 && <span className="text-gray-300 dark:text-gray-600 text-[10px]">→</span>}
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] ${cls}`}
+                            title={l.title}
+                          >
+                            <span className="font-medium">{i + 1} {l.label}</span>
+                            <span className="opacity-80">· {isNext ? `next — ${l.detail}` : l.detail}</span>
+                          </span>
+                        </Fragment>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-1 text-[10px] text-gray-400 dark:text-gray-500">
+                    Deploy order — local before national, location before category (the shared national location row grounds national category packets).
+                  </p>
+                </div>
+              );
+            })()}
             {(enrichCampaignCreated || enrichCampaignError) && (
               <div className="mt-2">
                 {enrichCampaignCreated && (
