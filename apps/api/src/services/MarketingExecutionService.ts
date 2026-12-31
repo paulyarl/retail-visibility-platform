@@ -124,6 +124,11 @@ export function checkOutputAgainstSchema(
  */
 export const NATIONAL_ESTABLISHMENT_TEMPLATE_ID = 'mpt-seed-intel-profile-establishment-national-001';
 export const NATIONAL_LOCATION_ENRICHMENT_TEMPLATE_ID = 'mpt-location-enrichment-national';
+// Same sentinel-keyed swap for the category lane — a '__all__' category
+// campaign renders this city-agnostic body (declares only {{category}}) so
+// the local template's "CITY: __all__" line can never leak into the prompt.
+// Seeded by seed-directory-enrichment-templates.ts.
+export const NATIONAL_CATEGORY_ENRICHMENT_TEMPLATE_ID = 'mpt-category-enrichment-national';
 
 /**
  * Deliverable-lane seek templates (DeliverableSourceService). The source-
@@ -1527,7 +1532,9 @@ export class MarketingExecutionService extends BaseService {
         ? NATIONAL_ESTABLISHMENT_TEMPLATE_ID
         : outputSchemaName === LOCATION_ENRICHMENT_SCHEMA_NAME
           ? NATIONAL_LOCATION_ENRICHMENT_TEMPLATE_ID
-          : null;
+          : outputSchemaName === CATEGORY_ENRICHMENT_SCHEMA_NAME
+            ? NATIONAL_CATEGORY_ENRICHMENT_TEMPLATE_ID
+            : null;
     if (nationalTemplateId && isNationalSentinel(input.campaign.city)) {
       try {
         const nationalTemplate = await MarketingPromptService.getInstance()

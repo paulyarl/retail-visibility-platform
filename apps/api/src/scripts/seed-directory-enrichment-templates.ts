@@ -307,7 +307,73 @@ Respond with a SINGLE JSON object only. No markdown fences, no commentary.`,
   isDefault: false,
 };
 
-const TEMPLATES = [CATEGORY_TEMPLATE, LOCATION_TEMPLATE, CATEGORY_SET_TEMPLATE, NATIONAL_LOCATION_TEMPLATE];
+// National Category Enrichment — the '__all__' variant. Selected
+// sentinel-keyed at render time (NATIONAL_CATEGORY_ENRICHMENT_TEMPLATE_ID)
+// for category campaigns whose city is '__all__'. The body is city-agnostic
+// by construction: it declares no {{city}}/{{state}} placeholders, so the
+// campaign's sentinel values can never leak into the rendered prompt.
+const NATIONAL_CATEGORY_TEMPLATE = {
+  id: 'mpt-category-enrichment-national',
+  name: 'Enrichment: National Category SEO',
+  promptType: 'enrichment' as const,
+  scope: 'category' as const,
+  body: `<!-- ${SEED_VERSION_MARKER} -->
+You are a local-SEO copywriter producing a directory enrichment packet for a business-category page on VisibleShelf, a public directory of local businesses — the NATIONAL category page that aggregates this category across every covered market.
+
+CATEGORY: {{category}}
+
+=== OBJECTIVE ===
+Produce the SEO + content packet that will power the public NATIONAL category page for this category — the city-agnostic surface shoppers reach without a market filter. It represents the category across ALL covered markets, not one city: it introduces the category, helps shoppers understand what these businesses do, and lets them drill into markets. Every field is market-agnostic — NO city or state names anywhere.
+
+=== TONE ===
+Uniform platform voice — the same register used on every public surface (business listings, category pages, location pages): warm and professional, like a knowledgeable local speaking to a neighbor. Welcoming and plain-spoken, never casual or promotional: no exclamation marks, no superlatives, no sales calls to action. The platform writes about categories and places from public information — never as or for a business. Applies to every shopper-facing field: description, body_copy, category_overview, shopper_guide, faq, context.category_summary, context.category_signals.
+
+=== WHAT GOOD LOOKS LIKE ===
+- meta_title: <= 70 chars. Pattern: "{Category} — VisibleShelf Places". No city or state name. Front-load the category noun.
+- description: <= 300 chars meta description. Browse-oriented: what this category is, that listings span covered markets and come from public information, and 1-2 related terms shoppers search.
+- keywords: 8-15 search terms — the category name, synonyms, "near me" variants, related product/service terms. No keyword stuffing, no competitor brand names, no city names.
+- secondary_categories: 3-6 closely related category names a shopper might also browse — emit verbatim labels from the KNOWN CATEGORIES vocabulary appended to this prompt whenever one fits (real categories, not invented niches).
+- schema_type_hint: the schema.org type that best fits the page — typically "CollectionPage" for a category listing page.
+- body_copy: 1-2 short paragraphs (<= 5000 chars total) of visible on-page copy for the top of the national category page — what shoppers find on this page, that listings span covered markets and come from public information. Warm and factual, per the TONE section. Definitional "what is this category" content belongs in category_overview, not here.
+- category_overview: 1-2 paragraphs (<= 5000 chars) of definitional content — what this category IS, what businesses in it do, who they serve. For shoppers who don't know the category (e.g. "African grocery stores sell pantry staples, fresh produce, frozen foods, and specialty products from African countries"). Distinct from body_copy (page intro) and shopper_guide (how to choose). This is "what is this category."
+- super_categories: 2-4 platform parent shelves this category belongs to — verbatim labels from the KNOWN CATEGORIES vocabulary (e.g. "Grocery Store" for a specialty grocery). Never generic industry buckets like "retail" or "food retail" — they are not shelves. Used for breadcrumbs on the category page.
+- sub_categories: 2-6 short specialization labels within this category (e.g. "West African grocery", "Afro-Caribbean grocery", "pan-African grocery") — emit chip-length names, NOT descriptive phrases like "full-line market with a butcher counter". Used for drill-down on the category page. Return an empty array if the category has no meaningful sub-specializations.
+- adjacent_categories: 2-5 sibling categories at the same taxonomy level — verbatim labels from the KNOWN CATEGORIES vocabulary when one fits (e.g. "Asian Grocery Store", "Mexican Grocery Store", "Indian Grocery Store"). Used for "Related categories" on the category page.
+- A category label may appear in only ONE of super_categories, secondary_categories, adjacent_categories — never repeat a label across these fields (e.g. do not put the parent shelf in secondary_categories).
+- shopper_guide: 1-2 short paragraphs (<= 5000 chars) of shopper guidance — what to look for when browsing businesses in this category, what makes a listing worth visiting, what to check (hours, website, product scope, reviews). Warm, helpful, per the TONE section. Distinct from body_copy (which is intro copy); this is "how to choose" guidance.
+- faq: 3-6 question/answer pairs shoppers might have about this category. Each answer 1-3 sentences, warm and factual, per the TONE section. Used for an FAQ section + FAQ schema on the page.
+
+=== REUSABLE CONTEXT (multiple consumers) ===
+Produce a context object consumed by business audit campaigns (the seed) for category-specific market awareness. All context fields → seed only. This context does NOT bleed onto the location surface.
+
+- context.category_summary: 1-2 paragraphs describing this category's national landscape — where these businesses tend to cluster, the overall shape of coverage, community context. Written in the platform voice — this text may appear verbatim on public seed reports shown to business owners.
+- context.keywords: category-level search terms for downstream use — exclude "near me" variants and page-level phrasing from the SEO keywords.
+- context.secondary_categories: the same set as the SEO packet's secondary_categories, for downstream use.
+- context.category_notes: optional free-text notes useful for downstream work (e.g. "concentrated in metros with large diaspora communities").
+- context.category_profile: STRUCTURAL characteristics of the category as a business type — the same description must hold for ANY US market. NEVER name a city, state, street, neighborhood, or any business. Fields: { business_model (qualitative: e.g. "typically independent, family-owned, single-location"), typical_products (qualitative: what they sell), customer_base (qualitative: who they serve), online_presence_pattern (qualitative: e.g. "varies widely — many rely on Google/Yelp only"), competitive_landscape (qualitative: e.g. "sparse in most US cities, concentrated in metro areas with large diaspora"), typical_scale (qualitative: e.g. "single-location, small team") }. Use qualitative descriptors, NOT specific revenue figures or employee counts.
+- context.category_signals: 3-6 signals that indicate a strong business in this category — category-scope patterns, not platform-by-platform checklists (e.g. "published hours with daily coverage", "clear category positioning", "community presence"). Lighter than a gold standard; helps the seed audit know what to look for. Phrase each signal in plain, shopper-safe language — they may appear on public seed reports as what customers look for in this category.
+- context.market_density: qualitative density assessment for this category across US cities (e.g. "sparse — few dedicated stores in most markets", "concentrated in a handful of metros"). Use qualitative descriptors, NOT specific counts.
+- context.prospect_signals: 3-5 signals to look for when prospecting businesses in this category (e.g. "businesses with 'international grocery' in their Google category", "businesses near existing international markets", "businesses with incomplete online presence — high opportunity"). Helps prospecting queue prioritization.
+
+=== RULES ===
+- Write for shoppers, not operators. No internal jargon, no "campaign", no "enrichment", no "coverage grid".
+- Every field is market-agnostic: NO single-city claims, neighborhood or corridor names, ZIPs, or "in <city>" phrasing anywhere in shopper-facing copy.
+- Do NOT invent business counts, ratings, or specific business names.
+- Do NOT include claims about business quality ("best", "top-rated") — the directory lists from public information.
+- Category name in copy should use natural casing (e.g. "African grocery stores").
+- You may draw on general knowledge about this category. Do not fabricate specific business names, counts, or ratings.
+
+=== OUTPUT REQUIREMENT ===
+Respond with a SINGLE JSON object only. No markdown fences, no commentary.`,
+  variables: ['category'],
+  outputSchema: {
+    name: CATEGORY_ENRICHMENT_SCHEMA_NAME,
+    description: 'National category enrichment packet — market-agnostic SEO + content for the national (all-markets) category page.',
+  },
+  isDefault: false,
+};
+
+const TEMPLATES = [CATEGORY_TEMPLATE, LOCATION_TEMPLATE, CATEGORY_SET_TEMPLATE, NATIONAL_LOCATION_TEMPLATE, NATIONAL_CATEGORY_TEMPLATE];
 
 async function main() {
   const service = MarketingPromptService.getInstance();

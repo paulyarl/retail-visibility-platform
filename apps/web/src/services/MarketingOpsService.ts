@@ -7520,7 +7520,7 @@ class MarketingOpsService extends AdminApiSingleton {
     const isLocation = input.kind === 'location';
     const isNational = input.city.trim().toLowerCase() === '__all__';
     const title = input.title?.trim() || (isLocation
-      ? `Location Enrichment - ${input.city}${input.state ? `, ${input.state}` : ''}`
+      ? `Location Enrichment - ${isNational ? 'National' : `${input.city}${input.state ? `, ${input.state}` : ''}`}`
       : `Category Enrichment - ${input.category ?? 'Category'} - ${isNational ? 'National' : `${input.city}${input.state ? `, ${input.state}` : ''}`}`);
 
     const campaign = await this.createCampaign({

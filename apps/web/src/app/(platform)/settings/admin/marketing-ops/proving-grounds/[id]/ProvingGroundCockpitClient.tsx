@@ -15,12 +15,12 @@
  * before scrolling — see HASH_TABS.
  */
 
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from 'react';
 import Link from 'next/link';
 import {
   Loader2, RefreshCw, X, ListChecks, GitBranch, AlertTriangle,
   ExternalLink, CheckCircle2, Circle, Link2, Unlink, Phone, Users, Search, MapPin,
-  Eye, Save, RotateCcw, Trash2, Layers, Globe,
+  Eye, Save, RotateCcw, Trash2, Layers, Globe, ChevronDown,
 } from 'lucide-react';
 import marketingOpsService, {
   type Audit,
@@ -164,6 +164,72 @@ function pgDomainOf(
 const promoteRank = (e: ProspectQueueEntry) =>
   !e.seed_id && e.priority === 'high' ? 0 : 1;
 
+// Enrichment campaign lane menu — grouped by write target (location /
+// category / national). Each item is one workspace the lane exposes: local
+// market packets, the category-set sweep, or a national ('__all__') packet.
+interface EnrichLaneItem {
+  key: string;
+  title: string;
+  sub: string;
+  busy?: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+}
+
+function EnrichLaneMenu({
+  label,
+  icon,
+  open,
+  onToggle,
+  items,
+}: {
+  label: string;
+  icon: ReactNode;
+  open: boolean;
+  onToggle: () => void;
+  items: EnrichLaneItem[];
+}) {
+  return (
+    <div className="relative">
+      <button
+        onClick={onToggle}
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-violet-700 bg-violet-50 border border-violet-200 rounded-lg hover:bg-violet-100 disabled:opacity-50 dark:bg-violet-900/20 dark:text-violet-300 dark:border-violet-800"
+      >
+        {icon}
+        {label}
+        <ChevronDown className="w-3.5 h-3.5" />
+      </button>
+      {open && (
+        <>
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-hidden
+            className="fixed inset-0 z-10 cursor-default"
+            onClick={onToggle}
+          />
+          <div className="absolute right-0 z-20 mt-1 w-80 rounded-lg border border-gray-200 bg-white py-1 shadow-lg dark:bg-neutral-800 dark:border-neutral-700">
+            {items.map((item) => (
+              <button
+                key={item.key}
+                onClick={item.onClick}
+                disabled={item.disabled || item.busy}
+                className="w-full px-3 py-2 text-left hover:bg-violet-50 disabled:opacity-50 dark:hover:bg-violet-900/20"
+              >
+                <span className="flex items-center gap-2 text-xs font-medium text-gray-800 dark:text-gray-200">
+                  {item.busy && <Loader2 className="w-3 h-3 animate-spin" />}
+                  {item.title}
+                </span>
+                <span className="mt-0.5 block text-[10px] text-gray-500 dark:text-gray-400">{item.sub}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 export default function ProvingGroundCockpitClient({ campaignId }: Props) {
   const [campaign, setCampaign] = useState<CampaignDetail | null>(null);
   const [children, setChildren] = useState<CampaignLineageEntry[]>([]);
@@ -194,7 +260,8 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
   // Directory enrichment lane — create a category/location enrichment
   // campaign prefilled with this proving ground's market and attach it as a
   // child (the attach guard accepts directory_enrichment children).
-  const [enrichCampaignBusy, setEnrichCampaignBusy] = useState<'category' | 'location' | 'national' | null>(null);
+  const [enrichCampaignBusy, setEnrichCampaignBusy] = useState<'category' | 'location' | 'national' | 'national-location' | null>(null);
+  const [enrichMenuOpen, setEnrichMenuOpen] = useState<'location' | 'category' | 'national' | null>(null);
   const [enrichCampaignError, setEnrichCampaignError] = useState<string | null>(null);
   const [enrichCampaignCreated, setEnrichCampaignCreated] = useState<{ id: string; title: string | null } | null>(null);
   // Shelf sweep — one-click coverage for the PG's full category × market
@@ -540,30 +607,34 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
   // Directory enrichment lane — spawn a category- or location-scope
   // enrichment campaign prefilled with this market and attach it as a child.
   // kind='national' is the category lane at the '__all__' sentinel — the
-  // packet the bare /place/category/<slug> page reads (city markets don't
-  // fall back). National needs the category only, not the PG's geo.
-  const handleCreateEnrichmentCampaign = async (kind: 'category' | 'location' | 'national') => {
+  // packet the bare /place/category/<slug> page reads; 'national-location'
+  // is the location lane at '__all__' (the national coverage page). City
+  // markets never fall back to these — each needs its own packet. National
+  // kinds need no city/state; 'national' still needs the category.
+  const handleCreateEnrichmentCampaign = async (kind: 'category' | 'location' | 'national' | 'national-location') => {
     if (!campaign || campaign.campaign_category !== 'proving_ground') {
       setEnrichCampaignError('Campaign is not a proving ground');
       return;
     }
-    if (kind !== 'national' && (!campaign.city || !campaign.state)) {
+    const isNationalKind = kind === 'national' || kind === 'national-location';
+    if (!isNationalKind && (!campaign.city || !campaign.state)) {
       setEnrichCampaignError('Campaign is missing city/state for enrichment');
       return;
     }
-    if (kind !== 'location' && !campaign.category) {
+    if (kind !== 'location' && kind !== 'national-location' && !campaign.category) {
       setEnrichCampaignError('Campaign is missing category for category enrichment');
       return;
     }
+    setEnrichMenuOpen(null);
     setEnrichCampaignBusy(kind);
     setEnrichCampaignError(null);
     setEnrichCampaignCreated(null);
     try {
       const created = await marketingOpsService.createEnrichmentCampaign({
-        kind: kind === 'national' ? 'category' : kind,
-        category: kind === 'location' ? undefined : campaign.category ?? undefined,
-        city: kind === 'national' ? '__all__' : campaign.city!,
-        state: kind === 'national' ? '__all__' : (campaign.state ?? undefined),
+        kind: kind === 'national' ? 'category' : kind === 'national-location' ? 'location' : kind,
+        category: kind === 'location' || kind === 'national-location' ? undefined : campaign.category ?? undefined,
+        city: isNationalKind ? '__all__' : campaign.city!,
+        state: isNationalKind ? '__all__' : (campaign.state ?? undefined),
         parentCampaignId: campaignId,
       });
       setEnrichCampaignCreated({ id: created.id, title: created.title });
@@ -1257,33 +1328,72 @@ export default function ProvingGroundCockpitClient({ campaignId }: Props) {
                   {enrichBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
                   Enrich Market Listings
                 </button>
-                <button
-                  onClick={() => handleCreateEnrichmentCampaign('category')}
-                  disabled={enrichCampaignBusy !== null}
-                  title="Create a directory_enrichment campaign for this category market and attach it under this proving ground"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-violet-700 bg-violet-50 border border-violet-200 rounded-lg hover:bg-violet-100 disabled:opacity-50 dark:bg-violet-900/20 dark:text-violet-300 dark:border-violet-800"
-                >
-                  {enrichCampaignBusy === 'category' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <GitBranch className="w-3.5 h-3.5" />}
-                  Category enrichment campaign
-                </button>
-                <button
-                  onClick={() => handleCreateEnrichmentCampaign('national')}
-                  disabled={enrichCampaignBusy !== null}
-                  title="Create a national ('__all__') directory_enrichment campaign for this category — writes the packet the bare /place/category/<slug> page reads"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-violet-700 bg-violet-50 border border-violet-200 rounded-lg hover:bg-violet-100 disabled:opacity-50 dark:bg-violet-900/20 dark:text-violet-300 dark:border-violet-800"
-                >
-                  {enrichCampaignBusy === 'national' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Globe className="w-3.5 h-3.5" />}
-                  National category campaign
-                </button>
-                <button
-                  onClick={() => handleCreateEnrichmentCampaign('location')}
-                  disabled={enrichCampaignBusy !== null}
-                  title="Create a directory_enrichment campaign for this location (city) and attach it under this proving ground"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-violet-700 bg-violet-50 border border-violet-200 rounded-lg hover:bg-violet-100 disabled:opacity-50 dark:bg-violet-900/20 dark:text-violet-300 dark:border-violet-800"
-                >
-                  {enrichCampaignBusy === 'location' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <MapPin className="w-3.5 h-3.5" />}
-                  Location enrichment campaign
-                </button>
+                <EnrichLaneMenu
+                  label="Location"
+                  icon={<MapPin className="w-3.5 h-3.5" />}
+                  open={enrichMenuOpen === 'location'}
+                  onToggle={() => setEnrichMenuOpen(enrichMenuOpen === 'location' ? null : 'location')}
+                  items={[
+                    {
+                      key: 'local',
+                      title: `Local — ${campaign.city}, ${campaign.state}`,
+                      sub: 'Location enrichment campaign for this market — writes the city location packet',
+                      busy: enrichCampaignBusy === 'location',
+                      onClick: () => handleCreateEnrichmentCampaign('location'),
+                    },
+                    {
+                      key: 'national',
+                      title: 'National — all markets',
+                      sub: "National location campaign ('__all__') — writes the platform-wide coverage packet",
+                      busy: enrichCampaignBusy === 'national-location',
+                      onClick: () => handleCreateEnrichmentCampaign('national-location'),
+                    },
+                  ]}
+                />
+                <EnrichLaneMenu
+                  label="Category"
+                  icon={<GitBranch className="w-3.5 h-3.5" />}
+                  open={enrichMenuOpen === 'category'}
+                  onToggle={() => setEnrichMenuOpen(enrichMenuOpen === 'category' ? null : 'category')}
+                  items={[
+                    {
+                      key: 'local',
+                      title: `Local — ${campaign.city}, ${campaign.state}`,
+                      sub: 'Category enrichment campaign for this category market — writes the city category packet',
+                      busy: enrichCampaignBusy === 'category',
+                      onClick: () => handleCreateEnrichmentCampaign('category'),
+                    },
+                    {
+                      key: 'set',
+                      title: 'Set — sweep uncovered markets',
+                      sub: "Shelf sweep — one set campaign over every uncovered category × market in this PG's domain",
+                      busy: sweepBusy,
+                      onClick: () => { setEnrichMenuOpen(null); handleShelfSweep(); },
+                    },
+                  ]}
+                />
+                <EnrichLaneMenu
+                  label="National"
+                  icon={<Globe className="w-3.5 h-3.5" />}
+                  open={enrichMenuOpen === 'national'}
+                  onToggle={() => setEnrichMenuOpen(enrichMenuOpen === 'national' ? null : 'national')}
+                  items={[
+                    {
+                      key: 'category',
+                      title: `Category — ${campaign.category}`,
+                      sub: "National category campaign ('__all__') — the packet the bare /place/category/<slug> page reads",
+                      busy: enrichCampaignBusy === 'national',
+                      onClick: () => handleCreateEnrichmentCampaign('national'),
+                    },
+                    {
+                      key: 'location',
+                      title: 'Location — national coverage',
+                      sub: "National location campaign ('__all__') — the platform-wide coverage narrative packet",
+                      busy: enrichCampaignBusy === 'national-location',
+                      onClick: () => handleCreateEnrichmentCampaign('national-location'),
+                    },
+                  ]}
+                />
               </div>
             </div>
             {(enrichCampaignCreated || enrichCampaignError) && (
