@@ -21,6 +21,7 @@ import { NotFoundError, ValidationError } from '../middleware/errorHandler';
 import { unifiedConfig } from '../config/unifiedConfig';
 import { generateMarketingAuditId, generateCampaignId } from '../lib/id-generator';
 import { addressParser } from '../lib/address-parser';
+import { extractAuditSocialProfiles, mergeAuditSocialProfiles } from '../lib/canonical-nap';
 import { isStubBusinessAnalysisAudit } from '../lib/marketing-audits';
 import CampaignTriageService from './CampaignTriageService';
 
@@ -948,6 +949,22 @@ export class MarketingHotProspectService extends BaseService {
         }
       }
 
+      // Social profiles — business_analysis audits carry social URLs in
+      // platforms.facebook.profile_url, channels_scanned, sources,
+      // render_controls, and observed_assets. Union-merge onto the campaign;
+      // existing entries win on platform|url collisions.
+      const mergedSocials = mergeAuditSocialProfiles(
+        (campaign as any).social_profiles,
+        extractAuditSocialProfiles(data),
+      );
+      if (mergedSocials) {
+        await this.prisma.mkt_campaigns_list.update({
+          where: { id: campaign.id },
+          data: { social_profiles: mergedSocials },
+        });
+        report.contactsSynced.push('social_profiles');
+      }
+
       // Derive hotness (seek has no top_opportunities — pass empty collections)
       const threshold = unifiedConfig.marketingOpsHotProspectThreshold;
       const hotReason = this.deriveHotness(business, new Set(), new Map(), threshold);
@@ -1163,26 +1180,17 @@ export class MarketingHotProspectService extends BaseService {
       }
 
       // ── social_profiles ─────────────────────────────────────────────
-      // digital_footprint.social_profiles ({platform,url}) is the analyst's
-      // found-social inventory. Merge, don't overwrite: existing campaign
-      // entries (often owner-verified via the queue path) are preserved and
-      // audit entries fill platforms/URLs the campaign lacks.
-      const auditSocials = (Array.isArray(digitalFootprint.social_profiles)
-        ? digitalFootprint.social_profiles
-        : [])
-        .filter((s: any) => s && typeof s.platform === 'string' && typeof s.url === 'string' && s.url.trim())
-        .map((s: any) => ({ platform: s.platform, url: s.url }));
-      if (auditSocials.length > 0) {
-        const existingSocials = Array.isArray(campaign.social_profiles) ? campaign.social_profiles : [];
-        const seenSocials = new Set(
-          existingSocials.map((s: any) => `${String(s?.platform ?? '').toLowerCase()}|${String(s?.url ?? '').toLowerCase()}`),
-        );
-        const socialAdditions = auditSocials.filter(
-          (s: any) => !seenSocials.has(`${s.platform.toLowerCase()}|${s.url.toLowerCase()}`),
-        );
-        if (socialAdditions.length > 0) {
-          updateData.social_profiles = [...existingSocials, ...socialAdditions];
-        }
+      // Audits surface social links in several slots (cat-id:
+      // digital_footprint.social_profiles / platforms_found; shared:
+      // platforms.*.profile_url, channels_scanned, sources, render_controls).
+      // extractAuditSocialProfiles walks them all; mergeAuditSocialProfiles
+      // unions onto the campaign without overwriting existing entries.
+      const mergedSocials = mergeAuditSocialProfiles(
+        campaign.social_profiles,
+        extractAuditSocialProfiles(data),
+      );
+      if (mergedSocials) {
+        updateData.social_profiles = mergedSocials;
       }
 
       if (Object.keys(updateData).length > 0) {

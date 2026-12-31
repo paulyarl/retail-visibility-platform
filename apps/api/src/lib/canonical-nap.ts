@@ -241,6 +241,167 @@ export function resolveCampaignNap(
   };
 }
 
+/**
+ * extractAuditSocialProfiles — pull every social-profile {platform,url} an
+ * audit payload carries, regardless of which schema slot the analyst used.
+ *
+ * Audits surface social links in many places: cat-id emits
+ * digital_footprint.social_profiles / platforms_found; business_analysis
+ * emits platforms.facebook.profile_url, channels_scanned, sources,
+ * render_controls.business_profile_url, and observed_assets.source_url.
+ * Reading only one slot silently drops the rest — this walks the known
+ * containers and keeps entries whose URL host (or explicit platform label)
+ * is a recognized social network.
+ *
+ * render_controls.control_url is deliberately excluded — it points at a
+ * DIFFERENT (control) business's profile.
+ */
+const SOCIAL_HOST_PLATFORM: Record<string, string> = {
+  'facebook.com': 'facebook',
+  'fb.com': 'facebook',
+  'fb.me': 'facebook',
+  'instagram.com': 'instagram',
+  'tiktok.com': 'tiktok',
+  'twitter.com': 'twitter',
+  'x.com': 'x',
+  'linkedin.com': 'linkedin',
+  'youtube.com': 'youtube',
+  'youtu.be': 'youtube',
+  'threads.net': 'threads',
+  'threads.com': 'threads',
+  'snapchat.com': 'snapchat',
+  'pinterest.com': 'pinterest',
+  'nextdoor.com': 'nextdoor',
+};
+
+const SOCIAL_PLATFORM_LABELS = new Set(Object.values(SOCIAL_HOST_PLATFORM));
+
+const normSocialUrl = (url: string): string =>
+  url.trim().toLowerCase().replace(/\/+$/, '');
+
+const hostOf = (url: string): string | null => {
+  try {
+    return new URL(url.trim()).hostname.toLowerCase().replace(/^www\.|^m\.|^business\./, '');
+  } catch {
+    return null;
+  }
+};
+
+const platformFromHost = (host: string | null): string | null => {
+  if (!host) return null;
+  if (SOCIAL_HOST_PLATFORM[host]) return SOCIAL_HOST_PLATFORM[host];
+  // Subdomain match (e.g. fr-fr.facebook.com, instagram.com stays exact)
+  for (const domain of Object.keys(SOCIAL_HOST_PLATFORM)) {
+    if (host.endsWith(`.${domain}`)) return SOCIAL_HOST_PLATFORM[domain];
+  }
+  return null;
+};
+
+const labelToPlatform = (label: unknown): string | null => {
+  const s = clean(label)?.toLowerCase().replace(/[\s-]+/g, '_');
+  if (!s) return null;
+  if (SOCIAL_PLATFORM_LABELS.has(s)) return s;
+  if (s === 'x_twitter' || s === 'twitter_x') return 'twitter';
+  return null;
+};
+
+export function extractAuditSocialProfiles(auditData: any): { platform: string; url: string }[] {
+  if (!auditData || typeof auditData !== 'object') return [];
+  const out: { platform: string; url: string }[] = [];
+  const seen = new Set<string>();
+
+  const push = (label: unknown, urlValue: unknown) => {
+    const url = clean(urlValue);
+    if (!url || !/^https?:\/\//i.test(url)) return;
+    const hostPlatform = platformFromHost(hostOf(url));
+    const labelPlatform = labelToPlatform(label);
+    const platform = hostPlatform ?? labelPlatform;
+    // Require positive social evidence — a generic label ('other',
+    // 'directory') on a non-social URL must not be captured.
+    if (!platform) return;
+    const key = `${platform}|${normSocialUrl(url)}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push({ platform, url });
+  };
+
+  const pushEntries = (arr: unknown, labelKey = 'platform') => {
+    if (!Array.isArray(arr)) return;
+    for (const e of arr) {
+      // String entries (e.g. evidence_sources: ["https://…"]) carry a bare URL.
+      if (typeof e === 'string') {
+        push(null, e);
+        continue;
+      }
+      if (!e || typeof e !== 'object') continue;
+      push((e as any)[labelKey] ?? (e as any).platform ?? (e as any).channel ?? (e as any).source, (e as any).url);
+    }
+  };
+
+  // cat-id: dedicated social inventory + per-platform presence snapshot
+  pushEntries(auditData.digital_footprint?.social_profiles);
+  pushEntries(auditData.digital_footprint?.platforms_found);
+
+  // business_analysis: platforms.{google,yelp,facebook,bbb}.profile_url —
+  // the platform key itself is the label.
+  const platforms = auditData.platforms;
+  if (platforms && typeof platforms === 'object') {
+    for (const [key, val] of Object.entries(platforms)) {
+      if (val && typeof val === 'object') {
+        push(key, (val as any).profile_url ?? (val as any).url);
+      }
+    }
+  }
+
+  // Shared containers across both schemas
+  pushEntries(auditData.sources, 'platform');
+  pushEntries(auditData.channels_scanned, 'channel');
+  pushEntries(auditData.evidence_sources, 'source');
+  pushEntries(auditData.specialized_sources_audited, 'source');
+  pushEntries(auditData.nap?.directory_profile_urls, 'platform');
+
+  // observed_assets carries source_url, not url
+  if (Array.isArray(auditData.observed_assets)) {
+    for (const e of auditData.observed_assets) {
+      if (e && typeof e === 'object') push((e as any).observed_on, (e as any).source_url);
+    }
+  }
+
+  // render_controls: only the BUSINESS profile URL — control_url points at
+  // a different business and must never be captured.
+  if (Array.isArray(auditData.render_controls)) {
+    for (const e of auditData.render_controls) {
+      if (e && typeof e === 'object') push((e as any).platform, (e as any).business_profile_url);
+    }
+  }
+
+  // A social page listed as the website (WC_THIRD_PARTY_DOMAIN case) still
+  // counts as a social profile for outreach purposes.
+  push('website', auditData.website?.url);
+
+  return out;
+}
+
+/**
+ * Merge audit-extracted socials onto a campaign's existing social_profiles.
+ * Existing entries win — audit entries only fill platform|url pairs the
+ * campaign lacks (same union policy as the cat-id contact sync).
+ */
+export function mergeAuditSocialProfiles(
+  existing: unknown,
+  additions: { platform: string; url: string }[],
+): { platform: string; url: string }[] | null {
+  const list = Array.isArray(existing) ? existing : [];
+  const seen = new Set(
+    list.map((s: any) => `${String(s?.platform ?? '').toLowerCase()}|${normSocialUrl(String(s?.url ?? ''))}`),
+  );
+  const fresh = additions.filter(
+    (s) => !seen.has(`${s.platform.toLowerCase()}|${normSocialUrl(s.url)}`),
+  );
+  if (fresh.length === 0) return null;
+  return [...list, ...fresh] as { platform: string; url: string }[];
+}
+
 /** Single-line NAP composition — "street, city, state" (+ ", zip" when asked). */
 export function formatNapAddress(
   nap: {

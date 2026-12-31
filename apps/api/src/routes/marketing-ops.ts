@@ -173,6 +173,7 @@ import MarketingCategoryToneService from '../services/MarketingCategoryToneServi
 import MarketingServiceCategoryService from '../services/MarketingServiceCategoryService';
 import CategoryVocabularyService from '../services/CategoryVocabularyService';
 import { ReviewResponseService } from '../services/ReviewResponseService';
+import { extractAuditSocialProfiles } from '../lib/canonical-nap';
 import { OutreachOpenerService } from '../services/OutreachOpenerService';
 import type { ArchetypeCode } from '../services/outreach-openers/archetype-selection';
 import { resolveGalleryTheme } from '../services/marketing/gallery-theme';
@@ -2905,14 +2906,11 @@ router.post('/:id/category-identification/act', async (req: any, res: Response) 
       review_count: null,
     }));
 
-    // Social profiles ride the same handoff — the analyst emits them under
-    // digital_footprint.social_profiles ({platform,url}); entries with no URL
-    // carry nothing the campaign can use.
-    const auditSocialProfiles = (Array.isArray(auditDigitalFootprint.social_profiles)
-      ? auditDigitalFootprint.social_profiles
-      : [])
-      .filter((s: any) => s && typeof s.platform === 'string' && typeof s.url === 'string' && s.url.trim())
-      .map((s: any) => ({ platform: s.platform, url: s.url }));
+    // Social profiles ride the same handoff — analysts surface them in
+    // several audit slots (digital_footprint.social_profiles / platforms_found,
+    // platforms.*.profile_url, channels_scanned, sources, render_controls), so
+    // the shared extractor walks them all rather than reading one field.
+    const auditSocialProfiles = extractAuditSocialProfiles(latestCatIdAudit?.audit_data ?? {});
 
     // Dual-lane attribution carry (COMPETITIVE_WEAKNESS_ATTRIBUTION_SPEC §8):
     // a prospect found by both discovery lanes carries merged attribution on
