@@ -1975,6 +1975,13 @@ async function loadPlacesEntries(pool: any, baseUrl: string) {
   // The scoped page noindexes below 3 listings (same floor as the city page),
   // so only pairs that clear it are advertised. `city` is the stored market
   // name — the page's ?city= filter is an exact match on dps.city.
+  //
+  // Whole-shelf pairs are also excluded: when the market holds the shelf's
+  // entire inventory the scoped page is the national page verbatim, and
+  // Google clusters it as a duplicate ("chose different canonical"). The page
+  // canonicalizes to the national shelf in that case — advertising it here
+  // would put a non-canonical <loc> in the file. A second market joining the
+  // shelf restores the pair automatically.
   const cityCategoriesResult = await pool.query(
     `SELECT shelf.category, pc.slug AS category_slug, shelf.city, shelf.state
      FROM (
@@ -1986,8 +1993,16 @@ async function loadPlacesEntries(pool: any, baseUrl: string) {
          AND dps.city IS NOT NULL AND dps.city != ''
      ) shelf
      LEFT JOIN platform_categories pc ON LOWER(pc.name) = LOWER(shelf.category)
-     GROUP BY shelf.category, pc.slug, shelf.city, shelf.state
+     JOIN (
+       SELECT dps.category, COUNT(*) AS shelf_total
+       FROM directory_presence_seeds dps
+       JOIN directory_listings_list dll ON dll.id = dps.listing_id
+       WHERE dps.status IN ('published', 'invited') AND dll.is_published = true
+       GROUP BY dps.category
+     ) totals ON totals.category = shelf.category
+     GROUP BY shelf.category, pc.slug, shelf.city, shelf.state, totals.shelf_total
      HAVING COUNT(*) >= 3
+        AND COUNT(*) < totals.shelf_total
      ORDER BY shelf.category, shelf.city`,
   );
 

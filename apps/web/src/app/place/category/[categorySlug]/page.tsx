@@ -76,31 +76,53 @@ export async function generateMetadata({
   // With no city the page shows the national category view — fetch the
   // '__all__' (national) enrichment packet written by a national-scope
   // directory_enrichment campaign. Falls back to boilerplate when none exists.
-  const enrichment = city
+  // A state that misses the market (?city=X&state=wrong) retries unscoped —
+  // a unique market match still normalizes the canonical params below.
+  let enrichment = city
     ? await placesBrowsePublicService.getCategoryEnrichment(categorySlug, city, state)
     : await placesBrowsePublicService.getCategoryEnrichment(categorySlug, '__all__');
+  if (city && state && !enrichment) {
+    enrichment = await placesBrowsePublicService.getCategoryEnrichment(categorySlug, city);
+  }
+
+  // Scoped + national listing counts drive the thin-market gate below and the
+  // whole-shelf collapse. Both calls share the service's 5-min cache key with
+  // the page component (and the national shelf's own render), so they cost no
+  // extra request in practice.
+  const [scopedPlaces, nationalPlaces] = city
+    ? await Promise.all([
+        placesBrowsePublicService.getPlacesByCategory(categorySlug, city).catch(() => null),
+        placesBrowsePublicService.getPlacesByCategory(categorySlug).catch(() => null),
+      ])
+    : [null, null];
+  const scopedCount = scopedPlaces?.count ?? 0;
+
+  // Whole-shelf collapse: when the market holds the shelf's entire inventory
+  // the scoped page is the national page verbatim — Google clusters them and
+  // overrides the self-canonical ("Duplicate, Google chose different
+  // canonical than user"). Declare the consolidation instead: canonicalize to
+  // the national shelf. A second market joining the shelf flips the page back
+  // to its parameterized self-canonical automatically.
+  const wholeShelf =
+    city != null && nationalPlaces != null && scopedCount >= nationalPlaces.count;
 
   // The city filter changes content, so it stays in the canonical; the
   // national view is the bare shelf URL. `?sort`/`?page` variants canonicalize
-  // here too (spec §4.5).
+  // here too (spec §4.5). Params normalize to the enrichment market's stored
+  // city/state so `?city=indianapolis` / `?state=Indiana` spellings collapse
+  // onto one URL.
+  const canonicalCity = enrichment?.market?.city ?? city;
+  const canonicalState = enrichment?.market?.state ?? state;
   const canonical = `${platformOrigin()}/place/category/${categorySlug}${
-    city
-      ? `?city=${encodeURIComponent(city)}${state ? `&state=${encodeURIComponent(state)}` : ''}`
+    city && !wholeShelf
+      ? `?city=${encodeURIComponent(canonicalCity ?? city)}${canonicalState ? `&state=${encodeURIComponent(canonicalState)}` : ''}`
       : ''
   }`;
 
   // Thin-market index gate (SHELF_TRAFFIC_GROWTH_SPEC P2): a city-scoped shelf
   // below 3 listings noindexes, mirroring the city page's `total >= 3` floor.
-  // The national shelf stays indexable — it's the vocabulary anchor. The
-  // scoped fetch shares the service's 5-min cache key with the page component,
-  // so this costs no extra request in practice.
-  const robots = city
-    ? ((await placesBrowsePublicService
-        .getPlacesByCategory(categorySlug, city)
-        .catch(() => null))?.count ?? 0) >= 3
-      ? undefined
-      : { index: false, follow: true }
-    : undefined;
+  // The national shelf stays indexable — it's the vocabulary anchor.
+  const robots = city ? (scopedCount >= 3 ? undefined : { index: false, follow: true }) : undefined;
 
   if (enrichment?.market) {
     return {
@@ -121,7 +143,9 @@ export async function generateMetadata({
   const fallbackDescription = `Browse ${categoryName} businesses${cityClause} listed on VisibleShelf from public information. Find places near you and claim your listing.`;
 
   return {
-    title: `${categoryName} — Places Directory — VisibleShelf`,
+    title: city
+      ? `${categoryName}${cityClause}${state ? `, ${state}` : ''} — Places Directory — VisibleShelf`
+      : `${categoryName} — Places Directory — VisibleShelf`,
     description: fallbackDescription,
     alternates: { canonical },
     robots,
