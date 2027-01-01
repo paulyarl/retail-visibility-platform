@@ -310,7 +310,10 @@ async function resolveOffer(cell: {
     // The package is the marketing object — name follows the catalog so a
     // rename propagates on the next publish; the price still comes from the
     // bound tier/feature so the matrix cannot drift from billing truth.
-    if (pkg.expected_tier_key) {
+    // Org-scope packages bind the ORGANIZATION's tier (spec §2.4) — an
+    // assertion of which org rung applies, not a sellable price — so they
+    // stay package offers (sales-assisted, never priced).
+    if (pkg.expected_tier_key && pkg.scope !== 'organization') {
       return resolveTierOffer(pkg.expected_tier_key, pkg.display_name);
     }
     if (cell.feature_key) {

@@ -28,6 +28,16 @@ COMMENT ON COLUMN decision_matrix_cells.package_key IS
 COMMENT ON COLUMN decision_matrix_cells.slot IS
   'Stack position inside the surface×mode combo — multiple offers share a cell (Get Chain + Get Franchised on scale×assisted).';
 
+-- Package-bound cells carry package_key instead of tier/feature — widen the
+-- 393 offer-presence check ('compatible' implies at least one offer path).
+ALTER TABLE decision_matrix_cells
+  DROP CONSTRAINT IF EXISTS decision_matrix_cells_compat_check;
+ALTER TABLE decision_matrix_cells
+  ADD CONSTRAINT decision_matrix_cells_compat_check CHECK (
+    compatibility <> 'compatible'
+    OR tier_key IS NOT NULL OR feature_key IS NOT NULL OR package_key IS NOT NULL
+  );
+
 -- Stacked offers: the per-combo unique gains the slot dimension. All
 -- existing rows carry slot=0, so the widened constraint cannot violate.
 ALTER TABLE decision_matrix_cells

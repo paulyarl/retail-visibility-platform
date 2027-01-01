@@ -145,6 +145,16 @@ export default function DecisionMatrixManagement() {
 
   const onPackageChange = (packageKey: string) => {
     const pkg = packageKey ? pkgByKey.get(packageKey) : undefined;
+    const modeKey = editing?.split('×')[1];
+    const suggestedLabel = !pkg
+      ? ''
+      : pkg.scope === 'organization' || modeKey === 'assisted'
+        ? 'Talk to us'
+        : modeKey === 'free'
+          ? 'Claim your free listing'
+          : modeKey === 'one_time'
+            ? 'Get started'
+            : 'Start free trial';
     setDraft((d) => ({
       ...d,
       package_key: packageKey,
@@ -157,9 +167,7 @@ export default function DecisionMatrixManagement() {
           : packageKey
             ? '/contact?topic=sales'
             : ''),
-      cta_label:
-        d.cta_label ||
-        (pkg ? (pkg.scope === 'organization' ? 'Talk to us' : 'Start free trial') : ''),
+      cta_label: d.cta_label || suggestedLabel,
     }));
   };
 
@@ -480,7 +488,8 @@ export default function DecisionMatrixManagement() {
                                 <select
                                   value={draft.tier_key}
                                   onChange={(e) => setDraft({ ...draft, tier_key: e.target.value })}
-                                  disabled={pkgHasTier || Boolean(draft.package_key && !selectedPkg)}
+                                  disabled={Boolean(draft.package_key)}
+                                  title={draft.package_key ? 'Owned by the package binding' : undefined}
                                   className={`${inputCls} disabled:bg-neutral-100 disabled:text-neutral-500`}
                                 >
                                   <option value="">(no tier)</option>

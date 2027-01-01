@@ -318,6 +318,19 @@ describe('publish — package-aware gates', () => {
     expect(snapshot.cells[0].offer).toMatchObject({ kind: 'package', ref: 'get_chain', name: 'Get Chain', price_cents: null });
     expect(snapshot.cells[0].cta_href).toBe('/contact?topic=sales');
   });
+
+  it('keeps an org-scope package a sales-assisted package offer even when it binds an org tier', async () => {
+    // get_franchised's expected_tier_key asserts the ORGANIZATION's tier —
+    // it is not a sellable price, so the offer must not resolve to the tier.
+    mockRaw.mockResolvedValue([
+      { package_key: 'get_franchised', display_name: 'Get Franchised', expected_tier_key: 'organization', scope: 'organization', public_key: null, auto_apply: false, notes: null, created_by: null },
+    ]);
+    primeWorkingSet([cellRow({ mode_id: 'm5', package_key: 'get_franchised', tier_key: 'organization', cta_label: 'Talk to us', cta_href: '/contact?topic=sales' })]);
+    const result = await publish('admin@test');
+    expect(result.ok).toBe(true);
+    const snapshot = mockTx.decision_matrix_releases.create.mock.calls[0][0].data.snapshot as any;
+    expect(snapshot.cells[0].offer).toMatchObject({ kind: 'package', ref: 'get_franchised', name: 'Get Franchised', price_cents: null });
+  });
 });
 
 describe('getPublicMatrix', () => {
