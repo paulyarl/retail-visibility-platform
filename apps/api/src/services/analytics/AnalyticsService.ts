@@ -752,7 +752,7 @@ export class AnalyticsService extends BaseService {
                  COUNT(DISTINCT session_id)::int AS sessions
           FROM user_behavior_simple
           WHERE entity_type = 'platform'
-            AND (starts_with(entity_id, 'home_') OR ends_with(entity_id, '_signup'))
+            AND (starts_with(entity_id, 'home_') OR right(entity_id, 7) = '_signup')
             AND "timestamp" >= ${start}
             AND "timestamp" <= ${end}
           GROUP BY entity_id
@@ -764,7 +764,7 @@ export class AnalyticsService extends BaseService {
                  COUNT(*)::int AS clicks
           FROM user_behavior_simple
           WHERE entity_type = 'platform'
-            AND (starts_with(entity_id, 'home_') OR ends_with(entity_id, '_signup'))
+            AND (starts_with(entity_id, 'home_') OR right(entity_id, 7) = '_signup')
             AND "timestamp" >= ${start}
             AND "timestamp" <= ${end}
           GROUP BY entity_id, 2

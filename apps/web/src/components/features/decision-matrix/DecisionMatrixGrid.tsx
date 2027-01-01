@@ -14,7 +14,7 @@ import Link from 'next/link';
 import { trackPublicEvent } from '@/lib/analytics';
 
 export interface PublicMatrixOffer {
-  kind: 'tier' | 'feature';
+  kind: 'tier' | 'feature' | 'package';
   ref: string;
   name: string;
   price_cents: number | null;

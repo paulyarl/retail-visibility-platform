@@ -10,7 +10,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const {
   mockSurfaces, mockModes, mockCells, mockTiers, mockFeatures,
-  mockReleases, mockAudit, mockTx,
+  mockReleases, mockAudit, mockTx, mockRaw,
 } = vi.hoisted(() => ({
   mockSurfaces: { findMany: vi.fn(), findUnique: vi.fn(), upsert: vi.fn() },
   mockModes: { findMany: vi.fn(), findUnique: vi.fn(), upsert: vi.fn() },
@@ -22,6 +22,7 @@ const {
   mockTx: {
     decision_matrix_releases: { updateMany: vi.fn(), create: vi.fn(), update: vi.fn() },
   },
+  mockRaw: vi.fn(),
 }));
 
 vi.mock('../../prisma', () => ({
@@ -34,6 +35,7 @@ vi.mock('../../prisma', () => ({
     decision_matrix_releases: mockReleases,
     decision_matrix_audit: mockAudit,
     $transaction: vi.fn((fn: any) => fn(mockTx)),
+    $queryRawUnsafe: mockRaw,
   },
 }));
 
@@ -121,7 +123,9 @@ const surfaceRows = [
 const modeRows = [
   { id: 'm1', key: 'free', label: 'Free', is_operational: true, is_active: true },
   { id: 'm2', key: 'subscription', label: 'Sub', is_operational: true, is_active: true },
-  { id: 'm3', key: 'assisted', label: 'Assist', is_operational: false, is_active: true },
+  { id: 'm3', key: 'pilot', label: 'Pilot', is_operational: false, is_active: true },
+  { id: 'm4', key: 'one_time', label: 'Once', is_operational: true, is_active: true },
+  { id: 'm5', key: 'assisted', label: 'Assist', is_operational: true, is_active: true },
 ];
 
 function cellRow(over: Partial<any> = {}) {
@@ -129,8 +133,10 @@ function cellRow(over: Partial<any> = {}) {
     id: 'c1',
     surface_id: 's1',
     mode_id: 'm2',
+    slot: 0,
     compatibility: 'compatible',
-    tier_key: 'presence',
+    package_key: null,
+    tier_key: 'discovery',
     feature_key: null,
     cta_label: 'Go',
     cta_href: '/x',
@@ -149,6 +155,8 @@ function primeWorkingSet(cells: any[]) {
     { tier_key: 'directory_presence', billing_type: 'none' },
     { tier_key: 'presence', billing_type: 'subscription' },
     { tier_key: 'discovery', billing_type: 'subscription' },
+    { tier_key: 'storefront', billing_type: 'subscription' },
+    { tier_key: 'organization', billing_type: 'subscription' },
   ]);
   mockFeatures.findMany.mockResolvedValue([
     { feature_key: 'platform_service_logo_design', billing_cycle: 'one_time' },
@@ -157,8 +165,9 @@ function primeWorkingSet(cells: any[]) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mockRaw.mockResolvedValue([]); // package catalog read (TenantPackageTemplateService)
   mockTiers.findUnique.mockResolvedValue({
-    tier_key: 'presence', display_name: 'Storefront', price_monthly: 29, billing_type: 'subscription',
+    tier_key: 'discovery', display_name: 'Get Nearby', price_monthly: 29, billing_type: 'subscription',
   });
   mockFeatures.findUnique.mockResolvedValue({
     feature_key: 'platform_service_logo_design', marketing_name: 'Logo', price_cents: 19900, billing_cycle: 'one_time', is_active: true,
@@ -170,7 +179,7 @@ beforeEach(() => {
 
 describe('publish', () => {
   it('rejects a compatible cell on a non-operational mode', async () => {
-    primeWorkingSet([cellRow({ mode_id: 'm3' })]); // assisted, is_operational=false
+    primeWorkingSet([cellRow({ mode_id: 'm3' })]); // pilot mode, is_operational=false
     const result = await publish('admin@test', 'test');
     expect(result.ok).toBe(false);
     if (!result.ok) {
@@ -180,7 +189,7 @@ describe('publish', () => {
   });
 
   it('rejects a free-mode cell pointing at a paid tier', async () => {
-    primeWorkingSet([cellRow({ mode_id: 'm1', tier_key: 'presence' })]); // free × paid tier
+    primeWorkingSet([cellRow({ mode_id: 'm1', tier_key: 'discovery' })]); // free × paid tier
     const result = await publish('admin@test');
     expect(result.ok).toBe(false);
     if (!result.ok) {
@@ -217,8 +226,97 @@ describe('publish', () => {
     const snapshot = createArg.data.snapshot as any;
     expect(snapshot.source).toBe('published');
     expect(snapshot.cells).toHaveLength(1);
-    expect(snapshot.cells[0].offer).toMatchObject({ kind: 'tier', ref: 'presence', price_cents: 2900 });
+    expect(snapshot.cells[0].offer).toMatchObject({ kind: 'tier', ref: 'discovery', price_cents: 2900 });
     expect(mockAudit.create).toHaveBeenCalled();
+  });
+});
+
+// ─── Slice 6.7 — package binding + inactive-tier gate ─────────────────────
+
+describe('publish — package-aware gates', () => {
+  it('rejects a compatible cell bound to an inactive-legacy tier', async () => {
+    primeWorkingSet([cellRow({ tier_key: 'presence' })]); // demoted 2026-12-11
+    const result = await publish('admin@test');
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.issues.some((i) => i.code === 'inactive_tier')).toBe(true);
+    }
+    expect(mockTx.decision_matrix_releases.create).not.toHaveBeenCalled();
+  });
+
+  it('rejects a subscription-mode cell on a sales-assisted tier', async () => {
+    primeWorkingSet([cellRow({ tier_key: 'organization' })]); // Talk-to-us only
+    const result = await publish('admin@test');
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.issues.some((i) => i.code === 'sales_assisted_tier')).toBe(true);
+    }
+  });
+
+  it('rejects a one-time-mode cell pointing at a tier', async () => {
+    primeWorkingSet([cellRow({ mode_id: 'm4', tier_key: 'discovery' })]);
+    const result = await publish('admin@test');
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.issues.some((i) => i.code === 'one_time_mode_tier')).toBe(true);
+    }
+  });
+
+  it('rejects an unknown package_key', async () => {
+    primeWorkingSet([cellRow({ package_key: 'bogus_pkg' })]);
+    const result = await publish('admin@test');
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.issues.some((i) => i.code === 'unknown_package')).toBe(true);
+    }
+  });
+
+  it('rejects a declared tier that disagrees with the package binding', async () => {
+    mockRaw.mockResolvedValue([
+      { package_key: 'get_seen', display_name: 'Get Seen', expected_tier_key: 'storefront', scope: 'tenant', public_key: 'seen', auto_apply: true, notes: null, created_by: null },
+    ]);
+    primeWorkingSet([cellRow({ package_key: 'get_seen', tier_key: 'discovery' })]);
+    const result = await publish('admin@test');
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.issues.some((i) => i.code === 'package_tier_mismatch')).toBe(true);
+    }
+  });
+
+  it('rejects an org-scope package outside the assisted mode', async () => {
+    primeWorkingSet([cellRow({ package_key: 'get_franchised', tier_key: null })]); // subscription mode
+    const result = await publish('admin@test');
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.issues.some((i) => i.code === 'org_package_mode')).toBe(true);
+    }
+  });
+
+  it('publishes a package-bound cell — tier offer resolved through the catalog, CTA derived from public_key', async () => {
+    mockRaw.mockResolvedValue([
+      { package_key: 'get_seen', display_name: 'Get Seen', expected_tier_key: 'storefront', scope: 'tenant', public_key: 'seen', auto_apply: true, notes: null, created_by: null },
+    ]);
+    mockTiers.findUnique.mockResolvedValue({
+      tier_key: 'storefront', display_name: 'Get Seen', price_monthly: 49, billing_type: 'subscription',
+    });
+    primeWorkingSet([cellRow({ package_key: 'get_seen', tier_key: 'storefront', cta_href: null })]);
+    const result = await publish('admin@test');
+    expect(result.ok).toBe(true);
+    const snapshot = mockTx.decision_matrix_releases.create.mock.calls[0][0].data.snapshot as any;
+    expect(snapshot.cells[0].offer).toMatchObject({ kind: 'tier', ref: 'storefront', name: 'Get Seen', price_cents: 4900 });
+    expect(snapshot.cells[0].cta_href).toBe('/auth/signup?package=seen');
+  });
+
+  it('publishes an org-scope tier-null package as a price-free package offer with the Talk-to-us CTA', async () => {
+    mockRaw.mockResolvedValue([
+      { package_key: 'get_chain', display_name: 'Get Chain', expected_tier_key: null, scope: 'organization', public_key: null, auto_apply: false, notes: null, created_by: null },
+    ]);
+    primeWorkingSet([cellRow({ mode_id: 'm5', package_key: 'get_chain', tier_key: null, cta_label: 'Talk to us', cta_href: null })]);
+    const result = await publish('admin@test');
+    expect(result.ok).toBe(true);
+    const snapshot = mockTx.decision_matrix_releases.create.mock.calls[0][0].data.snapshot as any;
+    expect(snapshot.cells[0].offer).toMatchObject({ kind: 'package', ref: 'get_chain', name: 'Get Chain', price_cents: null });
+    expect(snapshot.cells[0].cta_href).toBe('/contact?topic=sales');
   });
 });
 

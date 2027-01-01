@@ -9204,6 +9204,8 @@ model decision_matrix_cells {
   compatibility            String                   @default("hidden")
   tier_key                 String?
   feature_key              String?
+  package_key              String?
+  slot                     Int                      @default(0)
   cta_label                String?
   cta_href                 String?
   evidence                 Json                     @default("[]")
@@ -9215,7 +9217,7 @@ model decision_matrix_cells {
   decision_matrix_modes    decision_matrix_modes    @relation(fields: [mode_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   decision_matrix_surfaces decision_matrix_surfaces @relation(fields: [surface_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
-  @@unique([surface_id, mode_id], map: "decision_matrix_cells_surface_mode_unique")
+  @@unique([surface_id, mode_id, slot], map: "decision_matrix_cells_surface_mode_slot_unique")
   @@index([mode_id], map: "idx_dmc_mode")
   @@index([surface_id], map: "idx_dmc_surface")
 }

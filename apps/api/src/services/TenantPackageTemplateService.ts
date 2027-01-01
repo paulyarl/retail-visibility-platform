@@ -288,6 +288,14 @@ async function catalogRows(): Promise<PackageCatalogRow[]> {
   ).catch(() => []);
 }
 
+/** Single catalog row by package key — undefined when the catalog has no row. */
+export async function getPackageCatalogRow(
+  packageKey: string,
+): Promise<PackageCatalogRow | undefined> {
+  const key = normalizeTemplatePackageKey(packageKey);
+  return (await catalogRows()).find((r) => r.package_key === key);
+}
+
 /** Catalog-aware tier binding: catalog row → code-map baseline. */
 export async function resolveExpectedTierForPackage(
   packageKey: string,
