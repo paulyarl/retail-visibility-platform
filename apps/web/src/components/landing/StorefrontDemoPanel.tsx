@@ -31,6 +31,8 @@ interface DemoDoor {
   hint: string;
   /** Absolute URL the QR resolves to and the link targets. */
   url: string;
+  /** True only for another origin — same-site doors stay in the tab. */
+  external: boolean;
 }
 
 const DOORS: DemoDoor[] = [
@@ -39,18 +41,21 @@ const DOORS: DemoDoor[] = [
     label: 'On VisibleShelf',
     hint: 'visibleshelf.com/tenant/your-store',
     url: `${PLATFORM_ORIGIN}/tenant/${DEMO_TENANT_ID}`,
+    external: false,
   },
   {
     key: 'subdomain',
     label: 'On a subdomain',
     hint: 'yourstore.visibleshelf.com',
     url: 'https://place-shelf.visibleshelf.com',
+    external: true,
   },
   {
     key: 'domain',
     label: 'On your own web address',
     hint: 'like www.yourstore.com',
     url: 'https://placeshelf.store',
+    external: true,
   },
 ];
 
@@ -143,8 +148,8 @@ export function StorefrontDemoPanel() {
               <a
                 key={door.key}
                 href={door.url}
-                target="_blank"
-                rel="noopener noreferrer"
+                target={door.external ? "_blank" : undefined}
+                rel={door.external ? "noopener noreferrer" : undefined}
                 onClick={() =>
                   trackBehaviorClient({
                     entityType: 'platform',
@@ -187,8 +192,6 @@ export function StorefrontDemoPanel() {
               {demoStatus && <HoursStatusMessage status={demoStatus} />}
               <a
                 href={`${PLATFORM_ORIGIN}/tenant/${DEMO_TENANT_ID}`}
-                target="_blank"
-                rel="noopener noreferrer"
                 onClick={() =>
                   trackBehaviorClient({
                     entityType: 'platform',

@@ -197,7 +197,7 @@ manage. Journey continuity fix, lowest priority.
 | P1-b | Shopper escape: **reshaped 2027-01-01** — not a fourth plate. `See a live storefront` + `Browse the directory` moved out of the CTA row into a "Just looking?" escape line under the two merchant plates (own `cta_click` labels `see_live_storefront`, `browse_directory`; browse removed from the link row so it appears once). Claim band trimmed to 2 buttons (third "See features & pricing" removed — packages own pricing) | `LandingHero.tsx:158-246`, `PlatformHomeClient.tsx:1050-1090` | S | D3 |
 | P2-a | Defer shader init to `requestIdleCallback` (fallback `setTimeout 1500`) **and** dynamic-import `three` inside it so the chunk splits; honor `prefers-reduced-motion` + `navigator.connection?.saveData` by skipping WebGL entirely; skip init when the container is zero-area. **Landed 2027-01-01** — value imports replaced by `import type` + `import("three")`/addons/`gsap` inside the idle callback; teardown ref held across the async gap; zero-area guard (`ShelfShader.tsx:41`). Shader currently renders 0px tall (see D4 note) so the win is CPU/INP + a split chunk. | `ShelfShader.tsx` | M | D4 |
 | P2-b | Replace the 50vh spinner with a compact static skeleton (~16vh) — accepts a larger hydration jump than the 50vh placeholder; alternative: keep 50vh and drop the spinner + label. **Landed 2027-01-01** — 16vh static skeleton (3 neutral blocks, `role="status" aria-label="Loading"`), spinner + "Loading..." removed (also clears the motion-reduce spinner FAIL). | `PlatformHomeClient.tsx:54-68` | S | D6 |
-| P3-a | Drop `target="_blank"` on `/directory`, `/features`, `/auth/*` same-site CTAs; keep it only for true external origins (`place-shelf.visibleshelf.com`, `placeshelf.store`). The live-storefront CTA is the absolute apex `https://visibleshelf.com/tenant/tid-25we5qgj` and three CSS blocks match `a[href^="https://visibleshelf.com/tenant/"]` (`:106,117,140`) — keep the absolute href and drop only `target`, or update the selectors in the same change | `LandingHero.tsx`, `PlatformHomeClient.tsx` | S | D7 |
+| P3-a | Drop `target="_blank"` on `/directory`, `/features`, `/auth/*` same-site CTAs; keep it only for true external origins (`place-shelf.visibleshelf.com`, `placeshelf.store`). The live-storefront CTA is the absolute apex `https://visibleshelf.com/tenant/tid-25we5qgj` — the hero CSS was already re-keyed to `data-vs-cta` in P0-b, so the href stays absolute and only `target` is dropped. **Landed 2027-01-01** — hero: claim/signup/storefront/browse stay in-tab, the two external three-door links keep `_blank`; body: all nine same-site `_blank`s removed (quick grid, directory panel, claim band, post-demo, sign-in); demo panel: `external` flag per door (platform door in-tab, subdomain/domain in new tab), "See a live storefront" in-tab. | `LandingHero.tsx`, `PlatformHomeClient.tsx`, `StorefrontDemoPanel.tsx` | S | D7 |
 
 Deferred by design (out of scope per instruction): GA4 conversion events,
 claim-funnel key events, internal-traffic filtering for tenant owners
@@ -326,6 +326,22 @@ All four answered in favour of the recommended option:
      (`position: absolute` in `ShelfShader` or drop the inline height), or
      (b) delete the WebGL path and keep the paper hero. Until then the
      deferred init is a no-op on the visible page.
+
+7. **Fourth pass — P3-a, landed 2027-01-01.**
+   - Same-site CTAs no longer open new tabs: hero claim/signup/storefront/
+     browse, and the nine body `_blank`s in `PlatformHomeClient.tsx` (quick
+     grid, directory panel, claim band, post-demo close, sign-in links).
+   - `StorefrontDemoPanel`: doors carry an `external` flag — the platform door
+     (`visibleshelf.com/tenant/...`) stays in-tab; the subdomain
+     (`place-shelf.visibleshelf.com`) and custom-domain (`placeshelf.store`)
+     doors keep `_blank`; the panel's "See a live storefront" is in-tab.
+   - Hero three-door row keeps `_blank` on the two external origins only.
+   - Verified: live DOM — hero `a[target="_blank"]` is exactly the two external
+     links; page-wide `_blank` is those ×2 plus the footer's social links; both
+     hero plates render with no `target`. Tests: `LandingHero.test.ts` adds the
+     `_blank`-scope assertion (6 files / 30 tests pass); `pnpm checkweb` clean.
+   - §9.3 steps 1–3 are now done; remaining is step 4 (structural narrative
+     rows N-1, N-6, N-10, N-15) and step 5 (N-11, N-16).
 
 ## 8. Narrative journey gaps (top-to-bottom vs `MERCHANT_VOICE_GUIDE.md`)
 
@@ -622,7 +638,7 @@ before the first commit:
    by the CTA-per-beat model (two hero plates + escape line; claim band to two
    buttons). **Landed 2027-01-01** (§7.5).
 3. P2-a / P2-b, then P3-a (keep the absolute apex href or update the three CSS
-   blocks in the same change). **Next.**
+   blocks in the same change). **Landed 2027-01-01** (§7.6, §7.7).
 4. Structural narrative rows (N-1, N-6, N-10, N-15) after the P0/P1 baseline is
    read.
 5. N-11, N-16 anytime.

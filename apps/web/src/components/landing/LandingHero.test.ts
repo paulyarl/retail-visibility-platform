@@ -57,4 +57,14 @@ describe('LandingHero chrome ownership', () => {
     expect(html.match(/Browse the directory/g) ?? []).toHaveLength(1);
     expect(html.match(/See a live storefront/g) ?? []).toHaveLength(1);
   });
+
+  it('keeps same-site CTAs in the same tab; only external origins open a new one', () => {
+    const html = renderToStaticMarkup(createElement(LandingHero, { businessCount: 61 }));
+    const blank = [...html.matchAll(/<a[^>]*target="_blank"[^>]*>/g)].map((m) => m[0]);
+
+    expect(blank).toHaveLength(2);
+    for (const tag of blank) {
+      expect(tag).toMatch(/href="https:\/\/(place-shelf\.visibleshelf\.com|placeshelf\.store)"/);
+    }
+  });
 });

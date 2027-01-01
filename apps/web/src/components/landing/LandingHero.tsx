@@ -159,8 +159,6 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
             <Link
               href="/directory?claim=unclaimed"
               data-vs-cta="primary"
-              target="_blank"
-              rel="noopener noreferrer"
               onClick={() => {
                 trackPublicEvent('cta_click', { page: '/', label: 'claim_free_listing', destination: '/directory?claim=unclaimed' });
                 trackBehaviorClient({
@@ -178,8 +176,6 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
             <Link
               href="/auth/signup?utm_content=hero"
               data-vs-cta="secondary"
-              target="_blank"
-              rel="noopener noreferrer"
               onClick={() => {
                 trackPublicEvent('cta_click', { page: '/', label: 'create_free_account', destination: '/auth/signup' });
                 trackBehaviorClient({
@@ -202,8 +198,6 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
             <span>Just looking?</span>
             <a
               href="https://visibleshelf.com/tenant/tid-25we5qgj"
-              target="_blank"
-              rel="noopener noreferrer"
               onClick={() => {
                 trackPublicEvent('cta_click', { page: '/', label: 'see_live_storefront', destination: 'tenant_demo' });
                 trackBehaviorClient({
@@ -219,8 +213,6 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
             </a>
             <Link
               href="/directory"
-              target="_blank"
-              rel="noopener noreferrer"
               onClick={() => {
                 trackPublicEvent('cta_click', { page: '/', label: 'browse_directory', destination: '/directory' });
                 trackBehaviorClient({

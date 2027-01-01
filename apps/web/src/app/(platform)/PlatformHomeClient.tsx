@@ -717,7 +717,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                   </div>
                   <div className="space-y-2 sm:space-y-3">
                     {selectedTenantId && (
-                      <Link href={`/tenant/${selectedTenantId}`} className="block" target="_blank">
+                      <Link href={`/tenant/${selectedTenantId}`} className="block">
                         <Button variant="primary" className="w-full justify-start" size="md" style={{ color: 'white' }}>
                           <svg aria-hidden="true" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
@@ -872,8 +872,6 @@ function Home({ introRendered }: { introRendered: boolean }) {
                   <div className="space-y-3 sm:space-y-4">
                     <a
                       href={withUTM('/auth/signup?utm_content=start_free')}
-                      target="_blank"
-                      rel="noopener noreferrer"
                       className="block"
                       onClick={() =>
                         trackBehaviorClient({
@@ -893,8 +891,6 @@ function Home({ introRendered }: { introRendered: boolean }) {
                     </a>
                     <a
                       href="/auth/login"
-                      target="_blank"
-                      rel="noopener noreferrer"
                       className="block"
                       onClick={() =>
                         trackBehaviorClient({
@@ -995,7 +991,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
 
                   {/* CTAs — the directory and its Places partner */}
                   <div className="flex flex-col sm:flex-row items-center gap-3">
-                    <Link href="/directory" target="_blank" rel="noopener noreferrer">
+                    <Link href="/directory">
                       <Button
                         variant='gradient' style={{ color: 'white' }}
                         size="lg"
@@ -1013,8 +1009,6 @@ function Home({ introRendered }: { introRendered: boolean }) {
                     </Link>
                     <Link
                       href="/place"
-                      target="_blank"
-                      rel="noopener noreferrer"
                       className="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl text-white font-semibold border-2 border-white/30 hover:bg-white/10 transition-colors"
                     >
                       <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1051,8 +1045,6 @@ function Home({ introRendered }: { introRendered: boolean }) {
           <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0">
             <Link
               href="/directory"
-              target="_blank"
-              rel="noopener noreferrer"
               onClick={() =>
                 trackBehaviorClient({
                   entityType: 'platform',
@@ -1069,8 +1061,6 @@ function Home({ introRendered }: { introRendered: boolean }) {
             {!isAuthenticated && !authLoading && (
               <a
                 href={withUTM('/auth/signup?utm_content=claim_band')}
-                target="_blank"
-                rel="noopener noreferrer"
                 onClick={() =>
                   trackBehaviorClient({
                     entityType: 'platform',
@@ -1109,8 +1099,6 @@ function Home({ introRendered }: { introRendered: boolean }) {
               <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0">
                 <a
                   href={withUTM('/auth/signup?utm_content=postdemo')}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   onClick={() =>
                     trackBehaviorClient({
                       entityType: 'platform',
@@ -1126,8 +1114,6 @@ function Home({ introRendered }: { introRendered: boolean }) {
                 </a>
                 <Link
                   href="/auth/login"
-                  target="_blank"
-                  rel="noopener noreferrer"
                   onClick={() =>
                     trackBehaviorClient({
                       entityType: 'platform',
