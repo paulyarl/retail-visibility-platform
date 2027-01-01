@@ -343,6 +343,46 @@ All four answered in favour of the recommended option:
    - §9.3 steps 1–3 are now done; remaining is step 4 (structural narrative
      rows N-1, N-6, N-10, N-15) and step 5 (N-11, N-16).
 
+8. **Fifth pass — structural rows N-1, N-6, N-10, N-11, N-15, N-16, landed
+   2027-01-01.**
+
+   - **N-1** — visitor quick grid: the "Why retailers choose us" card (the 4th
+     telling of claim → connect → map) is cut; "Start today" is the single
+     card, full width (`.vs-quick-grid--single`). The grid stays two-up for
+     signed-in users.
+   - **N-6** — the directory panel is the merchant's claim beat: paragraph now
+     carries Get Found + Get Nearby ($29/mo) + the "Not listed yet?" branch,
+     CTAs are `Claim your free listing` (primary, `/directory?claim=unclaimed`,
+     `cta_click` label `claim_free_listing`) + `Create free account`
+     (`utm_content=directory_panel`), and the shopper door is a labelled line
+     beneath ("Just shopping? Browse the directory or Browse Places"). The
+     claim band that used to follow the panel is removed (it repeated the
+     panel's paragraph and CTAs); the `.vs-directory-panel a[href="/place"]`
+     plate CSS and the panel's white-label rule were adjusted for the new
+     outline button.
+   - **N-15** — `NarrativeSpineBand` ends with one inline next step: "Claim
+     your free listing (free, no card)" → `/directory?claim=unclaimed`, label
+     `claim_free_listing` so the claim share aggregates hero + spine + panel.
+   - **N-10** — the partner band is removed from `<main>`; `PublicFooter` gains
+     a compact partner line ("Run stores for clients? Partner program: one
+     portal for your whole book · Wholesale pricing") above the legal row. The
+     homepage no longer ends on an agency pitch.
+   - **N-11** — `storefrontsLive` no longer falls back to
+     `Math.floor(tenants * 0.5)`; the signed-in card shows "Live" instead of a
+     count when the API omits it.
+   - **N-16** — new `apps/web/src/lib/demo-tenant.ts` (`DEMO_TENANT_ID`,
+     `DEMO_STOREFRONT_PATH`, `DEMO_STOREFRONT_URL`); used by `LandingHero`,
+     `StorefrontDemoPanel`, `AppShell` and `PublicChromeHeader`'s default nav.
+     Platform settings have no demo-tenant field, so a settings-backed value
+     would need a settings API change — the constant is the single source
+     until then.
+   - Verified: `pnpm checkweb` clean; full web suite 1104 passed with the two
+     pre-existing failures (features/hours, `CommerceModelSections`)
+     unchanged; browser preview confirms the single "Start today" card, no
+     claim band, panel claim + account plates (outline label fixed to ink) and
+     shopper line, the spine's inline claim link, no partner band in main, the
+     footer partner line, and `Get Nearby ($29/mo)` in the panel paragraph.
+
 ## 8. Narrative journey gaps (top-to-bottom vs `MERCHANT_VOICE_GUIDE.md`)
 
 The page is built as a journey — hero → summary → six-stage spine → layers →
@@ -568,22 +608,22 @@ a published-demo flag) with the current id as fallback.
 
 | Gap | Proposed row | Effort | Notes |
 |---|---|---|---|
-| J1 | N-1 Collapse the re-tellings: keep hero / summary / spine; cut or fold the quick-grid list; add a stage hand-off | M | after P0/P1 baseline |
+| J1 | N-1 Collapse the re-tellings: keep hero / summary / spine; cut or fold the quick-grid list; add a stage hand-off | M | **landed 2027-01-01** — quick-grid list cut, "Start today" single card (§7.8) |
 | J2 | N-2 Name the package at step 2 (Get Nearby, $29/mo) in hero rotation, summary, spine stage 3, claim band | S | `LandingHero.test.ts:7-10` pins `CAPABILITIES` content |
 | J3 | N-3 Disambiguate "storefront": free = listing/page, Get Seen+ = storefront; fix claim band + "Start today" | S | pairs with N-4 |
 | J4 | N-4 Name Get Found at the top; CTA "Start free — no card" | S | pairs with P0-b |
 | J5 | N-5 One canonical "three addresses" triple + labels in hero and demo; directory link → a directory listing; drop placeshelf.store as "your own address" | S | |
-| J6 | N-6 Fork audiences above the fold; directory panel ends on claim; shopper fork owns browse links | M | absorbs P1-b |
+| J6 | N-6 Fork audiences above the fold; directory panel ends on claim; shopper fork owns browse links | M | absorbs P1-b — **landed 2027-01-01** (§7.8) |
 | J7 | N-7 Voice sweep of the J7 table; consider a reviewed allowlist test for tier/platform/tenant | S | banned-phrase lint can't catch these by design |
 | J8 | N-8 Decide the empty-proof story; make the demo the guaranteed proof beat or guarantee a real row | S/M | |
 | J9 | N-9 Pull "5 product slots" + first price from `public-pricing.ts`; "free, no card" in hero/summary | S | guide §8 single source |
-| J10 | N-10 Close on the merchant's next step; partner band to footer | S | |
-| J11 | N-11 Drop the 50% storefronts fallback | XS | |
+| J10 | N-10 Close on the merchant's next step; partner band to footer | S | **landed 2027-01-01** (§7.8) |
+| J11 | N-11 Drop the 50% storefronts fallback | XS | **landed 2027-01-01** (§7.8) |
 | J12 | N-12 Bridge commerce (spine stage or hold until showcase) | S | |
 | J13 | N-13 Name the demo's package in the demo and the close | S | |
 | J14 | N-14 One noun set, sentence case on buttons, one label for the retailer count | XS | |
-| J15 | N-15 One inline next-step CTA after the spine/strip | S | |
-| J16 | N-16 Resolve the demo tenant from settings with the current id as fallback | XS | |
+| J15 | N-15 One inline next-step CTA after the spine/strip | S | **landed 2027-01-01** (§7.8) |
+| J16 | N-16 Resolve the demo tenant from settings with the current id as fallback | XS | **landed 2027-01-01** via `lib/demo-tenant.ts` constant (no settings field exists) |
 
 **Suggested sequence:** N-2/N-3/N-4/N-14 are copy and can ship with P0+P1 (they
 change the same hero strings, so land them in the P0-a/P0-b commit and update
@@ -640,8 +680,8 @@ before the first commit:
 3. P2-a / P2-b, then P3-a (keep the absolute apex href or update the three CSS
    blocks in the same change). **Landed 2027-01-01** (§7.6, §7.7).
 4. Structural narrative rows (N-1, N-6, N-10, N-15) after the P0/P1 baseline is
-   read.
-5. N-11, N-16 anytime.
+   read. **Landed 2027-01-01** (§7.8).
+5. N-11, N-16 anytime. **Landed 2027-01-01** (§7.8).
 
 All §7 gates are resolved (2027-01-01): claim primary with its own
 destination, peek-and-cut hero height, defer-and-split shader.

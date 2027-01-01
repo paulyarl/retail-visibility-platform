@@ -14,7 +14,6 @@ import { platformHomeService } from '@/services/PlatformHomeSingletonService';
 import { useStoreStatus } from "@/hooks/useStoreStatus";
 import { tenantPublicService } from '@/services/TenantPublicService';
 import { platformPublicService } from '@/services/PlatformPublicService';
-import { usePartnerEligibility } from '@/hooks/usePartnerEligibility';
 import Image from "next/image";
 import { canManageTenantSettings } from "@/lib/auth/access-control";
 import PublicFooter from "@/components/PublicFooter";
@@ -24,10 +23,10 @@ import { NarrativeSpineBand } from "@/components/landing/NarrativeSpineBand";
 import { computeStoreStatus } from "@/lib/hours-utils";
 import { SubscriptionStatusGuide } from "@/components/subscription/SubscriptionStatusGuide";
 import { trackBehaviorClient } from '@/utils/behaviorTracking';
+import { trackPublicEvent } from '@/lib/analytics';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import { clientLogger } from '@/lib/client-logger';
 import { tenantSetupPath } from '@/lib/tenant-navigation';
-import { SurfacePolicyFootnote } from '@/components/policy/SurfacePolicyFootnote';
 import { TIER_PRICING } from '@/lib/tiers/tier-features';
 
 const LandingHero = dynamic(
@@ -73,9 +72,6 @@ export default function PlatformHomeClient({ introRendered }: { introRendered: b
 function Home({ introRendered }: { introRendered: boolean }) {
   const { isAuthenticated, isLoading: authLoading, user } = useAuth();
   const { withUTM } = useUTM();
-  // Agency members land on their portal; everyone else gets the public
-  // program page. Visitors skip the eligibility fetch entirely.
-  const partnerEligible = usePartnerEligibility(isAuthenticated);
 
   // Use consolidated platform dashboard hook
   const { loading } = usePlatformComplete({ isAuthenticated });
@@ -142,8 +138,8 @@ function Home({ introRendered }: { introRendered: boolean }) {
             activeRetailersFormatted: ((statsData as any).activeRetailers || (statsData as any).activeTenants || (statsData as any).totalTenants || 0).toLocaleString(),
             productsListed: (statsData as any).productsListed || (statsData as any).activeItems || (statsData as any).totalItems || (statsData as any).totalProducts || 0,
             productsListedFormatted: ((statsData as any).productsListed || (statsData as any).activeItems || (statsData as any).totalItems || (statsData as any).totalProducts || 0).toLocaleString(),
-            storefrontsLive: (statsData as any).storefrontsLive || Math.floor(((statsData as any).activeTenants || (statsData as any).totalTenants || 0) * 0.5),
-            storefrontsLiveFormatted: ((statsData as any).storefrontsLive || Math.floor(((statsData as any).activeTenants || (statsData as any).totalTenants || 0) * 0.5)).toLocaleString(),
+            storefrontsLive: (statsData as any).storefrontsLive ?? 0,
+            storefrontsLiveFormatted: ((statsData as any).storefrontsLive ?? 0).toLocaleString(),
             platformUptime: (statsData as any).platformUptime || 99.9,
             platformUptimeFormatted: (statsData as any).platformUptimeFormatted || '99.9%',
             // Add additional data for authenticated users
@@ -703,7 +699,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
         )}
 
         {/* Quick Actions - Different for authenticated vs visitors */}
-        <div className="vs-quick-grid grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className={`vs-quick-grid grid grid-cols-1 lg:grid-cols-2 gap-6 ${isAuthenticated ? '' : 'vs-quick-grid--single'}`}>
           {isAuthenticated ? (
             <>
               <AnimatedCard delay={0.4} hover={false}>
@@ -801,72 +797,10 @@ function Home({ introRendered }: { introRendered: boolean }) {
               <AnimatedCard delay={0.4} hover={false}>
                 <div className="p-6">
                   <div className="flex items-center gap-2 mb-4">
-                    <div className="h-3 w-3 rounded-full bg-orange-500"></div>
-                    <div className="flex-1">
-                      <h3 className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Why retailers choose us</h3>
-                      <p className="text-sm text-gray-600 dark:text-gray-400">Your inventory, everywhere shoppers look</p>
-                    </div>
-                  </div>
-                  <div className="space-y-3 sm:space-y-4">
-                    <div className="flex items-start gap-3">
-                      <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-lg bg-success flex items-center justify-center flex-shrink-0">
-                        <svg aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
-                        </svg>
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-neutral-900 text-sm sm:text-base">Already listed? It&apos;s yours</p>
-                        <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">We seed the directory from public business info — claim your listing free in a few minutes, pick your own web address, and its 5 product slots put your first items on the map</p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-lg bg-indigo-100 flex items-center justify-center flex-shrink-0">
-                        <svg aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-                        </svg>
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-neutral-900 text-sm sm:text-base">Connect your inventory</p>
-                        <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">Sync from Clover, upload a pricebook, or add twenty items by hand — your real shelves, not a placeholder</p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-lg bg-primary-100 flex items-center justify-center flex-shrink-0">
-                        <svg aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                        </svg>
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-neutral-900 text-sm sm:text-base">Put your products on the map</p>
-                        <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">Your products show up on Google Search, Shopping &amp; Maps* (via Google SWIS), in our directory, and at your own web address</p>
-                        {/* §3.3 — footnoted variant for unflagged tenants;
-                            regulated tenants get the readout on the GMC
-                            connect screen before first sync (§3.2). */}
-                        <SurfacePolicyFootnote className="mt-1 text-neutral-400" />
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-lg bg-info flex items-center justify-center flex-shrink-0">
-                        <svg aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-neutral-900 text-sm sm:text-base">Sell on your terms</p>
-                        <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">Deposits, pickup, delivery, or full online checkout — switch it on when you&apos;re ready</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </AnimatedCard>
-
-              <AnimatedCard delay={0.5} hover={false}>
-                <div className="p-6">
-                  <div className="flex items-center gap-2 mb-4">
                     <div className="h-3 w-3 rounded-full bg-blue-500"></div>
                     <div className="flex-1">
                       <h3 className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Start today</h3>
-                      <p className="text-sm text-gray-600 dark:text-gray-400">Get Found is free — create your account, add your products, pay only when you're ready to grow</p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">Get Found is free: create your account, add your products, pay only when you're ready to grow</p>
                     </div>
                   </div>
                   <div className="space-y-3 sm:space-y-4">
@@ -958,7 +892,10 @@ function Home({ introRendered }: { introRendered: boolean }) {
                   </h2>
                   <p className="text-lg md:text-xl text-white/90 mb-6 max-w-2xl">
                     We build the directory from public business information, so your store may already be
-                    listed. Unclaimed listings also live on Places, where the owner can claim them.
+                    listed. Claiming is free on Get Found and usually takes only a few minutes: verify
+                    your hours, photos, and contact details, and Get Nearby (${TIER_PRICING.discovery}/mo)
+                    connects your inventory so your products can reach your page and Google. Not listed
+                    yet? A free account opens a fresh listing.
                   </p>
 
                   {/* Features Grid */}
@@ -989,94 +926,81 @@ function Home({ introRendered }: { introRendered: boolean }) {
                     </div>
                   </div>
 
-                  {/* CTAs — the directory and its Places partner */}
+                  {/* CTAs — the merchant's claim beat. Shopper browse links live
+                      on the line below so each audience sees its own door. */}
                   <div className="flex flex-col sm:flex-row items-center gap-3">
-                    <Link href="/directory">
-                      <Button
-                        variant='gradient' style={{ color: 'white' }}
-                        size="lg"
-                        className="bg-white text-indigo-600 hover:bg-gray-50 shadow-xl hover:shadow-2xl transform hover:scale-105 transition-transform duration-200 font-bold text-lg px-8 py-6"
-                      >
-                        <svg aria-hidden="true" className="w-6 h-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                        Browse the directory
-                        <svg aria-hidden="true" className="w-5 h-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                        </svg>
+                    <Link
+                      href="/directory?claim=unclaimed"
+                      onClick={() => {
+                        trackPublicEvent('cta_click', { page: '/', label: 'claim_free_listing', destination: '/directory?claim=unclaimed' });
+                        trackBehaviorClient({
+                          entityType: 'platform',
+                          entityId: 'home_directory_claim',
+                          entityName: 'Claim your free listing (directory panel)',
+                          pageType: 'platform_home',
+                        });
+                      }}
+                    >
+                      <Button variant="gradient" size="lg" style={{ color: 'white' }}>
+                        Claim your free listing
                       </Button>
                     </Link>
+                    {!isAuthenticated && !authLoading && (
+                      <a
+                        href={withUTM('/auth/signup?utm_content=directory_panel')}
+                        onClick={() =>
+                          trackBehaviorClient({
+                            entityType: 'platform',
+                            entityId: 'home_directory_signup',
+                            entityName: 'Create free account (directory panel)',
+                            pageType: 'platform_home',
+                          })
+                        }
+                      >
+                        <Button variant="outline" size="md">
+                          Create free account
+                        </Button>
+                      </a>
+                    )}
+                  </div>
+                  <p className="mt-4 text-sm text-white/80">
+                    Just shopping?{' '}
+                    <Link
+                      href="/directory"
+                      onClick={() =>
+                        trackBehaviorClient({
+                          entityType: 'platform',
+                          entityId: 'home_directory_browse',
+                          entityName: 'Browse the directory (directory panel)',
+                          pageType: 'platform_home',
+                        })
+                      }
+                      className="font-semibold underline underline-offset-4"
+                    >
+                      Browse the directory
+                    </Link>{' '}
+                    or{' '}
                     <Link
                       href="/place"
-                      className="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl text-white font-semibold border-2 border-white/30 hover:bg-white/10 transition-colors"
+                      onClick={() =>
+                        trackBehaviorClient({
+                          entityType: 'platform',
+                          entityId: 'home_places_browse',
+                          entityName: 'Browse Places (directory panel)',
+                          pageType: 'platform_home',
+                        })
+                      }
+                      className="font-semibold underline underline-offset-4"
                     >
-                      <svg aria-hidden="true" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                      </svg>
                       Browse Places
                     </Link>
-                  </div>
+                    .
+                  </p>
                 </div>
               </div>
             </div>
           </div>
         </AnimatedCard>
-
-        {/* The one claim CTA — merged from the old mid-band card and the
-            already-listed card so the page asks once. Kept AFTER the
-            directory pillar: browse/demo first, claim second — same flow as
-            the storefront panel + post-demo CTA below it. */}
-        <div className="vs-claim-band mt-8 rounded-2xl bg-blue-50 border-2 border-emerald-100 p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
-          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-blue-600 flex items-center justify-center flex-shrink-0">
-            <svg aria-hidden="true" className="w-7 h-7 sm:w-8 sm:h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <div className="flex-1 text-center sm:text-left">
-            <h3 className="text-lg sm:text-xl font-bold text-neutral-900 mb-1">
-              Make your page yours — then connect your inventory
-            </h3>
-            <p className="text-sm text-neutral-600">
-              Your business may already be listed. Claiming is free on Get Found — usually only a few minutes. Verify your hours, photos, and contact details; Get Nearby (${TIER_PRICING.discovery}/mo) then connects your inventory so your products can reach your page and Google — helping neighbors choose your counter before they drive past it. Not listed yet? Get Found is free — a free account opens a fresh listing.
-            </p>
-          </div>
-          <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0">
-            <Link
-              href="/directory"
-              onClick={() =>
-                trackBehaviorClient({
-                  entityType: 'platform',
-                  entityId: 'home_already_listed_claim',
-                  entityName: 'Claim your free listing (already-listed card)',
-                  pageType: 'platform_home',
-                })
-              }
-            >
-              <Button variant="gradient" size="md" style={{ color: 'white' }}>
-                Claim your free listing
-              </Button>
-            </Link>
-            {!isAuthenticated && !authLoading && (
-              <a
-                href={withUTM('/auth/signup?utm_content=claim_band')}
-                onClick={() =>
-                  trackBehaviorClient({
-                    entityType: 'platform',
-                    entityId: 'home_claim_band_signup',
-                    entityName: 'Create free account (already-listed card)',
-                    pageType: 'platform_home',
-                  })
-                }
-              >
-                <Button variant="outline" size="md">
-                  Create free account
-                </Button>
-              </a>
-            )}
-          </div>
-        </div>
 
         {/* Storefront demo — "one store, three addresses" canonical-ladder
             triptych beside the directory pillar (PIONEER_RECRUITMENT_SPEC §3) */}
@@ -1236,7 +1160,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
               <div className="p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white flex-1 min-w-0">Live Storefronts</h3>
-                  <Badge variant="success" className="flex-shrink-0">{platformStats.storefrontsLiveFormatted}</Badge>
+                  <Badge variant="success" className="flex-shrink-0">{platformStats.storefrontsLive > 0 ? platformStats.storefrontsLiveFormatted : 'Live'}</Badge>
                 </div>
                 <div className="space-y-3 sm:space-y-4">
                   <div className="flex items-center gap-3">
@@ -1246,7 +1170,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                       </svg>
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-neutral-900 text-sm sm:text-base">{platformStats.storefrontsLiveFormatted} Storefronts Live</p>
+                      <p className="font-semibold text-neutral-900 text-sm sm:text-base">{platformStats.storefrontsLive > 0 ? `${platformStats.storefrontsLiveFormatted} Storefronts Live` : 'Storefronts live on VisibleShelf'}</p>
                       <p className="text-xs sm:text-sm text-neutral-600">Each store's own shop — hours, catalog, directions</p>
                     </div>
                   </div>
@@ -1292,48 +1216,6 @@ function Home({ introRendered }: { introRendered: boolean }) {
           </div>
         )}
 
-        {/* Partner program — the quiet closer for both scopes: visitors get
-            the public program page, signed-in agency members jump straight
-            to their portal. */}
-        <div className="my-8 sm:my-12">
-          <div className="vs-partner-band rounded-2xl bg-indigo-50 border-2 border-indigo-100 p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-indigo-600 flex items-center justify-center flex-shrink-0">
-              <svg aria-hidden="true" className="w-7 h-7 sm:w-8 sm:h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-            </div>
-            <div className="flex-1 text-center sm:text-left">
-              <h3 className="text-lg sm:text-xl font-bold text-neutral-900 mb-1">
-                Running stores for clients? One portal for your whole book
-              </h3>
-              <p className="text-sm text-neutral-600">
-                The partner program gives agencies and consultants wholesale pricing at roughly sixty percent of list, signed consent on every client link, and a monthly ledger instead of per-store invoices. Certification is free.
-              </p>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0">
-              <a
-                href={partnerEligible === true ? '/partner/app' : '/partner'}
-                onClick={() =>
-                  trackBehaviorClient({
-                    entityType: 'platform',
-                    entityId: 'home_partner_program',
-                    entityName: 'Partner program (partner band)',
-                    pageType: 'platform_home',
-                  })
-                }
-              >
-                <Button variant="gradient" size="md" style={{ color: 'white' }}>
-                  {partnerEligible === true ? 'Open your partner portal' : 'Explore the partner program'}
-                </Button>
-              </a>
-              <a href="/partner/pricing">
-                <Button variant="outline" size="md">
-                  Wholesale pricing
-                </Button>
-              </a>
-            </div>
-          </div>
-        </div>
       </main>
 
       <PublicFooter />

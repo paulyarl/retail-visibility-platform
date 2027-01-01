@@ -16,6 +16,7 @@ import ShellWithTicker from "@/components/layout/ShellWithTicker";
 import { Button } from "@mantine/core";
 import PublicChromeHeader from "@/components/PublicChromeHeader";
 import { shouldUsePublicHomeChrome } from "./public-chrome-mode";
+import { DEMO_STOREFRONT_PATH } from "@/lib/demo-tenant";
 
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
@@ -57,7 +58,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         { href: '#landing-content', label: 'Welcome' },
         { href: '/features', label: 'Features', prefetch: false },
         { href: '/directory', label: 'Directory' },
-        { href: '/tenant/tid-25we5qgj', label: 'Demo' },
+        { href: DEMO_STOREFRONT_PATH, label: 'Demo' },
         { href: '/support', label: 'Support' },
         { href: '/partner', label: 'Partners', prefetch: false },
       ]}

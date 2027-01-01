@@ -301,6 +301,30 @@ a.vs-public-chrome-action {
   text-decoration: none;
 }
 
+.vs-public-footer-partner {
+  align-items: center;
+  border-top: 1px solid var(--vs-rule);
+  color: var(--vs-ink-2);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.86rem;
+  gap: 0.5rem 1.25rem;
+  margin-top: 1.75rem;
+  padding-top: 1rem;
+}
+
+.vs-public-footer .vs-public-footer-inner .vs-public-footer-partner a {
+  color: var(--vs-chrome-accent-strong) !important;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.vs-public-footer .vs-public-footer-inner .vs-public-footer-partner a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
 .vs-public-footer-bottom {
   align-items: center;
   border-top: 1px solid var(--vs-rule);

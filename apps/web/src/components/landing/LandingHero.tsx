@@ -8,6 +8,7 @@ import { trackPublicEvent } from "@/lib/analytics";
 import { trackBehaviorClient } from "@/utils/behaviorTracking";
 import { SurfacePolicyFootnote } from "@/components/policy/SurfacePolicyFootnote";
 import { TIER_PRICING } from "@/lib/tiers/tier-features";
+import { DEMO_STOREFRONT_PATH, DEMO_STOREFRONT_URL } from "@/lib/demo-tenant";
 
 // The H1 sets the subject — products. The rotation is the three-step motion
 // of the pivot narrative (merchant-comm spec §11.1): claim → connect → map,
@@ -197,7 +198,7 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
           <div className="mt-4 sm:mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs sm:text-sm text-white/70">
             <span>Just looking?</span>
             <a
-              href="https://visibleshelf.com/tenant/tid-25we5qgj"
+              href={DEMO_STOREFRONT_URL}
               onClick={() => {
                 trackPublicEvent('cta_click', { page: '/', label: 'see_live_storefront', destination: 'tenant_demo' });
                 trackBehaviorClient({
@@ -248,7 +249,7 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
           {/* Three-doors awareness — same store on every surface. */}
           <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-white/50">
             <span>Same products, three places:</span>
-            <Link href="/tenant/tid-25we5qgj" className="hover:text-white transition-colors">in the directory</Link>
+            <Link href={DEMO_STOREFRONT_PATH} className="hover:text-white transition-colors">in the directory</Link>
             <a href="https://place-shelf.visibleshelf.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">at your Visible Shelf address</a>
             <a href="https://placeshelf.store" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">your own address</a>
           </div>

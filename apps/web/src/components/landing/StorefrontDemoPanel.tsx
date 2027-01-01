@@ -9,6 +9,7 @@ import { trackBehaviorClient } from '@/utils/behaviorTracking';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import HoursStatusMessage from '@/components/storefront/HoursStatusMessage';
 import { useStoreStatus } from '@/hooks/useStoreStatus';
+import { DEMO_TENANT_ID, DEMO_STOREFRONT_ORIGIN, DEMO_STOREFRONT_URL } from '@/lib/demo-tenant';
 
 /**
  * Storefront demo panel — "Same store, three addresses."
@@ -22,8 +23,7 @@ import { useStoreStatus } from '@/hooks/useStoreStatus';
  * Pioneer recruitment context: docs/LocalBiz/PIONEER_RECRUITMENT_SPEC.md §3.
  */
 
-const DEMO_TENANT_ID = 'tid-25we5qgj';
-const PLATFORM_ORIGIN = 'https://visibleshelf.com';
+const PLATFORM_ORIGIN = DEMO_STOREFRONT_ORIGIN;
 
 interface DemoDoor {
   key: string;
@@ -191,7 +191,7 @@ export function StorefrontDemoPanel() {
             <div className="flex flex-wrap items-center justify-center gap-3">
               {demoStatus && <HoursStatusMessage status={demoStatus} />}
               <a
-                href={`${PLATFORM_ORIGIN}/tenant/${DEMO_TENANT_ID}`}
+                href={DEMO_STOREFRONT_URL}
                 onClick={() =>
                   trackBehaviorClient({
                     entityType: 'platform',

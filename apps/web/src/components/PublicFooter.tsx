@@ -91,6 +91,12 @@ export default function PublicFooter() {
           </div>
         </div>
 
+        <div className="vs-public-footer-partner">
+          <span>Run stores for clients?</span>
+          <a href="/partner">Partner program: one portal for your whole book</a>
+          <a href="/partner/pricing">Wholesale pricing</a>
+        </div>
+
         <div className="vs-public-footer-bottom">
           <span>© {currentYear} {platformName}. All rights reserved.</span>
           <nav className="vs-public-footer-legal" aria-label="Legal links">

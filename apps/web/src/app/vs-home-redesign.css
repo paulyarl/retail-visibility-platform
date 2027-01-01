@@ -412,6 +412,9 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
   gap: 1.5rem !important;
   margin-top: 4.5rem;
 }
+.vs-quick-grid--single {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
 .vs-quick-grid > * {
   border: 2px solid var(--vs-ink) !important;
   border-radius: 0 !important;
@@ -490,16 +493,10 @@ section[aria-labelledby="platform-summary-title"] .grid > div > a {
 .vs-directory-panel .mantine-Button-root svg {
   color: var(--vs-white) !important;
 }
-.vs-directory-panel a[href="/place"] {
-  background: var(--vs-plate) !important;
+.vs-directory-panel .mantine-Button-root[data-variant="outline"] .mantine-Button-label,
+.vs-directory-panel .mantine-Button-root[data-variant="outline"] svg {
   color: var(--vs-ink) !important;
-  border: 2px solid var(--vs-ink) !important;
-  border-radius: 0 !important;
-  box-shadow: 3px 3px 0 var(--vs-ink) !important;
-  font-weight: 700 !important;
-  white-space: nowrap;
 }
-
 .vs-claim-band,
 .vs-demo-close,
 .vs-support-band {
@@ -2217,7 +2214,6 @@ body:has(.vs-home-redesign) header .mantine-Button-root[data-variant="gradient"]
 .vs-home-redesign main .mantine-Button-root[data-variant="primary"]:hover,
 .vs-home-redesign main .mantine-Button-root[data-variant="filled"]:hover,
 .vs-home-redesign main .mantine-Button-root[data-variant="outline"]:hover,
-.vs-directory-panel a[href="/place"]:hover,
 .vs-growth-showcase button.bg-white:hover,
 .vs-growth-showcase button.text-white:hover {
   transform: translate(1px, 1px) !important;

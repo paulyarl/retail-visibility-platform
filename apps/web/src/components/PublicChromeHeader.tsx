@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Store } from 'lucide-react';
 import { usePlatformSettings } from '@/contexts/PlatformSettingsContext';
+import { DEMO_STOREFRONT_PATH } from '@/lib/demo-tenant';
 
 export interface PublicChromeNavItem {
   href: string;
@@ -15,7 +16,7 @@ export interface PublicChromeNavItem {
 const DEFAULT_NAV_ITEMS: PublicChromeNavItem[] = [
   { href: '/features', label: 'Features', prefetch: false },
   { href: '/directory', label: 'Directory' },
-  { href: '/tenant/tid-25we5qgj', label: 'Demo' },
+  { href: DEMO_STOREFRONT_PATH, label: 'Demo' },
   { href: '/support', label: 'Support' },
   { href: '/partner', label: 'Partners', prefetch: false },
 ];

@@ -1,10 +1,12 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SurfacePolicyFootnote } from '@/components/policy/SurfacePolicyFootnote';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import { TIER_PRICING } from '@/lib/tiers/tier-features';
+import { trackPublicEvent } from '@/lib/analytics';
 
 /**
  * Narrative spine band — the six-stage visibility model as an interactive
@@ -282,6 +284,24 @@ export function NarrativeSpineBand() {
               footnote for every visitor, not just regulated tenants. */}
           <SurfacePolicyFootnote className="mt-4 max-w-2xl text-neutral-400" />
         </div>
+
+        {/* The story's one next step — the claim, free and no card. */}
+        <p className="mt-6 text-sm sm:text-base text-neutral-700">
+          <Link
+            href="/directory?claim=unclaimed"
+            onClick={() =>
+              trackPublicEvent('cta_click', {
+                page: '/',
+                label: 'claim_free_listing',
+                destination: '/directory?claim=unclaimed',
+              })
+            }
+            className="font-semibold text-blue-700 underline underline-offset-4 hover:text-blue-800"
+          >
+            Claim your free listing
+          </Link>{' '}
+          (free, no card).
+        </p>
 
         {/* Pin state reset button (visible only when pinned) */}
         {isPinned && (
