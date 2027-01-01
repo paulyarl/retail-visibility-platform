@@ -11,6 +11,7 @@ import { authenticateToken } from '../middleware/auth';
 import BotKnowledgeEmbeddingService from '../services/BotKnowledgeEmbeddingService';
 import { resolveProfileSeoTags } from '../services/SeedSeoFallbackService';
 import { prisma } from '../prisma';
+import { usStateTimezone } from '../lib/us-timezone';
 import { logger } from '../logger';
 
 const router = Router();
@@ -345,10 +346,16 @@ router.put('/:tenantId/hours', async (req, res) => {
       });
     }
     
-    // Merge timezone into hours object following the same pattern as the hours page
+    // Merge timezone into hours object following the same pattern as the
+    // hours page — infer the business's zone from its profile state before
+    // the Eastern last resort.
+    const profile = await prisma.tenant_business_profiles_list.findUnique({
+      where: { tenant_id: tenantId },
+      select: { state: true },
+    });
     const hoursWithTimezone = {
       ...hours,
-      timezone: timezone || 'America/New_York'
+      timezone: timezone || usStateTimezone(profile?.state) || 'America/New_York'
     };
     
     const shop = await shopService.upsertShop(tenantId, { 

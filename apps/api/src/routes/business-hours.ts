@@ -15,6 +15,7 @@ const CACHE_TTL = {
 };
 
 import { getTenantBusinessHours } from '../utils/business-hours-utils';
+import { usStateTimezone } from '../lib/us-timezone';
 
 const router = Router()
 
@@ -65,7 +66,12 @@ router.put('/tenant/:tenantId/business-hours',
   }
 
   const { timezone, periods } = req.body || {}
-  const nextTz = timezone || 'America/New_York'
+  // Respect the business's real zone — infer from the listing's state before
+  // the Eastern last resort.
+  const nextTz = timezone || await prisma.directory_listings_list.findFirst({
+    where: { tenant_id: tenantId },
+    select: { state: true },
+  }).then((l) => usStateTimezone(l?.state) || 'America/New_York')
   const nextPeriods = Array.isArray(periods) ? periods : []
   await prisma.business_hours_list.upsert({
     where: { tenant_id: tenantId },

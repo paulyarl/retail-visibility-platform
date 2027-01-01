@@ -20,6 +20,7 @@ import { audit } from '../audit';
 import { PLATFORM_CRM_PROJECT_ID } from '../lib/platform-scope';
 import { isStubBusinessAnalysisAudit } from '../lib/marketing-audits';
 import { resolveCampaignNap } from '../lib/canonical-nap';
+import { usStateTimezone } from '../lib/us-timezone';
 import {
   validateDiscoveryContext,
   type DiscoveryContext,
@@ -2841,7 +2842,13 @@ class DirectoryPresenceSeedService {
     // Sync seed hours into the canonical business_hours_list so the public
     // business-hours and status endpoints (which read that table) reflect them.
     if (fields.businessHours && typeof fields.businessHours === 'object') {
-      const tz = fields.businessHours.timezone || 'America/New_York';
+      // Respect the listing's real zone — the saved grid may not carry a
+      // timezone, so infer from the business state (submitted or stored)
+      // before the Eastern last resort.
+      const tz =
+        fields.businessHours.timezone ||
+        usStateTimezone(fields.state ?? seed[0].state) ||
+        'America/New_York';
       const periods: any[] = [];
       const dayOrder = ['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
       for (const day of dayOrder) {

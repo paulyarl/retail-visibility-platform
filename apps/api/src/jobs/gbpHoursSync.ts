@@ -2,6 +2,7 @@ import { randomUUID } from 'crypto'
 import { prisma } from '../prisma'
 import { audit } from '../audit'
 import { gbpFetch, GBP_BUSINESS_INFORMATION_BASE } from '../lib/google/gbp-transport'
+import { usStateTimezone } from '../lib/us-timezone'
 
 export type GbpHoursPayload = {
   tenantId: string
@@ -13,14 +14,19 @@ async function sleep(ms: number) {
 
 export async function runGbpHoursSync(payload: GbpHoursPayload) {
   const { tenantId } = payload
-  // Load platform hours (source of truth)
+  // Load platform hours (source of truth). The scaffold row resolves the
+  // business's zone from its listing state before the Eastern last resort.
+  const listing = await prisma.directory_listings_list.findFirst({
+    where: { tenant_id: tenantId },
+    select: { state: true },
+  })
   const hours = await prisma.business_hours_list.upsert({
     where: { tenant_id: tenantId },
     update: {},
     create: {
       id: randomUUID(),
       tenant_id: tenantId,
-      timezone: 'America/New_York',
+      timezone: usStateTimezone(listing?.state) || 'America/New_York',
       periods: [] as any,
       updated_at: new Date(),
     },

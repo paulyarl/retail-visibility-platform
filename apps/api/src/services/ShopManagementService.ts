@@ -7,6 +7,7 @@
  */
 
 import { prisma } from '../prisma';
+import { usStateTimezone } from '../lib/us-timezone';
 import { UniversalSingleton, type SingletonCacheOptions } from '../lib/UniversalSingleton';
 import TenantSingletonService  from './TenantSingletonService';
 import GBPCategorySyncSingletonService, { type GBPCategory } from './GBPCategorySyncSingletonService';
@@ -207,9 +208,11 @@ class ShopManagementService extends UniversalSingleton {
       // Generate shop unique ID
       const shopUniqueId = this.generateShopUniqueId(tenantId);
 
-      // Get timezone from hours JSON field
+      // Get timezone from hours JSON field — infer from the business's
+      // state when the blob carries none, before the Eastern last resort.
       const hoursData = (businessProfile?.hours as Record<string, any>) || {};
-      const timezone = hoursData.timezone || 'America/New_York';
+      const timezone =
+        hoursData.timezone || usStateTimezone(businessProfile?.state) || 'America/New_York';
 
       const shopData = {
         id: tenant.id,

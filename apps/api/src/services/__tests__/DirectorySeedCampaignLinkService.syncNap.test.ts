@@ -691,3 +691,37 @@ describe('buildDiff — post-sync convergence', () => {
     expect(entry.changed).toBe(false);
   });
 });
+
+describe('hours timezone — location-derived, not a blanket Eastern default', () => {
+  it('resolves the upsert timezone from the seed state when the grid carries none', async () => {
+    mockQueryRaw.mockResolvedValue([
+      {
+        ...SYNC_ROW,
+        camp_hours: { monday: { open: '08:00', close: '20:00', closed: false } },
+        seed_state: 'WA',
+      },
+    ]);
+
+    const res = await DirectorySeedCampaignLinkService.syncFromCampaign('seed-1', 'camp-1', ['hours']);
+
+    expect(res.projected).toEqual(['hours']);
+    expect(mockHoursUpsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        create: expect.objectContaining({ timezone: 'America/Los_Angeles' }),
+      }),
+    );
+  });
+
+  it('keeps an explicit grid timezone ahead of state inference', async () => {
+    mockQueryRaw.mockResolvedValue([{ ...SYNC_ROW, seed_state: 'WA' }]);
+
+    const res = await DirectorySeedCampaignLinkService.syncFromCampaign('seed-1', 'camp-1', ['hours']);
+
+    expect(res.projected).toEqual(['hours']);
+    expect(mockHoursUpsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        create: expect.objectContaining({ timezone: 'America/Chicago' }),
+      }),
+    );
+  });
+});

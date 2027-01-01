@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { clientLogger } from '@/lib/client-logger';
 import { geocodeAddress } from '@/lib/validation/businessProfile';
+import { inferTimezoneFromState } from '@/lib/business-hours';
 import directoryClaimPublicService, {
   DirectoryClaimSummary,
 } from '@/services/DirectoryClaimPublicService';
@@ -157,7 +158,11 @@ export default function DirectoryClaimListingEditor({
     setEditSocialLinks(Array.isArray(summary.socialLinks) ? summary.socialLinks : []);
     setEditSecondaryCategories(Array.isArray(summary.secondaryCategories) ? summary.secondaryCategories : []);
     setEditHours(parseHours(summary.businessHours));
-    setEditTimezone(summary.businessHours?.timezone || 'America/New_York');
+    setEditTimezone(
+      summary.businessHours?.timezone ||
+        inferTimezoneFromState(summary.state) ||
+        'America/New_York',
+    );
     setLogoUrl(summary.logoUrl ?? null);
   }, [summary]);
 

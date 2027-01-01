@@ -25,6 +25,7 @@ import { logger } from '../logger';
 import { audit } from '../audit';
 import { generateDirectorySeedCampaignLinkId } from '../lib/id-generator';
 import { isStubBusinessAnalysisAudit } from '../lib/marketing-audits';
+import { usStateTimezone } from '../lib/us-timezone';
 import {
   resolveCampaignNap,
   formatNapAddress,
@@ -857,7 +858,7 @@ class DirectorySeedCampaignLinkService {
     const rows = await prisma.$queryRaw<any[]>`
       SELECT
         dps.tenant_id, dps.listing_id,
-        dl.keywords, dl.business_name, dl.city AS seed_city,
+        dl.keywords, dl.business_name, dl.city AS seed_city, dl.state AS seed_state,
         mc.phone AS camp_phone, mc.whatsapp_number AS camp_whatsapp,
         mc.website_url AS camp_website,
         mc.business_name AS camp_business_name,
@@ -1355,7 +1356,13 @@ class DirectorySeedCampaignLinkService {
     // business_hours_list (public hours/status endpoints read it) plus the
     // legacy business profile hours blob.
     if (hoursToSync) {
-      const tz = hoursToSync.timezone || 'America/New_York';
+      // Respect the business's real zone — audit grids and scan candidates
+      // carry no timezone, so infer from the listing/campaign state before
+      // the Eastern last resort.
+      const tz =
+        hoursToSync.timezone ||
+        usStateTimezone(r.seed_state || r.camp_state) ||
+        'America/New_York';
       const periods: any[] = [];
       const dayOrder = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
       for (const day of dayOrder) {

@@ -9,6 +9,7 @@
 
 import { prisma } from '../prisma';
 import { logger } from '../logger';
+import { usStateTimezone } from '../lib/us-timezone';
 
 export interface BusinessHoursResult {
   isOpen: boolean;
@@ -45,11 +46,20 @@ class BotBusinessHoursService {
         where: { tenant_id: tenantId },
       });
 
-      if (!regular) {
-        return { isOpen: true, timezone: 'America/New_York', nextOpenTime: null, reason: 'no_hours_set' };
+      // Resolve the business's zone from its listing state before the
+      // Eastern last resort.
+      let timezone = regular?.timezone ?? null;
+      if (!timezone) {
+        const listing = await prisma.directory_listings_list.findFirst({
+          where: { tenant_id: tenantId },
+          select: { state: true },
+        });
+        timezone = usStateTimezone(listing?.state) || 'America/New_York';
       }
 
-      const timezone = regular.timezone || 'America/New_York';
+      if (!regular) {
+        return { isOpen: true, timezone, nextOpenTime: null, reason: 'no_hours_set' };
+      }
       const now = new Date();
 
       // Check special hours for today — a multi-day row (end_date) covers
