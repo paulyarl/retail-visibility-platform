@@ -36,7 +36,9 @@ const CAMPAIGN_COMPOSER_VERSION = 2;
 // Provenance source_names stamped by the campaign packet paths — seed birth
 // (seed_seo_composer / intelligence_profile), post-audit resharpen
 // (business_analysis_audit / linked_campaign), operator campaign-field sync
-// (linked_campaign), campaign-aware reset, and the narrative lanes the
+// (linked_campaign + the resolved description lanes: campaign_notes /
+// business_analysis / category_identification / discovery_scan /
+// business_analysis_audit), campaign-aware reset, and the narrative lanes the
 // listing resolver reads (category_identification / business_analysis /
 // discovery_scan). Content stamped with any of these is audit/campaign-derived
 // and outranks the market template. The narrative names were missing from this
@@ -48,6 +50,7 @@ const CAMPAIGN_SOURCED_PROVENANCE = new Set([
   'business_analysis',
   'category_identification',
   'discovery_scan',
+  'campaign_notes',
   'operator_override',
   'seed_seo_composer',
   'intelligence_profile',

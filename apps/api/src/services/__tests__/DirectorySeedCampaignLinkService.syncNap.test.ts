@@ -48,6 +48,8 @@ vi.mock('../../audit', () => ({
 
 vi.mock('../../utils/business-hours-utils', () => ({
   updateBusinessProfileHours: vi.fn(),
+  syncDirectoryListingHours: vi.fn(),
+  invalidateBusinessHoursCaches: vi.fn(),
 }));
 
 import DirectorySeedCampaignLinkService from '../DirectorySeedCampaignLinkService';
@@ -532,5 +534,90 @@ describe('resolveCampaignSameAs — scan candidate profile URLs', () => {
     });
 
     expect(urls).toEqual([]);
+  });
+});
+
+// A description projection stamps the provenance row with the lane the copy
+// actually came from — never the flat 'linked_campaign' template stamp, which
+// sweeps audit-enriched seeds onto the templated-descriptions worklist.
+describe('description projection — honest provenance stamp', () => {
+  const NARRATIVE = 'Old Name is a smoke shop on Main Street in Kansas City, MO.';
+
+  const descriptionProvCall = () =>
+    mockExecuteRaw.mock.calls.find(
+      (c) => sqlText(c[0]).includes('INSERT INTO directory_field_provenance') && c[4] === 'description',
+    );
+
+  const auditsByPlatform = (rows: Record<string, any[]>) =>
+    mockFindAudits.mockImplementation(async ({ where }: any) => rows[where?.platform] ?? []);
+
+  it('stamps campaign_notes when operator notes supply the copy', async () => {
+    mockQueryRaw.mockResolvedValue([{ ...SYNC_ROW, camp_notes: NARRATIVE }]);
+    const res = await DirectorySeedCampaignLinkService.syncFromCampaign('seed-1', 'camp-1', ['description']);
+    expect(res.projected).toEqual(['description']);
+    expect(descriptionProvCall()![6]).toBe('campaign_notes');
+  });
+
+  it('stamps business_analysis for the audit public_narrative', async () => {
+    mockQueryRaw.mockResolvedValue([SYNC_ROW]);
+    auditsByPlatform({
+      business_analysis: [{ id: 'audit-1', audit_data: { public_narrative: NARRATIVE } }],
+    });
+    const res = await DirectorySeedCampaignLinkService.syncFromCampaign('seed-1', 'camp-1', ['description']);
+    expect(res.projected).toEqual(['description']);
+    expect(descriptionProvCall()![6]).toBe('business_analysis');
+  });
+
+  it('stamps category_identification for the cat-id narrative', async () => {
+    mockQueryRaw.mockResolvedValue([SYNC_ROW]);
+    auditsByPlatform({
+      category_identification: [{ audit_data: { public_narrative: NARRATIVE } }],
+    });
+    const res = await DirectorySeedCampaignLinkService.syncFromCampaign('seed-1', 'camp-1', ['description']);
+    expect(res.projected).toEqual(['description']);
+    expect(descriptionProvCall()![6]).toBe('category_identification');
+  });
+
+  it('stamps discovery_scan for the scan candidate description', async () => {
+    mockQueryRaw.mockResolvedValue([{ ...SYNC_ROW, business_name: 'Old Name', seed_city: 'Kansas City' }]);
+    auditsByPlatform({
+      intelligence_discovery: [
+        {
+          audit_data: {
+            discovered_businesses: [
+              { business_name: 'Old Name', city: 'Kansas City', description: NARRATIVE },
+            ],
+          },
+        },
+      ],
+    });
+    const res = await DirectorySeedCampaignLinkService.syncFromCampaign('seed-1', 'camp-1', ['description']);
+    expect(res.projected).toEqual(['description']);
+    expect(descriptionProvCall()![6]).toBe('discovery_scan');
+  });
+
+  it('stamps business_analysis_audit for the audit-backed composer fallback', async () => {
+    mockQueryRaw.mockResolvedValue([SYNC_ROW]);
+    auditsByPlatform({
+      business_analysis: [
+        { id: 'audit-1', audit_data: { audit_metadata: { source: 'internal_run' } } },
+      ],
+    });
+    const res = await DirectorySeedCampaignLinkService.syncFromCampaign('seed-1', 'camp-1', ['description']);
+    expect(res.projected).toEqual(['description']);
+    expect(descriptionProvCall()![6]).toBe('business_analysis_audit');
+  });
+
+  it('treats the templated-worklist spawn note as bookkeeping, not copy', async () => {
+    mockQueryRaw.mockResolvedValue([
+      {
+        ...SYNC_ROW,
+        camp_notes:
+          'Spawned from the templated-descriptions worklist to run a business_analysis audit and enrich the listing copy.',
+      },
+    ]);
+    const res = await DirectorySeedCampaignLinkService.syncFromCampaign('seed-1', 'camp-1', ['description']);
+    expect(res.projected).toEqual([]);
+    expect(res.skipped).toEqual(['description']);
   });
 });
