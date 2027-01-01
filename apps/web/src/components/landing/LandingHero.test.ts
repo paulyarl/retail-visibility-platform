@@ -45,6 +45,16 @@ describe('LandingHero chrome ownership', () => {
     expect(claim).toBeGreaterThan(-1);
     expect(signup).toBeGreaterThan(claim);
     expect(html.match(/data-vs-cta="primary"/g) ?? []).toHaveLength(1);
-    expect(html.match(/data-vs-cta="secondary"/g) ?? []).toHaveLength(2);
+    expect(html.match(/data-vs-cta="secondary"/g) ?? []).toHaveLength(1);
+  });
+
+  it('gives the shopper and the skeptic a visible way out of the hero', () => {
+    const html = renderToStaticMarkup(createElement(LandingHero, { businessCount: 61 }));
+    const claim = html.indexOf('href="/directory?claim=unclaimed"');
+    const browse = html.indexOf('href="/directory"');
+
+    expect(browse).toBeGreaterThan(claim);
+    expect(html.match(/Browse the directory/g) ?? []).toHaveLength(1);
+    expect(html.match(/See a live storefront/g) ?? []).toHaveLength(1);
   });
 });

@@ -49,7 +49,7 @@
 html, body { overflow-x: clip; }
 
 section[aria-label="VisibleShelf landing hero"] {
-  min-height: min(860px, 100svh) !important;
+  min-height: min(800px, calc(100svh - 6rem)) !important;
   height: auto !important;
   background: var(--vs-paper) !important;
   color: var(--vs-ink);
@@ -121,7 +121,7 @@ section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[data-vs-cta]:hover 
 }
 
 section[aria-label="VisibleShelf landing hero"] .vs-hero-content {
-  padding-top: 9rem !important;
+  padding-top: 6rem !important;
   padding-bottom: 3rem !important;
 }
 
@@ -250,8 +250,30 @@ section[aria-label="VisibleShelf landing hero"] button:active,
 
 @media (max-width: 640px) {
   section[aria-label="VisibleShelf landing hero"] .vs-hero-content {
-    padding-top: 7rem !important;
+    padding-top: 5rem !important;
     padding-bottom: 3.5rem !important;
+  }
+}
+
+/* Laptop-height viewports: compact the hero so the summary band's heading
+   peeks above the fold. Tall viewports keep the stacked 14ch headline. */
+@media (max-height: 1000px) and (min-width: 768px) {
+  section[aria-label="VisibleShelf landing hero"] {
+    min-height: min(720px, calc(100svh - 6rem)) !important;
+  }
+  section[aria-label="VisibleShelf landing hero"] .vs-hero-content {
+    padding-top: 3rem !important;
+    padding-bottom: 1.5rem !important;
+  }
+  section[aria-label="VisibleShelf landing hero"] h1 {
+    max-width: 24ch;
+    font-size: 2.75rem !important;
+  }
+  section[aria-label="VisibleShelf landing hero"] .max-w-3xl > div:nth-of-type(2) {
+    margin-top: 1.5rem !important;
+  }
+  section[aria-label="VisibleShelf landing hero"] .max-w-3xl > div:nth-of-type(4) {
+    margin-top: 1.25rem !important;
   }
 }
 
@@ -282,7 +304,7 @@ section[aria-label="VisibleShelf landing hero"] a[aria-disabled="true"],
 /* Second composition pass — catalog/specification treatment below the hero. */
 section[aria-labelledby="platform-summary-title"] {
   max-width: 80rem !important;
-  padding-top: 6rem !important;
+  padding-top: 2.5rem !important;
   margin-bottom: 5rem !important;
 }
 section[aria-labelledby="platform-summary-title"] > div {

@@ -181,8 +181,8 @@ manage. Journey continuity fix, lowest priority.
 | P-1 | Attribute the `VisibleShelf` title row by pagePath × pageTitle in GA4 and restate the blended baseline (no code) | GA4 Explore | XS | evidence |
 | P0-a | Render `CAPABILITIES[0]` fully at first paint (init `animatedSuffix` to it; start the ref at `charIndex = length`, `deleting = true`, drop the 600ms delay) — message complete at t=0, rotation intact, SSR includes the line, hydration-deterministic initial state | `LandingHero.tsx:25-31,34-96` | S | D1 |
 | P0-b | Re-rank CTAs: `Claim your free listing` becomes the visual primary; `Create free account` secondary. Needs a destination distinct from the browse link (P1-b) and a distinct `cta_click` label; CSS is `href`-keyed (`vs-home-redesign.css:104-120`) so the weight swap is a selector re-key, not just JSX order | `LandingHero.tsx:155-210` + `vs-home-redesign.css:104-126` | S | D5 |
-| P1-a | Peek the next band: hero `min-height` → ~`calc(100svh - 6rem)` or 800px cap **and** cut the summary band's `padding-top: 6rem` (`vs-home-redesign.css:290`) to ~2.5rem — otherwise the peek reveals only the band's blank top padding | `vs-home-redesign.css:52,290` | XS | D2 |
-| P1-b | Shopper escape: promote `Browse the directory` to a fourth CTA (plate treatment — `a[href="/directory"]` already matches at `:116`) with its own `cta_click` label `browse_directory` and a destination distinct from the claim CTA (see P0-b); if claim keeps `/directory`, P1-b stays a text-link promotion instead | `LandingHero.tsx:221-228` | S | D3 |
+| P1-a | Peek the next band: hero `min-height` → `min(720px, calc(100svh - 6rem))` under a `@media (max-height: 1000px) and (min-width: 768px)` compaction block (h1 24ch / 2.75rem, hero padding 3rem/1.5rem, tighter CTA + trust margins), summary band `padding-top` 6rem → 2.5rem. **Landed 2027-01-01** — measured hero 691px → at 800px viewport the band heading shows 56px; at 768px 37px. | `vs-home-redesign.css:52,123,251,260-279,307` | S | D2 |
+| P1-b | Shopper escape: **reshaped 2027-01-01** — not a fourth plate. `See a live storefront` + `Browse the directory` moved out of the CTA row into a "Just looking?" escape line under the two merchant plates (own `cta_click` labels `see_live_storefront`, `browse_directory`; browse removed from the link row so it appears once). Claim band trimmed to 2 buttons (third "See features & pricing" removed — packages own pricing) | `LandingHero.tsx:158-246`, `PlatformHomeClient.tsx:1050-1090` | S | D3 |
 | P2-a | Defer shader init to `requestIdleCallback` (fallback `setTimeout 1500`) **and** dynamic-import `three` inside it so the chunk splits (the static import chain puts three.js in the initial JS today); honor `prefers-reduced-motion` + `navigator.connection?.saveData` by skipping WebGL entirely. Paper background is already immediate (section bg `var(--vs-paper)`); the shader is ~11% visible, so the benefit is main-thread/INP only | `ShelfShader.tsx:4-9,20,497` | M | D4 |
 | P2-b | Replace the 50vh spinner with a compact static skeleton (~16vh) — accepts a larger hydration jump than the 50vh placeholder (which was sized to limit it, `PlatformHomeClient.tsx:55-57`); alternative: keep 50vh and drop the spinner + label | `PlatformHomeClient.tsx:54-66` | S | D6 |
 | P3-a | Drop `target="_blank"` on `/directory`, `/features`, `/auth/*` same-site CTAs; keep it only for true external origins (`place-shelf.visibleshelf.com`, `placeshelf.store`). The live-storefront CTA is the absolute apex `https://visibleshelf.com/tenant/tid-25we5qgj` and three CSS blocks match `a[href^="https://visibleshelf.com/tenant/"]` (`:106,117,140`) — keep the absolute href and drop only `target`, or update the selectors in the same change | `LandingHero.tsx`, `PlatformHomeClient.tsx` | S | D7 |
@@ -226,10 +226,10 @@ All four answered in favour of the recommended option:
    `Claim your free listing` is the hero's visual primary and points at
    `/directory?claim=unclaimed` — the directory's existing claim filter
    (`apps/api/src/routes/directory-mv.ts:196`, `org_standing_mode =
-   'directory_seed'`), distinct from the `/directory` browse index. Browse gets
-   its own CTA + `browse_directory` label in P1-b/N-6. `Create free account`
-   becomes the secondary `Start free — no card` (label kept:
-   `create_free_account`).
+   'directory_seed'`), distinct from the `/directory` browse index. Browse and
+   the live storefront become the hero's escape line in P1-b (amended below:
+   not a fourth plate). `Create free account` becomes the secondary
+   `Start free — no card` (label kept: `create_free_account`).
 2. **Hero height — peek and cut the band padding.** P1-a lands both halves:
    hero `min-height` → `calc(100svh - 6rem)` (or 800px cap) **and** the summary
    band's `padding-top: 6rem` → ~2.5rem, so the peek shows the heading.
@@ -263,6 +263,31 @@ All four answered in favour of the recommended option:
    with P2-b). The render tier could not launch Edge here, so the visual check
    ran through the browser preview instead (hero screenshot + computed
    styles). Next: P1-a + P1-b (N-6) per §9.3.
+
+5. **Second pass — P1-a + P1-b (N-6 hero half), landed 2027-01-01.**
+   The user asked whether the CTA cluster was the optimal flow; it was not.
+   Amended shape — **one CTA per beat, two plates max in the hero**:
+
+   - **Hero**: two plates only — `Claim your free listing` (primary blue) and
+     `Start free — no card` (secondary). Proof and shopper escapes move to a
+     quiet "Just looking?" line under them (`See a live storefront`,
+     `Browse the directory`), keeping D3/D7 escapes above the fold without
+     competing with the merchant actions. The fourth-plate idea from P1-b was
+     dropped; browse is removed from the link row so it appears once.
+   - **Claim band** (before the demo): trimmed from 3 buttons to 2
+     (claim + create account). `See features & pricing` removed — pricing
+     belongs to the packages beat right after the demo.
+   - **Body beats stay as-is for now**: directory panel → shopper browse;
+     claim band → merchant claim; demo → its own doors + post-demo close;
+     packages → picker. The remaining re-balance (inline next step after the
+     spine, partner band to the footer) is N-15 / N-10 in the structural pass.
+   - **P1-a**: compaction media block for laptop heights (see §5 row) — hero
+     content measured 691px; at 800px viewport the summary heading shows 56px,
+     at 768px 37px. Tall viewports keep the 14ch stacked headline.
+   - Verified: `pnpm checkweb` clean; 7 affected vitest files / 31 tests pass
+     (`LandingHero.test.ts` now asserts 1 primary + 1 secondary plate, the
+     escape line, and browse/see-storefront once each); browser preview
+     confirms the compacted hero, escape line, and two-plate CTA row.
 
 ## 8. Narrative journey gaps (top-to-bottom vs `MERCHANT_VOICE_GUIDE.md`)
 
@@ -554,15 +579,16 @@ before the first commit:
 
 1. Copy-only, same commit as P0-a/P0-b: P0-a, P0-b, N-2, N-3, N-4, N-14
    (+ J17 chrome labels), with `LandingHero.test.ts` updated once and
-   `TIER_PRICING` imported instead of literals.
-2. P1-a (CSS: hero `min-height` + summary band `padding-top`), P1-b as reshaped
-   by N-6.
+   `TIER_PRICING` imported instead of literals. **Landed 2027-01-01** (§7.4).
+2. P1-a (CSS: hero compaction + summary band `padding-top`), P1-b as reshaped
+   by the CTA-per-beat model (two hero plates + escape line; claim band to two
+   buttons). **Landed 2027-01-01** (§7.5).
 3. P2-a / P2-b, then P3-a (keep the absolute apex href or update the three CSS
-   blocks in the same change).
+   blocks in the same change). **Next.**
 4. Structural narrative rows (N-1, N-6, N-10, N-15) after the P0/P1 baseline is
    read.
 5. N-11, N-16 anytime.
 
-Still gated on §7: CTA order + destinations (gates P0-b), hero height (gates
-P1-a), shader treatment (gates P2-a).
+All §7 gates are resolved (2027-01-01): claim primary with its own
+destination, peek-and-cut hero height, defer-and-split shader.
 

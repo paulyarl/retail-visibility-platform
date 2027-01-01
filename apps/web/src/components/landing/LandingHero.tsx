@@ -154,7 +154,7 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
           <SurfacePolicyFootnote className="mt-3 max-w-xl mx-auto text-white/40" />
 
           {/* CTA buttons — the seeded claim path is the primary action; direct
-              signup and the live demo stay one tap away beside it. */}
+              signup sits beside it as the one secondary plate. */}
           <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
             <Link
               href="/directory?claim=unclaimed"
@@ -194,9 +194,14 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
             >
               Start free — no card
             </Link>
+          </div>
+
+          {/* Escape line — proof and shopper paths stay above the fold without
+              competing with the two merchant actions as plates. */}
+          <div className="mt-4 sm:mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs sm:text-sm text-white/70">
+            <span>Just looking?</span>
             <a
               href="https://visibleshelf.com/tenant/tid-25we5qgj"
-              data-vs-cta="secondary"
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => {
@@ -208,11 +213,27 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
                   pageType: 'platform_home',
                 });
               }}
-              className="w-full sm:w-auto px-6 py-3 rounded-none text-white font-semibold border border-white/20 hover:border-white/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
-              style={{ background: "rgba(15,15,20,0.5)", backdropFilter: "blur(8px)" }}
+              className="hover:text-white transition-colors underline underline-offset-4"
             >
               See a live storefront
             </a>
+            <Link
+              href="/directory"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                trackPublicEvent('cta_click', { page: '/', label: 'browse_directory', destination: '/directory' });
+                trackBehaviorClient({
+                  entityType: 'platform',
+                  entityId: 'home_hero_browse',
+                  entityName: 'Browse the directory (hero)',
+                  pageType: 'platform_home',
+                });
+              }}
+              className="hover:text-white transition-colors underline underline-offset-4"
+            >
+              Browse the directory
+            </Link>
           </div>
 
           {/* Trust strip */}
@@ -228,7 +249,6 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
             <Link href="/place/about" className="hover:text-white transition-colors">How it works</Link>
             <a href="/features" className="hover:text-white transition-colors">Features</a>
             <Link href="/features/hours" onClick={() => trackPublicEvent('cta_click', { page: '/', label: 'hours_feature_link', destination: '/features/hours' })} className="hover:text-white transition-colors">Hours &amp; live status</Link>
-            <Link href="/directory" className="hover:text-white transition-colors">Browse the directory</Link>
             <Link href="/features#pricing" onClick={() => trackPublicEvent('pricing_anchor_click', { page: '/' })} className="hover:text-white transition-colors">Pricing</Link>
             <a href="/partner" className="hover:text-white transition-colors">Partner program</a>
           </div>

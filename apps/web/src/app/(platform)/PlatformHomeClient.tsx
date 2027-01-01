@@ -1084,11 +1084,6 @@ function Home({ introRendered }: { introRendered: boolean }) {
                 </Button>
               </a>
             )}
-            <Link prefetch={false} href={withUTM('/features')} target="_blank" rel="noopener noreferrer">
-              <Button variant="outline" size="md">
-                See features &amp; pricing
-              </Button>
-            </Link>
           </div>
         </div>
 
