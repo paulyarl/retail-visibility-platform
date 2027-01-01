@@ -28,6 +28,7 @@ import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import { clientLogger } from '@/lib/client-logger';
 import { tenantSetupPath } from '@/lib/tenant-navigation';
 import { SurfacePolicyFootnote } from '@/components/policy/SurfacePolicyFootnote';
+import { TIER_PRICING } from '@/lib/tiers/tier-features';
 
 const LandingHero = dynamic(
   () => import("@/components/landing/LandingHero").then((m) => m.LandingHero),
@@ -360,7 +361,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
               <AnimatedCard delay={0} className="p-4 sm:p-5 md:p-6">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs sm:text-sm font-medium text-neutral-600">Active Retailers</p>
+                    <p className="text-xs sm:text-sm font-medium text-neutral-600">Shops on VisibleShelf</p>
                     <motion.p
                       className="text-2xl sm:text-3xl font-bold text-neutral-900 mt-1 sm:mt-2"
                       initial={{ scale: 0.5 }}
@@ -836,7 +837,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-neutral-900 text-sm sm:text-base">Put your products on the map</p>
-                        <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">Your products show up on Google Search, Shopping &amp; Maps* (via Google SWIS), in our directory, and on your own storefront</p>
+                        <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">Your products show up on Google Search, Shopping &amp; Maps* (via Google SWIS), in our directory, and at your own web address</p>
                         {/* §3.3 — footnoted variant for unflagged tenants;
                             regulated tenants get the readout on the GMC
                             connect screen before first sync (§3.2). */}
@@ -864,7 +865,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                     <div className="h-3 w-3 rounded-full bg-blue-500"></div>
                     <div className="flex-1">
                       <h3 className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">Start today</h3>
-                      <p className="text-sm text-gray-600 dark:text-gray-400">Open your storefront — create your account, pay only when you're ready to grow</p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">Get Found is free — create your account, add your products, pay only when you're ready to grow</p>
                     </div>
                   </div>
                   <div className="space-y-3 sm:space-y-4">
@@ -877,7 +878,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                         trackBehaviorClient({
                           entityType: 'platform',
                           entityId: 'home_start_free_signup',
-                          entityName: 'Create Free Account (start-free card)',
+                          entityName: 'Create free account (start-free card)',
                           pageType: 'platform_home',
                         })
                       }
@@ -886,7 +887,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                         <svg aria-hidden="true" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
                         </svg>
-                        Create Free Account
+                        Create free account
                       </Button>
                     </a>
                     <a
@@ -1043,7 +1044,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
               Make your page yours — then connect your inventory
             </h3>
             <p className="text-sm text-neutral-600">
-              Your business may already be listed. Claiming is free and usually takes only a few minutes. Verify your hours, photos, and contact details; when you connect inventory, your products can reach your storefront and Google — helping neighbors choose your counter before they drive past it. Not listed yet? A free account opens a fresh storefront.
+              Your business may already be listed. Claiming is free on Get Found — usually only a few minutes. Verify your hours, photos, and contact details; Get Nearby (${TIER_PRICING.discovery}/mo) then connects your inventory so your products can reach your page and Google — helping neighbors choose your counter before they drive past it. Not listed yet? Get Found is free — a free account opens a fresh listing.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0">
@@ -1118,13 +1119,13 @@ function Home({ introRendered }: { introRendered: boolean }) {
                     trackBehaviorClient({
                       entityType: 'platform',
                       entityId: 'home_postdemo_signup',
-                      entityName: 'Create Free Account (post-demo)',
+                      entityName: 'Create free account (post-demo)',
                       pageType: 'platform_home',
                     })
                   }
                 >
                   <Button variant="gradient" size="md" style={{ color: 'white' }}>
-                    Create Free Account
+                    Create free account
                   </Button>
                 </a>
                 <Link
@@ -1241,7 +1242,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                     onClick={() => trackBehaviorClient({ entityType: 'platform', entityId: 'home_value_directory', entityName: 'Home Value Card - Directory', pageType: 'platform_home' })}
                   >
                     <Button variant='gradient' style={{ color: 'white' }} className="w-full" size="md">
-                      Browse the Directory
+                      Browse the directory
                     </Button>
                   </Link>
                 </div>

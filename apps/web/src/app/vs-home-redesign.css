@@ -101,26 +101,21 @@ section[aria-label="VisibleShelf landing hero"] .max-w-3xl > p:nth-of-type(2) {
 section[aria-label="VisibleShelf landing hero"] .max-w-3xl .mt-6 {
   justify-content: flex-start !important;
 }
-section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href^="/auth/signup"][class*="rounded-none"],
-section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href="/directory"][class*="rounded-none"],
-section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href^="https://visibleshelf.com/tenant/"] {
+section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[data-vs-cta] {
   border-radius: 0 !important;
   border: 2px solid var(--vs-ink) !important;
   box-shadow: 5px 5px 0 var(--vs-ink) !important;
   backdrop-filter: none !important;
 }
-section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href^="/auth/signup"][class*="rounded-none"] {
+section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[data-vs-cta="primary"] {
   background: var(--vs-blue) !important;
   color: var(--vs-white) !important;
 }
-section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href="/directory"][class*="rounded-none"],
-section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href^="https://visibleshelf.com/tenant/"] {
+section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[data-vs-cta="secondary"] {
   background: var(--vs-plate) !important;
   color: var(--vs-ink) !important;
 }
-section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href^="/auth/signup"][class*="rounded-none"]:hover,
-section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href="/directory"][class*="rounded-none"]:hover,
-section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href^="https://visibleshelf.com/tenant/"]:hover {
+section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[data-vs-cta]:hover {
   transform: translate(1px,1px);
   box-shadow: 3px 3px 0 var(--vs-ink) !important;
 }
@@ -134,10 +129,10 @@ section[aria-label="VisibleShelf landing hero"] .max-w-3xl [class*="text-white"]
 section[aria-label="VisibleShelf landing hero"] .max-w-3xl [class*="text-gray-300"] {
   color: var(--vs-ink-2) !important;
 }
-section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[href^="/auth/signup"][class*="rounded-none"] * {
+section[aria-label="VisibleShelf landing hero"] .max-w-3xl a[data-vs-cta="primary"] * {
   color: var(--vs-white) !important;
 }
-section[aria-label="VisibleShelf landing hero"] .max-w-3xl a:not([href^="/auth/signup"]):not([href="/directory"]):not([href^="https://visibleshelf.com/tenant/"]) {
+section[aria-label="VisibleShelf landing hero"] .max-w-3xl a:not([data-vs-cta]) {
   color: var(--vs-blue) !important;
 }
 

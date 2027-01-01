@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SurfacePolicyFootnote } from '@/components/policy/SurfacePolicyFootnote';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
+import { TIER_PRICING } from '@/lib/tiers/tier-features';
 
 /**
  * Narrative spine band — the six-stage visibility model as an interactive
@@ -53,12 +54,12 @@ export const STAGES: readonly Stage[] = [
   {
     label: 'Connected',
     headline: 'Connected to your real inventory.',
-    copy: 'Connect your register (Clover, Square, NRS) or a spreadsheet once — your inventory stays in sync automatically.',
+    copy: `Get Nearby ($${TIER_PRICING.discovery}/mo) connects your register (Clover, Square, NRS) or a spreadsheet once — your inventory stays in sync automatically.`,
   },
   {
     label: 'Visible',
     headline: 'Visible where nearby shoppers search.',
-    copy: 'Nearby shoppers find your products in the directory and on your own storefront, plus Google Search, Shopping, and Maps.*',
+    copy: 'Nearby shoppers find your products in the directory and at your own web address, plus Google Search, Shopping, and Maps.*',
     time: {
       status: { status: 'open', label: 'Open now • Closes at 9:00 PM EST' },
       note: 'The same open or closed state projects onto supported cards and storefronts.',

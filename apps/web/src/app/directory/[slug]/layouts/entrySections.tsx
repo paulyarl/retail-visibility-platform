@@ -498,7 +498,7 @@ export const ENTRY_SECTION_RENDERERS: Record<string, (c: EntrySectionCtx, props?
 
   // "Browse more places" chips — same strip the /place entry renders so the
   // claimed page hands shoppers back to the shelf graph by primary shelf,
-  // secondary shelves (the claim-unlock projection), and city.
+  // secondary shelves (the claim-status projection), and city.
   'browse-places': (c) => {
     const primaryLabel = primaryCategoryLabel(c.listing);
     return !c.showStatusPanel &&

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { TIER_PRICING } from '@/lib/tiers/tier-features';
 
 /**
  * The executive summary band — "Stocked shelves shouldn't be a secret" plus
@@ -34,12 +35,11 @@ export default function PlatformSummaryBand() {
           already be in the directory.
         </p>
         <p className="text-base sm:text-lg text-neutral-600 mb-6 sm:mb-8 leading-relaxed max-w-2xl">
-          Claim it free — its 5 product slots put your first items on the map. Then connect
-          your inventory, from your register or spreadsheet to Google Search, Shopping, and
-          Maps, to put your whole catalog
-          on the map: on Google Maps, in the directory, and on your storefront, all pointing back
-          to pickup or purchase at your counter. No developer, no enterprise budget, no months of
-          setup.
+          Claim it free on Get Found — no card. Then Get Nearby (${TIER_PRICING.discovery}/mo)
+          connects your inventory, from your register or spreadsheet to Google Search, Shopping,
+          and Maps, to put your whole catalog on the map: on Google Maps, in the directory, and at
+          your own web address, all pointing back to pickup or purchase at your counter. No
+          developer, no enterprise budget, no months of setup.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 mt-6 sm:mt-8">
           <motion.div

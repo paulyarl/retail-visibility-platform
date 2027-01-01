@@ -45,6 +45,8 @@ const MARKETING_SCOPE: readonly string[] = [
   'app/shops',
   'app/solutions',
   'components/landing',
+  'components/PublicChromeHeader.tsx',
+  'components/app-shell/AppShell.tsx',
   'components/signup',
   'components/marketing',
   'components/merchant',

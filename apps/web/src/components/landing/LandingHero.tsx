@@ -7,14 +7,17 @@ import { ShelfShader } from "./ShelfShader";
 import { trackPublicEvent } from "@/lib/analytics";
 import { trackBehaviorClient } from "@/utils/behaviorTracking";
 import { SurfacePolicyFootnote } from "@/components/policy/SurfacePolicyFootnote";
+import { TIER_PRICING } from "@/lib/tiers/tier-features";
 
 // The H1 sets the subject — products. The rotation is the three-step motion
 // of the pivot narrative (merchant-comm spec §11.1): claim → connect → map,
 // closing on the time dimension from docs/HOURS_DISPLAY_MANAGEMENT_PAINPOINT_SPEC.md
 // — business status becomes shelf status on supported cards before a click.
+// Step 2 names the package that pays for it (Get Nearby) — connecting
+// inventory is not part of the free listing. Price reads from TIER_PRICING.
 export const CAPABILITIES = [
   "Claim your free listing.",
-  "Connect your inventory.",
+  `Connect your inventory — Get Nearby, $${TIER_PRICING.discovery}/mo.`,
   "Put your products on the map.",
   "Show shoppers you're open — before they click.",
 ];
@@ -22,11 +25,11 @@ export const CAPABILITIES = [
 const BASE_TEXT = "Your shelves, visible where neighbors search";
 
 export function LandingHero({ businessCount }: { businessCount?: number }) {
-  const [animatedSuffix, setAnimatedSuffix] = useState<string>("");
+  const [animatedSuffix, setAnimatedSuffix] = useState<string>(CAPABILITIES[0]);
   const typingStateRef = useRef({
     suggestionIndex: 0,
-    charIndex: 0,
-    deleting: false,
+    charIndex: CAPABILITIES[0].length,
+    deleting: true,
     running: true,
   });
   const timersRef = useRef<number[]>([]);
@@ -88,7 +91,7 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
     }
 
     clearTimers();
-    schedule(step, 600);
+    schedule(step, pauseAtEnd);
     return () => {
       typingStateRef.current.running = false;
       clearTimers();
@@ -142,41 +145,24 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
             <span className="inline-block w-[3px] h-[0.9em] ml-1 align-middle bg-current opacity-70 motion-safe:animate-pulse" />
           </div>
           <p className="text-gray-300/90 mt-4 sm:mt-6 text-sm sm:text-base md:text-lg max-w-xl mx-auto">
-            Create a free account or claim the listing we already built — then connect your register
-            or spreadsheet and put your products on Google Maps,* in the directory, and on your
-            storefront — all pointing to pickup at your counter.
+            Claim the listing we already built. Get Found is free, no card. Then connect your register
+            or spreadsheet and put your products on Google Maps,* in the directory, and at your own
+            web address, all pointing to pickup at your counter.
           </p>
           {/* §3.3 — the Google Maps promise carries the shared footnote for
               every visitor (headline "on the map" stands — not a Google claim). */}
           <SurfacePolicyFootnote className="mt-3 max-w-xl mx-auto text-white/40" />
 
-          {/* CTA buttons — direct signup is the primary action; the seeded
-              claim path and the live demo stay one tap away beside it. */}
+          {/* CTA buttons — the seeded claim path is the primary action; direct
+              signup and the live demo stay one tap away beside it. */}
           <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
             <Link
-              href="/auth/signup?utm_content=hero"
+              href="/directory?claim=unclaimed"
+              data-vs-cta="primary"
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => {
-                trackPublicEvent('cta_click', { page: '/', label: 'create_free_account', destination: '/auth/signup' });
-                trackBehaviorClient({
-                  entityType: 'platform',
-                  entityId: 'home_hero_signup',
-                  entityName: 'Create free account (hero)',
-                  pageType: 'platform_home',
-                });
-              }}
-              className="w-full sm:w-auto px-6 py-3 rounded-none text-black font-semibold hover:bg-gray-100 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
-              style={{ background: "rgba(255,255,255,0.95)" }}
-            >
-              Create free account
-            </Link>
-            <Link
-              href="/directory"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => {
-                trackPublicEvent('cta_click', { page: '/', label: 'claim_free_listing', destination: '/directory' });
+                trackPublicEvent('cta_click', { page: '/', label: 'claim_free_listing', destination: '/directory?claim=unclaimed' });
                 trackBehaviorClient({
                   entityType: 'platform',
                   entityId: 'home_hero_claim',
@@ -189,8 +175,28 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
             >
               Claim your free listing
             </Link>
+            <Link
+              href="/auth/signup?utm_content=hero"
+              data-vs-cta="secondary"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                trackPublicEvent('cta_click', { page: '/', label: 'create_free_account', destination: '/auth/signup' });
+                trackBehaviorClient({
+                  entityType: 'platform',
+                  entityId: 'home_hero_signup',
+                  entityName: 'Start free (hero)',
+                  pageType: 'platform_home',
+                });
+              }}
+              className="w-full sm:w-auto px-6 py-3 rounded-none text-black font-semibold hover:bg-gray-100 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+              style={{ background: "rgba(255,255,255,0.95)" }}
+            >
+              Start free — no card
+            </Link>
             <a
               href="https://visibleshelf.com/tenant/tid-25we5qgj"
+              data-vs-cta="secondary"
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => {
