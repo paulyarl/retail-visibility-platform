@@ -1,12 +1,11 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import * as THREE from "three";
-import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
-import gsap from "gsap";
+import type * as THREE from "three";
+import type { EffectComposer as EffectComposerType } from "three/addons/postprocessing/EffectComposer.js";
+import type { RenderPass as RenderPassType } from "three/addons/postprocessing/RenderPass.js";
+import type { UnrealBloomPass as UnrealBloomPassType } from "three/addons/postprocessing/UnrealBloomPass.js";
+import type { ShaderPass as ShaderPassType } from "three/addons/postprocessing/ShaderPass.js";
 
 export type ShelfShaderProps = {
   className?: string;
@@ -19,6 +18,32 @@ export function ShelfShader({ className, style }: ShelfShaderProps) {
 
   useEffect(() => {
     if (!containerRef.current || !canvasRef.current) return;
+    const container = canvasRef.current!;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const connection = (navigator as unknown as { connection?: { saveData?: boolean } }).connection;
+    if (connection?.saveData) return;
+
+    let cancelled = false;
+    let teardown: (() => void) | undefined;
+
+    const start = async () => {
+      const [three, composerMod, renderPassMod, bloomMod, shaderPassMod, gsapMod] = await Promise.all([
+        import("three"),
+        import("three/addons/postprocessing/EffectComposer.js"),
+        import("three/addons/postprocessing/RenderPass.js"),
+        import("three/addons/postprocessing/UnrealBloomPass.js"),
+        import("three/addons/postprocessing/ShaderPass.js"),
+        import("gsap"),
+      ]);
+      if (cancelled) return;
+      if (container.clientWidth === 0 || container.clientHeight === 0) return;
+
+      const { EffectComposer } = composerMod;
+      const { RenderPass } = renderPassMod;
+      const { UnrealBloomPass } = bloomMod;
+      const { ShaderPass } = shaderPassMod;
+      const gsap = gsapMod.default;
 
     // --- Film Grain Shader ---
     const FilmGrainShader = {
@@ -101,32 +126,31 @@ export function ShelfShader({ className, style }: ShelfShaderProps) {
     });
     const EFFECT_PR = Math.min(window.devicePixelRatio, DPR_CAP) * 0.5;
 
-    const container = canvasRef.current!;
     while (container.firstChild) {
       container.removeChild(container.firstChild);
     }
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
+      renderer = new three.WebGLRenderer({ antialias: false, alpha: true });
     } catch {
       mm.revert();
       return;
     }
     renderer.setPixelRatio(EFFECT_PR);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMapping = three.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
     renderer.autoClear = false;
     container.appendChild(renderer.domElement);
 
-    const scene = new THREE.Scene();
+    const scene = new three.Scene();
     scene.fog = null as any;
-    scene.add(new THREE.AmbientLight(0xffffff, 0.2));
+    scene.add(new three.AmbientLight(0xffffff, 0.2));
 
     let camera: THREE.OrthographicCamera;
-    let composer: EffectComposer;
-    let renderPass: RenderPass;
-    let bloomPass: UnrealBloomPass;
-    let grainPass: ShaderPass;
+    let composer: EffectComposerType;
+    let renderPass: RenderPassType;
+    let bloomPass: UnrealBloomPassType;
+    let grainPass: ShaderPassType;
     let cameraWidth = 0, cameraHeight = 0;
     let initialized = false;
 
@@ -144,19 +168,19 @@ export function ShelfShader({ className, style }: ShelfShaderProps) {
 
     // --- Sweep ---
     const sweep = { x: -1.3 };
-    let sweepTween: gsap.core.Tween | null = null;
+    let sweepTween: { kill: () => void } | null = null;
 
     const listeners: Array<() => void> = [];
 
     // --- Shelf Line Material ---
     function createShelfMaterial() {
       if (shelfMaterial) shelfMaterial.dispose();
-      shelfMaterial = new THREE.ShaderMaterial({
+      shelfMaterial = new three.ShaderMaterial({
         uniforms: {
           uSweepX: { value: sweep.x },
           uHalfW: { value: cameraWidth * 0.5 },
           uSweepWidth: { value: SWEEP_WIDTH_PX },
-          uColor: { value: new THREE.Color("#c9933e") },
+          uColor: { value: new three.Color("#c9933e") },
           uBaseOpacity: { value: 0.45 },
         },
         vertexShader: `
@@ -189,7 +213,7 @@ export function ShelfShader({ className, style }: ShelfShaderProps) {
         `,
         transparent: true,
         depthWrite: false,
-        blending: THREE.AdditiveBlending,
+        blending: three.AdditiveBlending,
       });
       return shelfMaterial;
     }
@@ -197,7 +221,7 @@ export function ShelfShader({ className, style }: ShelfShaderProps) {
     // --- Product Material ---
     function createProductMaterial() {
       if (productMaterial) productMaterial.dispose();
-      productMaterial = new THREE.ShaderMaterial({
+      productMaterial = new three.ShaderMaterial({
         uniforms: {
           uSweepX: { value: sweep.x },
           uHalfW: { value: cameraWidth * 0.5 },
@@ -205,8 +229,8 @@ export function ShelfShader({ className, style }: ShelfShaderProps) {
           uMouseClipX: { value: 0 },
           uMouseGlowWidth: { value: MOUSE_GLOW_WIDTH_PX },
           uTime: { value: 0 },
-          uColor: { value: new THREE.Color("#f5e6c8") },
-          uEmissive: { value: new THREE.Color("#e8a838") },
+          uColor: { value: new three.Color("#f5e6c8") },
+          uEmissive: { value: new three.Color("#e8a838") },
           uBaseEmissive: { value: 0.03 },
         },
         vertexShader: `
@@ -264,10 +288,10 @@ export function ShelfShader({ className, style }: ShelfShaderProps) {
             gl_FragColor = vec4(finalColor, alpha + vSweepProx * 0.35);
           }
         `,
-        side: THREE.FrontSide,
+        side: three.FrontSide,
         transparent: true,
         depthWrite: false,
-        blending: THREE.AdditiveBlending,
+        blending: three.AdditiveBlending,
       });
       return productMaterial!;
     }
@@ -286,8 +310,8 @@ export function ShelfShader({ className, style }: ShelfShaderProps) {
 
       for (let i = 0; i < SHELF_COUNT; i++) {
         const y = startY + i * shelfSpacing;
-        const geo = new THREE.PlaneGeometry(cameraWidth, SHELF_LINE_HEIGHT);
-        const mesh = new THREE.Mesh(geo, mat);
+        const geo = new three.PlaneGeometry(cameraWidth, SHELF_LINE_HEIGHT);
+        const mesh = new three.Mesh(geo, mat);
         mesh.position.y = y;
         scene.add(mesh);
         shelfMeshes.push(mesh);
@@ -323,7 +347,7 @@ export function ShelfShader({ className, style }: ShelfShaderProps) {
         shelves.push({ y: shelfY, count, width: barWidth, gap: barGap, heightMul: cfg.heightMul });
       }
 
-      const geo = new THREE.PlaneGeometry(1, 1, 1, 1);
+      const geo = new three.PlaneGeometry(1, 1, 1, 1);
       geo.translate(0, 0.5, 0);
 
       const aXPos = new Float32Array(totalBars);
@@ -351,13 +375,13 @@ export function ShelfShader({ className, style }: ShelfShaderProps) {
         }
       }
 
-      geo.setAttribute("aXPos", new THREE.InstancedBufferAttribute(aXPos, 1));
-      geo.setAttribute("aShelfY", new THREE.InstancedBufferAttribute(aShelfY, 1));
-      geo.setAttribute("aBarHeight", new THREE.InstancedBufferAttribute(aBarHeight, 1));
-      geo.setAttribute("aBarWidth", new THREE.InstancedBufferAttribute(aBarWidth, 1));
+      geo.setAttribute("aXPos", new three.InstancedBufferAttribute(aXPos, 1));
+      geo.setAttribute("aShelfY", new three.InstancedBufferAttribute(aShelfY, 1));
+      geo.setAttribute("aBarHeight", new three.InstancedBufferAttribute(aBarHeight, 1));
+      geo.setAttribute("aBarWidth", new three.InstancedBufferAttribute(aBarWidth, 1));
 
       const mat = createProductMaterial();
-      productMesh = new THREE.InstancedMesh(geo, mat, totalBars);
+      productMesh = new three.InstancedMesh(geo, mat, totalBars);
       productMesh.frustumCulled = false;
       scene.add(productMesh);
     }
@@ -367,7 +391,7 @@ export function ShelfShader({ className, style }: ShelfShaderProps) {
       cameraWidth = container.clientWidth;
       cameraHeight = container.clientHeight;
 
-      camera = new THREE.OrthographicCamera(
+      camera = new three.OrthographicCamera(
         -cameraWidth / 2, cameraWidth / 2,
         cameraHeight / 2, -cameraHeight / 2,
         -1000, 1000
@@ -382,7 +406,7 @@ export function ShelfShader({ className, style }: ShelfShaderProps) {
       renderPass = new RenderPass(scene, camera);
       composer.addPass(renderPass);
 
-      bloomPass = new UnrealBloomPass(new THREE.Vector2(cameraWidth, cameraHeight), 0.8, 0.5, 0.0);
+      bloomPass = new UnrealBloomPass(new three.Vector2(cameraWidth, cameraHeight), 0.8, 0.5, 0.0);
       (bloomPass as any).resolution.set(cameraWidth * 0.5, cameraHeight * 0.5);
       composer.addPass(bloomPass);
 
@@ -506,7 +530,7 @@ export function ShelfShader({ className, style }: ShelfShaderProps) {
     document.addEventListener("visibilitychange", onVisibility);
     listeners.push(() => document.removeEventListener("visibilitychange", onVisibility));
 
-    return () => {
+    teardown = () => {
       listeners.forEach((fn) => fn());
       sweepTween?.kill();
       try {
@@ -529,6 +553,31 @@ export function ShelfShader({ className, style }: ShelfShaderProps) {
           container.removeChild(canvas);
         }
       } catch {}
+    };
+    };
+
+    const schedule = () => {
+      start().catch(() => {});
+    };
+    let idleId: number | undefined;
+    let timeoutId: number | undefined;
+    const ric = (window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+    }).requestIdleCallback;
+    const cic = (window as unknown as {
+      cancelIdleCallback?: (id: number) => void;
+    }).cancelIdleCallback;
+    if (typeof ric === "function") {
+      idleId = ric(schedule, { timeout: 1500 });
+    } else {
+      timeoutId = window.setTimeout(schedule, 1500);
+    }
+
+    return () => {
+      cancelled = true;
+      if (idleId !== undefined && typeof cic === "function") cic(idleId);
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+      teardown?.();
     };
   }, []);
 

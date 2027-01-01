@@ -53,14 +53,15 @@ export default function PlatformHomeClient({ introRendered }: { introRendered: b
   }, []);
 
   if (!mounted) {
-    // The hero + summary above this are server-rendered, so the placeholder
-    // only covers the interactive remainder — a full-viewport spinner here
-    // would push the footer down and then collapse it on hydration.
+    // The hero + summary above this are server-rendered; a compact static
+    // skeleton holds the interactive remainder without a spinner or a 50vh
+    // dead zone in the scroll path.
     return (
-      <div className="min-h-[50vh] bg-neutral-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading...</p>
+      <div className="min-h-[16vh] bg-neutral-50 px-4 py-6" role="status" aria-label="Loading">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="h-24 border-2 border-neutral-200 bg-white" />
+          <div className="h-24 border-2 border-neutral-200 bg-white" />
+          <div className="h-24 border-2 border-neutral-200 bg-white" />
         </div>
       </div>
     );

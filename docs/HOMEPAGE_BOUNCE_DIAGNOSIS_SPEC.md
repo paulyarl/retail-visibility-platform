@@ -119,6 +119,18 @@ canvas at `opacity: .8`) — roughly 11% visible. Also: `three` is statically
 imported (`ShelfShader.tsx:4-9` → `LandingHero` → `page.tsx`), so the library
 is in the initial JS for `/` regardless of when `init()` runs.
 
+**Found during P2-a (2027-01-01): the shader renders nothing today.** The
+`ShelfShader` root div carries inline `position: relative; width: 100%;
+height: 100%` which overrides the caller's `absolute inset-0` class; its
+parent `<section>` is `height: auto !important` under the Terrazzo CSS
+(`vs-home-redesign.css:53`), so `height: 100%` resolves to **0px** and the
+canvas is created at `808×0`. Pre-existing since the restyle (the inline
+`height: 100vh` on the section is overridden by the CSS). So the shader's real
+visibility is 0%, not 11% — the only cost is the JS init + the gsap rAF ticker
+rendering into a zero-height target. P2-a's deferral is therefore purely an
+INP/CPU win; whether to (a) fix the wrapper so the intended 14% texture shows,
+or (b) drop WebGL entirely, is an open product call (see §7.6).
+
 ### D5 — Claim is not the visual primary
 
 The funnel's money action (seed → claim → connect) is `Claim your free
@@ -183,8 +195,8 @@ manage. Journey continuity fix, lowest priority.
 | P0-b | Re-rank CTAs: `Claim your free listing` becomes the visual primary; `Create free account` secondary. Needs a destination distinct from the browse link (P1-b) and a distinct `cta_click` label; CSS is `href`-keyed (`vs-home-redesign.css:104-120`) so the weight swap is a selector re-key, not just JSX order | `LandingHero.tsx:155-210` + `vs-home-redesign.css:104-126` | S | D5 |
 | P1-a | Peek the next band: hero `min-height` → `min(720px, calc(100svh - 6rem))` under a `@media (max-height: 1000px) and (min-width: 768px)` compaction block (h1 24ch / 2.75rem, hero padding 3rem/1.5rem, tighter CTA + trust margins), summary band `padding-top` 6rem → 2.5rem. **Landed 2027-01-01** — measured hero 691px → at 800px viewport the band heading shows 56px; at 768px 37px. | `vs-home-redesign.css:52,123,251,260-279,307` | S | D2 |
 | P1-b | Shopper escape: **reshaped 2027-01-01** — not a fourth plate. `See a live storefront` + `Browse the directory` moved out of the CTA row into a "Just looking?" escape line under the two merchant plates (own `cta_click` labels `see_live_storefront`, `browse_directory`; browse removed from the link row so it appears once). Claim band trimmed to 2 buttons (third "See features & pricing" removed — packages own pricing) | `LandingHero.tsx:158-246`, `PlatformHomeClient.tsx:1050-1090` | S | D3 |
-| P2-a | Defer shader init to `requestIdleCallback` (fallback `setTimeout 1500`) **and** dynamic-import `three` inside it so the chunk splits (the static import chain puts three.js in the initial JS today); honor `prefers-reduced-motion` + `navigator.connection?.saveData` by skipping WebGL entirely. Paper background is already immediate (section bg `var(--vs-paper)`); the shader is ~11% visible, so the benefit is main-thread/INP only | `ShelfShader.tsx:4-9,20,497` | M | D4 |
-| P2-b | Replace the 50vh spinner with a compact static skeleton (~16vh) — accepts a larger hydration jump than the 50vh placeholder (which was sized to limit it, `PlatformHomeClient.tsx:55-57`); alternative: keep 50vh and drop the spinner + label | `PlatformHomeClient.tsx:54-66` | S | D6 |
+| P2-a | Defer shader init to `requestIdleCallback` (fallback `setTimeout 1500`) **and** dynamic-import `three` inside it so the chunk splits; honor `prefers-reduced-motion` + `navigator.connection?.saveData` by skipping WebGL entirely; skip init when the container is zero-area. **Landed 2027-01-01** — value imports replaced by `import type` + `import("three")`/addons/`gsap` inside the idle callback; teardown ref held across the async gap; zero-area guard (`ShelfShader.tsx:41`). Shader currently renders 0px tall (see D4 note) so the win is CPU/INP + a split chunk. | `ShelfShader.tsx` | M | D4 |
+| P2-b | Replace the 50vh spinner with a compact static skeleton (~16vh) — accepts a larger hydration jump than the 50vh placeholder; alternative: keep 50vh and drop the spinner + label. **Landed 2027-01-01** — 16vh static skeleton (3 neutral blocks, `role="status" aria-label="Loading"`), spinner + "Loading..." removed (also clears the motion-reduce spinner FAIL). | `PlatformHomeClient.tsx:54-68` | S | D6 |
 | P3-a | Drop `target="_blank"` on `/directory`, `/features`, `/auth/*` same-site CTAs; keep it only for true external origins (`place-shelf.visibleshelf.com`, `placeshelf.store`). The live-storefront CTA is the absolute apex `https://visibleshelf.com/tenant/tid-25we5qgj` and three CSS blocks match `a[href^="https://visibleshelf.com/tenant/"]` (`:106,117,140`) — keep the absolute href and drop only `target`, or update the selectors in the same change | `LandingHero.tsx`, `PlatformHomeClient.tsx` | S | D7 |
 
 Deferred by design (out of scope per instruction): GA4 conversion events,
@@ -288,6 +300,32 @@ All four answered in favour of the recommended option:
      (`LandingHero.test.ts` now asserts 1 primary + 1 secondary plate, the
      escape line, and browse/see-storefront once each); browser preview
      confirms the compacted hero, escape line, and two-plate CTA row.
+
+6. **Third pass — P2-a + P2-b, landed 2027-01-01.**
+
+   - **P2-a** (`ShelfShader.tsx`): all value imports (`three`, the four
+     postprocessing addons, `gsap`) replaced with `import type` aliases plus
+     dynamic `import()` inside a `requestIdleCallback` (fallback `setTimeout
+     1500`); the effect's teardown is held across the async gap and cancelled
+     cleanly on unmount; `prefers-reduced-motion` and
+     `navigator.connection.saveData` skip WebGL entirely; a zero-area guard
+     skips init when the container has no size. Verified in the browser: the
+     canvas no longer mounts at all because of the zero-area guard — the
+     shader is 0px tall under the Terrazzo CSS (see the D4 note).
+   - **P2-b** (`PlatformHomeClient.tsx`): 50vh spinner replaced with a 16vh
+     static skeleton (three neutral blocks, `role="status"`); spinner and
+     "Loading..." removed. SSR HTML now carries the skeleton instead of
+     `animate-spin` (sloplint's motion-reduce spinner FAIL is gone from this
+     file).
+   - Verified: `pnpm checkweb` clean; full web suite 1103 passed with the two
+     pre-existing failures (features/hours page copy, `CommerceModelSections`)
+     unchanged; browser preview shows the compacted hero, two plates, escape
+     line, no skeleton after mount.
+   - **Open (needs a product call):** the shader renders 0px tall (D4 note).
+     Options: (a) fix the wrapper so the intended 14% texture shows
+     (`position: absolute` in `ShelfShader` or drop the inline height), or
+     (b) delete the WebGL path and keep the paper hero. Until then the
+     deferred init is a no-op on the visible page.
 
 ## 8. Narrative journey gaps (top-to-bottom vs `MERCHANT_VOICE_GUIDE.md`)
 
