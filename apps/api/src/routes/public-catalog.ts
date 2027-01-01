@@ -3096,7 +3096,29 @@ router.get('/platform/stats', async (req, res) => {
     
     // Get real stats data (same as authenticated endpoint)
     const stats = await platformDashboardSingleton.getPlatformStats();
-    
+
+    // Real counts for the homepage proof lines. `claimableListings` is the same
+    // population the directory's `claim=unclaimed` filter returns
+    // (org_standing_mode = 'directory_seed'), so the number and the claim CTA
+    // agree. `storefrontsLive` used to be an estimate (50% of tenants).
+    const [claimableListings, storefrontsLive] = await Promise.all([
+      (async () => {
+        try {
+          const { getDirectPool } = await import('../utils/db-pool');
+          const result = await getDirectPool().query(
+            `SELECT COUNT(DISTINCT dll.tenant_id)::int AS count
+               FROM directory_listings_list dll
+               INNER JOIN tenants t ON dll.tenant_id = t.id
+              WHERE t.org_standing_mode = 'directory_seed'`
+          );
+          return Number(result.rows?.[0]?.count ?? 0);
+        } catch {
+          return 0;
+        }
+      })(),
+      prisma.tenants.count({ where: { inventory_items: { some: {} } } }).catch(() => 0),
+    ]);
+
     // Transform to match the exact structure the frontend expects
     const publicStats = {
       totalTenants: (stats as any).totalTenants,
@@ -3108,8 +3130,10 @@ router.get('/platform/stats', async (req, res) => {
       activeRetailersFormatted: ((stats as any).activeTenants || (stats as any).totalTenants).toLocaleString(),
       productsListed: (stats as any).activeItems || (stats as any).totalItems || (stats as any).totalProducts,
       productsListedFormatted: ((stats as any).activeItems || (stats as any).totalItems || (stats as any).totalProducts).toLocaleString(),
-      storefrontsLive: Math.floor(((stats as any).activeTenants || (stats as any).totalTenants) * 0.5), // Estimate: 50% of active tenants have storefronts
-      storefrontsLiveFormatted: Math.floor(((stats as any).activeTenants || (stats as any).totalTenants) * 0.5).toLocaleString(),
+      storefrontsLive,
+      storefrontsLiveFormatted: storefrontsLive.toLocaleString(),
+      claimableListings,
+      claimableListingsFormatted: claimableListings.toLocaleString(),
       platformUptime: 99.9,
       platformUptimeFormatted: '99.9%',
       lastUpdated: new Date().toISOString()
@@ -3131,6 +3155,8 @@ router.get('/platform/stats', async (req, res) => {
       productsListedFormatted: '0',
       storefrontsLive: 0,
       storefrontsLiveFormatted: '0',
+      claimableListings: 0,
+      claimableListingsFormatted: '0',
       platformUptime: 99.9,
       platformUptimeFormatted: '99.9%',
       lastUpdated: new Date().toISOString()

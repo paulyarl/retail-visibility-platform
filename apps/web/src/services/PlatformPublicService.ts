@@ -17,6 +17,9 @@ export interface PlatformStats {
   totalScans: number;
   uptime: number;
   version: string;
+  /** Listings built from public records that no merchant has claimed yet. */
+  claimableListings?: number;
+  claimableListingsFormatted?: string;
 }
 
 export interface FeaturesShowcaseConfig {

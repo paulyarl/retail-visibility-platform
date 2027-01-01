@@ -441,6 +441,46 @@ All four answered in favour of the recommended option:
      Mantine-driven files, `transition-all` in the spine, palette-token
      warnings).
 
+10. **Seventh pass — the claimable-listing count (J18), landed 2027-01-01;
+    placement corrected.**
+
+    **Pitch ladder (the correction):** the top of the pitch is the platform
+    presenting itself as a *retail visibility operating system — the visible
+    retail shelf*. The seeds are *selected markets showcasing the visibility
+    capabilities*, and population members are *invited to claim and manage
+    their visibility for free*. The claimable population matters, but it is
+    part of the ladder (the invitation rung), not the lead.
+
+    The home showed 9 shops / 506 products / 56 avg and said nothing about the
+    seeded population. Fix — surfaced in the ladder, not the hero:
+    - **API** (`apps/api/src/routes/public-catalog.ts` `/platform/stats`):
+      `claimableListings` = `COUNT(DISTINCT dll.tenant_id)` over
+      `directory_listings_list` joined to `tenants` with
+      `org_standing_mode = 'directory_seed'` — the exact population the
+      directory's `claim=unclaimed` filter returns, so the number and the claim
+      CTA agree. Also replaced the fabricated `storefrontsLive` (50% of tenants)
+      in this route with a real count (`tenants` with ≥1 item) — N-11 had only
+      fixed the client fallback, so the API was still serving the estimate.
+    - **Web**: `PlatformPublicService.PlatformStats` gains
+      `claimableListings(Formatted)`. The count appears where the invitation
+      lives:
+      - directory panel (claim beat): "…so your store may already be listed.
+        N listings are already built from public records in the markets we
+        cover, ready to claim. Claiming is free on Get Found…"
+      - metrics band: a "Listings ready to claim" card ("built from public
+        records in the markets we cover") replacing the weak "Avg. products
+        per shop" card when the count is available.
+    - The hero trust strip stays `businessCount`-only ("N shops on
+      VisibleShelf"); the claimable count was briefly placed there and removed
+      — it is not the top of the pitch.
+    - Vocabulary: "listings … ready to claim" — never "seeds"/"unclaimed" in
+      merchant copy; the count is cached with the stats response (SSR
+      `revalidate: 300`) so it refreshes as markets deploy.
+    - Verified: `pnpm checkapi` + `pnpm checkweb` clean; `LandingHero.test.ts`
+      passes without the hero count assertion; `storefrontsLive` /
+      `claimableListings` are live-API numbers — not visible in the local dev
+      server while its API is unreachable.
+
 ## 8. Narrative journey gaps (top-to-bottom vs `MERCHANT_VOICE_GUIDE.md`)
 
 The page is built as a journey — hero → summary → six-stage spine → layers →
@@ -450,6 +490,21 @@ and closes on the wrong persona. Audit of the signed-out order against the
 voice guide §4 (vocabulary), §5 (patterns), §6 (marketing pages) and §7
 (package ladder). Nothing here is implemented; these are gaps in the spec's
 current scope, not in the P0–P3 set.
+
+**Pitch ladder (recorded 2027-01-01, after the claimable-count correction).**
+The top of the pitch is the platform presenting itself as a **retail
+visibility operating system — the visible retail shelf**. The seeds are
+**selected markets showcasing the visibility capabilities**. Population
+members are **invited to claim and manage their visibility for free**. The
+claimable-listing count is important but belongs to that invitation rung of
+the ladder (directory claim beat + metrics band), never the hero lead.
+
+**Decision (2027-01-01):** keep the outcome-led hero ("Your shelf, made
+visible." / "Your shelves, visible where neighbors search") — the visible
+retail shelf in merchant outcome terms (voice guide §6: headline = outcome +
+proof; "operating system" is positioning, not merchant copy). The system
+breadth is carried by the six-stage spine and the "What you get, piece by
+piece" strip, not by naming the OS at the top.
 
 ### J1 — The story restarts five times before the first proof point
 
@@ -682,6 +737,7 @@ a published-demo flag) with the current id as fallback.
 | J14 | N-14 One noun set, sentence case on buttons, one label for the retailer count | XS | |
 | J15 | N-15 One inline next-step CTA after the spine/strip | S | **landed 2027-01-01** (§7.8) |
 | J16 | N-16 Resolve the demo tenant from settings with the current id as fallback | XS | **landed 2027-01-01** via `lib/demo-tenant.ts` constant (no settings field exists) |
+| J18 | N-17 Surface the claimable-listing count — in the ladder, not the lead: API `claimableListings` (same population as `claim=unclaimed`) + directory-panel invitation line + metrics card replacing "Avg. products per shop"; also real `storefrontsLive` in the public stats route. Pitch ladder: top = the retail visibility operating system (the visible retail shelf); seeds = selected markets showcasing the visibility capabilities; the claimable population = the free-claim invitation rung | S | **landed 2027-01-01**; hero placement corrected 2027-01-01 (§7.10) |
 
 **Suggested sequence:** N-2/N-3/N-4/N-14 are copy and can ship with P0+P1 (they
 change the same hero strings, so land them in the P0-a/P0-b commit and update

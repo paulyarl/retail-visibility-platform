@@ -92,6 +92,8 @@ function Home({ introRendered }: { introRendered: boolean }) {
     productsListedFormatted: '0',
     storefrontsLive: 0,
     storefrontsLiveFormatted: '0',
+    claimableListings: 0,
+    claimableListingsFormatted: '0',
     platformUptime: 99.9,
     platformUptimeFormatted: '99.9%',
     // Additional fields for authenticated users
@@ -140,6 +142,8 @@ function Home({ introRendered }: { introRendered: boolean }) {
             productsListedFormatted: ((statsData as any).productsListed || (statsData as any).activeItems || (statsData as any).totalItems || (statsData as any).totalProducts || 0).toLocaleString(),
             storefrontsLive: (statsData as any).storefrontsLive ?? 0,
             storefrontsLiveFormatted: ((statsData as any).storefrontsLive ?? 0).toLocaleString(),
+            claimableListings: (statsData as any).claimableListings ?? 0,
+            claimableListingsFormatted: ((statsData as any).claimableListings ?? 0).toLocaleString(),
             platformUptime: (statsData as any).platformUptime || 99.9,
             platformUptimeFormatted: (statsData as any).platformUptimeFormatted || '99.9%',
             // Add additional data for authenticated users
@@ -400,27 +404,49 @@ function Home({ introRendered }: { introRendered: boolean }) {
               </AnimatedCard>
 
               <AnimatedCard delay={0.2} className="p-4 sm:p-5 md:p-6">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs sm:text-sm font-medium text-neutral-600">Avg. products per shop</p>
-                    <motion.p
-                      className="text-2xl sm:text-3xl font-bold text-neutral-900 mt-1 sm:mt-2"
-                      initial={{ scale: 0.5 }}
-                      animate={{ scale: 1 }}
-                      transition={{ delay: 0.4, type: "spring" }}
-                    >
-                      {platformStats.activeRetailers > 0
-                        ? Math.round(platformStats.productsListed / platformStats.activeRetailers).toLocaleString()
-                        : '—'}
-                    </motion.p>
-                    <p className="text-xs sm:text-sm text-neutral-500 mt-0.5 sm:mt-1">products live per shop</p>
+                {platformStats.claimableListings > 0 ? (
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs sm:text-sm font-medium text-neutral-600">Listings ready to claim</p>
+                      <motion.p
+                        className="text-2xl sm:text-3xl font-bold text-neutral-900 mt-1 sm:mt-2"
+                        initial={{ scale: 0.5 }}
+                        animate={{ scale: 1 }}
+                        transition={{ delay: 0.4, type: "spring" }}
+                      >
+                        {platformStats.claimableListingsFormatted}
+                      </motion.p>
+                      <p className="text-xs sm:text-sm text-neutral-500 mt-0.5 sm:mt-1">built from public records in the markets we cover</p>
+                    </div>
+                    <div className="h-10 w-10 sm:h-12 sm:w-12 bg-info rounded-lg flex items-center justify-center flex-shrink-0">
+                      <svg aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                    </div>
                   </div>
-                  <div className="h-10 w-10 sm:h-12 sm:w-12 bg-info rounded-lg flex items-center justify-center flex-shrink-0">
-                    <svg aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                    </svg>
+                ) : (
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs sm:text-sm font-medium text-neutral-600">Avg. products per shop</p>
+                      <motion.p
+                        className="text-2xl sm:text-3xl font-bold text-neutral-900 mt-1 sm:mt-2"
+                        initial={{ scale: 0.5 }}
+                        animate={{ scale: 1 }}
+                        transition={{ delay: 0.4, type: "spring" }}
+                      >
+                        {platformStats.activeRetailers > 0
+                          ? Math.round(platformStats.productsListed / platformStats.activeRetailers).toLocaleString()
+                          : '—'}
+                      </motion.p>
+                      <p className="text-xs sm:text-sm text-neutral-500 mt-0.5 sm:mt-1">products live per shop</p>
+                    </div>
+                    <div className="h-10 w-10 sm:h-12 sm:w-12 bg-info rounded-lg flex items-center justify-center flex-shrink-0">
+                      <svg aria-hidden="true" className="h-5 w-5 sm:h-6 sm:w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                      </svg>
+                    </div>
                   </div>
-                </div>
+                )}
               </AnimatedCard>
             </div>
 
@@ -892,7 +918,14 @@ function Home({ introRendered }: { introRendered: boolean }) {
                   </h2>
                   <p className="text-lg md:text-xl text-white/90 mb-6 max-w-2xl">
                     We build the directory from public business information, so your store may already be
-                    listed. Claiming is free on Get Found and usually takes only a few minutes: verify
+                    listed.{' '}
+                    {platformStats.claimableListings > 0 && (
+                      <>
+                        {platformStats.claimableListingsFormatted} listings are already built from public
+                        records in the markets we cover, ready to claim.{' '}
+                      </>
+                    )}
+                    Claiming is free on Get Found and usually takes only a few minutes: verify
                     your hours, photos, and contact details, and Get Nearby (${TIER_PRICING.discovery}/mo)
                     connects your inventory so your products can reach your page and Google. Not listed
                     yet? A free account opens a fresh listing.
