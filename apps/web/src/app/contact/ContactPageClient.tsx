@@ -10,6 +10,7 @@ import { Card, Button } from '@mantine/core';
 import PageHeader, { Icons } from '@/components/PageHeader';
 import PublicChromeHeader from '@/components/PublicChromeHeader';
 import PublicFooter from '@/components/PublicFooter';
+import { emitConversionEvent } from '@/lib/analytics';
 import AltchaWidget from '@/components/AltchaWidget';
 import { motion } from 'framer-motion';
 import { getDeviceInfo } from '@/lib/device-info';
@@ -148,12 +149,10 @@ export default function ContactPage() {
         }
         return;
       }
-      if (typeof window !== 'undefined' && (window as any).gtag) {
-        (window as any).gtag('event', 'lead_form_submitted', {
-          event_category: 'lead_intake',
-          utm_campaign: utmCampaign || undefined,
-        });
-      }
+      emitConversionEvent('lead_form_submitted', {
+        event_category: 'lead_intake',
+        utm_campaign: utmCampaign || undefined,
+      });
       setSuccess(true);
       setFormData({ name: '', businessName: '', email: '', phone: '', inquiryType: topicConfig?.inquiry ?? '', inquiryDetail: '', posSystem: '', subject: '', message: '' });
       setAltchaPayload(null);

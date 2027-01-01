@@ -36,6 +36,7 @@ import directoryClaimPublicService, {
   OwnerClaimVerification,
 } from '@/services/DirectoryClaimPublicService';
 import directoryPresenceUpgradeService from '@/services/DirectoryPresenceUpgradeService';
+import { emitConversionEvent } from '@/lib/analytics';
 import type { UpgradeSolution, UpgradeTierOption } from '@/services/DirectoryPresenceUpgradeService';
 import { ASSEMBLED_START_LINE, CONNECT_CONNECTIVE_LINE, CONNECT_GATE_COPY, FALLBACK_PACKAGE_RUNGS, PACKAGE_UNLOCK_COPY, PACKAGE_ADDONS, SOLUTION_SETTINGS_PATH, sortPackageRungs } from '@/lib/package-ladder';
 import AddonsStrip from '@/components/AddonsStrip';
@@ -363,11 +364,9 @@ export default function DirectoryClaimClient() {
         setHasPlatformSession(detectPlatformSession());
         setClaimResult(result);
         setState('success');
-        if (typeof window !== 'undefined' && (window as any).gtag) {
-          (window as any).gtag('event', 'claim_completed', {
-            event_category: 'claim',
-          });
-        }
+        emitConversionEvent('claim_completed', {
+          event_category: 'claim',
+        });
       } else {
         setError(result.error || 'claim_failed');
         if (result.error === 'otp_max_attempts') {

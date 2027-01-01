@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { IconCheck, IconAlertCircle, IconMail, IconLoader2 } from '@tabler/icons-react';
 import directoryClaimPublicService from '@/services/DirectoryClaimPublicService';
+import { emitConversionEvent } from '@/lib/analytics';
 
 /**
  * Claimant email-confirmation landing (migration 358). The emailed link
@@ -37,11 +38,9 @@ export default function VerifyClaimClient() {
 
       if (result.success) {
         setStatus('success');
-        if (typeof window !== 'undefined' && (window as any).gtag) {
-          (window as any).gtag('event', 'claim_request_submitted', {
-            event_category: 'claim',
-          });
-        }
+        emitConversionEvent('claim_request_submitted', {
+          event_category: 'claim',
+        });
       } else if (result.error === 'token_already_verified') {
         setStatus('already');
       } else {

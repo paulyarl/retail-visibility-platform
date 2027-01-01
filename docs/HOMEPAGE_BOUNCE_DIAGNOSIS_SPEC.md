@@ -1,7 +1,12 @@
 # Homepage Bounce Diagnosis & Fix Spec
 
-> Status: **diagnosis complete — fix gated on review**. No code changed.
-> §8 (appended) audits the top-to-bottom narrative against
+> Status: **implemented 2027-01-01** — all §5 fix rows (P-1 excepted: it is a
+> GA4 attribution task, not code) and §8 narrative rows N-1…N-17 landed across
+> the seven passes recorded in §7. Remaining: §6 validation window
+> (~2 weeks: bounce + `cta_click` share, diff-in-diff vs the untouched
+> directory/city rows) and the deferred items (GA4 conversion events,
+> tenant-owner internal-traffic filtering).
+> §8 audits the top-to-bottom narrative against
 > `docs/MERCHANT_VOICE_GUIDE.md`.
 > Trigger: GA4 performance report Dec 1–28 2026 — `/` blends to ~40–47%
 > bounce vs 4–14% on the directory/city surfaces it should be feeding.
@@ -199,10 +204,14 @@ manage. Journey continuity fix, lowest priority.
 | P2-b | Replace the 50vh spinner with a compact static skeleton (~16vh) — accepts a larger hydration jump than the 50vh placeholder; alternative: keep 50vh and drop the spinner + label. **Landed 2027-01-01** — 16vh static skeleton (3 neutral blocks, `role="status" aria-label="Loading"`), spinner + "Loading..." removed (also clears the motion-reduce spinner FAIL). | `PlatformHomeClient.tsx:54-68` | S | D6 |
 | P3-a | Drop `target="_blank"` on `/directory`, `/features`, `/auth/*` same-site CTAs; keep it only for true external origins (`place-shelf.visibleshelf.com`, `placeshelf.store`). The live-storefront CTA is the absolute apex `https://visibleshelf.com/tenant/tid-25we5qgj` — the hero CSS was already re-keyed to `data-vs-cta` in P0-b, so the href stays absolute and only `target` is dropped. **Landed 2027-01-01** — hero: claim/signup/storefront/browse stay in-tab, the two external three-door links keep `_blank`; body: all nine same-site `_blank`s removed (quick grid, directory panel, claim band, post-demo, sign-in); demo panel: `external` flag per door (platform door in-tab, subdomain/domain in new tab), "See a live storefront" in-tab. | `LandingHero.tsx`, `PlatformHomeClient.tsx`, `StorefrontDemoPanel.tsx` | S | D7 |
 
-Deferred by design (out of scope per instruction): GA4 conversion events,
-claim-funnel key events, internal-traffic filtering for tenant owners
-(Tuingo anomaly: 55 views / 1 user). New `cta_click` labels for P0-b/P1-b are
-in scope — they are the only way §6 can read the change.
+Deferred items — **landed 2027-01-01** (see §7.12): GA4 conversion events
+(`sign_up` + the three existing claim/lead emitters unified on a queue-and-
+flush beacon) and tenant-owner internal-traffic filtering (persistent
+`vs_ga_internal` operator flag → `send_page_view:false`). Still GA-admin
+side, not code: mark `sign_up` / `claim_completed` /
+`claim_request_submitted` / `lead_form_submitted` as key events. New
+`cta_click` labels for P0-b/P1-b are in scope — they are the only way §6 can
+read the change.
 
 **Sequencing.** P0-a → P1-a → P0-b + P1-b together → P2-a/P2-b → P3-a. P0-b,
 P1-b and P3-a all touch the same `href`-keyed block (`vs-home-redesign.css:104-142`),
@@ -492,6 +501,56 @@ All four answered in favour of the recommended option:
     line; `pnpm checkweb` clean; sloplint adds no new findings (existing
     colour-literal/palette warnings only); banned-phrases + LandingHero tests
     pass (10 tests).
+
+12. **Conversion beacon + internal-traffic filter, landed 2027-01-01.**
+
+    The two deferred items, one mechanism each:
+
+    - **`sign_up` key event.** `/onboarding` is a GA-skipped surface and
+      `markSurfaceScope` disables GA on the authenticated completion call
+      itself, so a live `gtag('event')` could never reach the property.
+      `lib/analytics.ts` gains `emitConversionEvent` (fires live when
+      `window.__vs_ga_live` is set and `ga-disable` is absent, else appends
+      to `localStorage.vs_pending_ga_events`) and `queueGaEvent`;
+      `GtagScript`'s init drains the queue right after `gtag('config')`.
+      `(platform)/onboarding` queues `sign_up` on `completeOnboarding`
+      success with `method: 'auth0'` + `tenant_created` / `partner_signup` /
+      `lane` / `package_key` / `tier` / `utm_content` params from phase-1
+      state. The event lands on the next tracked page load in the same
+      browser — same `_ga` client, so first-touch attribution holds; the
+      session carrying it may be a later visit (sessions dimension caveat).
+    - **Existing emitters unified.** `claim_completed`
+      (`DirectoryClaimClient`), `claim_request_submitted`
+      (`VerifyClaimClient`), `lead_form_submitted` (`ContactPageClient`)
+      were raw `window.gtag` calls that silently dropped when `ga-disable`
+      was set (e.g. a signed-in owner claiming their listing). All three
+      now go through `emitConversionEvent` — live on tracked pages, queued
+      for signed-in operators.
+    - **Tenant-owner internal filtering.** `markSurfaceScope` now also
+      stamps `vs_ga_internal` (timestamp) in localStorage — the per-load
+      `ga-disable` already existed; this makes it survive navigation.
+      `GtagScript` reads the flag (90-day TTL, refreshed by every scoped
+      request) and configures flagged browsers with
+      `send_page_view: false` — operator browsing of public surfaces emits
+      no page_views, but the conversion drain still runs so a completed
+      `sign_up`/claim is not lost. This targets the Tuingo anomaly
+      (55 views / 1 user = owner checking their own storefront). Known
+      edge: a shared browser flags everyone on it until the TTL lapses —
+      acceptable, documented.
+    - **GA-admin actions still required** (cannot be done in code): mark
+      `sign_up`, `claim_completed`, `claim_request_submitted`,
+      `lead_form_submitted` as key events. No internal-traffic data filter
+      is needed — suppression is code-side; do NOT activate the GA data
+      filter or it would drop flagged operators' queued `sign_up` events.
+      Paid-tier purchases remain unmeasured in GA4 by design — Stripe
+      webhooks are the revenue source of truth; measuring them needs the
+      Measurement Protocol (`GA_API_SECRET`), out of scope.
+    - Verified: `pnpm checkweb` clean; 13 new tests pass (24 total across
+      `analytics.test.ts` queue/live/disabled paths, `ga-scope.test.ts`
+      flag stamping + TTL constant, `GtagScript.test.ts` init-script
+      contract — flag key, `send_page_view:false`, drain ordering); full web
+      suite 1108 passed with the same two pre-existing failures
+      (features/hours copy, `CommerceModelSections`) unchanged.
 
 ## 8. Narrative journey gaps (top-to-bottom vs `MERCHANT_VOICE_GUIDE.md`)
 

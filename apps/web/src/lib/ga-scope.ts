@@ -14,6 +14,18 @@
  * can only narrow, never widen.
  */
 
+/**
+ * Persistent operator marker — `vs_ga_internal` in localStorage. Stamped
+ * every time a scoped request disables GA; GtagScript's init reads it so an
+ * operator's *subsequent* loads on public surfaces get `send_page_view:false`
+ * (no page_view, but queued conversions still flush). Covers the
+ * owner-checks-their-own-storefront case after logout or on a later visit.
+ * TTL means the browser rejoins the funnel 90 days after the last scoped
+ * call — it is refreshed on every operator request.
+ */
+export const GA_INTERNAL_FLAG = 'vs_ga_internal';
+export const GA_INTERNAL_TTL_MS = 90 * 24 * 60 * 60 * 1000;
+
 // Allowlist: request types compatible with GA. public + customer cover the
 // acquisition funnel and shopper activity; external (third-party lookups)
 // and system (background plumbing like cache refresh) can fire on any
@@ -30,4 +42,10 @@ export function markSurfaceScope(requestType: string): void {
   const id = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
   if (!id) return;
   (window as unknown as Record<string, unknown>)[`ga-disable-${id}`] = true;
+  try {
+    window.localStorage?.setItem(GA_INTERNAL_FLAG, String(Date.now()));
+  } catch {
+    // Private mode / storage-disabled browsers — the per-load flag above
+    // still applies for this page load.
+  }
 }

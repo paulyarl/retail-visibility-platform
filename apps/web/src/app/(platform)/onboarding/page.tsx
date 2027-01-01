@@ -13,6 +13,7 @@ import Image from 'next/image';
 import { clientLogger } from '@/lib/client-logger';
 import { laneFromPhase1, laneExit } from '@/lib/onboarding/lanes';
 import { api } from '@/lib/api';
+import { emitConversionEvent } from '@/lib/analytics';
 import { BUSINESS_TYPES, PARTNER_BUSINESS_TYPES } from '@/lib/onboarding/business-types';
 import { PUBLIC_PACKAGES } from '@/lib/tiers/public-pricing';
 
@@ -127,6 +128,21 @@ function OnboardingContent() {
         const tenant = result.tenant
           ?? (user?.tenants?.length ? user.tenants[0] : null);
         setSavedProfile({ ...(tenant ? { ...result.user, tenant } : result.user), organization: result.organization });
+        // GA4 key event — /onboarding is a skipped surface, so this queues in
+        // localStorage and GtagScript's init flushes it on the next tracked
+        // page load (same _ga client, attribution intact).
+        {
+          const phase1 = onboardingStateService.getPhase1();
+          emitConversionEvent('sign_up', {
+            method: 'auth0',
+            ...(tenant ? { tenant_created: true } : {}),
+            ...(result.organization ? { partner_signup: true } : {}),
+            ...(phase1?.lane?.id ? { lane: phase1.lane.id } : {}),
+            ...(phase1?.packageKey ? { package_key: phase1.packageKey } : {}),
+            ...(phase1?.preferredTier ? { tier: phase1.preferredTier } : {}),
+            ...(phase1?.utmContent ? { utm_content: phase1.utmContent } : {}),
+          });
+        }
         if (tenant) {
           onboardingStateService.completePhase1(tenant.id);
           // Free intel report opt-in from the signup wizard — the tenant now

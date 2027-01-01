@@ -1,4 +1,6 @@
 import Script from 'next/script';
+import { GA_INTERNAL_FLAG, GA_INTERNAL_TTL_MS } from '@/lib/ga-scope';
+import { GA_PENDING_EVENTS_KEY } from '@/lib/analytics';
 
 /**
  * GA4 tag — loads gtag.js once sitewide when NEXT_PUBLIC_GA_MEASUREMENT_ID
@@ -14,6 +16,15 @@ import Script from 'next/script';
  * stay tracked. Token-bearing public funnel paths keep tracking but get
  * page_path rewritten to strip the secret so claim/preview tokens never
  * land in GA (claim_completed still fires on /directory/claim).
+ *
+ * Operator persistence: ga-scope.ts stamps `vs_ga_internal` in localStorage
+ * whenever a scoped request disables GA. While that flag is fresh (90d),
+ * loads on public surfaces configure the tag with `send_page_view:false` —
+ * no page_view from operator browsing — but the queued-conversion drain
+ * still runs, so a sign_up completed on a skipped surface is not lost.
+ *
+ * Conversion drain: `vs_pending_ga_events` (lib/analytics.ts) holds events
+ * queued on skipped/disabled surfaces; they flush here after config.
  */
 
 // Private surfaces: no gtag config → no page_view, no enhanced measurement.
@@ -92,12 +103,37 @@ export function GtagScript() {
             return __path === p || __path === p.replace(/\\/$/, '') ||
               __path.indexOf(p.charAt(p.length-1) === '/' ? p : p + '/') === 0;
           });
+          var __internal = false;
+          try {
+            var __if = localStorage.getItem('${GA_INTERNAL_FLAG}');
+            if (__if) {
+              if (Date.now() - Number(__if) > ${GA_INTERNAL_TTL_MS}) {
+                localStorage.removeItem('${GA_INTERNAL_FLAG}');
+              } else {
+                __internal = true;
+              }
+            }
+          } catch (e) {}
           if (!__skip) {
-            var __san = ${sanitizeJson}.reduce(function(acc, rule){
-              return acc.replace(new RegExp(rule[0]), rule[1]);
-            }, __path);
             gtag('js', new Date());
-            gtag('config', '${id}', { page_path: __san });
+            if (__internal) {
+              gtag('config', '${id}', { send_page_view: false });
+            } else {
+              var __san = ${sanitizeJson}.reduce(function(acc, rule){
+                return acc.replace(new RegExp(rule[0]), rule[1]);
+              }, __path);
+              gtag('config', '${id}', { page_path: __san });
+            }
+            window.__vs_ga_live = true;
+            try {
+              var __pend = localStorage.getItem('${GA_PENDING_EVENTS_KEY}');
+              if (__pend) {
+                localStorage.removeItem('${GA_PENDING_EVENTS_KEY}');
+                JSON.parse(__pend).forEach(function(e){
+                  if (e && e.event) gtag('event', e.event, e.params || {});
+                });
+              }
+            } catch (e) {}
           }
         `}
       </Script>
