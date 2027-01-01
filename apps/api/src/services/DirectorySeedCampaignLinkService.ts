@@ -721,6 +721,16 @@ class DirectorySeedCampaignLinkService {
       ? this.normalizeProjectedDescription(campDescription.text)
       : null;
 
+    // Directory profiles live only on the `directory_profile` provenance row —
+    // read it back so the diff converges after a projection instead of
+    // flagging the field forever.
+    const profileProv = await prisma.$queryRaw<{ value: string | null }[]>`
+      SELECT value FROM directory_field_provenance
+      WHERE seed_id = ${seedId} AND field_key = 'directory_profile'
+      LIMIT 1
+    `;
+    const seedProfiles = this.parseDirectoryProfiles(profileProv[0]?.value ?? null);
+
     const entries: DiffEntry[] = [
       {
         field: 'name',
@@ -797,8 +807,10 @@ class DirectorySeedCampaignLinkService {
       {
         field: 'directoryProfile',
         campaignValue: r.directory_profiles ?? null,
-        seedValue: null,
-        changed: !!r.directory_profiles,
+        seedValue: seedProfiles,
+        changed:
+          !!r.directory_profiles &&
+          this.directoryProfilesCanon(r.directory_profiles) !== this.directoryProfilesCanon(seedProfiles),
       },
     ];
 
@@ -1868,10 +1880,39 @@ class DirectorySeedCampaignLinkService {
     for (const day of ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']) {
       const h = hours[day];
       if (!h || typeof h !== 'object') continue;
-      canon[day] = { open: h.open ?? null, close: h.close ?? null, closed: !!h.closed };
+      // A closed day and an absent day mean the same thing on the listing:
+      // syncDirectoryListingHours rewrites the business_hours blob from
+      // business_hours_list.periods, which stores open intervals only, so
+      // a diff that counts {closed:true} as distinct from a missing day
+      // flags every synced seed forever.
+      if (!h.closed && h.open && h.close) canon[day] = { open: h.open, close: h.close };
     }
-    if (hours.timezone) canon.timezone = String(hours.timezone);
     return Object.keys(canon).length > 0 ? JSON.stringify(canon) : null;
+  }
+
+  /** directory_profiles rows are JSON arrays; the provenance row stores the
+   *  stringified form. */
+  private parseDirectoryProfiles(value: string | null): any[] | null {
+    if (!value) return null;
+    try {
+      const parsed = JSON.parse(value);
+      return Array.isArray(parsed) ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Key-order-insensitive compare for directory_profiles arrays — the
+   *  provenance value round-trips through JSON.stringify, so member objects
+   *  must canon by sorted keys. */
+  private directoryProfilesCanon(profiles: any): string | null {
+    if (!Array.isArray(profiles)) return null;
+    const norm = profiles.map((p) =>
+      p && typeof p === 'object' && !Array.isArray(p)
+        ? Object.fromEntries(Object.entries(p).sort(([a], [b]) => a.localeCompare(b)))
+        : p,
+    );
+    return JSON.stringify(norm);
   }
 
   /** Compact operator-facing summary — "Mon 09:00–17:00 · Sun closed". */

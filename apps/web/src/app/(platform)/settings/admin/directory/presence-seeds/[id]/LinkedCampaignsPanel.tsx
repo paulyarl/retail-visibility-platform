@@ -50,6 +50,16 @@ const ALL_PROJECTION_FIELDS = [
   { key: 'curatedReviews', label: 'Curated public reviews' },
 ];
 
+/** Diff values arrive as strings, string arrays, or object arrays
+ *  (directory_profiles entries) — join() on objects renders "[object
+ *  Object]", so object elements serialize individually. */
+const formatDiffValue = (v: unknown): string => {
+  const toText = (x: unknown): string =>
+    x !== null && typeof x === 'object' ? JSON.stringify(x) : String(x);
+  if (Array.isArray(v)) return v.map(toText).join(', ').slice(0, 200);
+  return toText(v).slice(0, 200);
+};
+
 interface Props {
   seedId: string;
   canEdit: boolean;
@@ -656,24 +666,14 @@ export default function LinkedCampaignsPanel({ seedId, canEdit, seedCategory, se
                                 <div>
                                   <p className="text-gray-500">Campaign:</p>
                                   <p className="text-gray-900 break-words">
-                                    {hasCampaignValue
-                                      ? Array.isArray(d.campaignValue)
-                                        ? d.campaignValue.join(', ').slice(0, 200)
-                                        : typeof d.campaignValue === 'object'
-                                          ? JSON.stringify(d.campaignValue).slice(0, 120)
-                                          : String(d.campaignValue).slice(0, 200)
-                                      : '—'}
+                                    {hasCampaignValue ? formatDiffValue(d.campaignValue) : '—'}
                                   </p>
                                 </div>
                                 <div>
                                   <p className="text-gray-500">Seed (current):</p>
                                   <p className="text-gray-900 break-words">
                                     {d.seedValue !== null && d.seedValue !== undefined && d.seedValue !== ''
-                                      ? Array.isArray(d.seedValue)
-                                        ? d.seedValue.join(', ').slice(0, 200)
-                                        : typeof d.seedValue === 'object'
-                                          ? JSON.stringify(d.seedValue).slice(0, 120)
-                                          : String(d.seedValue).slice(0, 200)
+                                      ? formatDiffValue(d.seedValue)
                                       : '—'}
                                   </p>
                                 </div>

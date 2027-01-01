@@ -621,3 +621,73 @@ describe('description projection — honest provenance stamp', () => {
     expect(res.skipped).toEqual(['description']);
   });
 });
+
+// Post-sync convergence — a projected field must not keep flagging "changed".
+// Hours: syncDirectoryListingHours rewrites the listing blob from
+// business_hours_list.periods, which stores open intervals only, so a stored
+// closed day reads as a missing day — the diff canon must treat them alike.
+// Directory profile: the value lands only on the `directory_profile`
+// provenance row, so the diff must read that row back.
+describe('buildDiff — post-sync convergence', () => {
+  const routeQueries = (row: any, provValue: string | null) =>
+    mockQueryRaw.mockImplementation(async (...args: any[]) => {
+      const sql = sqlText(args[0]);
+      if (sql.includes('FROM directory_field_provenance')) {
+        return provValue === null ? [] : [{ value: provValue }];
+      }
+      if (sql.includes('FROM curated_public_reviews')) {
+        return [{ campaign_n: 0, seed_n: 0 }];
+      }
+      return [row];
+    });
+
+  it('treats a stored open-days-only blob as equal to a campaign grid with closed days', async () => {
+    const CAMP_GRID = {
+      monday: { open: '08:00', close: '20:00', closed: false },
+      tuesday: { open: '08:00', close: '20:00', closed: false },
+      thursday: { open: '09:00', close: '18:00', closed: true },
+      sunday: { open: '09:00', close: '18:00', closed: true },
+    };
+    const SEED_BLOB = {
+      monday: { open: '08:00', close: '20:00' },
+      tuesday: { open: '08:00', close: '20:00' },
+      timezone: 'America/New_York',
+      periods: [{ day: 'MONDAY', open: '08:00', close: '20:00' }],
+    };
+    routeQueries({ ...DIFF_ROW, camp_hours: CAMP_GRID, seed_hours: SEED_BLOB }, null);
+
+    const diff = await DirectorySeedCampaignLinkService.buildDiff('seed-1', 'camp-1');
+    const hours = diff.find((d) => d.field === 'hours')!;
+
+    expect(hours.changed).toBe(false);
+  });
+
+  it('still flags hours when an open interval actually differs', async () => {
+    const CAMP_GRID = { monday: { open: '08:00', close: '20:00', closed: false } };
+    const SEED_BLOB = { monday: { open: '09:00', close: '20:00' } };
+    routeQueries({ ...DIFF_ROW, camp_hours: CAMP_GRID, seed_hours: SEED_BLOB }, null);
+
+    const diff = await DirectorySeedCampaignLinkService.buildDiff('seed-1', 'camp-1');
+    expect(diff.find((d) => d.field === 'hours')!.changed).toBe(true);
+  });
+
+  it('flags directoryProfile while unprojected, clears once the provenance row carries the profiles', async () => {
+    const PROFILES = [
+      { platform: 'Google', url: 'https://share.google/abc', claim_status: 'unknown' },
+    ];
+    const row = { ...DIFF_ROW, directory_profiles: PROFILES };
+
+    routeQueries(row, null);
+    let diff = await DirectorySeedCampaignLinkService.buildDiff('seed-1', 'camp-1');
+    let entry = diff.find((d) => d.field === 'directoryProfile')!;
+    expect(entry.campaignValue).toEqual(PROFILES);
+    expect(entry.seedValue).toBeNull();
+    expect(entry.changed).toBe(true);
+
+    routeQueries(row, JSON.stringify(PROFILES));
+    diff = await DirectorySeedCampaignLinkService.buildDiff('seed-1', 'camp-1');
+    entry = diff.find((d) => d.field === 'directoryProfile')!;
+    expect(entry.seedValue).toEqual(PROFILES);
+    expect(entry.changed).toBe(false);
+  });
+});
