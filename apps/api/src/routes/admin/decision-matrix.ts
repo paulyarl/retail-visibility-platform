@@ -54,7 +54,12 @@ const cellSchema = z.object({
   sort_order: z.number().int().optional(),
 });
 
-const actorOf = (req: Request) => (req as any).user?.email as string | undefined;
+// Actor stamp: full name → user id → email (last resort only).
+const actorOf = (req: Request) => {
+  const u = (req as any).user;
+  const name = [u?.first_name, u?.last_name].filter(Boolean).join(' ').trim();
+  return (name || u?.userId || u?.user_id || u?.email) as string | undefined;
+};
 
 // GET / — working set + latest release summary (?all=1 includes inactive rows)
 router.get('/', async (req: Request, res: Response) => {
