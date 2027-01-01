@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MapPin, Package, Store, Star, CreditCard, Building2, ChevronRight, X, MousePointerClick, Globe, Zap, Repeat, Gift, MessagesSquare } from 'lucide-react';
 import Link from 'next/link';
-import { ADDON_PRICING } from '@/lib/tiers/public-pricing';
+import { ADDON_PRICING, PACKAGE_SLOT_COUNTS } from '@/lib/tiers/public-pricing';
 import { SurfacePolicyFootnote } from '@/components/policy/SurfacePolicyFootnote';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 
@@ -48,13 +48,13 @@ const PRICING_ICONS = {
 const LAYERS = [
   {
     icon: MapPin,
-    layer: 'Presence',
+    layer: 'Your listing',
     does: 'A real listing shoppers can find and verify',
     at: 'Get Found',
     pricing: 'free',
     href: '/features/visibility',
     statusExample: { status: 'open' as const, label: 'Open now • Closes at 9:00 PM EST' },
-    detail: 'You claim your listing free and verify your hours, address, and phone. Shoppers find the right details first time — you pick your own web address, and the 5 free product slots put your items on the map they browse.',
+    detail: `You claim your listing free and verify your hours, address, and phone. Shoppers find the right details first time: you pick your own web address, and the ${PACKAGE_SLOT_COUNTS.found} free product slots put your items on the map they browse.`,
     accent: {
       chipIdle: 'bg-blue-50 text-blue-700',
       chipActive: 'bg-blue-600 text-white',
@@ -82,7 +82,7 @@ const LAYERS = [
   },
   {
     icon: Package,
-    layer: 'Catalog',
+    layer: 'Your products',
     does: 'Your products synced to Google Search & Shopping*',
     at: 'Get Nearby',
     pricing: 'subscription',
@@ -116,7 +116,7 @@ const LAYERS = [
   },
   {
     icon: Star,
-    layer: 'Reputation',
+    layer: 'Google reviews',
     does: 'Google review management with AI-drafted responses',
     at: 'Get Seen (add-on) · Get Scale',
     pricing: 'subscription',
@@ -133,7 +133,7 @@ const LAYERS = [
   },
   {
     icon: CreditCard,
-    layer: 'Commerce',
+    layer: 'Selling',
     does: 'Deposits, full payments, QR ordering, counter pickup',
     at: 'Get Deposits · Get Sales',
     pricing: 'subscription',
@@ -150,7 +150,7 @@ const LAYERS = [
   },
   {
     icon: Building2,
-    layer: 'Multi-Location',
+    layer: 'Multiple locations',
     does: 'Multiple locations, one operation',
     at: 'Get Chain — talk to us',
     pricing: 'assisted',
@@ -187,10 +187,10 @@ export default function ServiceLayerStrip({ className = '', showStatusExamples =
           id="capability-layers-title"
           className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 leading-tight mb-3"
         >
-          What you get, layer by layer
+          What you get, piece by piece
         </h2>
         <p className="max-w-2xl text-base sm:text-lg leading-relaxed text-slate-600 mb-4">
-          Each layer is part of a package.
+          Each piece is part of a package.
         </p>
         {/* Engagement prompt, styled as a cue — not body copy. Bold,
             accent-colored, with a click affordance so the cards read as

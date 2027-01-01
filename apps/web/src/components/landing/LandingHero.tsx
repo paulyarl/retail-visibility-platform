@@ -3,12 +3,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
-import { ShelfShader } from "./ShelfShader";
 import { trackPublicEvent } from "@/lib/analytics";
 import { trackBehaviorClient } from "@/utils/behaviorTracking";
 import { SurfacePolicyFootnote } from "@/components/policy/SurfacePolicyFootnote";
 import { TIER_PRICING } from "@/lib/tiers/tier-features";
-import { DEMO_STOREFRONT_PATH, DEMO_STOREFRONT_URL } from "@/lib/demo-tenant";
+import { DEMO_STOREFRONT_URL } from "@/lib/demo-tenant";
 
 // The H1 sets the subject — products. The rotation is the three-step motion
 // of the pivot narrative (merchant-comm spec §11.1): claim → connect → map,
@@ -112,12 +111,6 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
       style={{ height: "100vh", minHeight: "600px", background: "var(--vs-paper)" }}
       aria-label="VisibleShelf landing hero"
     >
-      {/* Shader background */}
-      <ShelfShader
-        className="absolute inset-0"
-        style={{ zIndex: 1 }}
-      />
-
       {/* Dark overlay gradient for text readability */}
       <div
         className="absolute inset-0"
@@ -246,12 +239,12 @@ export function LandingHero({ businessCount }: { businessCount?: number }) {
             <a href="/partner" className="hover:text-white transition-colors">Partner program</a>
           </div>
 
-          {/* Three-doors awareness — same store on every surface. */}
+          {/* One demo store, three addresses — same triple and labels as the demo panel. */}
           <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-white/50">
-            <span>Same products, three places:</span>
-            <Link href={DEMO_STOREFRONT_PATH} className="hover:text-white transition-colors">in the directory</Link>
-            <a href="https://place-shelf.visibleshelf.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">at your Visible Shelf address</a>
-            <a href="https://placeshelf.store" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">your own address</a>
+            <span>One demo store, three addresses:</span>
+            <a href={DEMO_STOREFRONT_URL} className="hover:text-white transition-colors">on VisibleShelf</a>
+            <a href="https://place-shelf.visibleshelf.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">at its Visible Shelf address</a>
+            <a href="https://placeshelf.store" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">on its own domain</a>
           </div>
         </div>
       </div>

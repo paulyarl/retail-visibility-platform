@@ -10,8 +10,8 @@ describe('ShelfAvailability', () => {
       createElement(MantineProvider, null, createElement(ShelfAvailability)),
     );
 
-    expect(html).toContain('Your hours are a state, not a string');
-    expect(html).toContain('One schedule, computed in your configured timezone');
+    expect(html).toContain('Open, closing soon, or closed: shown before a shopper clicks');
+    expect(html).toContain('One schedule, set once in your timezone');
     expect(html).toContain('business status becomes shelf status');
     expect(html).toContain('Opening soon • Opens at 9:00 AM EST');
     expect(html).toContain('Open now • Closes at 9:00 PM EST');

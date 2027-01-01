@@ -395,7 +395,7 @@ function TabsMode({ stages, className }: any) {
       <div className="max-w-5xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8">
         <div className="text-center mb-6 sm:mb-8">
           <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-neutral-900 mb-2">
-            Explore Your Growth Path
+            See what each package does
           </h3>
           <p className="text-sm sm:text-base text-neutral-600">Click each package to see the business model it supports — every paid package starts with connecting your inventory</p>
         </div>
@@ -448,9 +448,9 @@ function GridMode({ stages, className }: any) {
       <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8">
         <div className="text-center mb-6 sm:mb-8">
           <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-neutral-900 mb-2">
-            A Tier for Every Business Reality
+            A package for every business
           </h3>
-          <p className="text-sm sm:text-base text-neutral-600">Align your tier with your business model — not the other way around</p>
+          <p className="text-sm sm:text-base text-neutral-600">Pick the package that fits your business model, not the other way around</p>
         </div>
 
         <GatewayStrip stage={gateway} />
@@ -489,9 +489,9 @@ function VideoHeroMode({ stages, className }: any) {
       <div className="max-w-6xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8">
         <div className="text-center mb-6 sm:mb-8">
           <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-neutral-900 mb-2">
-            See the Platform in Action
+            See VisibleShelf in action
           </h3>
-          <p className="text-sm sm:text-base text-neutral-600">How local retailers move from discovery to conversion</p>
+          <p className="text-sm sm:text-base text-neutral-600">How local shops turn a listing into a sale</p>
         </div>
 
         <GatewayStrip stage={gateway} />

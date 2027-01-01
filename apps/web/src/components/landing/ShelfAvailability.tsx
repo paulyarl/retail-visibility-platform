@@ -97,11 +97,11 @@ export default function ShelfAvailability() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <div className="max-w-3xl">
           <h2 id="shelf-availability-title" className="text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl">
-            Your hours are a state, not a string
+            Open, closing soon, or closed: shown before a shopper clicks
           </h2>
           <p className="mt-4 text-base leading-relaxed text-neutral-600 sm:text-lg">
-            One schedule, computed in your configured timezone and projected into supported cards and
-            storefronts — business status becomes shelf status, before a shopper clicks.
+            One schedule, set once in your timezone and shown on your cards and storefront:
+            business status becomes shelf status, before a shopper clicks.
           </p>
         </div>
 

@@ -321,11 +321,18 @@ All four answered in favour of the recommended option:
      pre-existing failures (features/hours page copy, `CommerceModelSections`)
      unchanged; browser preview shows the compacted hero, two plates, escape
      line, no skeleton after mount.
-   - **Open (needs a product call):** the shader renders 0px tall (D4 note).
-     Options: (a) fix the wrapper so the intended 14% texture shows
-     (`position: absolute` in `ShelfShader` or drop the inline height), or
-     (b) delete the WebGL path and keep the paper hero. Until then the
-     deferred init is a no-op on the visible page.
+   - **Resolved 2027-01-01 — drop WebGL from the hero.** The shader renders
+     0px tall (D4 note), so the deferred init was a no-op on the visible page.
+     Chosen: remove `ShelfShader` from `LandingHero` and delete the component
+     (`apps/web/src/components/landing/ShelfShader.tsx`); the hero stays flat
+     paper — no three.js chunk, no idle callback. CSS: the shader's
+     `> div:first-child { opacity: .14; filter: grayscale }` rule is removed
+     and the paper-gradient rule now targets the overlay (the new first
+     child). Verified: `pnpm checkweb` clean; 3 affected test files / 12 tests
+     pass; live DOM has no canvas and the hero is 691px. Note: the long-running
+     local dev server (~84h uptime) served a stale CSS chunk for this last
+     edit — restart `pnpm dev` for local visual confirmation; a production
+     build compiles the stylesheet fresh.
 
 7. **Fourth pass — P3-a, landed 2027-01-01.**
    - Same-site CTAs no longer open new tabs: hero claim/signup/storefront/
@@ -382,6 +389,57 @@ All four answered in favour of the recommended option:
      claim band, panel claim + account plates (outline label fixed to ink) and
      shopper line, the spine's inline claim link, no partner band in main, the
      footer partner line, and `Get Nearby ($29/mo)` in the panel paragraph.
+
+9. **Sixth pass — gap rows N-5, N-7, N-8, N-9, N-13 (N-12 resolved by N-1),
+   landed 2027-01-01.**
+
+   - **N-5** — one canonical triple and label set in the hero three-doors row
+     and the demo panel: `on VisibleShelf` (`visibleshelf.com/tenant/...`),
+     `at its Visible Shelf address` (subdomain), `on its own domain`
+     (`placeshelf.store`); the hero row now says "One demo store, three
+     addresses" (it is the demo shop, not the visitor's). The mislabeled
+     "in the directory" link (which opened the tenant route) is dropped — the
+     demo tenant has no known directory-listing slug to link to. Demo hints:
+     `visibleshelf.com/your-store`, `like yourstore.com`.
+   - **N-7** — voice sweep of the J7 table:
+     - `FeaturesShowcase`: "A package for every business" / "Pick the package
+       that fits your business model, not the other way around" (grid),
+       "See what each package does" (tabs), "See VisibleShelf in action" /
+       "How local shops turn a listing into a sale" (video-hero).
+     - `PlatformHomeClient`: "Questions about your listing? Send us a note. No
+       account needed…", "Contact our team"; motif "How it fits together" /
+       "Your listing, your products, and your storefront start to point at the
+       same place" (arrow removed).
+     - `ShelfAvailability`: H2 "Open, closing soon, or closed: shown before a
+       shopper clicks"; paragraph "One schedule, set once in your timezone and
+       shown on your cards and storefront: business status becomes shelf
+       status…". `ShelfAvailability.test.ts` and `hours-page.test.ts` updated
+       to the new heading.
+     - `ServiceLayerStrip`: layer names → "Your listing", "Your products",
+       "Google reviews", "Selling", "Multiple locations"; heading "What you
+       get, piece by piece".
+     - `StorefrontDemoPanel`: "A real shop on Get Scale: every tool on
+       display." (no "tenant"/"capability module"); hint without `/tenant/`.
+   - **N-8** — `MerchantProofSection` no longer returns null when the proof
+     table is empty: it renders "See a real store" with a one-line honest
+     note and a "See a live storefront" link to the demo storefront (tracked).
+     The proof beat is now guaranteed; the fetch still swaps in real rows when
+     published.
+   - **N-9** — `ServiceLayerStrip` reads `PACKAGE_SLOT_COUNTS.found` for the
+     free slot count (no hardcoded 5); the homepage no longer states the slot
+     count or price as a literal (hero/summary say "Get Found is free, no
+     card" and `TIER_PRICING.discovery`).
+   - **N-13** — the demo says which package it is (Get Scale); the post-demo
+     close names the ladder: "Get Found starts free with your listing; Get
+     Seen adds the designed storefront; Get Scale is everything in the demo."
+   - Verified: `pnpm checkweb` clean; 8 affected test files / 33 tests pass;
+     full web suite re-run; browser preview confirms the proof fallback band,
+     the new hours H2, strip heading + "Your listing"/"Google reviews", demo
+     line and close, the three-doors triple, and no "platform"/"Help Desk"
+     copy left. Remaining sloplint findings on these files are pre-existing
+     (dash in the guide-verbatim `Start free — no card`, focus-visible in
+     Mantine-driven files, `transition-all` in the spine, palette-token
+     warnings).
 
 ## 8. Narrative journey gaps (top-to-bottom vs `MERCHANT_VOICE_GUIDE.md`)
 
@@ -612,15 +670,15 @@ a published-demo flag) with the current id as fallback.
 | J2 | N-2 Name the package at step 2 (Get Nearby, $29/mo) in hero rotation, summary, spine stage 3, claim band | S | `LandingHero.test.ts:7-10` pins `CAPABILITIES` content |
 | J3 | N-3 Disambiguate "storefront": free = listing/page, Get Seen+ = storefront; fix claim band + "Start today" | S | pairs with N-4 |
 | J4 | N-4 Name Get Found at the top; CTA "Start free — no card" | S | pairs with P0-b |
-| J5 | N-5 One canonical "three addresses" triple + labels in hero and demo; directory link → a directory listing; drop placeshelf.store as "your own address" | S | |
+| J5 | N-5 One canonical "three addresses" triple + labels in hero and demo; directory link → a directory listing; drop placeshelf.store as "your own address" | S | **landed 2027-01-01** — one triple ("on VisibleShelf / at its Visible Shelf address / on its own domain") in hero + demo; the mislabeled "in the directory" link dropped (no listing URL for the demo tenant) (§7.9) |
 | J6 | N-6 Fork audiences above the fold; directory panel ends on claim; shopper fork owns browse links | M | absorbs P1-b — **landed 2027-01-01** (§7.8) |
-| J7 | N-7 Voice sweep of the J7 table; consider a reviewed allowlist test for tier/platform/tenant | S | banned-phrase lint can't catch these by design |
-| J8 | N-8 Decide the empty-proof story; make the demo the guaranteed proof beat or guarantee a real row | S/M | |
-| J9 | N-9 Pull "5 product slots" + first price from `public-pricing.ts`; "free, no card" in hero/summary | S | guide §8 single source |
+| J7 | N-7 Voice sweep of the J7 table; consider a reviewed allowlist test for tier/platform/tenant | S | banned-phrase lint can't catch these by design — **landed 2027-01-01** (§7.9) |
+| J8 | N-8 Decide the empty-proof story; make the demo the guaranteed proof beat or guarantee a real row | S/M | **landed 2027-01-01** — empty proof renders "See a real store" → demo storefront (§7.9) |
+| J9 | N-9 Pull "5 product slots" + first price from `public-pricing.ts`; "free, no card" in hero/summary | S | guide §8 single source — **landed 2027-01-01** (`PACKAGE_SLOT_COUNTS.found`) |
 | J10 | N-10 Close on the merchant's next step; partner band to footer | S | **landed 2027-01-01** (§7.8) |
 | J11 | N-11 Drop the 50% storefronts fallback | XS | **landed 2027-01-01** (§7.8) |
-| J12 | N-12 Bridge commerce (spine stage or hold until showcase) | S | |
-| J13 | N-13 Name the demo's package in the demo and the close | S | |
+| J12 | N-12 Bridge commerce (spine stage or hold until showcase) | S | **resolved by N-1** — the premature "Sell on your terms" card is gone; commerce now enters via the strip's Selling card (attributed to Get Deposits · Get Sales) and the showcase |
+| J13 | N-13 Name the demo's package in the demo and the close | S | **landed 2027-01-01** — demo = "A real shop on Get Scale"; close names Get Found / Get Seen / Get Scale (§7.9) |
 | J14 | N-14 One noun set, sentence case on buttons, one label for the retailer count | XS | |
 | J15 | N-15 One inline next-step CTA after the spine/strip | S | **landed 2027-01-01** (§7.8) |
 | J16 | N-16 Resolve the demo tenant from settings with the current id as fallback | XS | **landed 2027-01-01** via `lib/demo-tenant.ts` constant (no settings field exists) |

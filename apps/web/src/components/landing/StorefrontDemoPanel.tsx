@@ -39,21 +39,21 @@ const DOORS: DemoDoor[] = [
   {
     key: 'platform',
     label: 'On VisibleShelf',
-    hint: 'visibleshelf.com/tenant/your-store',
+    hint: 'visibleshelf.com/your-store',
     url: `${PLATFORM_ORIGIN}/tenant/${DEMO_TENANT_ID}`,
     external: false,
   },
   {
     key: 'subdomain',
-    label: 'On a subdomain',
+    label: 'At its Visible Shelf address',
     hint: 'yourstore.visibleshelf.com',
     url: 'https://place-shelf.visibleshelf.com',
     external: true,
   },
   {
     key: 'domain',
-    label: 'On your own web address',
-    hint: 'like www.yourstore.com',
+    label: 'On its own domain',
+    hint: 'like yourstore.com',
     url: 'https://placeshelf.store',
     external: true,
   },
@@ -137,9 +137,9 @@ export function StorefrontDemoPanel() {
               One store, three addresses
             </h2>
             <p className="text-lg md:text-xl text-white/90 max-w-2xl mx-auto">
-              The same storefront on VisibleShelf, on its own subdomain, and on
-              its own domain. Scan any code — the same store opens on your
-              phone. Start on VisibleShelf, grow into your own address.
+              The same storefront on VisibleShelf, at its Visible Shelf address,
+              and on its own domain. Scan any code: the same store opens on
+              your phone. Start on VisibleShelf, grow into your own domain.
             </p>
           </div>
 
@@ -186,7 +186,7 @@ export function StorefrontDemoPanel() {
 
           <div className="text-center mt-8">
             <p className="text-white/80 text-sm mb-4">
-              Real tenant. Real storefront. Every capability module on display.
+              A real shop on Get Scale: every tool on display.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               {demoStatus && <HoursStatusMessage status={demoStatus} />}

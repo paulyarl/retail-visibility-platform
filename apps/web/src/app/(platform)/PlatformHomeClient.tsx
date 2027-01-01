@@ -1014,10 +1014,10 @@ function Home({ introRendered }: { introRendered: boolean }) {
             <div className="p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
               <div className="flex-1 text-center sm:text-left">
                 <h3 className="text-lg sm:text-xl font-bold text-neutral-900 mb-1">
-                  Ready to open your storefront?
+                  Ready for a storefront like this?
                 </h3>
                 <p className="text-sm text-neutral-600">
-                  You just saw what a store looks like on all three addresses — same store, your choice of address. Create a free account and yours is next.
+                  You just saw one shop on three addresses. Get Found starts free with your listing; Get Seen adds the designed storefront; Get Scale is everything in the demo.
                 </p>
               </div>
               <div className="flex flex-col sm:flex-row gap-3 flex-shrink-0">
@@ -1078,11 +1078,11 @@ function Home({ introRendered }: { introRendered: boolean }) {
                   className="pointer-events-none h-24 w-auto flex-shrink-0 select-none sm:h-32"
                 />
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-neutral-500">Illustrative flow</p>
+                  <p className="text-sm font-semibold text-neutral-500">How it fits together</p>
                   <h3 className="mt-1 text-lg sm:text-xl font-bold text-neutral-900">From scattered to connected</h3>
                   <p className="mt-1 text-sm text-neutral-600">
-                    Fragmented public records resolve into a connected network of local stores.{' '}
-                    <span className="font-semibold text-blue-700 group-hover:underline">Why VisibleShelf →</span>
+                    Your listing, your products, and your storefront start to point at the same place.{' '}
+                    <span className="font-semibold text-blue-700 group-hover:underline">Why VisibleShelf</span>
                   </p>
                 </div>
               </div>
@@ -1105,12 +1105,12 @@ function Home({ introRendered }: { introRendered: boolean }) {
                   Need help? We are here for you
                 </h3>
                 <p className="text-sm text-neutral-600">
-                  Questions about the platform? Send us a note — no account needed, and we will point you in the right direction.
+                  Questions about your listing? Send us a note. No account needed, and we will point you in the right direction.
                 </p>
               </div>
               <Link href="/support" className="flex-shrink-0">
                 <Button variant="gradient" size="md" style={{ color: 'white' }}>
-                  Contact Help Desk
+                  Contact our team
                 </Button>
               </Link>
             </div>

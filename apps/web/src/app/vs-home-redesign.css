@@ -56,10 +56,6 @@ section[aria-label="VisibleShelf landing hero"] {
   border-bottom: 2px solid var(--vs-ink);
 }
 section[aria-label="VisibleShelf landing hero"] > div:first-child {
-  opacity: .14;
-  filter: grayscale(1) contrast(.85) brightness(1.9);
-}
-section[aria-label="VisibleShelf landing hero"] > div:nth-child(2) {
   background: linear-gradient(90deg, color-mix(in srgb, var(--vs-paper) 97%, transparent), color-mix(in srgb, var(--vs-paper) 86%, transparent) 58%, color-mix(in srgb, var(--vs-paper) 70%, transparent)) !important;
 }
 section[aria-label="VisibleShelf landing hero"] .max-w-3xl {
@@ -2959,3 +2955,4 @@ body:has(.vs-faq-page) {
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
+

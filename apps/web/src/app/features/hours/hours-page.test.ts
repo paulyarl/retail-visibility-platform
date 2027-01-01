@@ -106,7 +106,7 @@ describe('/features/hours canonical depth page', () => {
     const signalIndex = home.indexOf('<ShelfAvailability />');
     expect(signalIndex).toBeGreaterThan(home.indexOf('<ServiceLayerStrip'));
     expect(signalIndex).toBeGreaterThan(home.indexOf('<MerchantProofSection />'));
-    expect(homeSignal).toContain('Your hours are a state, not a string');
+    expect(homeSignal).toContain('Open, closing soon, or closed: shown before a shopper clicks');
     expect(homeSignal).toContain('href="/features/hours"');
     expect(homeSignal).toContain('Illustrative states from the shared status engine');
   });
