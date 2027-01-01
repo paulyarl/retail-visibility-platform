@@ -7144,20 +7144,22 @@ router.post('/prospect-queue/:id/resolve-verification', async (req: any, res: Re
 // readiness for the generate-vs-serve decision.
 // ====================
 
+const reportBusinessShape = {
+  business_name: z.string().min(1).max(255),
+  category: z.string().max(255).optional(),
+  city: z.string().max(255).optional(),
+  state: z.string().max(255).optional(),
+  phone: z.string().max(50).optional(),
+  email: z.string().max(255).optional(),
+  website_url: z.string().max(500).optional(),
+  contact_info: z.string().max(500).optional(),
+  note: z.string().max(2000).optional(),
+};
+
 const reportRequestSchema = z.object({
   seedId: z.string().min(1).optional(),
   tenantId: z.string().min(1).optional(),
-  business: z.object({
-    business_name: z.string().min(1).max(255),
-    category: z.string().max(255).optional(),
-    city: z.string().max(255).optional(),
-    state: z.string().max(255).optional(),
-    phone: z.string().max(50).optional(),
-    email: z.string().max(255).optional(),
-    website_url: z.string().max(500).optional(),
-    contact_info: z.string().max(500).optional(),
-    note: z.string().max(2000).optional(),
-  }).partial().optional(),
+  business: z.object(reportBusinessShape).partial().optional(),
   priority: z.enum(['high', 'normal']).optional(),
   note: z.string().max(2000).optional(),
 });
@@ -7221,7 +7223,7 @@ const reportSubjectResolveSchema = z.object({
   seedId: z.string().min(1).optional(),
   queueEntryId: z.string().min(1).optional(),
   tenantId: z.string().min(1).optional(),
-  business: reportRequestSchema.shape.business.unwrap().required({ business_name: true }).optional(),
+  business: z.object(reportBusinessShape).optional(),
 }).refine(
   (d) => d.seedId || d.queueEntryId || d.tenantId || d.business,
   { message: 'one of seedId, queueEntryId, tenantId, business is required' },
