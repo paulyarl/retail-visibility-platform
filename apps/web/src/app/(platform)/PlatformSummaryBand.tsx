@@ -34,12 +34,16 @@ export default function PlatformSummaryBand() {
           with a free listing built from public business information, so your business may
           already be in the directory.
         </p>
-        <p className="text-base sm:text-lg text-neutral-600 mb-6 sm:mb-8 leading-relaxed max-w-2xl">
+        <p className="text-base sm:text-lg text-neutral-600 mb-4 sm:mb-5 leading-relaxed max-w-2xl">
           Claim it free on Get Found — no card. Then Get Nearby (${TIER_PRICING.discovery}/mo)
           connects your inventory, from your register or spreadsheet to Google Search, Shopping,
           and Maps, to put your whole catalog on the map: on Google Maps, in the directory, and at
           your own web address, all pointing back to pickup or purchase at your counter. No
           developer, no enterprise budget, no months of setup.
+        </p>
+        <p className="text-base sm:text-lg text-neutral-900 font-medium mb-6 sm:mb-8 leading-relaxed max-w-2xl">
+          One place to run it all: your listing, your products, your hours, your storefront, and
+          your checkout.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 mt-6 sm:mt-8">
           <motion.div

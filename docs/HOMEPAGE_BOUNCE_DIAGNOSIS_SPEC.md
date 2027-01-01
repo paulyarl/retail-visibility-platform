@@ -481,6 +481,18 @@ All four answered in favour of the recommended option:
       `claimableListings` are live-API numbers — not visible in the local dev
       server while its API is unreachable.
 
+11. **System line (2027-01-01).** Asked "which part of the copy is the retail
+    visibility operating system?" the answer was: the visible-shelf half is
+    stated (hero eyebrow/H1, summary H2, spine stage 4, hours "shelf status"),
+    the operating-system half was only structural (spine loop, strip modules,
+    hours state layer) with the closest verbal line in the footer. Added one
+    sentence to `PlatformSummaryBand` between the claim/connect paragraph and
+    the pillars: "One place to run it all: your listing, your products, your
+    hours, your storefront, and your checkout." Verified: SSR HTML contains the
+    line; `pnpm checkweb` clean; sloplint adds no new findings (existing
+    colour-literal/palette warnings only); banned-phrases + LandingHero tests
+    pass (10 tests).
+
 ## 8. Narrative journey gaps (top-to-bottom vs `MERCHANT_VOICE_GUIDE.md`)
 
 The page is built as a journey — hero → summary → six-stage spine → layers →
@@ -505,6 +517,13 @@ retail shelf in merchant outcome terms (voice guide §6: headline = outcome +
 proof; "operating system" is positioning, not merchant copy). The system
 breadth is carried by the six-stage spine and the "What you get, piece by
 piece" strip, not by naming the OS at the top.
+
+**System line added (2027-01-01, §7.11):** the "operating system" half was
+structural only (loop = spine, modules = strip) with no verbal "one place"
+claim above the footer. `PlatformSummaryBand` now states it after the
+claim/connect paragraph, before the three pillars: **"One place to run it all:
+your listing, your products, your hours, your storefront, and your
+checkout."** — merchant words, no "operating system", hero untouched.
 
 ### J1 — The story restarts five times before the first proof point
 
