@@ -38,6 +38,10 @@ import {
   LocationEnrichmentBand,
   hasLocationEnrichmentBand,
 } from '@/components/directory/LocationEnrichmentSections';
+import {
+  CategoryCityChips,
+  MarketCategoryChips,
+} from '@/components/directory/redesign/DirectoryShelfChips';
 import type { DirectoryLayoutProps } from '../types';
 
 const DirectoryMapGoogle = dynamic(
@@ -153,6 +157,18 @@ export default function DirectoryImmersiveLayout({ data }: DirectoryLayoutProps)
               />
             )}
 
+            {/* Top-cities chips — place category hero parity. */}
+            {data.activeCategory && (
+              <div className="pb-3">
+                <CategoryCityChips
+                  cities={data.categoryCities}
+                  category={data.activeCategory}
+                  activeCity={data.activeCity}
+                  activeState={data.activeState}
+                />
+              </div>
+            )}
+
             {/* Location packet intro — inside the scroll column, same as
                 the category intro. City parity with /place/city. */}
             {!data.activeCategory && data.marketCity && (
@@ -161,6 +177,17 @@ export default function DirectoryImmersiveLayout({ data }: DirectoryLayoutProps)
                 city={data.marketCity}
                 state={data.marketState}
               />
+            )}
+
+            {/* Top-categories chips — place city hero parity. */}
+            {!data.activeCategory && data.marketCity && (data.locationEnrichment?.topCategories?.length ?? 0) > 0 && (
+              <div className="pb-3">
+                <MarketCategoryChips
+                  categories={data.locationEnrichment!.topCategories}
+                  city={data.marketCity}
+                  state={data.marketState}
+                />
+              </div>
             )}
 
             <StoreResults

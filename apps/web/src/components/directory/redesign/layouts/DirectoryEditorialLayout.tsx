@@ -39,6 +39,10 @@ import {
   LocationEnrichmentBand,
   hasLocationEnrichmentBand,
 } from '@/components/directory/LocationEnrichmentSections';
+import {
+  CategoryCityChips,
+  MarketCategoryChips,
+} from '@/components/directory/redesign/DirectoryShelfChips';
 import type { DirectoryLayoutProps } from '../types';
 
 export default function DirectoryEditorialLayout({ data }: DirectoryLayoutProps) {
@@ -175,6 +179,18 @@ export default function DirectoryEditorialLayout({ data }: DirectoryLayoutProps)
           />
         )}
 
+        {/* Top-cities chips — place category hero parity. */}
+        {data.activeCategory && (
+          <div className="mb-6">
+            <CategoryCityChips
+              cities={data.categoryCities}
+              category={data.activeCategory}
+              activeCity={data.activeCity}
+              activeState={data.activeState}
+            />
+          </div>
+        )}
+
         {/* Location packet intro — the city-filtered view IS the market
             shelf, so it emits the same enrichment copy as /place/city. */}
         {!data.activeCategory && data.marketCity && (
@@ -184,6 +200,17 @@ export default function DirectoryEditorialLayout({ data }: DirectoryLayoutProps)
             state={data.marketState}
             className="mb-6"
           />
+        )}
+
+        {/* Top-categories chips — place city hero parity. */}
+        {!data.activeCategory && data.marketCity && (data.locationEnrichment?.topCategories?.length ?? 0) > 0 && (
+          <div className="mb-6">
+            <MarketCategoryChips
+              categories={data.locationEnrichment!.topCategories}
+              city={data.marketCity}
+              state={data.marketState}
+            />
+          </div>
         )}
 
         {/* Results grid — 2-up large cards */}

@@ -5,6 +5,7 @@ import PlaceCityHero from './PlaceCityHero';
 import PlaceCityEnrichmentContent from './PlaceCityEnrichmentContent';
 import { Metadata } from 'next';
 import marketIntelSurfaceService from '@/services/MarketIntelSurfaceService';
+import { recommendationsService } from '@/services/RecommendationsSingletonService';
 import placesBrowsePublicService from '@/services/PlacesBrowsePublicService';
 import AddBusinessCta from '@/components/directory/AddBusinessCta';
 import SuggestBusinessCta from '@/components/directory/SuggestBusinessCta';
@@ -110,7 +111,7 @@ export default async function PlaceCityPage({ params }: { params: Promise<{ city
   // Server-render the market intel teaser (§11.5) and the city shelf summary
   // (dominant state + location enrichment packet) for SEO — the packet copy
   // renders below the client-driven listings grid.
-  const [marketIntelTeaser, summary, shelfIndex, initialCityData] = await Promise.all([
+  const [marketIntelTeaser, summary, shelfIndex, initialCityData, allLocations] = await Promise.all([
     marketIntelSurfaceService.getCityTeaser(citySlug).catch(() => null),
     placesBrowsePublicService.getCityShelfSummary(citySlug).catch(() => null),
     // Live shelf index — resolves packet top_categories / strong_categories
@@ -120,6 +121,9 @@ export default async function PlaceCityPage({ params }: { params: Promise<{ city
     // turns the grid from client-only markup into real detail links in the
     // first HTML response (spec §4.4.1).
     placesBrowsePublicService.getCityPlaces(citySlug).catch(() => null),
+    // Nearby markets for the "Explore markets" rail — same resolution as
+    // /directory/location (parity with the directory city view).
+    recommendationsService.getLocations().catch(() => null),
   ]);
 
   // Legacy bare-city slugs (and full-name state tokens) 308 to the canonical
@@ -177,6 +181,13 @@ export default async function PlaceCityPage({ params }: { params: Promise<{ city
           city={summary.city}
           state={summary.state}
           shelfIndex={shelfIndex?.categories ?? []}
+          nearby={(allLocations?.locations ?? [])
+            .filter(
+              (loc: any) =>
+                loc.city.toLowerCase() !== summary.city?.toLowerCase() ||
+                loc.state.toLowerCase() !== summary.state?.toLowerCase(),
+            )
+            .slice(0, 6)}
         />
       )}
 

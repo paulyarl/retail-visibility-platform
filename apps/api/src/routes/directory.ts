@@ -360,7 +360,30 @@ router.get('/categories', async (req, res) => {
  */
 router.get('/locations', async (req, res) => {
   try {
-    const result = await prisma.$queryRaw<Array<{ city: string; state: string; count: bigint }>>`
+    // Optional category scope — same primary/secondary semantics as the
+    // stores query. Powers the directory category view's "top cities" chips
+    // (parity with the place category shelf hero).
+    const category = typeof req.query.category === 'string' && req.query.category.trim()
+      ? req.query.category.trim()
+      : null;
+    const result = category
+      ? await prisma.$queryRaw<Array<{ city: string; state: string; count: bigint }>>`
+      SELECT
+        dll.city,
+        dll.state,
+        COUNT(*) as count
+      FROM directory_listings_list dll
+      INNER JOIN tenants t ON dll.tenant_id = t.id
+      WHERE dll.is_published = true
+        AND (business_hours IS NULL OR business_hours::text != 'null')
+        AND dll.city IS NOT NULL
+        AND dll.state IS NOT NULL
+        AND (dll.primary_category = ${category} OR (${category} = ANY(dll.secondary_categories) AND t.org_standing_mode IS DISTINCT FROM 'directory_seed'))
+      GROUP BY dll.city, dll.state
+      ORDER BY count DESC, dll.city ASC
+      LIMIT 100
+    `
+      : await prisma.$queryRaw<Array<{ city: string; state: string; count: bigint }>>`
       SELECT 
         dll.city,
         dll.state,

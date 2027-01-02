@@ -618,12 +618,14 @@ class RecommendationsSingletonService extends ApiSystemSingleton {
    * Get directory locations
    * Public endpoint for directory browsing
    */
-  async getLocations(): Promise<any> {
+  async getLocations(category?: string): Promise<any> {
     try {
       const response = await this.makeDefaultRequest<any>(
-        '/api/directory/locations',
+        category
+          ? `/api/directory/locations?category=${encodeURIComponent(category)}`
+          : '/api/directory/locations',
         {},
-        'directory-locations',
+        category ? `directory-locations-cat-${category}` : 'directory-locations',
         this.STATIC_TTL
       );
 

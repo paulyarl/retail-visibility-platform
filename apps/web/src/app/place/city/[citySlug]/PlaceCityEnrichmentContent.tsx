@@ -23,6 +23,7 @@ export default function PlaceCityEnrichmentContent({
   city,
   state,
   shelfIndex = [],
+  nearby = [],
 }: {
   enrichment: LocationEnrichmentResponse;
   city: string;
@@ -31,8 +32,11 @@ export default function PlaceCityEnrichmentContent({
   // links (exact label + this market's count > 0). Optional so legacy/test
   // renders degrade to inert chips.
   shelfIndex?: PlaceCategory[];
+  // Nearby markets — the "Explore markets" rail (parity with the directory
+  // city view).
+  nearby?: { city: string; state: string; count: number }[];
 }) {
-  if (!hasLocationEnrichmentBand(enrichment)) return null;
+  if (!hasLocationEnrichmentBand(enrichment, nearby)) return null;
   return (
     <div className="bg-white dark:bg-neutral-900 border-t border-neutral-200 dark:border-neutral-800">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
@@ -42,6 +46,7 @@ export default function PlaceCityEnrichmentContent({
           state={state}
           shelfIndex={shelfIndex}
           shelfMode="place"
+          nearby={nearby}
         />
       </div>
     </div>

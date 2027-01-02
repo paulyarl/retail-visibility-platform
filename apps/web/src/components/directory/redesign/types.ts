@@ -142,6 +142,8 @@ export interface DirectoryData {
   // URL-derived state
   searchQuery: string | null;
   activeCategory: string | null;
+  activeCity: string | null;
+  activeState: string | null;
   activeSort: string;
   hasLocation: boolean;
   hasActiveQuery: boolean;
@@ -158,6 +160,10 @@ export interface DirectoryData {
   // market-aware, so it takes precedence when both apply). shelfIndex feeds
   // the "Explore shelves" rail; marketCity/marketState are the resolved
   // market the packet was fetched for.
+  // "Top cities" chips for the category view — per-city listing counts
+  // for the active category (parity with the place category shelf hero).
+  categoryCities: DirectoryLocation[];
+
   locationEnrichment: LocationEnrichmentResponse | null;
   locationShelfIndex: DirectoryShelfIndexEntry[];
   nearbyMarkets: { city: string; state: string; count: number }[];

@@ -259,6 +259,10 @@ export function useDirectoryData(): DirectoryData {
     DirectoryShelfIndexEntry[]
   >([]);
 
+  const [categoryCities, setCategoryCities] = useState<
+    { city: string; state: string; count: number }[]
+  >([]);
+
   // --- Location enrichment packet (market-resolved, no ?category= active) ---
   const [locationEnrichment, setLocationEnrichment] =
     useState<LocationEnrichmentResponse | null>(null);
@@ -386,6 +390,7 @@ export function useDirectoryData(): DirectoryData {
   useEffect(() => {
     if (!activeCategory) {
       setCategoryEnrichment(null);
+      setCategoryCities([]);
       return;
     }
     let cancelled = false;
@@ -395,16 +400,20 @@ export function useDirectoryData(): DirectoryData {
       !!city && !!state && city !== 'Unknown' && state !== 'Unknown';
 
     (async () => {
-      const [national, mv, local] = await Promise.all([
+      const [national, mv, local, cities] = await Promise.all([
         placesBrowsePublicService.getCategoryEnrichment(activeCategory, '__all__'),
         recommendationsService.getDirectoryMVCategories(),
         hasResolvedMarket
           ? placesBrowsePublicService.getCategoryEnrichment(activeCategory, city, state)
           : Promise.resolve(null),
+        // "Top cities" hero chips — per-city listing counts for this
+        // category (parity with the place category shelf hero).
+        recommendationsService.getLocations(activeCategory).catch(() => null),
       ]);
       if (cancelled) return;
       setCategoryShelfIndex(mv?.categories ?? []);
       setCategoryEnrichment(local ?? national);
+      setCategoryCities(cities?.locations ?? []);
     })();
 
     return () => {
@@ -575,6 +584,8 @@ export function useDirectoryData(): DirectoryData {
     counts,
     searchQuery,
     activeCategory,
+    activeCity,
+    activeState,
     activeSort,
     hasLocation,
     hasActiveQuery,
@@ -583,6 +594,7 @@ export function useDirectoryData(): DirectoryData {
     locationEnrichment,
     locationShelfIndex,
     nearbyMarkets,
+    categoryCities,
     marketCity,
     marketState,
     activeFeatured: activeFeatured ?? undefined,
