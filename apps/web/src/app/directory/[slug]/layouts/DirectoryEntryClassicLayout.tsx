@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Globe, MapPin, ShieldCheck, Tag } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Globe, ShieldCheck } from 'lucide-react';
 
 import ShelfSlotsPreview from '@/components/place/ShelfSlotsPreview';
 import CouponSpotlight from '@/components/storefront/CouponSpotlight';
@@ -15,15 +15,13 @@ import DemoBadge from '@/components/shared/DemoBadge';
 import SuggestionBadge from '@/components/directory/SuggestionBadge';
 import DirectoryActions from '@/components/directory/DirectoryActions';
 import StoreRatingsSection from '@/components/directory/StoreRatingsSection';
-import { getCategoryUrl, getCityUrl } from '@/utils/slug';
 
 import {
   EntrySections,
   EntrySectionCtx,
   EntryZoneSpec,
   useEntryPageSetup,
-  mapShelfItems,
-} from './entrySections';
+  mapShelfItems, sortSectionsByKeys } from './entrySections';
 import { EDITORIAL_ENTRY_RENDERERS } from './DirectoryEntryEditorialLayout';
 import type { DirectoryEntryLayoutProps } from './types';
 
@@ -41,8 +39,8 @@ const CLASSIC_ZONE_SPEC: EntryZoneSpec = {
   hero: ['entry-header'],
   top: ['coupons', 'flyer'],
   main: ['gallery', 'map', 'contact', 'inquiry', 'description'],
-  sidebar: ['hours', 'attributes', 'qr-share'],
-  trailing: ['chain-locations', 'related-stores', 'shelf-siblings', 'browse-places', 'last-viewed'],
+  sidebar: ['hours', 'browse-places', 'keywords', 'attributes', 'qr-share'],
+  trailing: ['chain-locations', 'related-stores', 'shelf-siblings', 'last-viewed'],
   rest: 'full',
 };
 
@@ -131,30 +129,7 @@ const CLASSIC_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?: Recor
               currentUrl={c.currentUrl} />
           </div>
         </div>
-        {(cats.length > 0 || (c.listing.city && c.listing.state)) && (
-          <div className="mt-8 text-sm">
-            <span className="text-white/60">Browse:</span>
-            <div className="mt-1.5 flex flex-wrap items-center gap-2">
-              {cats.map((cat: any, i: number) => (
-                <Link key={cat.id || i} href={getCategoryUrl(cat)}
-                  onClick={() => c.trackCategoryClick(`category:${cat.slug || cat.name}`)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 font-medium text-white/90 hover:text-white transition-colors">
-                  <Tag className="w-4 h-4" />
-                  {cat.name}
-                </Link>
-              ))}
-              {c.listing.city && c.listing.state && (
-                <Link href={getCityUrl(c.listing.city, c.listing.state)}
-                  onClick={() => c.trackCategoryClick(`city:${c.listing.city}, ${c.listing.state}`)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 font-medium text-white/90 hover:text-white transition-colors">
-                  <MapPin className="w-4 h-4" />
-                  {c.listing.city}, {c.listing.state}
-                </Link>
-              )}
-            </div>
-          </div>
-        )}
-      </>
+              </>
     );
   },
 
@@ -297,7 +272,16 @@ export default function DirectoryEntryClassicLayout(props: DirectoryEntryLayoutP
               )}
             </div>
             <div className="lg:col-span-5 space-y-8">
-              <EntrySections sections={zones.sidebar} ctx={ctx} renderers={CLASSIC_ENTRY_RENDERERS} />
+              <EntrySections sections={sortSectionsByKeys(zones.sidebar, [
+                'contact',
+                'hours',
+                'browse-places',
+                'keywords',
+                'attributes',
+                'map',
+                'inquiry',
+                'qr-share',
+              ])} ctx={ctx} renderers={CLASSIC_ENTRY_RENDERERS} />
             </div>
           </div>
         </div>

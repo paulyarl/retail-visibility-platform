@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Globe, ArrowLeft, ArrowRight, MapPin, ShieldCheck, Tag } from 'lucide-react';
+import { Globe, ArrowLeft, ArrowRight, ShieldCheck } from 'lucide-react';
 
 import ShelfSlotsPreview from '@/components/place/ShelfSlotsPreview';
 import { LocalBusinessStructuredData, BreadcrumbStructuredData } from '@/components/directory/StructuredData';
@@ -28,7 +28,6 @@ import CouponSpotlight from '@/components/storefront/CouponSpotlight';
 import DemoBadge from '@/components/shared/DemoBadge';
 import SuggestionBadge from '@/components/directory/SuggestionBadge';
 import DirectoryActions from '@/components/directory/DirectoryActions';
-import { getCategoryUrl, getCityUrl } from '@/utils/slug';
 
 import {
   EntrySections,
@@ -38,8 +37,7 @@ import {
   ENTRY_ZONE_TOP,
   ENTRY_ZONE_SIDEBAR,
   ENTRY_ZONE_TRAILING,
-  ENTRY_ZONE_HERO,
-} from './entrySections';
+  ENTRY_ZONE_HERO, sortSectionsByKeys } from './entrySections';
 import type { DirectoryEntryLayoutProps } from './types';
 
 const EDITORIAL_ZONE_SPEC = {
@@ -112,30 +110,7 @@ export const EDITORIAL_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, prop
             listing={{ business_name: c.listing.businessName, slug: c.listing.slug, tenantId: c.listing.tenantId, id: c.listing.id }}
             currentUrl={c.currentUrl} />
         </div>
-        {(cats.length > 0 || (c.listing.city && c.listing.state)) && (
-          <div className="text-sm">
-            <span className="text-neutral-400">Browse:</span>
-            <div className="mt-1.5 flex flex-wrap items-center gap-2">
-              {cats.map((cat: any, i: number) => (
-                <Link key={cat.id || i} href={getCategoryUrl(cat)}
-                  onClick={() => c.trackCategoryClick(`category:${cat.slug || cat.name}`)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 border border-white/30 hover:border-white/60 font-medium text-white/90 hover:text-white transition-colors">
-                  <Tag className="w-4 h-4" />
-                  {cat.name}
-                </Link>
-              ))}
-              {c.listing.city && c.listing.state && (
-                <Link href={getCityUrl(c.listing.city, c.listing.state)}
-                  onClick={() => c.trackCategoryClick(`city:${c.listing.city}, ${c.listing.state}`)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 border border-white/30 hover:border-white/60 font-medium text-white/90 hover:text-white transition-colors">
-                  <MapPin className="w-4 h-4" />
-                  {c.listing.city}, {c.listing.state}
-                </Link>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
+              </div>
     );
   },
 
@@ -453,7 +428,7 @@ export default function DirectoryEntryEditorialLayout(props: DirectoryEntryLayou
               )}
             </div>
             <div className="lg:col-span-4 space-y-8">
-              <EntrySections sections={zones.sidebar} ctx={ctx} renderers={EDITORIAL_ENTRY_RENDERERS} />
+              <EntrySections sections={sortSectionsByKeys(zones.sidebar, ENTRY_ZONE_SIDEBAR)} ctx={ctx} renderers={EDITORIAL_ENTRY_RENDERERS} />
             </div>
           </div>
         </div>

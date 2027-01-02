@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Globe, ArrowLeft, ArrowRight, Crown, MapPin, ShieldCheck, Tag } from 'lucide-react';
+import { Globe, ArrowLeft, ArrowRight, Crown, ShieldCheck } from 'lucide-react';
 
 import ShelfSlotsPreview from '@/components/place/ShelfSlotsPreview';
 import { LocalBusinessStructuredData, BreadcrumbStructuredData } from '@/components/directory/StructuredData';
@@ -29,7 +29,6 @@ import DemoBadge from '@/components/shared/DemoBadge';
 import SuggestionBadge from '@/components/directory/SuggestionBadge';
 import DirectoryActions from '@/components/directory/DirectoryActions';
 import CouponSpotlight from '@/components/storefront/CouponSpotlight';
-import { getCategoryUrl, getCityUrl } from '@/utils/slug';
 
 import {
   EntrySections,
@@ -39,8 +38,7 @@ import {
   ENTRY_ZONE_SIDEBAR,
   ENTRY_ZONE_TRAILING,
   ENTRY_ZONE_HERO,
-  mapShelfItems,
-} from './entrySections';
+  mapShelfItems, sortSectionsByKeys } from './entrySections';
 import type { DirectoryEntryLayoutProps } from './types';
 
 const PREMIUM_ZONE_SPEC = {
@@ -114,30 +112,7 @@ export const PREMIUM_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?
             Browse {productCount} products and shop directly from their online storefront.
           </p>
         )}
-        {(cats.length > 0 || (c.listing.city && c.listing.state)) && (
-          <div className="mt-6 text-sm">
-            <span className="text-stone-500">Browse:</span>
-            <div className="mt-1.5 flex flex-wrap items-center gap-2">
-              {cats.map((cat: any, i: number) => (
-                <Link key={cat.id || i} href={getCategoryUrl(cat)}
-                  onClick={() => c.trackCategoryClick(`category:${cat.slug || cat.name}`)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 border border-stone-500/50 bg-white/5 hover:bg-white/10 font-medium text-stone-200 hover:text-white transition-colors">
-                  <Tag className="w-4 h-4" />
-                  {cat.name}
-                </Link>
-              ))}
-              {c.listing.city && c.listing.state && (
-                <Link href={getCityUrl(c.listing.city, c.listing.state)}
-                  onClick={() => c.trackCategoryClick(`city:${c.listing.city}, ${c.listing.state}`)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 border border-stone-500/50 bg-white/5 hover:bg-white/10 font-medium text-stone-200 hover:text-white transition-colors">
-                  <MapPin className="w-4 h-4" />
-                  {c.listing.city}, {c.listing.state}
-                </Link>
-              )}
-            </div>
-          </div>
-        )}
-      </>
+              </>
     );
   },
 
@@ -149,10 +124,10 @@ export const PREMIUM_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?
 
   keywords: (c) =>
     c.listing.keywords && c.listing.keywords.length > 0 && (
-      <div className="max-w-6xl mx-auto px-6 mt-12 mb-8">
-        <h2 className="vs-section-plaque text-sm mb-4">Search keywords</h2>
+      <section className="bg-white rounded-lg border border-stone-200 p-4">
+        <h2 className="vs-section-plaque text-sm mb-3">Search keywords</h2>
         <DirectoryKeywordTags keywords={c.listing.keywords} onKeywordClick={c.trackKeywordClick} />
-      </div>
+      </section>
     ),
 
   description: (c) =>
@@ -458,7 +433,7 @@ export default function DirectoryEntryPremiumLayout(props: DirectoryEntryLayoutP
               )}
             </div>
             <div className="space-y-6">
-              <EntrySections sections={zones.sidebar} ctx={ctx} renderers={PREMIUM_ENTRY_RENDERERS} />
+              <EntrySections sections={sortSectionsByKeys(zones.sidebar, ENTRY_ZONE_SIDEBAR)} ctx={ctx} renderers={PREMIUM_ENTRY_RENDERERS} />
             </div>
           </div>
         </div>

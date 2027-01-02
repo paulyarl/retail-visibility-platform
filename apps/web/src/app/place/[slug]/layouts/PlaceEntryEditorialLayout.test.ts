@@ -121,8 +121,10 @@ describe('PlaceEntryEditorialLayout — shelf referrer context', () => {
     // The subtitle shows the shelf the shopper browsed from, not the primary.
     expect(html).toContain('Grocery Store');
     // The primary stays reachable as its own browse chip — on the /place
-    // shelf graph, not the parallel /directory graph (P0-4).
-    expect(html).toContain('Browse:');
+    // shelf graph, not the parallel /directory graph (P0-4). Browse chips
+    // live in the right rail under Store Hours (explorables are secondary
+    // post-content navigation, never hero material).
+    expect(html).toContain('Browse');
     expect(html).toContain('/place/category/african-grocery-store');
   });
 
@@ -154,7 +156,7 @@ describe('PlaceEntryEditorialLayout — shelf referrer context', () => {
         { label: 'Halal Meat Market', href: null },
       ],
     });
-    expect(html).toContain('Also on:');
+    expect(html).toContain('Also on');
     expect(html).toContain('/place/category/grocery-store?city=Indianapolis&amp;state=IN');
     // A label with no live shelf renders as plain text — awareness without a
     // dead-end link.

@@ -58,6 +58,18 @@ export default function PlaceEntryEditorialLayout(props: PlaceEntryEditorialLayo
   const { tenantId, slug, listing, currentUrl, baseUrl, referrerShelf } = props;
   const { ctx, zones, nav } = usePlacePageSetup(props, 'entry', PLACE_ZONE_SPEC);
   const primaryColor = ctx.primaryColor;
+  // The right rail is the secondary scan column: Store Hours first, then
+  // the explorable navigation (browse chips → related searches) directly
+  // beneath; the attribute wall keeps row 2. `hours` keeps its own gate so
+  // the no-hours claim-hook fallback still renders.
+  const sidebarOrder = PLACE_ZONE_SPEC.sidebar ?? [];
+  const sidebarNavSections = zones.sidebar
+    .filter((section) => section.key !== 'attributes')
+    .sort((a, b) => {
+      const ai = sidebarOrder.indexOf(a.key);
+      const bi = sidebarOrder.indexOf(b.key);
+      return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
+    });
   const hoursSections = zones.sidebar.filter((section) => section.key === 'hours');
   const attributeSections = zones.sidebar.filter((section) => section.key === 'attributes');
 
@@ -120,9 +132,9 @@ export default function PlaceEntryEditorialLayout(props: PlaceEntryEditorialLayo
             Desktop explicit placement keeps the familiar two-column scan. */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            {props.showsHours && hoursSections.length > 0 && (
+            {(sidebarNavSections.length > 0) && (
               <div className="lg:col-span-5 lg:col-start-8 lg:row-start-1 space-y-8">
-                <PlaceSections sections={hoursSections} ctx={ctx} />
+                <PlaceSections sections={sidebarNavSections} ctx={ctx} />
               </div>
             )}
             <div className="lg:col-span-7 lg:col-start-1 lg:row-start-1 lg:row-span-2 space-y-8">

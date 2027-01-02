@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Globe, ArrowLeft, ArrowRight, MapPin, ShieldCheck, Tag } from 'lucide-react';
+import { Globe, ArrowLeft, ArrowRight, ShieldCheck } from 'lucide-react';
 
 import ShelfSlotsPreview from '@/components/place/ShelfSlotsPreview';
 import { LocalBusinessStructuredData, BreadcrumbStructuredData } from '@/components/directory/StructuredData';
@@ -29,7 +29,6 @@ import DemoBadge from '@/components/shared/DemoBadge';
 import SuggestionBadge from '@/components/directory/SuggestionBadge';
 import DirectoryActions from '@/components/directory/DirectoryActions';
 import CouponSpotlight from '@/components/storefront/CouponSpotlight';
-import { getCategoryUrl, getCityUrl } from '@/utils/slug';
 
 import {
   EntrySections,
@@ -39,13 +38,12 @@ import {
   ENTRY_ZONE_TOP,
   ENTRY_ZONE_SIDEBAR,
   ENTRY_ZONE_TRAILING,
-  ENTRY_ZONE_HERO,
-} from './entrySections';
+  ENTRY_ZONE_HERO, sortSectionsByKeys } from './entrySections';
 import type { DirectoryEntryLayoutProps } from './types';
 
 const IMMERSIVE_ZONE_SPEC = {
   hero: ENTRY_ZONE_HERO,
-  top: [...ENTRY_ZONE_TOP, 'keywords'],
+  top: ENTRY_ZONE_TOP,
   sidebar: ENTRY_ZONE_SIDEBAR,
   trailing: ENTRY_ZONE_TRAILING,
 };
@@ -81,29 +79,11 @@ export const IMMERSIVE_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, prop
                 </span>
               )}
             </h1>
-            {((cats.length > 0) || (c.listing.city && c.listing.state) ||
-              c.listing.listingOrigin === 'public_suggestion' || c.listing.communitySuggested) && (
+            {(c.listing.listingOrigin === 'public_suggestion' || c.listing.communitySuggested) && (
               <div className="flex flex-wrap gap-2 mt-3">
-                {/* Immersive's title-row chips ARE its browse row — they carry
-                    the category/city links + tracking classic renders below
-                    the hero (recompose, not a second row). */}
-                {cats.map((cat: any, i: number) => (
-                  <Link key={cat.id || i} href={getCategoryUrl(cat)}
-                    onClick={() => c.trackCategoryClick(`category:${cat.slug || cat.name}`)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 border text-sm font-medium transition-colors ${cat.isPrimary ? 'border-white/50 bg-white/15 text-white hover:bg-white/25' : 'border-white/25 bg-white/5 text-white/80 hover:bg-white/15 hover:text-white'}`}>
-                    <Tag className="w-3.5 h-3.5" />
-                    {cat.name}
-                  </Link>
-                ))}
-                {c.listing.city && c.listing.state && (
-                  <Link href={getCityUrl(c.listing.city, c.listing.state)}
-                    onClick={() => c.trackCategoryClick(`city:${c.listing.city}, ${c.listing.state}`)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 border border-white/25 bg-white/5 text-sm font-medium text-white/80 hover:bg-white/15 hover:text-white transition-colors">
-                    <MapPin className="w-3.5 h-3.5" />
-                    {c.listing.city}, {c.listing.state}
-                  </Link>
-                )}
-                {/* Community pick — suggestion provenance survives claim + dedupe. */}
+                {/* Community pick — suggestion provenance survives claim + dedupe.
+                    Browse chips moved to the right rail under Store Hours —
+                    explorables are secondary post-content navigation. */}
                 <SuggestionBadge listingOrigin={c.listing.listingOrigin} communitySuggested={c.listing.communitySuggested} variant="onDark" />
               </div>
             )}
@@ -145,10 +125,10 @@ export const IMMERSIVE_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, prop
 
   keywords: (c) =>
     c.listing.keywords && c.listing.keywords.length > 0 && (
-      <div className="max-w-7xl mx-auto px-6 mt-12 mb-8">
-        <h2 className="vs-section-plaque text-sm mb-4">Search keywords</h2>
+      <section className="bg-gray-900/50 rounded-lg p-4 border border-gray-800">
+        <h2 className="vs-section-plaque text-sm mb-3">Search keywords</h2>
         <DirectoryKeywordTags keywords={c.listing.keywords} onKeywordClick={c.trackKeywordClick} />
-      </div>
+      </section>
     ),
 
   description: (c) =>
@@ -462,7 +442,7 @@ export default function DirectoryEntryImmersiveLayout(props: DirectoryEntryLayou
               )}
             </div>
             <div className="space-y-6">
-              <EntrySections sections={zones.sidebar} ctx={ctx} renderers={IMMERSIVE_ENTRY_RENDERERS} />
+              <EntrySections sections={sortSectionsByKeys(zones.sidebar, ENTRY_ZONE_SIDEBAR)} ctx={ctx} renderers={IMMERSIVE_ENTRY_RENDERERS} />
             </div>
           </div>
         </div>
