@@ -30,7 +30,7 @@ const TONE_DEFAULT =
 
 /**
  * Descriptive companion to HoursStatusBadge — the full status message the
- * badge abbreviates ("Opening soon • Opens at 9:00 AM CST"). Rides the same
+ * badge abbreviates ("Opening soon, opens 9 AM"). Rides the same
  * cached StoreStatus returned by useStoreStatus / hoursStatusService and
  * renders nothing until the status resolves. The line is tinted and carries
  * the resolved emoji — state dots for plain statuses, the occasion icon for

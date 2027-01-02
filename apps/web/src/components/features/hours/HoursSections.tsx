@@ -19,28 +19,28 @@ import { CheckMark } from '@/components/features/shared';
 const STATUS_EXAMPLES = [
   {
     status: 'opening-soon' as const,
-    label: 'Opening soon • Opens at 9:00 AM EST',
+    label: 'Opening soon, opens 9 AM',
     moment: 'Should I wait, or come back shortly?',
     title: 'Opening soon',
     body: 'Your opening is inside the next 30 minutes. The store still reads closed until then.',
   },
   {
     status: 'open' as const,
-    label: 'Open now • Closes at 9:00 PM EST',
+    label: 'Open now, closes 9 PM',
     moment: 'Can I go now?',
     title: 'Open now',
     body: 'Only when your hours are set — a regular day, a split shift, or a late-night window can put you here.',
   },
   {
     status: 'closing-soon' as const,
-    label: 'Closing soon • Closes at 9:00 PM EST',
+    label: 'Closing soon, closes 9 PM',
     moment: 'Can I still make it?',
     title: 'Closing soon',
     body: "You're still open, and closing is inside the next 30 minutes — a real closing time, not a countdown.",
   },
   {
     status: 'closed' as const,
-    label: 'Closed • Opens tomorrow at 9:00 AM EST',
+    label: 'Closed now, opens tomorrow at 9 AM',
     moment: 'When can I come?',
     title: 'Closed, with a next step',
     body: 'When your schedule has a next opening, the closed answer can name it instead of ending there.',
@@ -279,7 +279,7 @@ export default function HoursSections() {
                 <HoursStatusBadge
                   status={{
                     status: 'closed',
-                    label: 'Closed for Christmas Day • Reopens Friday at 9:00 AM EST',
+                    label: 'Closed for Christmas Day, reopens Friday at 9 AM',
                     occasion: { key: 'christmas_day', label: 'Christmas Day' },
                   }}
                   size="lg"
@@ -326,14 +326,14 @@ export default function HoursSections() {
                 <HoursStatusBadge
                   status={{
                     status: 'open',
-                    label: 'Open now (48-hour marathon) • Closes Sunday at 6:00 PM EST (special hours)',
+                    label: 'Open now (48-hour marathon), closes Sunday at 6 PM (special hours)',
                   }}
                   size="lg"
                 />
               </div>
               <p className="mt-5 text-lg font-bold text-neutral-900">Open through the weekend</p>
               <p className="mt-2 text-sm leading-relaxed text-neutral-700">
-                The close lands on the end date — &ldquo;Closes Sunday at 6:00 PM&rdquo;, not &ldquo;11:59 PM
+                The close lands on the end date — &ldquo;closes Sunday at 6 PM&rdquo;, not &ldquo;11:59 PM
                 tonight&rdquo;. On the last day the answer goes back to a normal close.
               </p>
               <p className="mt-4 border-t border-neutral-200 pt-4 text-xs leading-relaxed text-neutral-600">

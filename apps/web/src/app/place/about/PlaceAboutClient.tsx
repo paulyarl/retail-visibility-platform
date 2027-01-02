@@ -325,10 +325,10 @@ const DIRECTORY_STATUS_STATES: Array<{
   label: string;
   moment: string;
 }> = [
-  { status: 'open', label: 'Open now • Closes at 9:00 PM EST', moment: 'Can I go now?' },
-  { status: 'opening-soon', label: 'Opening soon • Opens at 9:00 AM EST', moment: 'Should I wait, or come back shortly?' },
-  { status: 'closing-soon', label: 'Closing soon • Closes at 9:00 PM EST', moment: 'Can I still make it?' },
-  { status: 'closed', label: 'Closed • Opens tomorrow at 9:00 AM EST', moment: 'When can I come?' },
+  { status: 'open', label: 'Open now, closes 9 PM', moment: 'Can I go now?' },
+  { status: 'opening-soon', label: 'Opening soon, opens 9 AM', moment: 'Should I wait, or come back shortly?' },
+  { status: 'closing-soon', label: 'Closing soon, closes 9 PM', moment: 'Can I still make it?' },
+  { status: 'closed', label: 'Closed now, opens tomorrow at 9 AM', moment: 'When can I come?' },
   { status: 'unlisted', label: 'Hours not listed yet', moment: 'Is it open? Nobody has said yet.' },
 ];
 
@@ -682,7 +682,7 @@ export default function PlaceAboutClient() {
                 No signup, no data entry, no action required.
               </p>
               <div className="mt-4 flex items-center gap-2">
-                <HoursStatusBadge status={{ status: 'open', label: 'Open now • Closes at 9:00 PM EST' }} size="sm" />
+                <HoursStatusBadge status={{ status: 'open', label: 'Open now, closes 9 PM' }} size="sm" />
                 <span className="text-xs text-neutral-500 dark:text-neutral-400">Illustrative — the live answer follows the hours on file.</span>
               </div>
             </div>

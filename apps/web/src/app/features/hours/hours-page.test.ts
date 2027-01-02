@@ -26,7 +26,7 @@ describe('/features/hours canonical depth page', () => {
   it('covers the full hours depth vector', () => {
     for (const heading of [
       'Five states. One live answer.',
-      'None of it works until your hours are set',
+      'None of it works until your hours — and timezone — are set',
       'The schedule behind the badge',
       'Holiday hours become part of the answer',
       'Events that outlast the day',
@@ -45,7 +45,7 @@ describe('/features/hours canonical depth page', () => {
     expect(sections).toContain('Hours not listed yet');
     expect(sections).toContain('Multi-day events');
     expect(sections).toContain('48-hour marathon');
-    expect(sections).toContain('Closes Sunday at 6:00 PM EST');
+    expect(sections).toContain('closes Sunday at 6 PM');
     expect(sections).toContain('Multi-location lock');
     expect(sections).toContain('Temporary closure');
     expect(sections).toContain('QR logo and style');
@@ -91,7 +91,7 @@ describe('/features/hours canonical depth page', () => {
     expect(hub).toContain("href: '/features/hours'");
     expect(hub).toContain('Live Hours');
     expect(hub).toContain('HoursStatusBadge');
-    expect(hub).toContain("status: 'open', label: 'Open now • Closes at 9:00 PM EST'");
+    expect(hub).toContain("status: 'open', label: 'Open now, closes 9 PM'");
     expect(hub).toContain('feature_detail_click');
     expect(hub).toContain('Live hours &amp; status');
     expect(hub).toContain('href="/features/visibility"');

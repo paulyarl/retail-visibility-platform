@@ -63,7 +63,7 @@ export const STAGES: readonly Stage[] = [
     headline: 'Visible where nearby shoppers search.',
     copy: 'Nearby shoppers find your products in the directory and at your own web address, plus Google Search, Shopping, and Maps.*',
     time: {
-      status: { status: 'open', label: 'Open now • Closes at 9:00 PM EST' },
+      status: { status: 'open', label: 'Open now, closes 9 PM' },
       note: 'The same open or closed state projects onto supported cards and storefronts.',
     },
   },

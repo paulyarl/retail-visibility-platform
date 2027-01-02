@@ -13,9 +13,9 @@ describe('HoursSections', () => {
     const html = render();
 
     expect(html).toContain('Five states. One live answer.');
-    expect(html).toContain('Open now • Closes at 9:00 PM EST');
-    expect(html).toContain('Closing soon • Closes at 9:00 PM EST');
-    expect(html).toContain('Opening soon • Opens at 9:00 AM EST');
+    expect(html).toContain('Open now, closes 9 PM');
+    expect(html).toContain('Closing soon, closes 9 PM');
+    expect(html).toContain('Opening soon, opens 9 AM');
     expect(html).toContain('Closed for Christmas Day');
     expect(html).toContain('Christmas Day');
     expect(html).toContain('11:00 AM – 3:00 AM');

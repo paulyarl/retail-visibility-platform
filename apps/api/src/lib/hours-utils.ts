@@ -18,23 +18,9 @@ function minutesToLabel(mins: number, timeZone?: string): string {
   const min = mins % 60;
   const period = hour >= 12 ? 'PM' : 'AM';
   const hour12 = hour % 12 || 12;
-  const mmStr = min.toString().padStart(2, '0');
-  
-  // Add timezone abbreviation if timezone is provided
-  if (timeZone) {
-    try {
-      const tzAbbrev = new Intl.DateTimeFormat('en-US', { 
-        timeZone, 
-        timeZoneName: 'short' 
-      }).formatToParts(new Date()).find(part => part.type === 'timeZoneName')?.value;
-      return `${hour12}:${mmStr} ${period} ${tzAbbrev || timeZone}`;
-    } catch (e) {
-      // Fallback to timezone string if abbreviation fails
-      return `${hour12}:${mmStr} ${period} ${timeZone}`;
-    }
-  }
-  
-  return `${hour12}:${mmStr} ${period}`;
+  // Compact status copy (C-27): whole hours drop the minutes ("9 AM"), and
+  // the timezone no longer rides every time — the hours card states it once.
+  return min === 0 ? `${hour12} ${period}` : `${hour12}:${min.toString().padStart(2, '0')} ${period}`;
 }
 
 export interface StoreStatusOccasion {
@@ -221,12 +207,12 @@ export function computeStoreStatus(
             ? `in ${endDays} days`
             : weekdayOfDate(cont.endDate);
     const closeText = closeDayLabel
-      ? `Closes ${closeDayLabel} at ${minutesToLabel(closeM, timeZone)}`
-      : `Closes at ${minutesToLabel(closeM, timeZone)}`;
+      ? `closes ${closeDayLabel} at ${minutesToLabel(closeM, timeZone)}`
+      : `closes ${minutesToLabel(closeM, timeZone)}`;
     if (untilClose <= 30) {
-      return { isOpen: true, status: 'closing-soon' as const, label: `Closing soon${noteText} • ${closeText}${suffix}`, ...occasion };
+      return { isOpen: true, status: 'closing-soon' as const, label: `Closing soon${noteText}, ${closeText}${suffix}`, ...occasion };
     }
-    return { isOpen: true, status: 'open' as const, label: `Open now${noteText} • ${closeText}${suffix}`, ...occasion };
+    return { isOpen: true, status: 'open' as const, label: `Open now${noteText}, ${closeText}${suffix}`, ...occasion };
   };
 
   // If any special hour is marked as closed, the store is closed all day.
@@ -237,7 +223,7 @@ export function computeStoreStatus(
     const note = closedSpecial.note ? ` (${closedSpecial.note})` : '';
     const occasion = occasionOf(closedSpecial);
     const next = findNextOpen(1);
-    const reopens = next ? ` • Reopens ${next.dayLabel} at ${minutesToLabel(next.openM, timeZone)}` : '';
+    const reopens = next ? `, reopens ${next.dayLabel} at ${minutesToLabel(next.openM, timeZone)}` : '';
     const spanEnd = (closedSpecial.endDate || closedSpecial.end_date) as string | undefined;
     const spanEndLabel = spanEnd && spanEnd > todayDate
       ? (daysBetweenDates(todayDate, spanEnd) === 1 ? 'tomorrow' : weekdayOfDate(spanEnd))
@@ -267,22 +253,22 @@ export function computeStoreStatus(
       const occasion = entry.occasion ? { occasion: entry.occasion } : {};
       const minutesUntilOpen = entry.range.openM - currentMins;
       if (minutesUntilOpen <= 30) {
-        return { isOpen: false, status: 'opening-soon', label: `Opening soon${noteText} • Opens at ${minutesToLabel(entry.range.openM, timeZone)}${suffix}`, ...occasion };
+        return { isOpen: false, status: 'opening-soon', label: `Opening soon${noteText}, opens ${minutesToLabel(entry.range.openM, timeZone)}${suffix}`, ...occasion };
       }
-      return { isOpen: false, status: 'closed', label: `Closed now • Opens today at ${minutesToLabel(entry.range.openM, timeZone)}${noteText}${suffix}`, ...occasion };
+      return { isOpen: false, status: 'closed', label: `Closed now, opens ${minutesToLabel(entry.range.openM, timeZone)}${noteText}${suffix}`, ...occasion };
     }
   }
 
   // After today's effective ranges, find the next open day within 7 days
   const next = findNextOpen(1);
   if (next) {
-    return { isOpen: false, status: 'closed', label: `Closed now • Opens ${next.dayLabel} at ${minutesToLabel(next.openM, timeZone)}` };
+    return { isOpen: false, status: 'closed', label: `Closed now, opens ${next.dayLabel} at ${minutesToLabel(next.openM, timeZone)}` };
   }
 
   // If no hours found in next 7 days, check if any hours are set at all
   const hasAnyHours = hours.periods ? hours.periods.length > 0 : Object.keys(hours).some(k => k !== 'timezone' && k !== 'special' && hours[k]);
   if (hasAnyHours) {
-    return { isOpen: false, status: 'closed', label: 'Closed now • Check hours for details' };
+    return { isOpen: false, status: 'closed', label: 'Closed now, check hours for details' };
   }
 
   return { isOpen: false, status: 'unlisted', label: 'Hours not listed yet' };

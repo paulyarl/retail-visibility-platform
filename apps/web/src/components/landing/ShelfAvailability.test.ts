@@ -13,10 +13,10 @@ describe('ShelfAvailability', () => {
     expect(html).toContain('Open, closing soon, or closed: shown before a shopper clicks');
     expect(html).toContain('One schedule, set once in your timezone');
     expect(html).toContain('business status becomes shelf status');
-    expect(html).toContain('Opening soon • Opens at 9:00 AM EST');
-    expect(html).toContain('Open now • Closes at 9:00 PM EST');
-    expect(html).toContain('Closing soon • Closes at 9:00 PM EST');
-    expect(html).toContain('Closed • Opens tomorrow at 9:00 AM EST');
+    expect(html).toContain('Opening soon, opens 9 AM');
+    expect(html).toContain('Open now, closes 9 PM');
+    expect(html).toContain('Closing soon, closes 9 PM');
+    expect(html).toContain('Closed now, opens tomorrow at 9 AM');
     expect(html).toContain('Hours not listed yet');
     expect(html).toContain('Should I wait, or come back shortly?');
     expect(html).toContain('Can I go now?');

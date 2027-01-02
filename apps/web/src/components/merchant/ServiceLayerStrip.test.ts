@@ -9,16 +9,16 @@ describe('ServiceLayerStrip status thread', () => {
     const withExamples = renderToStaticMarkup(
       createElement(MantineProvider, null, createElement(ServiceLayerStrip, { showStatusExamples: true })),
     );
-    expect(withExamples).toContain('Open now • Closes at 9:00 PM EST');
-    expect(withExamples).toContain('Opening soon • Opens at 9:00 AM EST');
-    expect(withExamples).toContain('Closing soon • Closes at 9:00 PM EST');
+    expect(withExamples).toContain('Open now, closes 9 PM');
+    expect(withExamples).toContain('Opening soon, opens 9 AM');
+    expect(withExamples).toContain('Closing soon, closes 9 PM');
     expect(withExamples).toContain('Status chips are illustrative examples.');
 
     const withoutExamples = renderToStaticMarkup(
       createElement(MantineProvider, null, createElement(ServiceLayerStrip)),
     );
-    expect(withoutExamples).not.toContain('Open now • Closes at 9:00 PM EST');
-    expect(withoutExamples).not.toContain('Opening soon • Opens at 9:00 AM EST');
+    expect(withoutExamples).not.toContain('Open now, closes 9 PM');
+    expect(withoutExamples).not.toContain('Opening soon, opens 9 AM');
     expect(withoutExamples).not.toContain('Status chips are illustrative examples.');
   });
 });

@@ -10,7 +10,7 @@ describe('NarrativeSpineBand time thread', () => {
     expect(byLabel.Connected.time).toBeUndefined();
     expect(byLabel.Visible.time?.status).toEqual({
       status: 'open',
-      label: 'Open now • Closes at 9:00 PM EST',
+      label: 'Open now, closes 9 PM',
     });
     expect(byLabel.Visible.time?.note).toContain('supported cards and storefronts');
     expect(byLabel.Chosen.time?.note).toContain('before they drive over');

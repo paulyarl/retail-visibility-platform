@@ -150,7 +150,7 @@ describe('computeIsOpenFromHours — overnight ranges', () => {
     vi.setSystemTime(new Date('2026-12-27T06:30:00Z'));
     const status = computeStoreStatus(hours);
     expect(status?.isOpen).toBe(true);
-    expect(status?.label).toContain('Closes at 3:00 AM');
+    expect(status?.label).toContain('closes 3 AM');
   });
 
   it('is closed in the gap between overnight close and next open', () => {
@@ -159,7 +159,7 @@ describe('computeIsOpenFromHours — overnight ranges', () => {
     vi.setSystemTime(new Date('2026-12-27T09:00:00Z'));
     const status = computeStoreStatus(hours);
     expect(status?.isOpen).toBe(false);
-    expect(status?.label).toContain('Opens today at 11:00 AM');
+    expect(status?.label).toContain('opens 11 AM');
   });
 
   it('is open during its own day\'s segment even when the close is next-day', () => {

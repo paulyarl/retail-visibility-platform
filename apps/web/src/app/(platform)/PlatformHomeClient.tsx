@@ -682,7 +682,7 @@ function Home({ introRendered }: { introRendered: boolean }) {
                   {hoursInfo?.hasHours ? (
                     <div className="flex items-center gap-2 flex-wrap">
                       {hoursInfo.today ? (() => {
-                        // Parse status from label (e.g., "Open now • Closes at 5:00 PM" or "Closed • Opens today at 9:00 AM")
+                        // Parse status from label (e.g., "Open now, closes 5 PM" or "Closed now, opens 9 AM")
                         const isOpen = hoursInfo.today.startsWith('Open');
                         const dotColor = isOpen ? 'bg-green-500' : 'bg-red-500';
                         const statusText = isOpen ? 'Open' : 'Closed';

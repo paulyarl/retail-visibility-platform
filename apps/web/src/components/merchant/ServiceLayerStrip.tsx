@@ -53,7 +53,7 @@ const LAYERS = [
     at: 'Get Found',
     pricing: 'free',
     href: '/features/visibility',
-    statusExample: { status: 'open' as const, label: 'Open now • Closes at 9:00 PM EST' },
+    statusExample: { status: 'open' as const, label: 'Open now, closes 9 PM' },
     detail: `You claim your listing free and verify your hours, address, and phone. Shoppers find the right details first time: you pick your own web address, and the ${PACKAGE_SLOT_COUNTS.found} free product slots put your items on the map they browse.`,
     accent: {
       chipIdle: 'bg-blue-50 text-blue-700',
@@ -70,7 +70,7 @@ const LAYERS = [
     at: 'Get Established',
     pricing: 'once',
     href: '/features/website',
-    statusExample: { status: 'opening-soon' as const, label: 'Opening soon • Opens at 9:00 AM EST' },
+    statusExample: { status: 'opening-soon' as const, label: 'Opening soon, opens 9 AM' },
     detail: `We design and set up your website once — your hours, photos, and story. No catalog, no subscription — optional $${ADDON_PRICING.established_storefront_annual}/yr Site Care keeps it current.`,
     accent: {
       chipIdle: 'bg-violet-50 text-violet-700',
@@ -87,7 +87,7 @@ const LAYERS = [
     at: 'Get Nearby',
     pricing: 'subscription',
     href: '/features/catalog',
-    statusExample: { status: 'closed' as const, label: 'Closed • Opens tomorrow at 9:00 AM EST' },
+    statusExample: { status: 'closed' as const, label: 'Closed now, opens tomorrow at 9 AM' },
     detail: 'Connect your register (Clover, Square, NRS) or a spreadsheet — your inventory stays in sync automatically.',
     accent: {
       chipIdle: 'bg-indigo-50 text-indigo-700',
@@ -104,7 +104,7 @@ const LAYERS = [
     at: 'Get Seen',
     pricing: 'subscription',
     href: '/features/storefront',
-    statusExample: { status: 'closing-soon' as const, label: 'Closing soon • Closes at 9:00 PM EST' },
+    statusExample: { status: 'closing-soon' as const, label: 'Closing soon, closes 9 PM' },
     detail: 'Your storefront at your Visible Shelf address (you.visibleshelf.com) — your hours, photos, and products in one place.',
     accent: {
       chipIdle: 'bg-sky-50 text-sky-700',

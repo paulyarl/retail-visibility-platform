@@ -118,15 +118,15 @@ describe('/place/about connect ladder', () => {
 
   it('shows the real animated status badge as an illustrative example', () => {
     expect(html).toContain('vs-hours-badge');
-    expect(html).toContain('Open now • Closes at 9:00 PM EST');
+    expect(html).toContain('Open now, closes 9 PM');
     expect(html).toContain('Illustrative — the live answer follows the hours on file.');
   });
 
   it('surfaces directory store-status awareness with every state and a link to hours', () => {
     expect(html).toContain('The directory shows the answer before anyone clicks');
-    expect(html).toContain('Opening soon • Opens at 9:00 AM EST');
-    expect(html).toContain('Closing soon • Closes at 9:00 PM EST');
-    expect(html).toContain('Closed • Opens tomorrow at 9:00 AM EST');
+    expect(html).toContain('Opening soon, opens 9 AM');
+    expect(html).toContain('Closing soon, closes 9 PM');
+    expect(html).toContain('Closed now, opens tomorrow at 9 AM');
     expect(html).toContain('Hours not listed yet');
     expect(html).toContain('Illustrative states from the shared status engine');
     expect(html).toContain('href="/features/hours"');

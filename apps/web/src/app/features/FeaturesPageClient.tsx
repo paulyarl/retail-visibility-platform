@@ -119,7 +119,7 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
                 onClick={() => trackPublicEvent('feature_detail_click', { from: '/features', to: '/features/hours' })}
                 className="inline-flex items-center gap-2 font-semibold text-neutral-900 underline-offset-4 hover:underline"
               >
-                <HoursStatusBadge status={{ status: 'open', label: 'Open now • Closes at 9:00 PM EST' }} size="xs" />
+                <HoursStatusBadge status={{ status: 'open', label: 'Open now, closes 9 PM' }} size="xs" />
                 <span>Live hours &amp; status</span>
               </Link>
               <Link href="/features/visibility" className="hover:text-neutral-900 hover:underline">Local visibility</Link>
@@ -236,7 +236,7 @@ export default function FeaturesPageClient({ matrix = null }: { matrix?: PublicM
                 <div className="relative flex items-center justify-between gap-3 mb-2">
                   <h3 className="text-lg font-bold text-neutral-900">{title}</h3>
                   {liveBadge ? (
-                    <HoursStatusBadge status={{ status: 'open', label: 'Open now • Closes at 9:00 PM EST' }} size="xs" />
+                    <HoursStatusBadge status={{ status: 'open', label: 'Open now, closes 9 PM' }} size="xs" />
                   ) : (
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-neutral-900 bg-neutral-50 transition-colors group-hover:bg-neutral-900">
                       <Icon className="h-4 w-4 text-neutral-900 transition-colors group-hover:text-white" aria-hidden="true" />
