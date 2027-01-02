@@ -16,6 +16,7 @@ import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import HoursStatusMessage from '@/components/storefront/HoursStatusMessage';
 import EmojiIcon from '@/components/shared/EmojiIcon';
 import { resolveStatusVisual } from '@/lib/store-status';
+import { formatPlaceAddress } from '@/lib/place-address';
 
 export interface ShelfPlaceCardListing {
   tenantId?: string | null;
@@ -62,12 +63,7 @@ export default function ShelfPlaceCard({
   contextLabel,
   className = '',
 }: ShelfPlaceCardProps) {
-  const streetAddress = [place.address, place.city, place.state]
-    .filter(Boolean)
-    .join(', ');
-  const fullAddress = place.zipCode
-    ? `${streetAddress}${streetAddress ? ' ' : ''}${place.zipCode}`
-    : streetAddress;
+  const fullAddress = formatPlaceAddress(place);
   const { status: hoursStatus } = useStoreStatus(place.tenantId ?? undefined, true);
   const statusVisible = resolveStatusVisual(hoursStatus) != null;
 

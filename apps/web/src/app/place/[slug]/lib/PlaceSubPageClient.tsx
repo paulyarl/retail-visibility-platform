@@ -16,6 +16,7 @@ import type { ReferrerShelf, SecondaryShelf } from '@/lib/place-shelves';
 
 import { PlaceSections, usePlacePageSetup } from '../layouts/placeSections';
 import type { PlaceEntryEditorialLayoutProps } from '../layouts/PlaceEntryEditorialLayout';
+import { formatPlaceAddress } from '@/lib/place-address';
 
 interface PlaceSubPageClientProps {
   slug: string;
@@ -62,10 +63,7 @@ export default function PlaceSubPageClient({
     'http://localhost:3000';
   const currentUrl = `${baseUrl}/place/${slug}`;
 
-  const streetAddress = [listing.address, listing.city, listing.state].filter(Boolean).join(', ');
-  const fullAddress = listing.zipCode
-    ? `${streetAddress}${streetAddress ? ' ' : ''}${listing.zipCode}`
-    : streetAddress;
+  const fullAddress = formatPlaceAddress(listing);
   const entryHref = `/place/${slug}${referrerShelf?.shelfRef ? `?shelf=${encodeURIComponent(referrerShelf.shelfRef)}` : ''}`;
 
   const props: PlaceEntryEditorialLayoutProps = {

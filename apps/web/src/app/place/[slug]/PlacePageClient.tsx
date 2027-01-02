@@ -8,6 +8,7 @@ import type { ReferrerShelf, SecondaryShelf, ShelfSiblings } from '@/lib/place-s
 
 import PlaceEntryEditorialLayout from './layouts/PlaceEntryEditorialLayout';
 import { PoweredByFooter } from '@/components/PoweredByFooter';
+import { formatPlaceAddress } from '@/lib/place-address';
 
 interface PlacePageClientProps {
   slug: string;
@@ -48,12 +49,7 @@ export default function PlacePageClient({
     'http://localhost:3000';
   const currentUrl = `${baseUrl}/place/${slug}`;
 
-  const streetAddress = [listing.address, listing.city, listing.state]
-    .filter(Boolean)
-    .join(', ');
-  const fullAddress = listing.zipCode
-    ? `${streetAddress}${streetAddress ? ' ' : ''}${listing.zipCode}`
-    : streetAddress;
+  const fullAddress = formatPlaceAddress(listing);
   const claimHref = listing.claimShortCode
     ? `/c/${listing.claimShortCode}`
     : listing.activeClaimToken

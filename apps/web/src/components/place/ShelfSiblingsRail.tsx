@@ -12,6 +12,7 @@ import { useStoreStatus } from '@/hooks/useStoreStatus';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import HoursStatusMessage from '@/components/storefront/HoursStatusMessage';
 import { resolveStatusVisual } from '@/lib/store-status';
+import { formatPlaceAddress } from '@/lib/place-address';
 
 /**
  * ShelfSiblingsRail — "More {shelf} in {city}" onward-navigation strip on the
@@ -92,12 +93,7 @@ function SiblingCard({
   href: string;
   shelfRef: string;
 }) {
-  const streetAddress = [place.address, place.city, place.state]
-    .filter(Boolean)
-    .join(', ');
-  const fullAddress = place.zipCode
-    ? `${streetAddress}${streetAddress ? ' ' : ''}${place.zipCode}`
-    : streetAddress;
+  const fullAddress = formatPlaceAddress(place);
   const { status: hoursStatus } = useStoreStatus(place.tenantId ?? undefined, true);
   const statusVisible = resolveStatusVisual(hoursStatus) != null;
 

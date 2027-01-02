@@ -287,7 +287,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
     c.showsHours && (
       <div id="store-hours" className="scroll-mt-24">
         {c.businessHours ? (
-          <BusinessHoursCollapsible businessHours={c.businessHours} isRetailStore={true} compact status={c.hoursStatus} />
+          <BusinessHoursCollapsible businessHours={c.businessHours} isRetailStore={true} compact status={c.hoursStatus} defaultExpanded={false} />
         ) : (
           // No hours anywhere in the chain — keep the slot and turn it into
           // the claim hook instead of dropping the section (matches the

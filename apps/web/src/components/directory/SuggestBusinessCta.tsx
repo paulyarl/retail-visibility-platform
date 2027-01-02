@@ -36,10 +36,10 @@ export default function SuggestBusinessCta({
     >
       <div className="flex items-center justify-center gap-2 text-neutral-900 dark:text-white mb-2">
         <Lightbulb className="w-5 h-5 text-yellow-500" />
-        <h3 className="font-semibold">Don&apos;t see a business you know?</h3>
+        <h3 className="font-semibold">Know a business we&apos;re missing?</h3>
       </div>
       <p className="text-sm text-neutral-600 dark:text-neutral-400 mb-4">
-        Help us build a better local directory. Suggest a missing business and our team will review it.
+        Suggest it and our team will review it.
       </p>
       <Link
         href={href}

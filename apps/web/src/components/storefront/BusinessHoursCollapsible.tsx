@@ -25,6 +25,10 @@ interface BusinessHoursCollapsibleProps {
   tenantId?: string;
   /** Animate the status badge — mirrors each surface's showsAnimatedHours flag. */
   statusAnimated?: boolean;
+  /** Start with the weekly grid open. /place seeds pass false — the header
+   *  already carries today's summary + status, so the week stays an expand
+   *  (PLACE_ENTRY_PAGE_COHESION_SPEC P1-5). */
+  defaultExpanded?: boolean;
 }
 
 function formatTime(time24: string): string {
@@ -55,9 +59,10 @@ export default function BusinessHoursCollapsible({
   compact = false,
   status,
   tenantId,
-  statusAnimated = true
+  statusAnimated = true,
+  defaultExpanded = true
 }: BusinessHoursCollapsibleProps) {
-  const [isExpanded, setIsExpanded] = useState(true); // Changed to true for open by default
+  const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   // Fetch only when the caller didn't hand us a resolved status.
   const { status: fetchedStatus } = useStoreStatus(status === undefined ? tenantId : undefined, true);
   const hoursStatus = status !== undefined ? status : fetchedStatus;
@@ -150,8 +155,8 @@ export default function BusinessHoursCollapsible({
                   hasHours = dayPeriods.length > 0;
                   if (hasHours) {
                     timeSlots = dayPeriods.map((period: any) => ({
-                      open: formatTime(period.open),
-                      close: formatTime(period.close),
+                      open: shortTime(period.open),
+                      close: shortTime(period.close),
                     }));
                   }
                 } else {
@@ -160,8 +165,8 @@ export default function BusinessHoursCollapsible({
                   hasHours = !!dayHours;
                   if (hasHours) {
                     timeSlots = [{
-                      open: formatTime(dayHours.open),
-                      close: formatTime(dayHours.close),
+                      open: shortTime(dayHours.open),
+                      close: shortTime(dayHours.close),
                     }];
                   }
                 }
@@ -189,9 +194,6 @@ export default function BusinessHoursCollapsible({
                       {hasHours ? (
                         <span className="whitespace-nowrap">
                           {timeSlots.map(slot => `${slot.open} – ${slot.close}`).join(', ')}
-                          {tzLabel && (
-                            <span className="text-xs text-neutral-500 dark:text-neutral-400 ml-1.5">{tzLabel}</span>
-                          )}
                         </span>
                       ) : (
                         <span>Closed</span>
@@ -201,6 +203,9 @@ export default function BusinessHoursCollapsible({
                 );
               })}
             </div>
+            {tzLabel && (
+              <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">All times {tzLabel}</p>
+            )}
 
             {/* Special Hours - Today & Upcoming (occasion-grouped) */}
             {(() => {
