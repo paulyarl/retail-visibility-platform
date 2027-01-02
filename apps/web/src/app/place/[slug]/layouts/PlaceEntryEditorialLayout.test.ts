@@ -120,9 +120,10 @@ describe('PlaceEntryEditorialLayout — shelf referrer context', () => {
     expect(html).toContain('/place/category/grocery-store?city=Indianapolis&amp;state=IN');
     // The subtitle shows the shelf the shopper browsed from, not the primary.
     expect(html).toContain('Grocery Store');
-    // The primary stays reachable as its own browse chip.
+    // The primary stays reachable as its own browse chip — on the /place
+    // shelf graph, not the parallel /directory graph (P0-4).
     expect(html).toContain('Browse:');
-    expect(html).toContain('/directory/categories/african-grocery-store');
+    expect(html).toContain('/place/category/african-grocery-store');
   });
 
   it('falls back to the directory back link and primary subtitle without a referrer', () => {
@@ -202,17 +203,18 @@ const siblingPlaces = {
 describe('PlaceEntryEditorialLayout — shelf siblings rail', () => {
   it('renders same-shelf seeds ahead of the owner funnel with attributed links', () => {
     const html = renderWith({ listing: seedListing, shelfSiblings: siblingPlaces });
-    expect(html).toContain('More African Grocery Store in Indianapolis');
+    // Pluralized shelf label per copy row C-20.
+    expect(html).toContain('More African Grocery Stores in Indianapolis');
     expect(html).toContain('Garaya African Market');
     expect(html).toContain('/place/garaya-african-market?shelf=place%2Fcategory%2Fafrican-grocery-store&amp;source=related');
     expect(html).toContain('/place/category/african-grocery-store?city=Indianapolis&amp;state=IN');
-    // The rail precedes the owner-facing claim card and pitch sections.
-    expect(html.indexOf('More African Grocery Store')).toBeLessThan(
-      html.indexOf('Are you the owner?'),
+    // The rail precedes the consolidated owner block (P1-4 ordering); the
+    // separate full-width 5-slot band is folded into the owner block as a
+    // collapsed example, so its old band heading no longer renders.
+    expect(html.indexOf('More African Grocery Stores')).toBeLessThan(
+      html.indexOf('Own this business?'),
     );
-    expect(html.indexOf('More African Grocery Store')).toBeLessThan(
-      html.indexOf('Add your five most-requested items'),
-    );
+    expect(html).not.toContain('Add your five most-requested items');
   });
 
   it('renders nothing without sibling data', () => {
@@ -260,9 +262,15 @@ describe('PlaceEntryEditorialLayout — carried-product attribution', () => {
 describe('PlaceEntryEditorialLayout — store status fallback', () => {
   it('renders the unlisted state and claim hook when hours are missing', () => {
     const html = renderWith({ listing: seedListing, showsHours: true, businessHours: null });
-    expect(html).toContain('Store Status');
+    // One heading per copy row C-7 — no separate "Store Status" plaque.
+    expect(html).toContain('Store Hours');
+    expect(html).not.toContain('Store Status');
     expect(html).toContain('Hours not listed yet');
-    expect(html).toContain('Claim it free');
+    // One consistent claim label across the page's inline hooks (P0-3) —
+    // pinned on the hours-specific hook text so the owner block's own CTA
+    // can't satisfy the assertion.
+    expect(html).toContain('Claim your free listing');
+    expect(html).toContain('to add your hours');
     expect(html).toContain('#claim-inquiry');
   });
 
@@ -273,7 +281,9 @@ describe('PlaceEntryEditorialLayout — store status fallback', () => {
       businessHours: { periods: [{ day: 'MONDAY', open: '09:00', close: '17:00' }] },
     });
     expect(html).toContain('Store Hours');
-    expect(html).not.toContain('Claim it free');
+    // No hours hook when the weekly grid renders (the owner block's own CTA
+    // still appears — pin the hook-specific text instead).
+    expect(html).not.toContain('to add your hours');
   });
 
   it('omits the slot entirely when the hours flag is off', () => {

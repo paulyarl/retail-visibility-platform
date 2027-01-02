@@ -303,7 +303,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
                 Is this your store?{' '}
                 <a href={c.claimHref} onClick={c.trackClaimClick}
                   className="text-blue-600 hover:underline font-medium">
-                  Claim it free
+                  Claim your free listing
                 </a>{' '}
                 to add your hours — open, closed, and holiday hours then show here and on every card where shoppers browse.
               </p>

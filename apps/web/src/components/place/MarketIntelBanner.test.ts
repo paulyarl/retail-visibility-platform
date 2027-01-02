@@ -109,8 +109,8 @@ describe('MarketIntelBanner', () => {
       }),
     );
 
-    expect(html).toContain('Your free business report');
-    expect(html).toContain('documented the work in a free report');
+    expect(html).toContain('How we found this business');
+    expect(html).toContain('See the public sources we checked and what they show, in a free report');
     // The paid report card's teaser must not be reused as the free offer.
     expect(html).not.toContain('The complete audit with recommendations');
     expect(html).not.toContain('Full Audit Report');
@@ -132,7 +132,7 @@ describe('MarketIntelBanner', () => {
     // the frontend redirect page, not the bare API path.
     expect(html).toContain('/r/seed/seed-1/banner');
     expect(html).not.toContain('/api/public/r/seed/');
-    expect(html).toContain('See the report');
+    expect(html).toContain('Read the report');
     expect(html).not.toContain('/seed-report/seed-1"');
   });
 
@@ -181,7 +181,7 @@ describe('MarketIntelBanner', () => {
     // boundary renders nothing rather than a CTA that could point at a
     // report the lane hasn't earned.
     expect(html).toBe('');
-    expect(html).not.toContain('See the report');
+    expect(html).not.toContain('Read the report');
     expect(html).not.toContain('/api/public/r/seed/');
   });
 
@@ -243,7 +243,9 @@ describe('MarketIntelBanner', () => {
 
     expect(html).toContain('Complete market analysis with recommendations');
     expect(html).toContain('height:600px');
-    expect(html).toContain('Sponsored');
+    // House creative is labeled as platform content, never "Sponsored" (C-12).
+    expect(html).toContain('From VisibleShelf');
+    expect(html).not.toContain('Sponsored');
   });
 
   it('marks the CTA as coming soon until the report unlock is wired', () => {
