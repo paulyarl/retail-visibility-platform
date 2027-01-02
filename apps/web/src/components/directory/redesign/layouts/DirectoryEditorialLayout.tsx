@@ -34,6 +34,11 @@ import {
   CategoryEnrichmentBand,
   hasCategoryEnrichmentBand,
 } from '@/components/directory/CategoryEnrichmentSections';
+import {
+  LocationEnrichmentIntro,
+  LocationEnrichmentBand,
+  hasLocationEnrichmentBand,
+} from '@/components/directory/LocationEnrichmentSections';
 import type { DirectoryLayoutProps } from '../types';
 
 export default function DirectoryEditorialLayout({ data }: DirectoryLayoutProps) {
@@ -170,6 +175,17 @@ export default function DirectoryEditorialLayout({ data }: DirectoryLayoutProps)
           />
         )}
 
+        {/* Location packet intro — the city-filtered view IS the market
+            shelf, so it emits the same enrichment copy as /place/city. */}
+        {!data.activeCategory && data.marketCity && (
+          <LocationEnrichmentIntro
+            enrichment={data.locationEnrichment}
+            city={data.marketCity}
+            state={data.marketState}
+            className="mb-6"
+          />
+        )}
+
         {/* Results grid — 2-up large cards */}
         <section>
           <h2 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100 mb-6">
@@ -212,6 +228,20 @@ export default function DirectoryEditorialLayout({ data }: DirectoryLayoutProps)
               enrichment={data.categoryEnrichment}
               categoryName={data.categoryEnrichment?.market?.categoryName}
               shelfIndex={data.categoryShelfIndex}
+            />
+          </div>
+        )}
+
+        {/* Location packet band — Shopping / Browse by Area / Metro / FAQ /
+            Explore shelves rail. City parity with /place/city/[citySlug]. */}
+        {!data.activeCategory && data.marketCity && hasLocationEnrichmentBand(data.locationEnrichment) && (
+          <div className="mt-12 border-t border-neutral-200 dark:border-neutral-800 pt-10">
+            <LocationEnrichmentBand
+              enrichment={data.locationEnrichment}
+              city={data.marketCity}
+              state={data.marketState}
+              shelfIndex={data.locationShelfIndex}
+              shelfMode="directory"
             />
           </div>
         )}

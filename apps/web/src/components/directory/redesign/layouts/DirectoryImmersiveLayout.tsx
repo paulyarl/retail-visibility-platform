@@ -33,6 +33,11 @@ import {
   CategoryEnrichmentBand,
   hasCategoryEnrichmentBand,
 } from '@/components/directory/CategoryEnrichmentSections';
+import {
+  LocationEnrichmentIntro,
+  LocationEnrichmentBand,
+  hasLocationEnrichmentBand,
+} from '@/components/directory/LocationEnrichmentSections';
 import type { DirectoryLayoutProps } from '../types';
 
 const DirectoryMapGoogle = dynamic(
@@ -148,6 +153,16 @@ export default function DirectoryImmersiveLayout({ data }: DirectoryLayoutProps)
               />
             )}
 
+            {/* Location packet intro — inside the scroll column, same as
+                the category intro. City parity with /place/city. */}
+            {!data.activeCategory && data.marketCity && (
+              <LocationEnrichmentIntro
+                enrichment={data.locationEnrichment}
+                city={data.marketCity}
+                state={data.marketState}
+              />
+            )}
+
             <StoreResults
               stores={data.stores}
               loading={data.loading}
@@ -204,6 +219,22 @@ export default function DirectoryImmersiveLayout({ data }: DirectoryLayoutProps)
               enrichment={data.categoryEnrichment}
               categoryName={data.categoryEnrichment?.market?.categoryName}
               shelfIndex={data.categoryShelfIndex}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Location packet band — full width below the split view, same as
+          the category band. City parity with /place/city/[citySlug]. */}
+      {!data.activeCategory && data.marketCity && hasLocationEnrichmentBand(data.locationEnrichment) && (
+        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-8">
+          <div className="border-t border-neutral-200 dark:border-neutral-800 pt-10">
+            <LocationEnrichmentBand
+              enrichment={data.locationEnrichment}
+              city={data.marketCity}
+              state={data.marketState}
+              shelfIndex={data.locationShelfIndex}
+              shelfMode="directory"
             />
           </div>
         </div>

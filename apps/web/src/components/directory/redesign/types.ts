@@ -10,7 +10,7 @@
 
 import type { DirectoryStore, DirectoryCategory } from '@/services/DirectorySingletonService';
 import type { ActiveFeaturedResult } from '@/services/ActiveFeaturedService';
-import type { CategoryEnrichmentResponse } from '@/services/PlacesBrowsePublicService';
+import type { CategoryEnrichmentResponse, LocationEnrichmentResponse } from '@/services/PlacesBrowsePublicService';
 import type { DirectoryShelfIndexEntry } from '@/lib/directory-shelves';
 export type { DirectoryCategory };
 
@@ -151,6 +151,17 @@ export interface DirectoryData {
   // national '__all__' otherwise. shelfIndex feeds the taxonomy hot-links.
   categoryEnrichment: CategoryEnrichmentResponse | null;
   categoryShelfIndex: DirectoryShelfIndexEntry[];
+
+  // Location enrichment packet — populated while a market is resolved
+  // (?city=&state= win, the visitor's auto-detected location as the floor)
+  // and no ?category= filter is active (the category band is already
+  // market-aware, so it takes precedence when both apply). shelfIndex feeds
+  // the "Explore shelves" rail; marketCity/marketState are the resolved
+  // market the packet was fetched for.
+  locationEnrichment: LocationEnrichmentResponse | null;
+  locationShelfIndex: DirectoryShelfIndexEntry[];
+  marketCity: string | null;
+  marketState: string | null;
 
   // Active featured products (from ActiveFeaturedResolver)
   activeFeatured?: ActiveFeaturedResult;

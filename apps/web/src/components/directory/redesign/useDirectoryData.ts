@@ -23,6 +23,7 @@ import type { DirectoryCategory } from '@/services/DirectorySingletonService';
 import { recommendationsService } from '@/services/RecommendationsSingletonService';
 import placesBrowsePublicService, {
   type CategoryEnrichmentResponse,
+  type LocationEnrichmentResponse,
 } from '@/services/PlacesBrowsePublicService';
 import type { DirectoryShelfIndexEntry } from '@/lib/directory-shelves';
 import { externalApiService } from '@/services/ExternalApiService';
@@ -258,6 +259,13 @@ export function useDirectoryData(): DirectoryData {
     DirectoryShelfIndexEntry[]
   >([]);
 
+  // --- Location enrichment packet (market-resolved, no ?category= active) ---
+  const [locationEnrichment, setLocationEnrichment] =
+    useState<LocationEnrichmentResponse | null>(null);
+  const [locationShelfIndex, setLocationShelfIndex] = useState<
+    DirectoryShelfIndexEntry[]
+  >([]);
+
   // --- UI state ---
   const [viewMode, setViewModeState] = useState<DirectoryViewMode>('grid');
   const [pageSize, setPageSizeState] = useState(24);
@@ -401,6 +409,46 @@ export function useDirectoryData(): DirectoryData {
     };
   }, [activeCategory, userLocation?.city, userLocation?.state]);
 
+  // --- Location enrichment packet ---
+  // City parity with /place/city/[citySlug]: while a market is resolved —
+  // explicit ?city=&state= win, the visitor's auto-detected location as the
+  // floor — and no category filter is active (the category band is already
+  // market-aware and takes precedence), fetch the ('__location__', city,
+  // state) packet + the MV shelf index for the "Explore shelves" rail.
+  const marketCity =
+    activeCity && activeCity !== 'Unknown'
+      ? activeCity
+      : userLocation?.city && userLocation.city !== 'Unknown'
+        ? userLocation.city
+        : null;
+  const marketState =
+    activeState && activeState !== 'Unknown'
+      ? activeState
+      : userLocation?.state && userLocation.state !== 'Unknown'
+        ? userLocation.state
+        : null;
+
+  useEffect(() => {
+    if (activeCategory || !marketCity || !marketState) {
+      setLocationEnrichment(null);
+      setLocationShelfIndex([]);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      const [packet, mv] = await Promise.all([
+        placesBrowsePublicService.getLocationEnrichment(marketCity, marketState),
+        recommendationsService.getDirectoryMVCategories(),
+      ]);
+      if (cancelled) return;
+      setLocationEnrichment(packet);
+      setLocationShelfIndex(mv?.categories ?? []);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeCategory, marketCity, marketState]);
+
   // --- Track search behavior (once per unique search) ---
   useEffect(() => {
     if (latParam && lngParam && activeSort === 'distance') {
@@ -515,6 +563,10 @@ export function useDirectoryData(): DirectoryData {
     hasActiveQuery,
     categoryEnrichment,
     categoryShelfIndex,
+    locationEnrichment,
+    locationShelfIndex,
+    marketCity,
+    marketState,
     activeFeatured: activeFeatured ?? undefined,
     setViewMode,
     setPageSize,
