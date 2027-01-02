@@ -58,6 +58,8 @@ export default function PlaceEntryEditorialLayout(props: PlaceEntryEditorialLayo
   const { tenantId, slug, listing, currentUrl, baseUrl, referrerShelf } = props;
   const { ctx, zones, nav } = usePlacePageSetup(props, 'entry', PLACE_ZONE_SPEC);
   const primaryColor = ctx.primaryColor;
+  const hoursSections = zones.sidebar.filter((section) => section.key === 'hours');
+  const attributeSections = zones.sidebar.filter((section) => section.key === 'attributes');
 
   return (
     <>
@@ -113,15 +115,24 @@ export default function PlaceEntryEditorialLayout(props: PlaceEntryEditorialLayo
         {/* Top zone (coupons, flyer, unclaimed banner) */}
         <PlaceSections sections={zones.top} ctx={ctx} />
 
-        {/* Balanced content grid — main col (location+contact) + sidebar (hours scan path) */}
+        {/* Shopper utility grid. DOM order is the mobile scan path — detailed
+            hours first, then location/contact/about, then the attribute wall.
+            Desktop explicit placement keeps the familiar two-column scan. */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-7 space-y-8">
+            {props.showsHours && hoursSections.length > 0 && (
+              <div className="lg:col-span-5 lg:col-start-8 lg:row-start-1 space-y-8">
+                <PlaceSections sections={hoursSections} ctx={ctx} />
+              </div>
+            )}
+            <div className="lg:col-span-7 lg:col-start-1 lg:row-start-1 lg:row-span-2 space-y-8">
               <PlaceSections sections={zones.main} ctx={ctx} />
             </div>
-            <div className="lg:col-span-5 space-y-8">
-              <PlaceSections sections={zones.sidebar} ctx={ctx} />
-            </div>
+            {attributeSections.length > 0 && (
+              <div className="lg:col-span-5 lg:col-start-8 lg:row-start-2 space-y-8">
+                <PlaceSections sections={attributeSections} ctx={ctx} />
+              </div>
+            )}
           </div>
         </div>
 

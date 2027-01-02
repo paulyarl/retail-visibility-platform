@@ -225,6 +225,7 @@ export default function ListingAttributeSections({
   tone = 'classic',
   claimUrl,
   fulfillment,
+  collapsedAfter,
 }: {
   attributes: unknown;
   tone?: Tone;
@@ -236,6 +237,9 @@ export default function ListingAttributeSections({
    *  determinations merge into the partitions as chips unless an existing
    *  attribute already covers the fact. */
   fulfillment?: ListingColumnFacts | null;
+  /** Optional compacting for scan columns — long sets lead with the first N
+   *  chips and keep the rest behind a native disclosure. */
+  collapsedAfter?: number;
 }) {
   const { carried, features, reportedCarried, reportedFeatures } =
     partitionListingAttributes(mergeColumnFacts(attributes, fulfillment));
@@ -252,7 +256,7 @@ export default function ListingAttributeSections({
           <p className={styles.copy}>
             Product lines confirmed by the owner — not live inventory or stock status.
           </p>
-          <AttributeChips attributes={carried} />
+          <AttributeChips attributes={carried} collapsedAfter={collapsedAfter} />
         </div>
       )}
 
@@ -260,7 +264,7 @@ export default function ListingAttributeSections({
         <div className={styles.card}>
           <h3 className={`${styles.heading} mb-1`}>Store features</h3>
           <p className={styles.copy}>Confirmed by the business owner.</p>
-          <AttributeChips attributes={features} />
+          <AttributeChips attributes={features} collapsedAfter={collapsedAfter} />
         </div>
       )}
 
@@ -270,7 +274,7 @@ export default function ListingAttributeSections({
           <p className={styles.copy}>
             Product lines spotted in public sources — not yet confirmed by the owner.
           </p>
-          <AttributeChips attributes={reportedCarried} size="xs" />
+          <AttributeChips attributes={reportedCarried} size="xs" collapsedAfter={collapsedAfter} />
           {attributeSources(reportedCarried) && (
             <p className={`${styles.copy} mt-2 opacity-80`}>
               Sources: {attributeSources(reportedCarried)}
@@ -285,7 +289,7 @@ export default function ListingAttributeSections({
           <p className={styles.copy}>
             Spotted in public sources — not yet confirmed by the owner.
           </p>
-          <AttributeChips attributes={reportedFeatures} size="xs" />
+          <AttributeChips attributes={reportedFeatures} size="xs" collapsedAfter={collapsedAfter} />
           {attributeSources(reportedFeatures) && (
             <p className={`${styles.copy} mt-2 opacity-80`}>
               Sources: {attributeSources(reportedFeatures)}

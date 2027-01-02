@@ -5,14 +5,11 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import {
-  MapPin,
   Map,
   List,
-  Phone,
   ArrowLeft,
   ArrowRight,
   ChevronRight,
-  ShoppingBasket,
 } from 'lucide-react';
 import { PublicApiSingleton } from '@/providers/base/PublicApiSingleton';
 import { buildShelfSections } from './place-city-shelves';
@@ -23,9 +20,7 @@ import ShelfPagination from '@/components/directory/ShelfPagination';
 import LocationBrowseTracker from '@/components/tracking/LocationBrowseTracker';
 import { reportShelfListingClick } from '@/services/DirectoryPresencePublicService';
 import type { CityMarketIntelTeaser } from '@/services/MarketIntelSurfaceService';
-import { useStoreStatus } from '@/hooks/useStoreStatus';
-import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
-import HoursStatusMessage from '@/components/storefront/HoursStatusMessage';
+import ShelfPlaceCard from '@/components/place/ShelfPlaceCard';
 import type {
   CityShelfResponse,
   LocationEnrichmentResponse,
@@ -349,7 +344,7 @@ export default function PlaceCityClient({ citySlug: citySlugProp, marketIntelTea
                   {cat.fresh.length > 0 && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                       {cat.fresh.map((p) => (
-                        <CityPlaceCard key={p.id} place={p} citySlug={citySlug} />
+                        <ShelfPlaceCard key={p.id} place={p} shelfRef={`place/city/${citySlug}`} />
                       ))}
                     </div>
                   )}
@@ -426,69 +421,5 @@ export default function PlaceCityClient({ citySlug: citySlugProp, marketIntelTea
         showBanner={false}
       />
     </div>
-  );
-}
-
-// ====================
-// CityPlaceCard — compact card for the seed city shelf
-// ====================
-
-function CityPlaceCard({ place, citySlug }: { place: PlaceResult; citySlug: string }) {
-  const shelfRef = `place/city/${citySlug}`;
-  const fullAddress = [place.address, place.city, place.state].filter(Boolean).join(', ');
-  const { status: hoursStatus } = useStoreStatus(place.tenantId ?? undefined, true);
-
-  return (
-    <Link
-      href={`/${place.listingOrigin === 'claimed' ? 'directory' : 'place'}/${place.slug}?shelf=${encodeURIComponent(shelfRef)}`}
-      onClick={() => reportShelfListingClick(shelfRef)}
-      className="block bg-white border border-neutral-200 rounded-xl p-4 hover:shadow-md transition-shadow"
-    >
-      <div className="flex items-start justify-between gap-2 mb-1">
-        <h3 className="font-semibold text-neutral-900 truncate">{place.businessName}</h3>
-        {place.snapEbtReported && (
-          <span className="inline-flex items-center gap-1 text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded-full flex-shrink-0">
-            <ShoppingBasket className="w-3 h-3" />
-            SNAP/EBT
-          </span>
-        )}
-      </div>
-
-      {/* Hours Badge - Status */}
-      <HoursStatusBadge status={hoursStatus} />
-
-      {(place.deliveryOffered || place.pickupOffered) && (
-        <div className="flex flex-wrap gap-1 mb-1.5">
-          {place.deliveryOffered && (
-            <span className="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">Delivery</span>
-          )}
-          {place.pickupOffered && (
-            <span className="text-xs bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full">Pickup</span>
-          )}
-        </div>
-      )}
-
-      {place.description && (
-        <p className="text-sm text-neutral-600 line-clamp-2 mb-2">{place.description}</p>
-      )}
-
-      <div className="space-y-1 text-sm text-neutral-600">
-        {fullAddress && (
-          <div className="flex items-start gap-1.5">
-            <MapPin className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
-            <span>{fullAddress}</span>
-          </div>
-        )}
-        {place.phone && (
-          <div className="flex items-center gap-1.5">
-            <Phone className="w-3.5 h-3.5 flex-shrink-0" />
-            <span>{place.phone}</span>
-          </div>
-        )}
-      </div>
-
-      {/* Status message — bottom of the card */}
-      <HoursStatusMessage status={hoursStatus} className="mt-3" wrap />
-    </Link>
   );
 }

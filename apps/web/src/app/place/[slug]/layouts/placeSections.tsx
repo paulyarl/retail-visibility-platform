@@ -2,8 +2,8 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowRight, Info, MapPin, ShieldCheck, Tag } from 'lucide-react';
-import { getCategoryUrl, getCityUrl, getPlaceCityShelfUrl } from '@/utils/slug';
+import { Clock, MapPin, Navigation, Phone, ShieldCheck, Tag } from 'lucide-react';
+import { getCategoryUrl, getPlaceCityShelfUrl } from '@/utils/slug';
 
 import ShelfSiblingsRail from '@/components/place/ShelfSiblingsRail';
 import ChainLocationsStrip from '@/components/directory/ChainLocationsStrip';
@@ -27,7 +27,6 @@ import SuggestionBadge from '@/components/directory/SuggestionBadge';
 import CouponSpotlight from '@/components/storefront/CouponSpotlight';
 import FlyerSection from '@/components/storefront/FlyerSection';
 import PublicInquiryForm from '@/components/crm/PublicInquiryForm';
-import { MarketIntelBanner } from '@/components/place/MarketIntelBanner';
 import { MarketIntelSidebar } from '@/components/place/MarketIntelSidebar';
 import ShelfSlotsPreview from '@/components/place/ShelfSlotsPreview';
 import { GbpReviewsSection } from '@/components/gbp/GbpReviewsSection';
@@ -63,12 +62,12 @@ export interface PlaceSectionCtx extends PlaceEntryEditorialLayoutProps {
 export const PLACE_ZONE_SPEC: EntryZoneSpec = {
   hero: ['place-header'],
   top: ['coupons', 'flyer', 'unclaimed-banner'],
-  main: ['gallery', 'map', 'contact', 'market-intel-square'],
+  main: ['map', 'contact', 'provenance', 'gallery'],
   sidebar: ['hours', 'attributes'],
   // browse-places sits in `full` directly after shelf-siblings — the two
   // shelf-graph strips (siblings rail → browse chips) stay adjacent rather
   // than separated by the market-intel / GBP funnel sections.
-  full: ['provenance', 'keywords', 'shelf-siblings', 'browse-places', 'claim-card', 'shelf-slots', 'market-intel', 'claim-inquiry', 'gbp-reviews', 'curated-reviews', 'gbp-posts', 'gbp-photos'],
+  full: ['keywords', 'shelf-siblings', 'browse-places', 'claim-card', 'shelf-slots', 'market-intel', 'claim-inquiry', 'gbp-reviews', 'curated-reviews', 'gbp-posts', 'gbp-photos'],
   trailing: ['chain-locations', 'last-viewed', 'suggest-add'],
   rest: 'full',
 };
@@ -98,6 +97,10 @@ function mapShelfItems(
  * card's "NO HOURS / Hours not listed yet" state.
  */
 const UNLISTED_HOURS_STATUS: HoursStatusData = { status: 'unlisted', label: 'Hours not listed yet' };
+
+function directionsUrl(address: string): string {
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`;
+}
 
 export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?: Record<string, unknown>) => React.ReactNode> = {
   'place-header': (c) => (
@@ -129,12 +132,50 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
           </div>
         </div>
       </div>
+      {(c.showsHours || c.listing.phone || c.listing.address) && (
+        <div className="mt-5 flex flex-wrap items-center gap-2">
+          {c.showsHours && (
+            <HoursStatusBadge status={c.hoursStatus ?? UNLISTED_HOURS_STATUS} animate={false} />
+          )}
+          {c.listing.phone && (
+            <a
+              href={`tel:${c.listing.phone}`}
+              onClick={c.trackCallClick}
+              className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/30 font-medium text-white/90 hover:text-white transition-colors"
+            >
+              <Phone className="w-4 h-4" />
+              Call
+            </a>
+          )}
+          {(c.fullAddress || c.listing.address) && (
+            <a
+              href={directionsUrl(c.fullAddress || c.listing.address)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => c.trackExternalClick('directions')}
+              className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/30 font-medium text-white/90 hover:text-white transition-colors"
+            >
+              <Navigation className="w-4 h-4" />
+              Directions
+            </a>
+          )}
+          {c.showsHours && (
+            <a
+              href="#store-hours"
+              className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/30 font-medium text-white/90 hover:text-white transition-colors"
+            >
+              <Clock className="w-4 h-4" />
+              Hours
+            </a>
+          )}
+        </div>
+      )}
       {(c.listing.primaryCategory || (c.listing.city && c.listing.state)) && (
         <div className="mt-8 text-sm">
           <span className="text-white/60">Browse:</span>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             {c.listing.primaryCategory && (
-              <Link href={getCategoryUrl({ name: c.listing.primaryCategory })}
+              <Link href={getCategoryUrl({ name: c.listing.primaryCategory }, '/place/category')}
                 onClick={() => c.trackCategoryClick(`category:${c.listing.primaryCategory}`)}
                 className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 font-medium text-white/90 hover:text-white transition-colors">
                 <Tag className="w-4 h-4" />
@@ -142,7 +183,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
               </Link>
             )}
             {c.listing.city && c.listing.state && (
-              <Link href={getCityUrl(c.listing.city, c.listing.state)}
+              <Link href={getPlaceCityShelfUrl(c.listing.city, c.listing.state)}
                 onClick={() => c.trackCategoryClick(`city:${c.listing.city}, ${c.listing.state}`)}
                 className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 font-medium text-white/90 hover:text-white transition-colors">
                 <MapPin className="w-4 h-4" />
@@ -191,7 +232,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
   'unclaimed-banner': (c) =>
     !c.listing.isClaimed && (
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 mb-4">
-        <UnclaimedDirectoryBanner businessName={c.listing.businessName} />
+        <UnclaimedDirectoryBanner businessName={c.listing.businessName} claimHref={c.claimHref} onClaimClick={c.trackClaimClick} />
       </section>
     ),
 
@@ -205,28 +246,18 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
 
   map: (c) =>
     c.showsMap && c.listing.address && (
-      <div className="bg-neutral-50 rounded-xl p-6">
+      <div id="location" className="bg-white rounded-xl p-6 border border-neutral-200 shadow-sm scroll-mt-24">
         <h3 className="vs-section-plaque text-sm mb-4">Location</h3>
         <GoogleMapEmbed
           address={c.fullAddress || c.listing.address}
           businessName={c.listing.businessName}
         />
-        {isUnclaimedSeedListing(c.listing) && (
-          <p className="mt-3 text-xs text-neutral-600 leading-relaxed">
-            Today this map pin only shows your store location. Claim your listing free — its 5 product slots put your items on the map right away — and connect Clover POS or your catalog to put your full catalog on{' '}
-            <Link href="/directory/products" className="text-blue-600 hover:underline font-medium">
-              VisibleShelf&apos;s directory map
-            </Link>{' '}
-            and Google Maps, Search, and Shopping.
-          </p>
-        )}
       </div>
     ),
 
   contact: (c) =>
     c.showsContact && (
-      <div className="bg-neutral-50 rounded-xl p-6">
-        <h3 className="vs-section-plaque text-sm mb-4">Contact</h3>
+      <div id="contact" className="scroll-mt-24">
         <ContactInformationCollapsible
           tenant={c.listing}
           fullAddress={c.showsLocation ? c.fullAddress : ''}
@@ -247,25 +278,14 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
       </div>
     ),
 
-  'market-intel-square': (c) =>
-    isUnclaimedSeedListing(c.listing) && (
-      <div className="flex justify-center">
-        <MarketIntelBanner
-          variant="square"
-          surfaceType="seed"
-          teaser={c.marketIntelTeaser}
-          seedId={c.listing.seedId}
-          reportShortCode={c.listing.claimShortCode}
-          qrStyle={c.listing.qrStyle}
-          logoUrl={c.listing.logoUrl}
-        />
-      </div>
-    ),
+  // The free-report square is folded into the consolidated Market Intel
+  // module below the shopper content; it no longer interrupts the utility
+  // column between contact and hours.
+  'market-intel-square': () => null,
 
   hours: (c) =>
     c.showsHours && (
-      <div className="bg-neutral-50 rounded-xl p-6">
-        <h3 className="vs-section-plaque text-sm mb-4">Store Status</h3>
+      <div id="store-hours" className="scroll-mt-24">
         {c.businessHours ? (
           <BusinessHoursCollapsible businessHours={c.businessHours} isRetailStore={true} compact status={c.hoursStatus} />
         ) : (
@@ -294,11 +314,11 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
     ),
 
   attributes: (c) => (
-    <ListingAttributeSections attributes={c.listing.attributes} fulfillment={fulfillmentFromListing(c.listing)} tone="editorial" claimUrl={c.claimHref} />
+    <ListingAttributeSections attributes={c.listing.attributes} fulfillment={fulfillmentFromListing(c.listing)} tone="editorial" claimUrl={c.claimHref} collapsedAfter={8} />
   ),
 
   provenance: (c) => (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <section className="bg-white rounded-xl p-6 border border-neutral-200 shadow-sm">
         <h2 className="vs-section-plaque text-sm mb-3">About this listing</h2>
         {/* Narrative source resolution (migration 383): owner-chosen copy
@@ -334,11 +354,11 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
         <section className="bg-white rounded-xl p-6 border border-neutral-200 shadow-sm">
           <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-            <h2 className="vs-section-plaque text-sm">Filed under these searches</h2>
+            <h2 className="vs-section-plaque text-sm">Related searches</h2>
             {!c.listing.isClaimed && (
               <a href={c.claimHref} onClick={c.trackClaimClick}
                 className="text-sm text-blue-600 hover:text-blue-700 font-medium">
-                Claim this listing to tune them
+                Claim your free listing to update these
               </a>
             )}
           </div>
@@ -352,42 +372,54 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
       </div>
     ),
 
-  // Owner claim CTA + share QR — its own section so it can sit after the
-  // shopper-facing shelf-siblings rail (SHELF_TRAFFIC_GROWTH_SPEC P1).
+  // Owner claim CTA + share QR — the page's one consolidated owner block.
+  // The product-slot example is collapsed inside the block instead of taking
+  // a second full-width promotional band.
   'claim-card': (c) =>
     (!c.listing.isClaimed || c.showsQr) && (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
         <section className="bg-white rounded-xl p-6 border border-neutral-200 shadow-sm">
-          <h2 className="vs-section-plaque text-sm mb-4">Claim &amp; share</h2>
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
-            <div className="flex flex-col items-center sm:items-start gap-3">
+          <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
+            <div className="max-w-xl">
+              <h2 className="vs-section-plaque text-sm mb-3">
+                {c.listing.isClaimed ? 'Share this listing' : 'Own this business?'}
+              </h2>
               {!c.listing.isClaimed && (
-                <p className="text-neutral-500 leading-relaxed max-w-md">
-                  Claiming is free. Verify the details, update hours, add a photo,
-                  and tune the search terms shoppers use to find your store.
-                </p>
+                <>
+                  <p className="text-neutral-600 leading-relaxed">
+                    Claiming is free. Verify the details, update hours, add a photo,
+                    pick your own web address, and put up to 5 products on the map
+                    where shoppers browse.
+                  </p>
+                  <div className="mt-4 flex flex-wrap items-center gap-3">
+                    <a href={c.claimHref} onClick={c.trackClaimClick}
+                      className="inline-flex min-h-11 items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors font-semibold justify-center">
+                      <ShieldCheck className="w-5 h-5" /> Claim your free listing
+                    </a>
+                    <Link href="/place/about" className="inline-flex min-h-11 items-center text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 font-medium">
+                      See what claiming includes
+                    </Link>
+                  </div>
+                  <details className="mt-5 group">
+                    <summary className="cursor-pointer list-none select-none inline-flex min-h-11 items-center text-sm font-medium text-blue-600 hover:text-blue-700">
+                      See example product slots
+                    </summary>
+                    <div className="mt-3">
+                      <ShelfSlotsPreview
+                        className="w-full max-w-sm"
+                        items={mapShelfItems(c.listing.shelfItems)}
+                      />
+                    </div>
+                  </details>
+                </>
               )}
-              {c.listing.isClaimed ? null : c.hasClaimToken ? (
-                <a href={c.claimHref} onClick={c.trackClaimClick}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors font-semibold w-full lg:w-auto justify-center">
-                  <ShieldCheck className="w-5 h-5" /> Claim this listing
-                </a>
-              ) : (
-                <a href={c.claimHref} onClick={c.trackClaimClick}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors font-semibold w-full lg:w-auto justify-center">
-                  <Info className="w-5 h-5" /> Are you the owner?
-                </a>
-              )}
-              <Link href="/place/about" className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 underline mt-1">
-                Learn what VisibleShelf offers
-              </Link>
             </div>
             {c.showsQr && (
-              <div className="flex flex-col items-center">
+              <div className="flex flex-col items-center lg:pl-6 lg:border-l lg:border-neutral-200">
                 <TenantQRCode
                   url={c.currentUrl}
                   tenantId={c.listing.tenantId}
-                  label="Scan to Share"
+                  label="Share this listing"
                   downloadName={c.listing.businessName?.toLowerCase().replace(/[^a-z0-9]/g, '-')}
                   size={120}
                   showDownload={true}
@@ -402,42 +434,12 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
       </div>
     ),
 
-  'shelf-slots': (c) => (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
-      <div className="bg-blue-50 dark:bg-blue-950/30 rounded-xl p-8 border border-blue-100 dark:border-blue-900/30">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-          <div>
-            <h3 className="text-xl font-bold text-neutral-900 dark:text-white mb-2">
-              Add your five most-requested items free.
-            </h3>
-            <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-              Once you claim your listing, pick the 5 signature products customers constantly call to ask about — the
-              specialty items chain supermarkets never stock. They go on the public product map,
-              and when nearby shoppers search
-              for them, your store appears with actual prices and an{' '}
-              <strong>&quot;In-Stock at Store&quot;</strong> badge, pointing them straight
-              to your register.
-            </p>
-            <Link href="/place/about"
-              className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 underline mt-3">
-              See how your shelf gets found <ArrowRight className="w-3 h-3" />
-            </Link>
-          </div>
-          <div className="flex justify-center">
-            <ShelfSlotsPreview
-              className="w-full max-w-sm"
-              items={mapShelfItems(c.listing.shelfItems)}
-            />
-          </div>
-        </div>
-      </div>
-    </div>
-  ),
+  // Folded into the consolidated owner block above.
+  'shelf-slots': () => null,
 
   'market-intel': (c) =>
     isUnclaimedSeedListing(c.listing) && !c.listing.isClaimed && (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
-        <h2 className="vs-section-plaque text-sm mb-3">Market Intel</h2>
         <MarketIntelSidebar
           slug={c.slug}
           initialTeaser={c.marketIntelTeaser}
@@ -505,46 +507,9 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
     </div>
   ),
 
-  'browse-places': (c) =>
-    (c.listing.primaryCategory || (c.listing.city && c.listing.state)) && (
-      <div className="bg-white border-t">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
-          <h2 className="vs-section-plaque text-sm mb-3">Browse more places</h2>
-          <p className="text-neutral-600 mb-8">
-            Browse more local businesses by category or city.
-          </p>
-          <div className="flex flex-wrap justify-center gap-3">
-            {c.listing.primaryCategory && (
-              <Link href={getCategoryUrl({ name: c.listing.primaryCategory }, '/place/category')}
-                onClick={() => c.trackCategoryClick(`category:${c.listing.primaryCategory}`)}
-                className="vs-shelf-block inline-flex items-center gap-2 px-5 py-2.5 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-full text-sm font-medium text-blue-700 transition-colors">
-                <Tag className="w-4 h-4" />
-                {c.listing.primaryCategory}
-              </Link>
-            )}
-            {c.secondaryShelves?.map(
-              (shelf) =>
-                shelf.href && (
-                  <Link key={shelf.label} href={shelf.href}
-                    onClick={() => c.trackCategoryClick(`shelf:${shelf.label}`)}
-                    className="vs-shelf-block inline-flex items-center gap-2 px-5 py-2.5 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 rounded-full text-sm font-medium text-neutral-700 transition-colors">
-                    <Tag className="w-4 h-4" />
-                    {shelf.label}
-                  </Link>
-                ),
-            )}
-            {c.listing.city && c.listing.state && (
-              <Link href={getPlaceCityShelfUrl(c.listing.city, c.listing.state)}
-                onClick={() => c.trackCategoryClick(`city:${c.listing.city}, ${c.listing.state}`)}
-                className="vs-shelf-block inline-flex items-center gap-2 px-5 py-2.5 bg-green-50 hover:bg-green-100 border border-green-200 rounded-full text-sm font-medium text-green-700 transition-colors">
-                <MapPin className="w-4 h-4" />
-                Places in {c.listing.city}
-              </Link>
-            )}
-          </div>
-        </div>
-      </div>
-    ),
+  // The siblings rail owns onward shelf navigation; a second browse
+  // strip duplicated the same category/city links.
+  'browse-places': () => null,
 
   'chain-locations': (c) => <ChainLocationsStrip locations={c.listing.chainLocations ?? []} />,
 
@@ -553,16 +518,18 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
       <ShelfSiblingsRail siblings={c.shelfSiblings!} city={c.listing.city} state={c.listing.state} />
     ),
 
-  'last-viewed': () => <LastViewed />,
+  'last-viewed': () => <LastViewed title="Recently viewed" showEmptyState={false} hideWhileLoading />,
 
   'suggest-add': (c) => (
-    <div className="container mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-      <AddBusinessCta
-        category={c.listing.primaryCategory || c.listing.category}
-        city={c.listing.city}
-        state={c.listing.state}
-        source={c.currentUrl}
-      />
+    <div className={`container mx-auto px-4 py-8 grid grid-cols-1 gap-6 ${c.listing.isClaimed ? 'md:grid-cols-2' : 'md:grid-cols-1 max-w-3xl'}`}>
+      {c.listing.isClaimed && (
+        <AddBusinessCta
+          category={c.listing.primaryCategory || c.listing.category}
+          city={c.listing.city}
+          state={c.listing.state}
+          source={c.currentUrl}
+        />
+      )}
       <SuggestBusinessCta
         category={c.listing.primaryCategory || c.listing.category}
         city={c.listing.city}
@@ -619,7 +586,7 @@ export function usePlacePageSetup(props: PlaceEntryEditorialLayoutProps, pageKey
       : '#claim-inquiry';
   const disclaimer = publicDisclaimer?.replace('Listed from public directories / SNAP / news. Not a claimed profile.', 'Assembled from public business information. This listing has not been claimed yet.') ||
     `${listing.businessName} is listed from public information and has not been claimed yet. Details may be incomplete.`;
-  const displayCategory = referrerShelf?.categoryLabel || listing.primaryCategory;
+  const displayCategory = listing.primaryCategory || referrerShelf?.categoryLabel;
 
   const storedSections = ((dirEntryOpts as any)?.merchantPreferences?.sections as any) ?? null;
   const pageConfig = mergeWithDefaults('place', pageKey, storedSections?.[pageKey]);

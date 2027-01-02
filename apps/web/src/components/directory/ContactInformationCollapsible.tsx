@@ -48,16 +48,6 @@ export default function ContactInformationCollapsible({
   const websiteHref = websiteUrl && !/^https?:\/\//i.test(websiteUrl)
     ? `https://${websiteUrl}`
     : websiteUrl;
-  // Count available contact methods
-  const contactCount = [
-    tenant?.phone,
-    showEmail && tenant?.email,
-    tenant?.address,
-    fullAddress?.fullAddress,
-    websiteUrl,
-    whatsappCtaNumber
-  ].filter(Boolean).length;
-
   return (
     <div className="bg-white dark:bg-neutral-800 rounded-lg border border-neutral-200 dark:border-neutral-700 overflow-hidden">
       {/* Collapsible Header */}
@@ -67,11 +57,8 @@ export default function ContactInformationCollapsible({
       >
         <div className="flex items-center gap-3">
           <h2 className="text-lg font-semibold text-neutral-900 dark:text-white">
-            Contact Us
+            Contact
           </h2>
-          <span className="text-sm text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-700 px-3 py-1 rounded-full">
-            {contactCount} contact method{contactCount !== 1 ? 's' : ''}
-          </span>
         </div>
         {isExpanded ? (
           <ChevronUp className="w-5 h-5 text-neutral-500 dark:text-neutral-400" />

@@ -4,14 +4,10 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   MapPin,
-  Phone,
   Store,
   ArrowLeft,
   ArrowRight,
   Info,
-  Tag,
-  ShoppingBasket,
-  ShieldCheck,
 } from 'lucide-react';
 import placesBrowsePublicService, {
   PlaceListing,
@@ -35,10 +31,7 @@ import {
   hasCategoryEnrichmentBand,
 } from '@/components/directory/CategoryEnrichmentSections';
 import { getPlaceCityShelfUrl } from '@/utils/slug';
-import { useStoreStatus } from '@/hooks/useStoreStatus';
-import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
-import HoursStatusMessage from '@/components/storefront/HoursStatusMessage';
-import { resolveStatusVisual } from '@/lib/store-status';
+import ShelfPlaceCard from '@/components/place/ShelfPlaceCard';
 
 interface PlaceCategoryClientProps {
   categorySlug: string;
@@ -292,10 +285,10 @@ export default function PlaceCategoryClient({
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 {places.map((place) => (
-                  <PlaceCard
+                  <ShelfPlaceCard
                     key={place.id}
                     place={place}
-                    categoryName={categoryName}
+                    contextLabel={categoryName}
                     shelfRef={`place/category/${categorySlug}`}
                   />
                 ))}
@@ -400,166 +393,6 @@ export default function PlaceCategoryClient({
         initialTeaser={marketIntelTeaser}
         showBanner={false}
       />
-    </div>
-  );
-}
-
-// ====================
-// PlaceCard — compact card for category browse pages
-// ====================
-
-function PlaceCard({
-  place,
-  categoryName,
-  shelfRef,
-}: {
-  place: PlaceListing;
-  categoryName: string;
-  shelfRef: string;
-}) {
-  const fullAddress = [place.address, place.city, place.state, place.zipCode]
-    .filter(Boolean)
-    .join(', ');
-  const { status: hoursStatus } = useStoreStatus(place.tenantId ?? undefined, true);
-  const statusVisible = resolveStatusVisual(hoursStatus) != null;
-
-  const claimHref = place.claimToken
-    ? `/place/claim/${place.claimToken}`
-    : '#claim-inquiry';
-  // Claimed listings link to their /directory entry — seeds to /place.
-  const entryHref = `/${place.listingOrigin === 'claimed' ? 'directory' : 'place'}/${place.slug}?shelf=${encodeURIComponent(shelfRef)}`;
-
-  return (
-    <div className="relative bg-white dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 overflow-hidden hover:shadow-md motion-safe:transition-shadow h-full flex flex-col">
-      {/* Logo — no empty media slab when the seed has no image. */}
-      {place.logoUrl && (
-        <div className="h-32 bg-gradient-to-br from-blue-50 to-neutral-100 dark:from-blue-900/20 dark:to-neutral-700 flex items-center justify-center">
-          <img
-            src={place.logoUrl}
-            alt={place.businessName}
-            className="h-full w-full object-cover"
-          />
-        </div>
-      )}
-
-      {/* Hours sign — hung from the card's top-right corner; over the logo band
-          when the seed has one, over the body's top edge when it doesn't. */}
-      {statusVisible && (
-        <div className="vs-hours-sign-plate absolute top-0 right-4 border border-neutral-800 dark:border-neutral-600 border-t-0 bg-transparent px-2 py-1 shadow-[2px_3px_0_0_rgba(0,0,0,0.14)]">
-          <HoursStatusBadge status={hoursStatus} />
-        </div>
-      )}
-
-      {/* Body */}
-      <div className="p-5 flex-1 flex flex-col">
-        <div className={`flex items-start justify-between gap-2 mb-2 ${statusVisible && !place.logoUrl ? 'pr-14' : ''}`}>
-          <Link
-            href={entryHref}
-            onClick={() => reportShelfListingClick(shelfRef)}
-            className="text-lg font-semibold text-neutral-900 dark:text-neutral-100 hover:text-blue-600 dark:hover:text-blue-400"
-          >
-            {place.businessName}
-          </Link>
-          {place.snapEbtReported && (
-            <span className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 font-medium flex-shrink-0">
-              <ShoppingBasket className="w-3 h-3" />
-              SNAP/EBT
-            </span>
-          )}
-        </div>
-
-        {(place.deliveryOffered || place.pickupOffered) && (
-          <div className="flex flex-wrap gap-1 mb-2">
-            {place.deliveryOffered && (
-              <span className="text-xs px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400">
-                Delivery
-              </span>
-            )}
-            {place.pickupOffered && (
-              <span className="text-xs px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400">
-                Pickup
-              </span>
-            )}
-          </div>
-        )}
-
-        <div className="flex items-center gap-1 text-xs text-neutral-500 dark:text-neutral-400 mb-3">
-          <Tag className="w-3 h-3" />
-          {categoryName}
-        </div>
-
-        {/* Hours badge hangs as a sign at the card's top-right corner. */}
-
-        {place.description && (
-          <p className="text-sm text-neutral-600 dark:text-neutral-400 line-clamp-2 mb-3">
-            {place.description}
-          </p>
-        )}
-
-        {/* Location + phone */}
-        <div className="space-y-1.5 text-sm text-neutral-600 dark:text-neutral-400">
-          {fullAddress && (
-            <div className="flex items-start gap-2">
-              <MapPin className="w-4 h-4 flex-shrink-0 mt-0.5" />
-              <span>{fullAddress}</span>
-            </div>
-          )}
-          {place.phone && (
-            <div className="flex items-center gap-2">
-              <Phone className="w-4 h-4 flex-shrink-0" />
-              <a
-                href={`tel:${place.phone}`}
-                className="hover:text-neutral-900 dark:hover:text-neutral-200"
-              >
-                {place.phone}
-              </a>
-            </div>
-          )}
-        </div>
-
-        {/* Status message — bottom of the card, above the actions */}
-        <HoursStatusMessage status={hoursStatus} className="mt-4" wrap />
-
-        {/* Actions — mt-auto pins the row to the card bottom so CTAs align
-            across the grid row regardless of content above. */}
-        <div className="mt-auto pt-4 border-t border-neutral-100 dark:border-neutral-700 flex items-center justify-between">
-          <Link
-            href={entryHref}
-            onClick={() => reportShelfListingClick(shelfRef)}
-            className="inline-flex items-center rounded-none border border-neutral-800 dark:border-neutral-600 bg-white dark:bg-neutral-900 px-3 py-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 shadow-[2px_3px_0_0_rgba(0,0,0,0.14)] hover:bg-neutral-50 dark:hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:bg-neutral-100 dark:active:bg-neutral-700 motion-safe:transition-colors"
-          >
-            View details
-            <ArrowRight className="w-4 h-4 ml-1" />
-          </Link>
-          {place.listingOrigin === 'claimed' ? (
-            <span
-              title="Verified by the owner"
-              className="text-xs font-medium text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1"
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              Claimed
-            </span>
-          ) : (
-            place.claimToken && (
-              <Link
-                href={claimHref}
-                title="Claim to verify your details and keep the listing current"
-                className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"
-              >
-                <ShieldCheck className="w-3.5 h-3.5" />
-                Claim this listing
-              </Link>
-            )
-          )}
-        </div>
-
-        {/* Disclaimer */}
-        {place.publicDisclaimer && (
-          <p className="mt-3 text-xs text-neutral-400 dark:text-neutral-500 italic">
-            {place.publicDisclaimer.replace('Listed from public directories / SNAP / news. Not a claimed profile.', 'Assembled from public business information. This listing has not been claimed yet.')}
-          </p>
-        )}
-      </div>
     </div>
   );
 }

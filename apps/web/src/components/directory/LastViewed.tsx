@@ -120,6 +120,9 @@ interface LastViewedProps {
   limit?: number;
   entityType?: 'all' | 'store' | 'product';
   showEmptyState?: boolean;
+  /** Wait for the history response before rendering anything — for surfaces
+   *  where a cold visitor must never see a skeleton or empty state. */
+  hideWhileLoading?: boolean;
   currentProductId?: string; // Exclude this product from the list
 }
 
@@ -129,6 +132,7 @@ export default function LastViewed({
   limit = 6,
   entityType = 'all',
   showEmptyState = true,
+  hideWhileLoading = false,
   currentProductId
 }: LastViewedProps) {
   
@@ -296,6 +300,10 @@ export default function LastViewed({
 
     fetchLastViewed();
   }, [userId, sessionId, limit, entityType]);
+
+  if (hideWhileLoading && loading) {
+    return null;
+  }
 
   // Don't render if no items and not showing empty state
   if (!loading && items.length === 0 && !showEmptyState) {
@@ -589,7 +597,7 @@ export default function LastViewed({
               return stores.length > 0 && (
                 <div>
                   {entityType === 'all' && (
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Recently Viewed Stores</h3>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Stores</h3>
                 )}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {stores.map((item, index) => {
