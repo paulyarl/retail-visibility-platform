@@ -167,6 +167,7 @@ export const DIRECTORY_SECTION_META: Record<string, SectionMeta> = {
   gallery: { key: 'gallery', surface: 'directory', label: 'Photo Gallery', description: 'Listing photos.', pages: ['entry', 'about', 'photos'], editableFields: [{ key: 'heading', label: 'Heading', type: 'text' }] },
   categories: { key: 'categories', surface: 'directory', label: 'Product Categories', description: 'Collapsible product category list.', pages: ['entry'] },
   reviews: { key: 'reviews', surface: 'directory', label: 'Reviews', description: 'Store ratings and reviews.', pages: ['entry', 'reviews'], editableFields: [{ key: 'heading', label: 'Heading', type: 'text' }] },
+  'curated-reviews': { key: 'curated-reviews', surface: 'directory', label: 'Curated Public Reviews', description: 'Analyst-curated verbatim reviews from public sources.', pages: ['reviews'] },
   faq: { key: 'faq', surface: 'directory', label: 'FAQ', description: 'FAQ accordion.', pages: ['entry'] },
   keywords: { key: 'keywords', surface: 'directory', label: 'Keyword Tags', description: 'SEO keyword tag links.', pages: ['entry'] },
   'qr-share': { key: 'qr-share', surface: 'directory', label: 'QR Share', description: 'QR code share card and claim report CTA.', pages: ['entry'] },

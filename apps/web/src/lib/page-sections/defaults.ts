@@ -132,6 +132,7 @@ export const DEFAULT_PAGE_CONFIGS: Record<SurfaceKey, Record<string, PageConfig>
       sections: [
         { key: 'entry-header' },
         { key: 'reviews' },
+        { key: 'curated-reviews' },
       ],
     },
   },

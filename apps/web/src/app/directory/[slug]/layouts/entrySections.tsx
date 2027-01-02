@@ -6,6 +6,7 @@ import Link from 'next/link';
 import RelatedStores from '@/components/directory/RelatedStores';
 import ChainLocationsStrip from '@/components/directory/ChainLocationsStrip';
 import DirectoryActions from '@/components/directory/DirectoryActions';
+import { CuratedPublicReviewsSection } from '@/components/reviews/CuratedPublicReviewsSection';
 import StoreRatingsSection from '@/components/directory/StoreRatingsSection';
 import GoogleMapEmbed from '@/components/shared/GoogleMapEmbed';
 import BusinessHoursCollapsible from '@/components/storefront/BusinessHoursCollapsible';
@@ -452,6 +453,15 @@ export const ENTRY_SECTION_RENDERERS: Record<string, (c: EntrySectionCtx, props?
   reviews: (c) =>
     !c.showStatusPanel && (
       <div id="reviews-section" className="flex w-full"><StoreRatingsSection tenantId={c.listing.tenantId} showWriteReview={true} /></div>
+    ),
+
+  // Analyst-curated verbatim public reviews (spec CURATED_PUBLIC_REVIEWS_PROJECTION_SPEC).
+  // On the entry page this renders in StoreDetailClient's trailing chrome; the
+  // section key exists so the Reviews sub-page can carry it too. Self-hides
+  // when the endpoint reports no rows.
+  'curated-reviews': (c) =>
+    !c.showStatusPanel && (
+      <CuratedPublicReviewsSection slug={c.listing.slug} surface="directory" businessName={c.listing.businessName} />
     ),
 
   faq: (c) =>
