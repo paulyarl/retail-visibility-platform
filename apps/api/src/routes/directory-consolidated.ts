@@ -92,6 +92,9 @@ router.get('/consolidated/:slug', async (req: Request, res: Response) => {
           dll.listing_origin,
           dll.public_disclaimer,
           dll.attributes,
+          -- Store-photo count for data-aware surface chrome (e.g. the /place
+          -- Photos tab hides when the seed has no photos — spec S6).
+          (SELECT COUNT(*) FROM directory_photos dp WHERE dp.listing_id = dll.id) AS photo_count,
           dll.delivery_offered,
           dll.pickup_offered,
           dll.fulfillment_as_of,
@@ -473,6 +476,7 @@ router.get('/consolidated/:slug', async (req: Request, res: Response) => {
       primaryCategory: listing.primary_category,
       secondaryCategories: secondaryProjected ? listing.secondary_categories : [],
       logoUrl: listing.logo_url,
+      photoCount: Number((listing as any).photo_count ?? 0),
       description: listing.description,
       // Merchant's About-section preference (migration 383): 'owner' means
       // their seo_description wins over the audit-composed public narrative.

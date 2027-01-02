@@ -112,12 +112,19 @@ export class DirectoryPresencePublicService extends PublicApiSingleton {
     return DirectoryPresencePublicService.instance;
   }
 
-  /** Track a single engagement event. Fire-and-forget — never throws. */
-  async trackEvent(slug: string, event: DirectoryPresenceEventPayload): Promise<void> {
+  /** Track a single engagement event. Fire-and-forget — never throws.
+   *  `forwardHeaders` carries the visitor's UA/referrer/IP/geo for
+   *  server-side calls (scanTrackingHeaders) so the API doesn't record the
+   *  web host's own metadata. */
+  async trackEvent(
+    slug: string,
+    event: DirectoryPresenceEventPayload,
+    forwardHeaders?: Record<string, string>,
+  ): Promise<void> {
     try {
       await this.makeDefaultRequest<any>(
         `/api/public/directory/places/${encodeURIComponent(slug)}/events`,
-        { method: 'POST', body: JSON.stringify(event) },
+        { method: 'POST', body: JSON.stringify(event), headers: forwardHeaders },
         undefined,
         0,
       );

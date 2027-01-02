@@ -98,8 +98,13 @@ function mapShelfItems(
  */
 const UNLISTED_HOURS_STATUS: HoursStatusData = { status: 'unlisted', label: 'Hours not listed yet' };
 
-function directionsUrl(address: string): string {
-  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`;
+/**
+ * Short platform redirect rendered by the Directions links — the route
+ * handler resolves the address + records directions_clicked server-side
+ * and 307s to Google, so the status bar shows a short visibleshelf URL.
+ */
+function directionsHref(slug: string): string {
+  return `/place/${encodeURIComponent(slug)}/directions`;
 }
 
 export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?: Record<string, unknown>) => React.ReactNode> = {
@@ -149,7 +154,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
           )}
           {(c.fullAddress || c.listing.address) && (
             <a
-              href={directionsUrl(c.fullAddress || c.listing.address)}
+              href={directionsHref(c.slug)}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => c.trackExternalClick('directions')}
@@ -251,6 +256,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
         <GoogleMapEmbed
           address={c.fullAddress || c.listing.address}
           businessName={c.listing.businessName}
+          directionsHref={directionsHref(c.slug)}
         />
       </div>
     ),
@@ -584,10 +590,15 @@ export function usePlacePageSetup(props: PlaceEntryEditorialLayoutProps, pageKey
   const shelfQs = referrerShelf?.shelfRef
     ? `?shelf=${encodeURIComponent(referrerShelf.shelfRef)}`
     : '';
-  const nav = buildPlaceNav(storedSections, listing.slug || slug).map((item) => ({
-    ...item,
-    href: `${item.href}${shelfQs}`,
-  }));
+  const nav = buildPlaceNav(storedSections, listing.slug || slug)
+    // Photos tab is data-aware (spec S6): a seed with no store photos gets
+    // no dead-end tab. `undefined` means the API didn't report a count —
+    // fail open and keep the tab.
+    .filter((item) => !(item.href.endsWith('/photos') && (listing as any).photoCount === 0))
+    .map((item) => ({
+      ...item,
+      href: `${item.href}${shelfQs}`,
+    }));
 
   const ctx: PlaceSectionCtx = {
     ...props,

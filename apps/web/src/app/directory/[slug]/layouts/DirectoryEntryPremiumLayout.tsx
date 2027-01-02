@@ -319,7 +319,7 @@ export const PREMIUM_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, props?
     !c.showStatusPanel && c.showsMap && c.listing.address && (
       <div id="map-section" className="bg-white rounded-xl p-6 border border-stone-200">
         <h3 className="vs-section-plaque text-sm mb-4">Location</h3>
-        <GoogleMapEmbed address={c.fullAddress || c.listing.address} businessName={c.listing.businessName} />
+        <GoogleMapEmbed address={c.fullAddress || c.listing.address} businessName={c.listing.businessName} directionsHref={`/directory/${encodeURIComponent(c.listing.slug || c.slugForRelated)}/directions`} />
       </div>
     ),
 

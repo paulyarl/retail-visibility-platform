@@ -284,7 +284,7 @@ export const ENTRY_SECTION_RENDERERS: Record<string, (c: EntrySectionCtx, props?
       <div className="bg-white rounded-lg shadow-sm p-6">
         <div id="map-section" className="flex w-full h-0.5 bg-gradient-to-r from-transparent via-blue-500 to-transparent" />
         <h2 className="vs-section-plaque text-sm mb-4">Our Location</h2>
-        <GoogleMapEmbed address={c.fullAddress || c.listing.address} businessName={c.listing.businessName} />
+        <GoogleMapEmbed address={c.fullAddress || c.listing.address} businessName={c.listing.businessName} directionsHref={`/directory/${encodeURIComponent(c.listing.slug || c.slugForRelated)}/directions`} />
       </div>
     ),
 

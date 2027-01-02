@@ -9,6 +9,10 @@ interface GoogleMapEmbedProps {
   className?: string;
   height?: string;
   showDirections?: boolean;
+  /** Short platform redirect link (/{surface}/{slug}/directions) rendered as
+   *  the buttons' href — the status bar shows it instead of the raw Google
+   *  query, and the redirect records the click server-side. */
+  directionsHref?: string;
 }
 
 
@@ -18,7 +22,8 @@ export default function GoogleMapEmbed({
   businessName,
   className = "",
   height = "h-64",
-  showDirections = true 
+  showDirections = true,
+  directionsHref,
 }: GoogleMapEmbedProps) {
   const [apiKey, setApiKey] = useState<string | undefined>(undefined);
   const [isClient, setIsClient] = useState(false);
@@ -63,6 +68,10 @@ export default function GoogleMapEmbed({
   const query = businessName?.trim() ? `${businessName.trim()}, ${address}` : address;
   const embedUrl = `https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=${encodeURIComponent(query)}`;
   const directionsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+  // Short-link override: the platform redirect 307s to the same intents —
+  // bare href = directions UI, ?view=map = the place result.
+  const directionsLink = directionsHref ?? directionsUrl;
+  const mapLink = directionsHref ? `${directionsHref}?view=map` : directionsUrl;
 /* 
   console.log('[GoogleMapEmbed] Full details:', {
     hasApiKey: !!apiKey,
@@ -107,7 +116,7 @@ export default function GoogleMapEmbed({
       {showDirections && (
         <div className="mt-4 flex flex-wrap gap-2">
           <a
-            href={directionsUrl}
+            href={directionsLink}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
@@ -118,7 +127,7 @@ export default function GoogleMapEmbed({
             Get Directions
           </a>
           <a
-            href={directionsUrl}
+            href={mapLink}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors text-sm font-medium"

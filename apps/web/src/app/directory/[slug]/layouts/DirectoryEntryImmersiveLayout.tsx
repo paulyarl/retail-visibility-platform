@@ -313,7 +313,7 @@ export const IMMERSIVE_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, prop
     !c.showStatusPanel && c.showsMap && c.listing.address && (
       <div id="map-section" className="bg-gray-900/50 rounded-2xl p-6 border border-gray-800">
         <h3 className="vs-section-plaque text-sm mb-4">Location</h3>
-        <GoogleMapEmbed address={c.fullAddress || c.listing.address} businessName={c.listing.businessName} />
+        <GoogleMapEmbed address={c.fullAddress || c.listing.address} businessName={c.listing.businessName} directionsHref={`/directory/${encodeURIComponent(c.listing.slug || c.slugForRelated)}/directions`} />
       </div>
     ),
 

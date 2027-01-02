@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { notFound, permanentRedirect } from 'next/navigation';
 
 import { directoryService } from '@/services/DirectorySingletonService';
@@ -152,3 +153,10 @@ export async function getBusinessHours(listing: any) {
 
   return null;
 }
+
+/**
+ * React-cached variant — generateMetadata and the page share one data
+ * assembly per request, so metadata titles can use the business name (C-30)
+ * without doubling the listing/sidecar fetches.
+ */
+export const getCachedPlacePageData = cache(getPlacePageData);

@@ -311,7 +311,7 @@ export const EDITORIAL_ENTRY_RENDERERS: Record<string, (c: EntrySectionCtx, prop
     !c.showStatusPanel && c.showsMap && c.listing.address && (
       <div id="map-section" className="bg-neutral-50 rounded-xl p-6">
         <h3 className="vs-section-plaque text-sm mb-4">Location</h3>
-        <GoogleMapEmbed address={c.fullAddress || c.listing.address} businessName={c.listing.businessName} />
+        <GoogleMapEmbed address={c.fullAddress || c.listing.address} businessName={c.listing.businessName} directionsHref={`/directory/${encodeURIComponent(c.listing.slug || c.slugForRelated)}/directions`} />
       </div>
     ),
 
