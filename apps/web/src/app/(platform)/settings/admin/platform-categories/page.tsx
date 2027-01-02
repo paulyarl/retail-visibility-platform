@@ -8,6 +8,7 @@ import PageHeader from '@/components/PageHeader';
 import GoogleCategorySelector from '@/components/categories/GoogleCategorySelector';
 import CategoryCoverageBadge from '@/components/categories/CategoryCoverageBadge';
 import { clientLogger } from '@/lib/client-logger';
+import EmojiIcon from '@/components/shared/EmojiIcon';
 
 interface PlatformCategory {
   id: string;
@@ -503,7 +504,7 @@ export default function PlatformCategoriesPage() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
-                      <span className="text-2xl">{category.icon_emoji}</span>
+                      <EmojiIcon emoji={category.icon_emoji} alt={category.name} className="w-6 h-6" />
                       <div>
                         <div className="text-sm font-medium text-gray-900 dark:text-white">
                           {category.name}
@@ -696,7 +697,7 @@ export default function PlatformCategoriesPage() {
                   </label>
                   <div className="flex items-center gap-2 mb-3">
                     <div className="flex-1 flex items-center gap-2 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700">
-                      <span className="text-2xl">{formData.iconEmoji}</span>
+                      <EmojiIcon emoji={formData.iconEmoji} className="w-6 h-6" />
                       <input
                         type="text"
                         value={formData.iconEmoji}
@@ -728,7 +729,7 @@ export default function PlatformCategoriesPage() {
                               }`}
                               title={icon}
                             >
-                              {icon}
+                              <EmojiIcon emoji={icon} className="w-5 h-5" />
                             </button>
                           ))}
                         </div>

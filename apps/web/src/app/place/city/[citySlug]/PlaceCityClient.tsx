@@ -21,6 +21,7 @@ import LocationBrowseTracker from '@/components/tracking/LocationBrowseTracker';
 import { reportShelfListingClick } from '@/services/DirectoryPresencePublicService';
 import type { CityMarketIntelTeaser } from '@/services/MarketIntelSurfaceService';
 import ShelfPlaceCard from '@/components/place/ShelfPlaceCard';
+import EmojiIcon from '@/components/shared/EmojiIcon';
 import type {
   CityShelfResponse,
   LocationEnrichmentResponse,
@@ -311,7 +312,7 @@ export default function PlaceCityClient({ citySlug: citySlugProp, marketIntelTea
                       href={`/place/category/${c.slug}${marketQs}`}
                       className="inline-flex items-center gap-1 px-3 py-1.5 bg-white border border-neutral-200 rounded-full text-sm hover:bg-neutral-50"
                     >
-                      {c.iconEmoji && <span>{c.iconEmoji}</span>}
+                      {c.iconEmoji && <EmojiIcon emoji={c.iconEmoji} alt={c.category} className="w-4 h-4" />}
                       <span>{c.category}</span>
                       {shelfCountsAreComplete && (
                         <span className="text-neutral-400">({c.places.length})</span>
@@ -329,7 +330,7 @@ export default function PlaceCityClient({ citySlug: citySlugProp, marketIntelTea
                 <section id={`shelf-${cat.slug}`}>
                   <div className="flex items-baseline justify-between gap-3 mb-3">
                     <h2 className="text-xl font-semibold text-neutral-900">
-                      {cat.iconEmoji && <span className="mr-2">{cat.iconEmoji}</span>}
+                      {cat.iconEmoji && <EmojiIcon emoji={cat.iconEmoji} alt={cat.category} className="w-5 h-5 inline-block mr-1.5" />}
                       {cat.category}
                     </h2>
                     <Link

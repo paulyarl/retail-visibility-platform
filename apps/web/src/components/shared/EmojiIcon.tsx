@@ -20,16 +20,18 @@ import { useEffect, useState } from 'react';
 const LOCAL_BASE = '/twemoji';
 const CDN_BASE = 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg';
 
-/** Emoji → twemoji asset codepoint. A trailing U+FE0F variation selector is
- *  dropped (bare `❤️` serves as `2764.svg`); an internal FE0F inside a ZWJ
- *  sequence is kept (`🏳️‍🌈` → `1f3f3-fe0f-200d-1f308.svg`). */
+/** Emoji → twemoji asset codepoint. The variation selector U+FE0F is dropped
+ *  for non-ZWJ sequences (`❤️` → `2764.svg`, `1⃣` → `31-20e3.svg`) but kept
+ *  wherever it appears in ZWJ sequences (`🏳️‍🌈` → `1f3f3-fe0f-200d-1f308.svg`,
+ *  `👨‍⚕️` → `1f468-200d-2695-fe0f.svg`) — that is the filename convention
+ *  jdecked/twemoji ships. */
 export function twemojiCodePoint(emoji: string): string {
   const points: string[] = [];
   for (const ch of emoji.trim()) {
     points.push(ch.codePointAt(0)!.toString(16));
   }
-  if (points[points.length - 1] === 'fe0f') points.pop();
-  return points.join('-');
+  const hasZwj = points.includes('200d');
+  return points.filter((p) => hasZwj || p !== 'fe0f').join('-');
 }
 
 export default function EmojiIcon({

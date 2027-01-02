@@ -14,6 +14,7 @@ import ListingClaimBadge from '@/components/directory/ListingClaimBadge';
 import SuggestionBadge from '@/components/directory/SuggestionBadge';
 import { getDirectoryListingUrl } from '@/utils/slug';
 import { reportShelfListingClick } from '@/services/DirectoryPresencePublicService';
+import EmojiIcon from '@/components/shared/EmojiIcon';
 import {
   resolveDirectoryShelfForLabel,
   directoryShelfHrefFor,
@@ -241,7 +242,7 @@ export function StoreCard({
               ) : (
                 <div className="w-full h-full flex items-center justify-center bg-blue-100 dark:bg-blue-900/30">
                   {store.categoryIcon ? (
-                    <span className="text-3xl" role="img" aria-label={formattedCategory}>{store.categoryIcon}</span>
+                    <EmojiIcon emoji={store.categoryIcon} alt={formattedCategory} className="w-7 h-7" />
                   ) : (
                     <Package className="w-8 h-8 text-blue-600 dark:text-blue-400" />
                   )}
@@ -438,7 +439,7 @@ export function StoreCard({
                 ) : (
                   <div className="w-16 h-16 bg-gray-200 dark:bg-gray-700 rounded-lg flex items-center justify-center">
                     {store.categoryIcon ? (
-                      <span className="text-2xl" role="img" aria-label={formattedCategory}>{store.categoryIcon}</span>
+                      <EmojiIcon emoji={store.categoryIcon} alt={formattedCategory} className="w-6 h-6" />
                     ) : (
                       <Package className="w-8 h-8 text-gray-400" />
                     )}
@@ -568,7 +569,7 @@ export function StoreCard({
           ) : (
             <div className="w-12 h-12 bg-gray-200 dark:bg-gray-700 rounded-lg flex items-center justify-center flex-shrink-0">
               {store.categoryIcon ? (
-                <span className="text-xl" role="img" aria-label={formattedCategory}>{store.categoryIcon}</span>
+                <EmojiIcon emoji={store.categoryIcon} alt={formattedCategory} className="w-5 h-5" />
               ) : (
                 <Package className="w-6 h-6 text-gray-400" />
               )}

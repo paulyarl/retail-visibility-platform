@@ -28,6 +28,7 @@ import {
   hasCategoryEnrichmentBand,
 } from '@/components/directory/CategoryEnrichmentSections';
 import { clientLogger } from '@/lib/client-logger';
+import EmojiIcon from '@/components/shared/EmojiIcon';
 
 // Dynamically import Google Maps to avoid SSR issues
 const DirectoryMapGoogle = dynamic(() => import('@/components/directory/DirectoryMapGoogle'), {
@@ -271,7 +272,7 @@ export default function CategoryViewClient({
         icon={
           <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
             {category?.icon ? (
-              <span className="text-2xl" role="img" aria-label={category.name}>{category.icon}</span>
+              <EmojiIcon emoji={category.icon} alt={category.name} className="w-6 h-6" />
             ) : (
               <Store className="w-5 h-5 text-blue-600 dark:text-blue-400" />
             )}

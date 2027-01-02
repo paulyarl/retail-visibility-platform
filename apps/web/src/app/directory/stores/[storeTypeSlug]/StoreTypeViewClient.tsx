@@ -15,6 +15,7 @@ import { PoweredByFooter } from '@/components/PoweredByFooter';
 import { MarketIntelBanner } from '@/components/place/MarketIntelBanner';
 import { recommendationsService } from '@/services/RecommendationsSingletonService';
 import placesBrowsePublicService from '@/services/PlacesBrowsePublicService';
+import EmojiIcon from '@/components/shared/EmojiIcon';
 import { clientLogger } from '@/lib/client-logger';
 
 // Dynamically import Google Maps to avoid SSR issues
@@ -456,7 +457,7 @@ function ThinShelfRouter({ displayName, active }: { displayName: string; active:
             href={`/place/category/${s.slug}`}
             className="inline-flex items-center gap-1 px-3 py-1.5 bg-neutral-50 dark:bg-neutral-700 border border-neutral-200 dark:border-neutral-600 rounded-full text-sm hover:bg-neutral-100 dark:hover:bg-neutral-600"
           >
-            {s.iconEmoji && <span>{s.iconEmoji}</span>}
+            {s.iconEmoji && <EmojiIcon emoji={s.iconEmoji} alt={s.category} className="w-4 h-4" />}
             <span>{s.category}</span>
             <span className="text-neutral-400">({s.placeCount})</span>
           </Link>

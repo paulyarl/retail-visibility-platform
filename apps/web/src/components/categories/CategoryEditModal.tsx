@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Modal, ModalFooter, Button, Input } from '@/components/ui';
 import { tenantCategoriesService, type GoogleTaxonomyCategory } from '@/services/TenantCategoriesService';
 import { clientLogger } from '@/lib/client-logger';
+import EmojiIcon from '@/components/shared/EmojiIcon';
 
 interface TaxonomyResult {
   id: string;
@@ -289,12 +290,15 @@ export function CategoryEditModal({
         {/* Icon Emoji */}
         <div>
           <label className="block text-sm font-medium text-neutral-700 mb-1">Icon Emoji</label>
-          <input
-            value={formIconEmoji}
-            onChange={(e) => setFormIconEmoji(e.target.value)}
-            placeholder="📦"
-            className="w-20 border border-neutral-300 rounded-md px-3 py-2 text-center text-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
-          />
+          <div className="flex items-center gap-2">
+            <input
+              value={formIconEmoji}
+              onChange={(e) => setFormIconEmoji(e.target.value)}
+              placeholder="📦"
+              className="w-20 border border-neutral-300 rounded-md px-3 py-2 text-center text-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
+            />
+            {formIconEmoji && <EmojiIcon emoji={formIconEmoji} className="w-6 h-6" />}
+          </div>
         </div>
 
         {/* Description */}

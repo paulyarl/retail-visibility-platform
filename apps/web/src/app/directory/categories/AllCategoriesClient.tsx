@@ -9,6 +9,7 @@ import { MarketIntelBanner } from '@/components/place/MarketIntelBanner';
 import { recommendationsService } from '@/services/RecommendationsSingletonService';
 import type { NationalCategoryRosterEntry } from '@/services/PlacesBrowsePublicService';
 import { clientLogger } from '@/lib/client-logger';
+import EmojiIcon from '@/components/shared/EmojiIcon';
 
 interface Category {
   id: string;
@@ -194,7 +195,11 @@ export default function AllCategoriesClient({
                   className="flex items-start gap-3 p-4 rounded-lg border border-neutral-200 dark:border-neutral-700 hover:border-blue-300 dark:hover:border-blue-600 hover:bg-neutral-50 dark:hover:bg-neutral-700/50 transition-all bg-white dark:bg-neutral-800"
                 >
                   <div className="shrink-0 w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-2xl">
-                    {category.icon || <Package className="w-5 h-5 text-blue-600 dark:text-blue-400" />}
+                    {category.icon ? (
+                      <EmojiIcon emoji={category.icon} alt={category.name} className="w-6 h-6" />
+                    ) : (
+                      <Package className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                    )}
                   </div>
                   <div className="flex-1 text-left min-w-0">
                     <h3 className="font-medium text-neutral-900 dark:text-white text-sm truncate">

@@ -18,6 +18,7 @@ import { getDirectoryListingUrl } from '@/utils/slug';
 import { platformOrigin } from '@/lib/storefront-routing';
 import { useIsTenantHost, useTenantStorefrontUrl } from '@/components/storefront/StorefrontUrlContext';
 import { reportShelfListingClick } from '@/services/DirectoryPresencePublicService';
+import EmojiIcon from '@/components/shared/EmojiIcon';
 
 export interface DirectoryListing {
   id: string;
@@ -244,7 +245,7 @@ export function UnifiedStoreCard({
                   ) : (
                     <div className="w-12 h-12 bg-gray-200 dark:bg-gray-700 rounded-lg flex items-center justify-center">
                       {listing.category?.icon ? (
-                        <span className="text-xl" role="img" aria-label={listing.category.name}>{listing.category.icon}</span>
+                        <EmojiIcon emoji={listing.category.icon} alt={listing.category.name} className="w-5 h-5" />
                       ) : (
                         <Package className="w-6 h-6 text-gray-400" />
                       )}
@@ -402,7 +403,7 @@ export function UnifiedStoreCard({
               ) : (
                 <div className="w-20 h-20 bg-white dark:bg-gray-800 rounded-lg flex items-center justify-center shadow-lg">
                   {listing.category?.icon ? (
-                    <span className="text-4xl" role="img" aria-label={listing.category.name}>{listing.category.icon}</span>
+                    <EmojiIcon emoji={listing.category.icon} alt={listing.category.name} className="w-9 h-9" />
                   ) : (
                     <Store className="w-10 h-10 text-blue-600 dark:text-blue-400" />
                   )}

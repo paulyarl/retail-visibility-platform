@@ -29,10 +29,12 @@ const SOURCES = [
 // Bare pictographs + optional VS16, joined by ZWJ for sequences (🏳️‍🌈, 🐕‍🦺).
 const EMOJI_RE = /\p{Extended_Pictographic}(?:️)?(?:‍\p{Extended_Pictographic}(?:️)?)*/gu;
 
+// FE0F is dropped for non-ZWJ sequences (2764.svg, 31-20e3.svg) but kept in
+// ZWJ sequences (1f3f3-fe0f-200d-1f308.svg) — twemoji's file convention.
 function codePoint(emoji) {
   const pts = [...emoji.trim()].map((c) => c.codePointAt(0).toString(16));
-  if (pts[pts.length - 1] === 'fe0f') pts.pop();
-  return pts.join('-');
+  const hasZwj = pts.includes('200d');
+  return pts.filter((p) => hasZwj || p !== 'fe0f').join('-');
 }
 
 function collect() {

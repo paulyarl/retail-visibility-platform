@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { calculatePopularityScore, SCORING_PRESETS, type CategoryMetrics, useSortedCategories } from '@/utils/popularityScoring';
 import { usePlatformUrl } from '@/components/storefront/StorefrontUrlContext';
+import EmojiIcon from '@/components/shared/EmojiIcon';
 
 interface GBPCategory {
   categorySlug: string;
@@ -75,9 +76,7 @@ export default function GBPCategoryBrowser({ gbpCategories, className = '' }: GB
               className="flex items-center gap-3 p-3 rounded-lg border border-purple-200 dark:border-purple-700/50 bg-linear-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 hover:shadow-md transition-all duration-200 group"
             >
               <div className="flex items-center gap-2 flex-1">
-                <span className="text-lg">
-                  {originalCategory.categoryIcon || '🏢'}
-                </span>
+                <EmojiIcon emoji={originalCategory.categoryIcon || '🏢'} alt={originalCategory.categoryName} className="w-5 h-5" />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="font-medium text-gray-900 dark:text-gray-100 truncate group-hover:text-purple-700 dark:group-hover:text-purple-300">

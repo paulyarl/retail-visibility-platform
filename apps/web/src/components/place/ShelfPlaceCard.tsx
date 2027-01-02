@@ -14,6 +14,7 @@ import { reportShelfListingClick } from '@/services/DirectoryPresencePublicServi
 import { useStoreStatus } from '@/hooks/useStoreStatus';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
 import HoursStatusMessage from '@/components/storefront/HoursStatusMessage';
+import EmojiIcon from '@/components/shared/EmojiIcon';
 import { resolveStatusVisual } from '@/lib/store-status';
 
 export interface ShelfPlaceCardListing {
@@ -100,7 +101,7 @@ export default function ShelfPlaceCard({
           <div className="flex items-start gap-2.5 min-w-0">
             {!place.logoUrl && place.iconEmoji && (
               <div className="w-9 h-9 rounded-lg bg-neutral-100 dark:bg-neutral-700 flex items-center justify-center flex-shrink-0 text-lg">
-                <span role="img" aria-label={contextLabel || 'category'}>{place.iconEmoji}</span>
+                <EmojiIcon emoji={place.iconEmoji} alt={contextLabel || 'category'} className="w-5 h-5" />
               </div>
             )}
             <Link

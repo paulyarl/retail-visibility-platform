@@ -32,6 +32,7 @@ import {
 } from '@/components/directory/CategoryEnrichmentSections';
 import { getPlaceCityShelfUrl, slugsMatch } from '@/utils/slug';
 import ShelfPlaceCard from '@/components/place/ShelfPlaceCard';
+import EmojiIcon from '@/components/shared/EmojiIcon';
 
 interface PlaceCategoryClientProps {
   categorySlug: string;
@@ -200,7 +201,7 @@ export default function PlaceCategoryClient({
         icon={
           <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
             {categoryIcon ? (
-              <span className="text-2xl" role="img" aria-label={categoryName}>{categoryIcon}</span>
+              <EmojiIcon emoji={categoryIcon} alt={categoryName} className="w-6 h-6" />
             ) : (
               <Store className="w-5 h-5 text-blue-600 dark:text-blue-400" />
             )}
