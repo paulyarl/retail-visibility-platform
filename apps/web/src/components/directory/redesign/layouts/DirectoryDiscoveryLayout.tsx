@@ -179,7 +179,7 @@ export default function DirectoryDiscoveryLayout({ data }: DirectoryLayoutProps)
 
         {/* Location packet band — Shopping / Browse by Area / Metro / FAQ /
             Explore shelves rail. City parity with /place/city/[citySlug]. */}
-        {!data.activeCategory && data.marketCity && hasLocationEnrichmentBand(data.locationEnrichment) && (
+        {!data.activeCategory && data.marketCity && hasLocationEnrichmentBand(data.locationEnrichment, data.nearbyMarkets) && (
           <div className="mt-12 border-t border-neutral-200 dark:border-neutral-800 pt-10">
             <LocationEnrichmentBand
               enrichment={data.locationEnrichment}
@@ -187,6 +187,7 @@ export default function DirectoryDiscoveryLayout({ data }: DirectoryLayoutProps)
               state={data.marketState}
               shelfIndex={data.locationShelfIndex}
               shelfMode="directory"
+              nearby={data.nearbyMarkets}
             />
           </div>
         )}

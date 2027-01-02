@@ -160,6 +160,7 @@ export interface DirectoryData {
   // market the packet was fetched for.
   locationEnrichment: LocationEnrichmentResponse | null;
   locationShelfIndex: DirectoryShelfIndexEntry[];
+  nearbyMarkets: { city: string; state: string; count: number }[];
   marketCity: string | null;
   marketState: string | null;
 

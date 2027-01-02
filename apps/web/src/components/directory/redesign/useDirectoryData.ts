@@ -265,6 +265,9 @@ export function useDirectoryData(): DirectoryData {
   const [locationShelfIndex, setLocationShelfIndex] = useState<
     DirectoryShelfIndexEntry[]
   >([]);
+  const [nearbyMarkets, setNearbyMarkets] = useState<
+    { city: string; state: string; count: number }[]
+  >([]);
 
   // --- UI state ---
   const [viewMode, setViewModeState] = useState<DirectoryViewMode>('grid');
@@ -432,17 +435,31 @@ export function useDirectoryData(): DirectoryData {
     if (activeCategory || !marketCity || !marketState) {
       setLocationEnrichment(null);
       setLocationShelfIndex([]);
+      setNearbyMarkets([]);
       return;
     }
     let cancelled = false;
     (async () => {
-      const [packet, mv] = await Promise.all([
+      const [packet, mv, locs] = await Promise.all([
         placesBrowsePublicService.getLocationEnrichment(marketCity, marketState),
         recommendationsService.getDirectoryMVCategories(),
+        recommendationsService.getLocations().catch(() => null),
       ]);
       if (cancelled) return;
       setLocationEnrichment(packet);
       setLocationShelfIndex(mv?.categories ?? []);
+      // "Explore markets" rail — same resolution as /directory/location:
+      // every other market with listings, nearest-neighbor ordering is the
+      // API's own order; capped at 6.
+      setNearbyMarkets(
+        (locs?.locations ?? [])
+          .filter(
+            (loc: any) =>
+              loc.city.toLowerCase() !== marketCity.toLowerCase() ||
+              loc.state.toLowerCase() !== marketState.toLowerCase(),
+          )
+          .slice(0, 6),
+      );
     })();
     return () => {
       cancelled = true;
@@ -565,6 +582,7 @@ export function useDirectoryData(): DirectoryData {
     categoryShelfIndex,
     locationEnrichment,
     locationShelfIndex,
+    nearbyMarkets,
     marketCity,
     marketState,
     activeFeatured: activeFeatured ?? undefined,

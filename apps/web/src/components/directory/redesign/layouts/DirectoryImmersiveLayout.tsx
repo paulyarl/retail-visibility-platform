@@ -226,7 +226,7 @@ export default function DirectoryImmersiveLayout({ data }: DirectoryLayoutProps)
 
       {/* Location packet band — full width below the split view, same as
           the category band. City parity with /place/city/[citySlug]. */}
-      {!data.activeCategory && data.marketCity && hasLocationEnrichmentBand(data.locationEnrichment) && (
+      {!data.activeCategory && data.marketCity && hasLocationEnrichmentBand(data.locationEnrichment, data.nearbyMarkets) && (
         <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-8">
           <div className="border-t border-neutral-200 dark:border-neutral-800 pt-10">
             <LocationEnrichmentBand
@@ -235,6 +235,7 @@ export default function DirectoryImmersiveLayout({ data }: DirectoryLayoutProps)
               state={data.marketState}
               shelfIndex={data.locationShelfIndex}
               shelfMode="directory"
+              nearby={data.nearbyMarkets}
             />
           </div>
         </div>
