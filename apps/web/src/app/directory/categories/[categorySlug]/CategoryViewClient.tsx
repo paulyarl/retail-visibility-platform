@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Map, Grid3x3, List } from 'lucide-react';
+import { Map, Grid3x3, List, Store } from 'lucide-react';
 import Link from 'next/link';
 import { DirectoryGrid } from '@/components/directory/DirectoryGrid';
 import { DirectoryList } from '@/components/directory/DirectoryList';
@@ -50,6 +50,11 @@ interface DirectoryListing {
   logoUrl?: string;
   primaryCategory?: string;
   gbpPrimaryCategoryName?: string;
+  category?: {
+    name: string;
+    slug: string;
+    icon?: string;
+  };
   ratingAvg: number;
   ratingCount: number;
   productCount: number;
@@ -78,6 +83,7 @@ interface Category {
   name: string;
   slug: string;
   googleCategoryId: string | null;
+  icon?: string | null;
   storeCount: number;
   primaryStoreCount?: number;
   secondaryStoreCount?: number;
@@ -200,6 +206,16 @@ export default function CategoryViewClient({
         if (enrichmentData) setEnrichment(enrichmentData);
         else if (initialEnrichment) setEnrichment(initialEnrichment);
 
+        // Category icon — the stores endpoint returns the resolved category
+        // (incl. icon_emoji); the MV shelf index carries `icon` per row too.
+        const categoryIcon =
+          storesData?.category?.icon ??
+          mvCatData?.categories?.find((s: any) => slugsMatch(s.slug, decodedSlug))?.icon ??
+          null;
+        if (categoryIcon) {
+          setCategory((prev) => (prev ? { ...prev, icon: categoryIcon } : prev));
+        }
+
         if (!storesData) {
           throw new Error('Failed to fetch stores');
         }
@@ -251,6 +267,15 @@ export default function CategoryViewClient({
             <span aria-hidden="true">›</span>
             <span className="font-semibold text-neutral-900 dark:text-white">{category?.name || formatCategoryName(categorySlug)}</span>
           </>
+        }
+        icon={
+          <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
+            {category?.icon ? (
+              <span className="text-2xl" role="img" aria-label={category.name}>{category.icon}</span>
+            ) : (
+              <Store className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            )}
+          </div>
         }
         title={category?.name || formatCategoryName(categorySlug)}
         meta={`${totalItems} ${totalItems === 1 ? 'store' : 'stores'}${(category?.productCount ?? 0) > 0 ? `, ${category!.productCount} products` : ''}`}

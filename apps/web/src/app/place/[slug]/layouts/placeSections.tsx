@@ -317,33 +317,26 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
     <ListingAttributeSections attributes={c.listing.attributes} fulfillment={fulfillmentFromListing(c.listing)} tone="editorial" claimUrl={c.claimHref} collapsedAfter={8} />
   ),
 
-  provenance: (c) => (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <section className="bg-white rounded-xl p-6 border border-neutral-200 shadow-sm">
-        <h2 className="vs-section-plaque text-sm mb-3">About this listing</h2>
-        {/* Narrative source resolution (migration 383): owner-chosen copy
-            outranks the audit-composed narrative; 'auto' keeps the richer
-            audit narrative first, falling back to the listing text. */}
-        {(() => {
-          const ownerWins = c.listing.descriptionSource === 'owner' && !!c.listing.description;
-          const narrative = ownerWins
-            ? c.listing.description
-            : c.publicNarrative || c.listing.description || null;
-          if (narrative) {
-            return (
-              <p className="text-neutral-700 leading-relaxed whitespace-pre-line">{narrative}</p>
-            );
-          }
-          if (!c.listing.isClaimed) {
-            return (
-              <p className="text-neutral-600 leading-relaxed">{c.disclaimer}</p>
-            );
-          }
-          return null;
-        })()}
-      </section>
-    </div>
-  ),
+  provenance: (c) => {
+    // Narrative source resolution (migration 383): owner-chosen copy outranks
+    // the audit-composed narrative; 'auto' keeps the richer audit narrative
+    // first, falling back to the listing text. When no narrative exists the
+    // compact unclaimed strip above already carries the provenance disclosure,
+    // so this section renders nothing rather than repeating it.
+    const ownerWins = c.listing.descriptionSource === 'owner' && !!c.listing.description;
+    const narrative = ownerWins
+      ? c.listing.description
+      : c.publicNarrative || c.listing.description || null;
+    if (!narrative) return null;
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section className="bg-white rounded-xl p-6 border border-neutral-200 shadow-sm">
+          <h2 className="vs-section-plaque text-sm mb-3">About this listing</h2>
+          <p className="text-neutral-700 leading-relaxed whitespace-pre-line">{narrative}</p>
+        </section>
+      </div>
+    );
+  },
 
   // The listing's composed keyword vocabulary (campaign/intelligence-profile
   // projection — same source the /directory keyword chips read). `key:value`
@@ -355,12 +348,6 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
         <section className="bg-white rounded-xl p-6 border border-neutral-200 shadow-sm">
           <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
             <h2 className="vs-section-plaque text-sm">Related searches</h2>
-            {!c.listing.isClaimed && (
-              <a href={c.claimHref} onClick={c.trackClaimClick}
-                className="text-sm text-blue-600 hover:text-blue-700 font-medium">
-                Claim your free listing to update these
-              </a>
-            )}
           </div>
           <DirectoryKeywordTags
             keywords={c.listing.keywords.map((kw: string) =>
@@ -594,7 +581,13 @@ export function usePlacePageSetup(props: PlaceEntryEditorialLayoutProps, pageKey
   // slugForRelated is the resolved tenantId (resolveBySlug → tenant resolve),
   // not a slug — nav must use the listing's canonical slug or tid- links leak
   // into the header and every click pays a 308 hop.
-  const nav = buildPlaceNav(storedSections, listing.slug || slug);
+  const shelfQs = referrerShelf?.shelfRef
+    ? `?shelf=${encodeURIComponent(referrerShelf.shelfRef)}`
+    : '';
+  const nav = buildPlaceNav(storedSections, listing.slug || slug).map((item) => ({
+    ...item,
+    href: `${item.href}${shelfQs}`,
+  }));
 
   const ctx: PlaceSectionCtx = {
     ...props,

@@ -30,7 +30,7 @@ import {
   CategoryEnrichmentBand,
   hasCategoryEnrichmentBand,
 } from '@/components/directory/CategoryEnrichmentSections';
-import { getPlaceCityShelfUrl } from '@/utils/slug';
+import { getPlaceCityShelfUrl, slugsMatch } from '@/utils/slug';
 import ShelfPlaceCard from '@/components/place/ShelfPlaceCard';
 
 interface PlaceCategoryClientProps {
@@ -139,6 +139,14 @@ export default function PlaceCategoryClient({
   }
   const cities = Object.entries(cityCounts).sort((a, b) => b[1] - a[1]);
 
+  // The category's icon — shelf index first (canonical), then any place's
+  // inherited icon_emoji as a fallback.
+  const decodedSlug = decodeURIComponent(categorySlug);
+  const categoryIcon =
+    shelfIndex.find((s) => slugsMatch(s.slug, decodedSlug))?.iconEmoji ??
+    places.find((p) => p.iconEmoji)?.iconEmoji ??
+    null;
+
   const jsonLd = enrichment
     ? {
         '@context': 'https://schema.org',
@@ -191,7 +199,11 @@ export default function PlaceCategoryClient({
         }
         icon={
           <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
-            <Store className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            {categoryIcon ? (
+              <span className="text-2xl" role="img" aria-label={categoryName}>{categoryIcon}</span>
+            ) : (
+              <Store className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            )}
           </div>
         }
         title={categoryName}

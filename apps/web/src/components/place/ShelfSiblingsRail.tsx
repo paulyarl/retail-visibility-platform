@@ -6,6 +6,7 @@ import { ArrowRight, MapPin, Phone, ShoppingBasket } from 'lucide-react';
 import type { ShelfSiblings } from '@/lib/place-shelves';
 import { shelfHrefFor } from '@/lib/place-shelves';
 import { reportShelfListingClick } from '@/services/DirectoryPresencePublicService';
+import { getPlaceCityShelfUrl } from '@/utils/slug';
 import type { PlaceListing } from '@/services/PlacesBrowsePublicService';
 import { useStoreStatus } from '@/hooks/useStoreStatus';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
@@ -40,21 +41,36 @@ export default function ShelfSiblingsRail({
   const entryHref = (place: PlaceListing) =>
     `/${place.listingOrigin === 'claimed' ? 'directory' : 'place'}/${place.slug}?shelf=${encodeURIComponent(shelfRef)}&source=related`;
   const shelfHref = shelfHrefFor(shelfSlug, cityScoped ? city ?? undefined : undefined, state ?? undefined);
+  const pluralShelfLabel = shelfLabel.endsWith('s')
+    ? shelfLabel
+    : shelfLabel.endsWith('y')
+      ? `${shelfLabel.slice(0, -1)}ies`
+      : `${shelfLabel}s`;
 
   return (
     <div className="bg-white border-t">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="flex items-center justify-between mb-6">
           <h2 className="vs-section-plaque text-sm">
-            More {shelfLabel}
+            More {pluralShelfLabel}
             {cityScoped && city ? ` in ${city}` : ''}
           </h2>
-          <Link
-            href={shelfHref}
-            className="text-sm text-blue-600 hover:text-blue-700 font-medium whitespace-nowrap"
-          >
-            View the full shelf →
-          </Link>
+          <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1">
+            <Link
+              href={shelfHref}
+              className="text-sm text-blue-600 hover:text-blue-700 font-medium whitespace-nowrap"
+            >
+              View the full shelf
+            </Link>
+            {city && state && (
+              <Link
+                href={getPlaceCityShelfUrl(city, state)}
+                className="text-sm text-blue-600 hover:text-blue-700 font-medium whitespace-nowrap"
+              >
+                Places in {city}
+              </Link>
+            )}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -76,9 +92,12 @@ function SiblingCard({
   href: string;
   shelfRef: string;
 }) {
-  const fullAddress = [place.address, place.city, place.state, place.zipCode]
+  const streetAddress = [place.address, place.city, place.state]
     .filter(Boolean)
     .join(', ');
+  const fullAddress = place.zipCode
+    ? `${streetAddress}${streetAddress ? ' ' : ''}${place.zipCode}`
+    : streetAddress;
   const { status: hoursStatus } = useStoreStatus(place.tenantId ?? undefined, true);
   const statusVisible = resolveStatusVisual(hoursStatus) != null;
 

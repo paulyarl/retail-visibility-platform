@@ -11,6 +11,7 @@ export const dynamic = 'force-dynamic';
 
 interface PlaceAboutPageProps {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ shelf?: string | string[] }>;
 }
 
 export async function generateMetadata({ params }: PlaceAboutPageProps): Promise<Metadata> {
@@ -18,9 +19,13 @@ export async function generateMetadata({ params }: PlaceAboutPageProps): Promise
   return { title: `${slug} - About` };
 }
 
-export default async function PlaceAboutPage({ params }: PlaceAboutPageProps) {
+export default async function PlaceAboutPage({ params, searchParams }: PlaceAboutPageProps) {
   const { slug } = await params;
-  const data = await getPlacePageData(slug, undefined, '/about');
+  const resolvedSearchParams = await searchParams;
+  const shelfParam = Array.isArray(resolvedSearchParams?.shelf)
+    ? resolvedSearchParams.shelf[0]
+    : resolvedSearchParams?.shelf;
+  const data = await getPlacePageData(slug, shelfParam, '/about');
 
   const storedSections = (data.dirEntryOpts as any)?.merchantPreferences?.sections ?? null;
   const pageConfig = mergeWithDefaults('place', 'about', storedSections?.about);
@@ -31,7 +36,10 @@ export default async function PlaceAboutPage({ params }: PlaceAboutPageProps) {
       {...data}
       sections={pageConfig.sections || []}
       pageKey="about"
-      nav={buildPlaceNav(storedSections, data.listing?.slug || slug)}
+      nav={buildPlaceNav(storedSections, data.listing?.slug || slug).map((item) => ({
+        ...item,
+        href: `${item.href}${shelfParam ? `?shelf=${encodeURIComponent(shelfParam)}` : ''}`,
+      }))}
       pageLabel={pageConfig.label || 'About'}
     />
   );

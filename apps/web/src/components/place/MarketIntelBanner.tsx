@@ -49,9 +49,9 @@ const SURFACE_PROMO: Record<
  * not the paid market-intel unlock. Copy follows the report spec §15.1.
  */
 const SEED_PROMO = {
-  reportTitle: 'Your free business report',
+  reportTitle: 'How we found this business',
   fallbackTeaser:
-    'We found this business across public directories and local sources, and documented the work in a free report.',
+    'See the public sources we checked and what they show, in a free report.',
 };
 
 /** Tracked redirect for a banner-served report link/QR. Records a
@@ -240,13 +240,13 @@ export function MarketIntelBanner({
   if (isSeed && (!seedId || seedReady !== true)) return null;
   // The free report isn't an unlock — keep the verb honest per surface.
   const ctaLabel = isSeed
-    ? 'See the report'
+    ? 'Read the report'
     : surfaceType === 'directory'
       ? 'Get the report'
       : 'Unlock';
 
   return (
-    <BannerSlot variant={variant} className={className}>
+    <BannerSlot variant={variant} label="From VisibleShelf" className={className}>
       <div className="flex h-full w-full flex-col p-4">
         <div className="mb-2 flex items-center gap-2">
           <span className="text-lg" aria-hidden>📋</span>
@@ -281,15 +281,15 @@ export function MarketIntelBanner({
               href={trackedPath}
               className="inline-flex items-center text-sm font-medium text-blue-600 hover:underline"
             >
-              {ctaLabel} →
+              {ctaLabel}
             </a>
           ) : available ? (
             <span className="inline-flex items-center text-sm font-medium text-blue-600">
-              {ctaLabel} →
+              {ctaLabel}
             </span>
           ) : (
             <span className="inline-flex items-center text-sm text-neutral-500">
-              {ctaLabel} → <span className="ml-1 italic text-neutral-500">(Coming soon)</span>
+              {ctaLabel} <span className="ml-1 italic text-neutral-500">(Coming soon)</span>
             </span>
           )}
         </div>

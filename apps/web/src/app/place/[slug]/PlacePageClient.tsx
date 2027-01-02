@@ -48,12 +48,17 @@ export default function PlacePageClient({
     'http://localhost:3000';
   const currentUrl = `${baseUrl}/place/${slug}`;
 
-  const fullAddress = [
-    listing.address,
-    listing.city,
-    listing.state,
-    listing.zipCode,
-  ].filter(Boolean).join(', ');
+  const streetAddress = [listing.address, listing.city, listing.state]
+    .filter(Boolean)
+    .join(', ');
+  const fullAddress = listing.zipCode
+    ? `${streetAddress}${streetAddress ? ' ' : ''}${listing.zipCode}`
+    : streetAddress;
+  const claimHref = listing.claimShortCode
+    ? `/c/${listing.claimShortCode}`
+    : listing.activeClaimToken
+      ? `/place/claim/${listing.activeClaimToken}`
+      : '/place/about';
 
   const showsHours = dirEntryOpts?.hoursEnabled ?? true;
   const showsMap = dirEntryOpts?.mapEnabled ?? true;
@@ -96,6 +101,8 @@ export default function PlacePageClient({
           always the last element, after the GBP sections above. */}
       <PoweredByFooter
         note={`${listing.businessName} is listed from public information. This is not a claimed profile and may be incomplete.`}
+        businessOwnersHref={claimHref}
+        businessOwnersLabel={claimHref === '/place/about' ? 'How claiming works' : 'Claim your free listing'}
       />
     </>
   );

@@ -4,7 +4,7 @@ import { usePlatformSettings } from '@/contexts/PlatformSettingsContext';
 import Link from 'next/link';
 import ManagedByAgencyBadge from '@/components/storefront/ManagedByAgencyBadge';
 
-export function PoweredByFooter({ note, showBusinessOwnersLink = true, tenantId }: { note?: string; showBusinessOwnersLink?: boolean; tenantId?: string }) {
+export function PoweredByFooter({ note, showBusinessOwnersLink = true, tenantId, businessOwnersHref = '/place/about', businessOwnersLabel = 'Claim Your Listing' }: { note?: string; showBusinessOwnersLink?: boolean; tenantId?: string; businessOwnersHref?: string; businessOwnersLabel?: string }) {
   const { settings: platformSettings } = usePlatformSettings();
   const platformName = platformSettings?.platformName || 'VisibleShelf';
 
@@ -39,8 +39,8 @@ export function PoweredByFooter({ note, showBusinessOwnersLink = true, tenantId 
           <Link href="/legal">Legal</Link>
           <Link href="/support">Support</Link>
           {showBusinessOwnersLink ? (
-            <Link href="/place/about" title="For owners of businesses listed in the directory — claim and verify your free listing">
-              Claim Your Listing
+            <Link href={businessOwnersHref} title="For owners of businesses listed in the directory — claim and verify your free listing">
+              {businessOwnersLabel}
             </Link>
           ) : null}
         </div>

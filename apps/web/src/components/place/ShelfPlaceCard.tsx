@@ -26,6 +26,9 @@ export interface ShelfPlaceCardListing {
   zipCode?: string | null;
   phone?: string | null;
   logoUrl?: string | null;
+  /** platform_categories.icon_emoji — a seed with no logo adopts its
+   *  category's icon as the card's avatar. */
+  iconEmoji?: string | null;
   description?: string | null;
   snapEbtReported?: boolean;
   deliveryOffered?: boolean;
@@ -58,9 +61,12 @@ export default function ShelfPlaceCard({
   contextLabel,
   className = '',
 }: ShelfPlaceCardProps) {
-  const fullAddress = [place.address, place.city, place.state, place.zipCode]
+  const streetAddress = [place.address, place.city, place.state]
     .filter(Boolean)
     .join(', ');
+  const fullAddress = place.zipCode
+    ? `${streetAddress}${streetAddress ? ' ' : ''}${place.zipCode}`
+    : streetAddress;
   const { status: hoursStatus } = useStoreStatus(place.tenantId ?? undefined, true);
   const statusVisible = resolveStatusVisual(hoursStatus) != null;
 
@@ -91,13 +97,20 @@ export default function ShelfPlaceCard({
 
       <div className="p-5 flex-1 flex flex-col">
         <div className={`flex items-start justify-between gap-2 mb-2 ${statusVisible && !place.logoUrl ? 'pr-14' : ''}`}>
-          <Link
-            href={entryHref}
-            onClick={() => reportShelfListingClick(shelfRef)}
-            className="text-lg font-semibold text-neutral-900 dark:text-neutral-100 hover:text-blue-600 dark:hover:text-blue-400"
-          >
-            {place.businessName}
-          </Link>
+          <div className="flex items-start gap-2.5 min-w-0">
+            {!place.logoUrl && place.iconEmoji && (
+              <div className="w-9 h-9 rounded-lg bg-neutral-100 dark:bg-neutral-700 flex items-center justify-center flex-shrink-0 text-lg">
+                <span role="img" aria-label={contextLabel || 'category'}>{place.iconEmoji}</span>
+              </div>
+            )}
+            <Link
+              href={entryHref}
+              onClick={() => reportShelfListingClick(shelfRef)}
+              className="text-lg font-semibold text-neutral-900 dark:text-neutral-100 hover:text-blue-600 dark:hover:text-blue-400"
+            >
+              {place.businessName}
+            </Link>
+          </div>
           {place.snapEbtReported && (
             <span className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 font-medium flex-shrink-0">
               <ShoppingBasket className="w-3 h-3" />

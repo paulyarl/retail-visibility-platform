@@ -175,6 +175,9 @@ function cityShelfLabel(slug: string): string {
 export interface ReferrerShelf {
   /** Canonical surface key — 'place_category', 'place_city', 'directory_*'. */
   surface: DirectoryShelfSurface;
+  /** Original shelf attribution ref, kept so entry/sub-page navigation can
+   *  preserve the shopper's `?shelf=` context. */
+  shelfRef?: string;
   /** Display label — canonical category name when the shelf index resolves it. */
   label: string;
   /** URL back to the shelf (market-scoped when the listing's market resolves). */
@@ -201,7 +204,8 @@ export function resolveReferrerShelf(
   opts: { shelves?: PlaceCategory[]; city?: string | null; state?: string | null } = {},
 ): ReferrerShelf | null {
   if (!shelfRef) return null;
-  const mapped = shelfRefToSurface(shelfRef.trim());
+  const originalRef = shelfRef.trim();
+  const mapped = shelfRefToSurface(originalRef);
   if (!mapped) return null;
 
   const { surface, ref } = mapped;
@@ -219,13 +223,14 @@ export function resolveReferrerShelf(
           ? resolveShelfForLabel(shelf.category, city, state ?? undefined, shelves)
           : null;
       const href = market ? shelfHrefFor(market.slug, city!, state ?? undefined) : shelfHrefFor(ref);
-      return { surface, label, href, categoryLabel: label };
+      return { surface, shelfRef: originalRef, label, href, categoryLabel: label };
     }
     case 'place_city':
-      return { surface, label: cityShelfLabel(ref), href: `/place/city/${ref}`, categoryLabel: null };
+      return { surface, shelfRef: originalRef, label: cityShelfLabel(ref), href: `/place/city/${ref}`, categoryLabel: null };
     case 'directory_category':
       return {
         surface,
+        shelfRef: originalRef,
         label: titleize(ref),
         href: `/directory/categories/${ref}`,
         categoryLabel: null,
@@ -238,9 +243,9 @@ export function resolveReferrerShelf(
         categoryLabel: null,
       };
     case 'directory_store_type':
-      return { surface, label: titleize(ref), href: `/directory/stores/${ref}`, categoryLabel: null };
+      return { surface, shelfRef: originalRef, label: titleize(ref), href: `/directory/stores/${ref}`, categoryLabel: null };
     case 'directory_home':
-      return { surface, label: 'Directory', href: '/directory', categoryLabel: null };
+      return { surface, shelfRef: originalRef, label: 'Directory', href: '/directory', categoryLabel: null };
     default:
       return null;
   }

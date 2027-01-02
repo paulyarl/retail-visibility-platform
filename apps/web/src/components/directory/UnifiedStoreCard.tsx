@@ -35,7 +35,7 @@ export interface DirectoryListing {
   category?: {
     name: string;
     slug: string;
-    icon?: string;
+    icon?: string | null;
   };
   logoUrl?: string;
   ratingAvg?: number;
@@ -243,7 +243,11 @@ export function UnifiedStoreCard({
                     />
                   ) : (
                     <div className="w-12 h-12 bg-gray-200 dark:bg-gray-700 rounded-lg flex items-center justify-center">
-                      <Package className="w-6 h-6 text-gray-400" />
+                      {listing.category?.icon ? (
+                        <span className="text-xl" role="img" aria-label={listing.category.name}>{listing.category.icon}</span>
+                      ) : (
+                        <Package className="w-6 h-6 text-gray-400" />
+                      )}
                     </div>
                   )}
                 </div>
@@ -397,7 +401,11 @@ export function UnifiedStoreCard({
                 /></Link>
               ) : (
                 <div className="w-20 h-20 bg-white dark:bg-gray-800 rounded-lg flex items-center justify-center shadow-lg">
-                  <Store className="w-10 h-10 text-blue-600 dark:text-blue-400" />
+                  {listing.category?.icon ? (
+                    <span className="text-4xl" role="img" aria-label={listing.category.name}>{listing.category.icon}</span>
+                  ) : (
+                    <Store className="w-10 h-10 text-blue-600 dark:text-blue-400" />
+                  )}
                 </div>
               )}
               {/* Hours sign — a small tag hung in the window's top-left corner,

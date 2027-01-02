@@ -130,7 +130,7 @@ export function MarketIntelSidebar({ slug, initialTeaser, activeClaimToken, seed
     : activeClaimToken
       ? `/place/claim/${activeClaimToken}`
       : '#claim-inquiry';
-  const claimCtaLabel = 'Claim this listing →';
+  const claimCtaLabel = 'Claim this listing';
 
   // Real report targets the card CTAs point at — every promise lands on an
   // artifact that exists. The free seed report carries the audit's public
@@ -170,10 +170,10 @@ export function MarketIntelSidebar({ slug, initialTeaser, activeClaimToken, seed
         <div className="mb-2">
           <MarketIntelCard
             icon="🔍"
-            title="How We Found This Business"
+            title="How we found this business"
             teaser="Where this listing came from — the sources checked, identity confidence, and signals behind it."
             available={true}
-            ctaLabel="Read the free report →"
+            ctaLabel="Read the free report"
             ctaHref={bannerReportTrackedPath(seedId, reportShortCode)}
           />
         </div>
@@ -201,7 +201,7 @@ export function MarketIntelSidebar({ slug, initialTeaser, activeClaimToken, seed
         ) : (
           <ChevronRight className="w-4 h-4 text-gray-500" />
         )}
-        <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">Market Intel</span>
+        <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">More insights</span>
         {teaser?.hasAudit && (
           <span className="ml-auto text-xs text-gray-400">
             {hasFull ? 'Unlocked' : 'Insights available'}
@@ -249,10 +249,10 @@ export function MarketIntelSidebar({ slug, initialTeaser, activeClaimToken, seed
                 ctaLabel={
                   visibilityReportUrl
                     ? visibilityReportUnlocked
-                      ? 'Read your full report →'
-                      : 'See the gaps — free chapter →'
+                      ? 'Read your full report'
+                      : 'See the gaps — free chapter'
                     : seedReportUrl
-                      ? 'See what we spotted — free report →'
+                      ? 'See what we spotted — free report'
                       : undefined
                 }
                 ctaHref={visibilityReportUrl ?? seedReportUrl ?? undefined}
@@ -315,7 +315,7 @@ export function MarketIntelSidebar({ slug, initialTeaser, activeClaimToken, seed
                 title="How It Stacks Up"
                 teaser={teaser.cards.howItStacksUp.teaser}
                 available={teaser.cards.howItStacksUp.available}
-                ctaLabel={seedReportUrl ? 'See the signal check — free report →' : undefined}
+                ctaLabel={seedReportUrl ? 'See the signal check — free report' : undefined}
                 ctaHref={seedReportUrl ?? undefined}
               >
                 {/* Full content (paid/owner) */}
@@ -375,10 +375,10 @@ export function MarketIntelSidebar({ slug, initialTeaser, activeClaimToken, seed
                   !hasFull
                     ? visibilityReportUrl
                       ? visibilityReportUnlocked
-                        ? 'Read your full report →'
-                        : 'Read the free chapter →'
+                        ? 'Read your full report'
+                        : 'Read the free chapter'
                       : seedReportUrl
-                        ? 'Read the free report →'
+                        ? 'Read the free report'
                         : undefined
                     : undefined
                 }

@@ -61,6 +61,9 @@ export interface StoreData {
   logoUrl?: string | null;
   bannerUrl?: string | null;
   primaryCategory?: string | null;
+  /** platform_categories.icon_emoji — the listing adopts its category's icon
+   *  in the logo tile when it has no logo of its own. */
+  categoryIcon?: string | null;
   phone?: string | null;
   website?: string | null;
   email?: string | null;
@@ -237,7 +240,11 @@ export function StoreCard({
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center bg-blue-100 dark:bg-blue-900/30">
-                  <Package className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+                  {store.categoryIcon ? (
+                    <span className="text-3xl" role="img" aria-label={formattedCategory}>{store.categoryIcon}</span>
+                  ) : (
+                    <Package className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+                  )}
                 </div>
               )}
             </div>
@@ -430,7 +437,11 @@ export function StoreCard({
                   />
                 ) : (
                   <div className="w-16 h-16 bg-gray-200 dark:bg-gray-700 rounded-lg flex items-center justify-center">
-                    <Package className="w-8 h-8 text-gray-400" />
+                    {store.categoryIcon ? (
+                      <span className="text-2xl" role="img" aria-label={formattedCategory}>{store.categoryIcon}</span>
+                    ) : (
+                      <Package className="w-8 h-8 text-gray-400" />
+                    )}
                   </div>
                 )}
               </div>
@@ -556,7 +567,11 @@ export function StoreCard({
             />
           ) : (
             <div className="w-12 h-12 bg-gray-200 dark:bg-gray-700 rounded-lg flex items-center justify-center flex-shrink-0">
-              <Package className="w-6 h-6 text-gray-400" />
+              {store.categoryIcon ? (
+                <span className="text-xl" role="img" aria-label={formattedCategory}>{store.categoryIcon}</span>
+              ) : (
+                <Package className="w-6 h-6 text-gray-400" />
+              )}
             </div>
           )}
           <div className="flex-1 min-w-0">

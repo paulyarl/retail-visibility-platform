@@ -86,6 +86,7 @@ function transformListing(listing: DirectoryListing): StoreData {
     logoUrl: listing.logoUrl,
     bannerUrl: listing.bannerUrl,
     primaryCategory: listing.category?.name || listing.primaryCategory || listing.gbpPrimaryCategoryName,
+    categoryIcon: listing.category?.icon || null,
     ratingAvg: listing.ratingAvg,
     ratingCount: listing.ratingCount,
     productCount: Number(listing.productCount) || 0,

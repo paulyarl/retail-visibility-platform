@@ -25,6 +25,7 @@ interface PlaceSubPageClientProps {
   dirEntryOpts: DirectoryEntryOptionsState | null;
   slugForRelated: string;
   marketIntelTeaser?: MarketIntelTeaserSummary | null;
+  referrerShelf?: ReferrerShelf | null;
   secondaryShelves?: SecondaryShelf[];
   /** Merged section list for this sub-page (place-header is hoisted into the hero). */
   sections: SectionInstance[];
@@ -44,6 +45,7 @@ export default function PlaceSubPageClient({
   dirEntryOpts,
   slugForRelated,
   marketIntelTeaser,
+  referrerShelf,
   secondaryShelves,
   sections,
   pageKey,
@@ -60,7 +62,11 @@ export default function PlaceSubPageClient({
     'http://localhost:3000';
   const currentUrl = `${baseUrl}/place/${slug}`;
 
-  const fullAddress = [listing.address, listing.city, listing.state, listing.zipCode].filter(Boolean).join(', ');
+  const streetAddress = [listing.address, listing.city, listing.state].filter(Boolean).join(', ');
+  const fullAddress = listing.zipCode
+    ? `${streetAddress}${streetAddress ? ' ' : ''}${listing.zipCode}`
+    : streetAddress;
+  const entryHref = `/place/${slug}${referrerShelf?.shelfRef ? `?shelf=${encodeURIComponent(referrerShelf.shelfRef)}` : ''}`;
 
   const props: PlaceEntryEditorialLayoutProps = {
     tenantId,
@@ -84,7 +90,7 @@ export default function PlaceSubPageClient({
     publicDisclaimer: listing.publicDisclaimer,
     publicNarrative: marketIntelTeaser?.publicNarrative ?? null,
     marketIntelTeaser,
-    referrerShelf: null,
+    referrerShelf,
     secondaryShelves,
   };
 
@@ -124,7 +130,7 @@ export default function PlaceSubPageClient({
           </div>
           <div className="relative max-w-5xl mx-auto px-6 py-12 sm:py-16">
             <div className="flex items-center justify-between gap-4 mb-8">
-              <Link href={`/place/${slug}`} className="inline-flex items-center text-sm text-white/70 hover:text-white transition-colors">
+              <Link href={entryHref} className="inline-flex items-center text-sm text-white/70 hover:text-white transition-colors">
                 <ArrowLeft className="w-4 h-4 mr-2" /> {listing.businessName}
               </Link>
               {nav.length > 1 && (

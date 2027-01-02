@@ -817,7 +817,7 @@ router.get('/categories/:idOrSlug', async (req: Request, res: Response) => {
           name: row.category_name,
           slug: row.category_slug,
           google_category_id: row.google_category_id,
-          icon: row.category_icon,
+          icon: row.icon,
           isPrimary: row.is_primary,
         },
         logoUrl: row.logo_url,

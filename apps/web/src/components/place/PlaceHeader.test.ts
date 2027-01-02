@@ -13,13 +13,13 @@ describe('PlaceHeader', () => {
     expect(html).not.toContain('to-indigo-700');
   });
 
-  it('links the places index, the directory, and home', () => {
+  it('links home and one directory browse destination', () => {
     const html = renderToStaticMarkup(createElement(PlaceHeader, {}));
 
     expect(html).toContain('href="/place"');
-    expect(html).toContain('href="/directory"');
+    expect(html).not.toContain('href="/directory"');
     expect(html).toContain('href="/"');
-    expect(html).toContain('Browse All');
+    expect(html).not.toContain('Browse All');
     expect(html).toContain('Directory');
     expect(html).toContain('Home');
   });

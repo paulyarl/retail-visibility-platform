@@ -14,13 +14,12 @@ export default function PlaceHeader() {
   return (
     <PublicChromeHeader
       surface="place"
-      surfaceLabel="Places Directory"
+      surfaceLabel="Directory"
       brandHref={platformUrl('/place')}
       showActions={false}
       navItems={[
-        { href: platformUrl('/place'), label: 'Browse All' },
-        { href: platformUrl('/directory'), label: 'Directory' },
         { href: '/', label: 'Home' },
+        { href: platformUrl('/place'), label: 'Directory' },
       ]}
     />
   );
