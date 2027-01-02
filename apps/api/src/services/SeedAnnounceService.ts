@@ -23,6 +23,7 @@ import { audit } from '../audit';
 import { unifiedConfig } from '../config/unifiedConfig';
 import { loadAnnounceBranding } from './PlatformBrandingService';
 import { resolveClaimUrlForSeed } from './outreach-openers/outreach-link-vars';
+import type { ProfileWebsitePitch } from './directory/profileWebsitePitch';
 
 export interface SeedAnnounceCtx {
   actorType?: 'user' | 'system' | 'integration' | 'customer';
@@ -100,6 +101,22 @@ export interface AnnounceEmailDraft {
   body: string;
   claimUrl: string | null;
   placeUrl: string | null;
+  /** Profile-website pitch angle (profileWebsitePitch.ts) — present when
+   *  the seed's evidence shows a profile whose website field is missing,
+   *  broken, or hijacked (GBP Website button, Facebook page link,
+   *  Instagram bio link). `findings` records the per-platform detection
+   *  (observed vs inferred); `pitch` is the paragraph already woven into
+   *  the body — also offered as the `profile_website_pitch` rail fragment. */
+  profileWebsite: {
+    pitch: string | null;
+    spokenPitch: string | null;
+    findings: Array<{
+      platform: 'google' | 'facebook' | 'instagram';
+      condition: 'missing' | 'broken' | 'hijacked';
+      confidence: 'observed' | 'inferred';
+      basis: string | null;
+    }>;
+  } | null;
   /** Insertable copy fragments for the compose rail — listing/claim links,
    *  claim benefits, staged shelves, audit pain facts, sign-off. The modal
    *  inserts them into the body at the cursor (the Composer's Collect step,
@@ -759,6 +776,20 @@ export class SeedAnnounceService extends BaseService {
       auditRequestLine = null;
     }
 
+    // Profile-website pitch angle — when the seed's evidence shows the
+    // merchant's GBP/Facebook/Instagram website field missing, broken, or
+    // hijacked, the invite leads with "your listing URL IS the website you
+    // can paste into that field" and lands on the claim ask. Best-effort:
+    // no evidence → no angle, and detection failure never blocks a draft.
+    let websitePitch: ProfileWebsitePitch | null = null;
+    try {
+      const { resolveProfileWebsitePitch } = await import('./directory/profileWebsitePitch');
+      websitePitch = await resolveProfileWebsitePitch(seedId, { placeUrl });
+    } catch {
+      websitePitch = null;
+    }
+    const websitePitchParagraph = websitePitch?.pitch ?? null;
+
     const branding = await loadAnnounceBranding().catch(() => ({
       platformName: 'VisibleShelf',
       fromEmail: null,
@@ -943,6 +974,7 @@ export class SeedAnnounceService extends BaseService {
             ? [`We put together a free report on what we found (claiming unlocks the full report):`, `  ${reportUrl}`, '']
             : []),
           ...(auditRequestLine ? [auditRequestLine, ''] : []),
+          ...(websitePitchParagraph ? [websitePitchParagraph, ''] : []),
           ...(claimUrl
             ? [
                 `Claim it free (includes 5 free product slots — items you add go on the map where shoppers browse products — and your pick of the web address) to post flyers/specials, correct your details, and connect your POS (such as Clover or Square) so your in-stock items show up on Google Maps:`,
@@ -965,6 +997,7 @@ export class SeedAnnounceService extends BaseService {
             ? [`We put together a free report on what we found (claiming unlocks the full report):`, `  ${reportUrl}`, '']
             : []),
           ...(auditRequestLine ? [auditRequestLine, ''] : []),
+          ...(websitePitchParagraph ? [websitePitchParagraph, ''] : []),
           ...(claimUrl ? [`Claim & manage your listing free (includes 5 free product slots — items go on the map — plus your pick of the web address):`, `  ${claimUrl}`] : []),
           '',
           `Once claimed, your web address is yours to pick and the 5 free product slots put your items on the map where shoppers browse products — and you can post flyers/specials publicly and connect your POS (such as Clover or Square) so your in-stock items show up on Google Maps.`,
@@ -997,6 +1030,13 @@ export class SeedAnnounceService extends BaseService {
     }
     if (claimUrl) {
       fragments.push({ key: 'claim_url', label: 'Claim link + free slots', text: `Claim & manage your listing free (includes 5 free product slots — items go on the map — plus your pick of the web address):\n  ${claimUrl}` });
+    }
+    if (websitePitchParagraph) {
+      fragments.push({
+        key: 'profile_website_pitch',
+        label: 'Profile website pitch',
+        text: websitePitchParagraph,
+      });
     }
     if (chain) {
       const withPlace = chain.members.filter((m) => m.placeUrl);
@@ -1070,6 +1110,13 @@ export class SeedAnnounceService extends BaseService {
       analystCopy: !!(analystSubject || analystBody),
       claimUrl,
       placeUrl,
+      profileWebsite: websitePitch
+        ? {
+            pitch: websitePitch.pitch,
+            spokenPitch: websitePitch.spokenPitch,
+            findings: websitePitch.findings,
+          }
+        : null,
       fragments,
       contacts: {
         phone: row.owner_phone || row.listing_phone || snapPhone || row.campaign_phone || null,

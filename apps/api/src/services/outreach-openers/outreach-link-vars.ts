@@ -140,7 +140,8 @@ export async function resolveIntakeLinkVarsForCampaign(campaignId: string): Prom
  *   qr_url_mail, qr_url_walkin, qr_url_claim_social, qr_url_claim_email,
  *   qr_url_report_phone, qr_url_report_email, qr_url_report_social,
  *   qr_url_report_in_person, qr_url_report_text,
- *   seed_views_30d, seed_traffic_line
+ *   seed_views_30d, seed_traffic_line,
+ *   place_url, profile_website_pitch, profile_website_pitch_spoken
  *
  * report_url is always available for a seed (the preview page handles the
  * no-report case); the claim/report keys appear only when the corresponding
@@ -227,6 +228,38 @@ export async function buildOutreachLinkVars(seedId: string | null): Promise<Outr
       vars.full_audit_request_line =
         'you already asked for the full audit — claiming is free and gets it moving';
     }
+  } catch {
+    // Lookup failure — leave the keys absent
+  }
+
+  // Public listing URL — the /place/{slug} page. Resolved on its own
+  // because the profile-website pitch hands it over as the paste target
+  // ("use this as the website on your profiles"), and templates can use
+  // it independently of the pitch.
+  if (base) {
+    try {
+      const slugRows = await prisma.$queryRaw<any[]>`
+        SELECT dl.slug
+        FROM directory_presence_seeds dps
+        JOIN directory_listings_list dl ON dl.id = dps.listing_id
+        WHERE dps.id = ${seedId} AND dl.slug IS NOT NULL
+        LIMIT 1
+      `;
+      if (slugRows[0]?.slug) vars.place_url = `${base}/place/${slugRows[0].slug}`;
+    } catch {
+      // Lookup failure — leave the key absent
+    }
+  }
+
+  // Profile-website pitch — the seed's evidence shows a profile whose
+  // website field is missing/broken/hijacked (GBP Website button,
+  // Facebook page link, Instagram bio link): the invite angle is "paste
+  // your free listing URL into that field" + claim.
+  try {
+    const { resolveProfileWebsitePitch } = await import('../directory/profileWebsitePitch');
+    const pitch = await resolveProfileWebsitePitch(seedId, { placeUrl: vars.place_url ?? null });
+    if (pitch?.pitch) vars.profile_website_pitch = pitch.pitch;
+    if (pitch?.spokenPitch) vars.profile_website_pitch_spoken = pitch.spokenPitch;
   } catch {
     // Lookup failure — leave the keys absent
   }

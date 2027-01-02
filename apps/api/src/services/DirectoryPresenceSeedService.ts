@@ -2415,6 +2415,20 @@ class DirectoryPresenceSeedService {
       } catch {
         reportUrl = null;
       }
+      // Profile-website pitch angle — when the seed's evidence shows the
+      // merchant's GBP/Facebook/Instagram website field missing, broken, or
+      // hijacked, the invite points out their listing URL is already a
+      // working website they can paste into that field. Best-effort.
+      let websitePitchParagraph: string | null = null;
+      try {
+        const { resolveProfileWebsitePitch } = await import('./directory/profileWebsitePitch');
+        const pitch = await resolveProfileWebsitePitch(seedId, {
+          placeUrl: seed[0].slug ? `${baseUrl}/place/${seed[0].slug}` : null,
+        });
+        websitePitchParagraph = pitch?.pitch ?? null;
+      } catch {
+        websitePitchParagraph = null;
+      }
       const html = `
         <h1>Your business listing is ready to claim</h1>
         <p><strong>${seed[0].business_name}</strong> in ${seed[0].city}, ${seed[0].state} has been added to the directory.</p>
@@ -2423,6 +2437,7 @@ class DirectoryPresenceSeedService {
         <p>Or copy and paste this URL into your browser:</p>
         <p><code>${emailClaimUrl}</code></p>
         <p>Claiming is free — you pick your own web address, and the 5 product slots that come with it put your items on the map where shoppers browse products.</p>
+        ${websitePitchParagraph ? `<p>${websitePitchParagraph.replace(/\n/g, '<br/>')}</p>` : ''}
         ${reportUrl ? `<p>We also put together a free report on what we found — sources checked, market signals, and where your listing could be filed. The preview is at <a href="${reportUrl}">${reportUrl}</a>; claiming unlocks the full report.</p>` : ''}
         ${covering?.noteHtml ?? ''}
         ${covering?.creditHtml ?? ''}
@@ -2430,7 +2445,7 @@ class DirectoryPresenceSeedService {
         <p>This link expires in 90 days.</p>
         <p>If you did not request this, please ignore this email.</p>
       `;
-      const text = `Claim your listing for ${seed[0].business_name}: ${emailClaimUrl} (expires in 90 days)\n\nClaiming is free — you pick your own web address, and the 5 product slots that come with it put your items on the map where shoppers browse products.${reportUrl ? `\n\nWe also put together a free report on what we found — take a look: ${reportUrl} (claiming unlocks the full report).` : ''}${covering ? `\n\n${covering.noteText}` : ''}${covering?.creditText ? `\n\n${covering.creditText}` : ''}\n\nAfter you claim, your store lives at ${baseUrl}/portal — one sign-in for every store you own.`;
+      const text = `Claim your listing for ${seed[0].business_name}: ${emailClaimUrl} (expires in 90 days)\n\nClaiming is free — you pick your own web address, and the 5 product slots that come with it put your items on the map where shoppers browse products.${websitePitchParagraph ? `\n\n${websitePitchParagraph}` : ''}${reportUrl ? `\n\nWe also put together a free report on what we found — take a look: ${reportUrl} (claiming unlocks the full report).` : ''}${covering ? `\n\n${covering.noteText}` : ''}${covering?.creditText ? `\n\n${covering.creditText}` : ''}\n\nAfter you claim, your store lives at ${baseUrl}/portal — one sign-in for every store you own.`;
 
       try {
         const { unifiedConfig } = await import('../config/unifiedConfig');

@@ -63,11 +63,11 @@ export const PLACE_ZONE_SPEC: EntryZoneSpec = {
   hero: ['place-header'],
   top: ['coupons', 'flyer', 'unclaimed-banner'],
   main: ['map', 'contact', 'provenance', 'gallery'],
-  sidebar: ['hours', 'attributes'],
-  // browse-places sits in `full` directly after shelf-siblings — the two
-  // shelf-graph strips (siblings rail → browse chips) stay adjacent rather
-  // than separated by the market-intel / GBP funnel sections.
-  full: ['keywords', 'shelf-siblings', 'browse-places', 'claim-card', 'shelf-slots', 'market-intel', 'claim-inquiry', 'gbp-reviews', 'curated-reviews', 'gbp-posts', 'gbp-photos'],
+  // Onward shelf navigation lives in the right rail directly under Store
+  // Hours — the category/location pattern (explore stacked right) applied
+  // to the entry surface: browse chips first, related searches beneath.
+  sidebar: ['hours', 'browse-places', 'keywords', 'attributes'],
+  full: ['shelf-siblings', 'claim-card', 'shelf-slots', 'market-intel', 'claim-inquiry', 'gbp-reviews', 'curated-reviews', 'gbp-posts', 'gbp-photos'],
   trailing: ['chain-locations', 'last-viewed', 'suggest-add'],
   rest: 'full',
 };
@@ -181,52 +181,6 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
               Hours
             </button>
           )}
-        </div>
-      )}
-      {(c.listing.primaryCategory || (c.listing.city && c.listing.state)) && (
-        <div className="mt-8 text-sm">
-          <span className="text-white/60">Browse:</span>
-          <div className="mt-1.5 flex flex-wrap items-center gap-2">
-            {c.listing.primaryCategory && (
-              <Link href={getCategoryUrl({ name: c.listing.primaryCategory }, '/place/category')}
-                onClick={() => c.trackCategoryClick(`category:${c.listing.primaryCategory}`)}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 font-medium text-white/90 hover:text-white transition-colors">
-                <Tag className="w-4 h-4" />
-                {c.listing.primaryCategory}
-              </Link>
-            )}
-            {c.listing.city && c.listing.state && (
-              <Link href={getPlaceCityShelfUrl(c.listing.city, c.listing.state)}
-                onClick={() => c.trackCategoryClick(`city:${c.listing.city}, ${c.listing.state}`)}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 font-medium text-white/90 hover:text-white transition-colors">
-                <MapPin className="w-4 h-4" />
-                {c.listing.city}, {c.listing.state}
-              </Link>
-            )}
-          </div>
-        </div>
-      )}
-      {(c.secondaryShelves?.length ?? 0) > 0 && (
-        <div className="mt-4 text-sm">
-          <span className="text-white/60">Also on:</span>
-          <div className="mt-1.5 flex flex-wrap items-center gap-2">
-            {c.secondaryShelves!.map((shelf) =>
-              shelf.href ? (
-                <Link key={shelf.label} href={shelf.href}
-                  onClick={() => c.trackCategoryClick(`shelf:${shelf.label}`)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white/90 hover:text-white transition-colors">
-                  <Tag className="w-4 h-4" />
-                  {shelf.label}
-                </Link>
-              ) : (
-                <span key={shelf.label}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 text-white/50">
-                  <Tag className="w-4 h-4" />
-                  {shelf.label}
-                </span>
-              ),
-            )}
-          </div>
         </div>
       )}
     </>
@@ -367,19 +321,15 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
   // meta tag does. Unclaimed seeds get the "claim to tune" hook.
   keywords: (c) =>
     Array.isArray(c.listing.keywords) && c.listing.keywords.length > 0 && (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
-        <section className="bg-white rounded-xl p-6 border border-neutral-200 shadow-sm">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-            <h2 className="vs-section-plaque text-sm">Related searches</h2>
-          </div>
-          <DirectoryKeywordTags
-            keywords={c.listing.keywords.map((kw: string) =>
-              kw.includes(':') ? kw.split(':').slice(1).join(':') : kw,
-            )}
-            onKeywordClick={c.trackKeywordClick}
-          />
-        </section>
-      </div>
+      <section className="bg-white rounded-lg border border-neutral-200 p-4">
+        <h2 className="vs-section-plaque text-sm mb-3">Related searches</h2>
+        <DirectoryKeywordTags
+          keywords={c.listing.keywords.map((kw: string) =>
+            kw.includes(':') ? kw.split(':').slice(1).join(':') : kw,
+          )}
+          onKeywordClick={c.trackKeywordClick}
+        />
+      </section>
     ),
 
   // Owner claim CTA + share QR — the page's one consolidated owner block.
@@ -517,9 +467,58 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
     </div>
   ),
 
-  // The siblings rail owns onward shelf navigation; a second browse
-  // strip duplicated the same category/city links.
-  'browse-places': () => null,
+  // Onward shelf navigation — the entry-surface form of the shelf pages'
+  // explore rail: a compact card in the right column directly under Store
+  // Hours. Explorables are secondary post-content navigation, never hero
+  // material — this carries the category + city chips and the secondary
+  // shelf ("Also on") chips the hero used to hold.
+  'browse-places': (c) =>
+    (c.listing.primaryCategory || (c.listing.city && c.listing.state) || (c.secondaryShelves?.length ?? 0) > 0) && (
+      <section className="bg-white rounded-lg border border-neutral-200 p-4">
+        <h2 className="vs-section-plaque text-sm mb-3">Browse</h2>
+        <div className="flex flex-wrap items-center gap-2">
+          {c.listing.primaryCategory && (
+            <Link href={getCategoryUrl({ name: c.listing.primaryCategory }, '/place/category')}
+              onClick={() => c.trackCategoryClick(`category:${c.listing.primaryCategory}`)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-neutral-300 text-neutral-700 hover:bg-neutral-100 font-medium text-xs transition-colors">
+              <Tag className="w-3.5 h-3.5" />
+              {c.listing.primaryCategory}
+            </Link>
+          )}
+          {c.listing.city && c.listing.state && (
+            <Link href={getPlaceCityShelfUrl(c.listing.city, c.listing.state)}
+              onClick={() => c.trackCategoryClick(`city:${c.listing.city}, ${c.listing.state}`)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-neutral-300 text-neutral-700 hover:bg-neutral-100 font-medium text-xs transition-colors">
+              <MapPin className="w-3.5 h-3.5" />
+              {c.listing.city}, {c.listing.state}
+            </Link>
+          )}
+        </div>
+        {(c.secondaryShelves?.length ?? 0) > 0 && (
+          <>
+            <p className="mt-3 text-xs text-neutral-500">Also on</p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-2">
+              {c.secondaryShelves!.map((shelf) =>
+                shelf.href ? (
+                  <Link key={shelf.label} href={shelf.href}
+                    onClick={() => c.trackCategoryClick(`shelf:${shelf.label}`)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-neutral-300 text-neutral-700 hover:bg-neutral-100 font-medium text-xs transition-colors">
+                    <Tag className="w-3.5 h-3.5" />
+                    {shelf.label}
+                  </Link>
+                ) : (
+                  <span key={shelf.label}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-neutral-200 text-neutral-400 text-xs">
+                    <Tag className="w-3.5 h-3.5" />
+                    {shelf.label}
+                  </span>
+                ),
+              )}
+            </div>
+          </>
+        )}
+      </section>
+    ),
 
   'chain-locations': (c) => <ChainLocationsStrip locations={c.listing.chainLocations ?? []} />,
 

@@ -852,12 +852,18 @@ export class CallScriptService extends BaseService {
       ? mergeText(anchorBlock.recommended_transition)
       : null;
 
-    const claimAsk = mergeText(
-      'The snapshot is free — it\'s at {{report_url}}. If anything looks off, you can ' +
-      'claim the listing and correct it yourself at {{claim_url}} — it takes about two minutes, ' +
-      'and claiming lets you pick your own web address and puts up to 5 of your products ' +
-      'on the map where shoppers browse what\'s in stock.',
-    );
+    // Profile-website pitch angle — when the seed's evidence shows the
+    // merchant's GBP/Facebook/Instagram website field missing, broken, or
+    // hijacked, the ask adds the spoken variant: "your free listing URL IS
+    // the website you can paste into that field".
+    const websitePitchSpoken = linkVars.profile_website_pitch_spoken ?? null;
+    const claimAsk =
+      mergeText(
+        'The snapshot is free — it\'s at {{report_url}}. If anything looks off, you can ' +
+        'claim the listing and correct it yourself at {{claim_url}} — it takes about two minutes, ' +
+        'and claiming lets you pick your own web address and puts up to 5 of your products ' +
+        'on the map where shoppers browse what\'s in stock.',
+      ) + (websitePitchSpoken ? ` ${websitePitchSpoken}` : '');
 
     const close = mergeText(
       'Thanks for confirming — I\'ll make sure the record reflects what you told me. ' +

@@ -1657,6 +1657,20 @@ export class DirectoryPresenceAdminService extends AdminApiSingleton {
     body: string;
     claimUrl: string | null;
     placeUrl: string | null;
+    /** Profile-website pitch angle — present when the seed's evidence
+     *  shows a GBP/Facebook/Instagram profile website field missing,
+     *  broken, or hijacked. The pitch paragraph is already woven into the
+     *  body and offered as the `profile_website_pitch` rail fragment. */
+    profileWebsite?: {
+      pitch: string | null;
+      spokenPitch: string | null;
+      findings: Array<{
+        platform: 'google' | 'facebook' | 'instagram';
+        condition: 'missing' | 'broken' | 'hijacked';
+        confidence: 'observed' | 'inferred';
+        basis: string | null;
+      }>;
+    } | null;
     fragments?: Array<{ key: string; label: string; text: string }>;
     contacts: {
       phone: string | null;
