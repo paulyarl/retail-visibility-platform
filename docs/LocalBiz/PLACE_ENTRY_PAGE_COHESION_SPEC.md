@@ -1,7 +1,7 @@
 # Place Entry Page — Layout, Stacking & Cohesion Spec
 
-> **Status:** DRAFT (audit only — no code changes in this pass)
-> **Surface:** `/place/[slug]` — unclaimed directory-presence seed entry
+> **Status:** IMPLEMENTATION-READY v2 (cohesion patch — first implementation slice)
+> **Surface:** `/place/[slug]` — unclaimed directory-presence seed entry, with parity constraints for `/place/category/[categorySlug]` and `/place/city/[citySlug]`
 > **Reference capture:** `https://visibleshelf.com/place/money-saver-international-food-market?shelf=directory%2Fcategory%2Finternational-grocery-store`
 > **Captured:** 2027-01-02 (5 operator screenshots at ~1024px + live DOM fetch)
 > **Code state:** `staging` @ `5d5afd74a`
@@ -10,6 +10,7 @@
 > **Companion specs:**
 > - `docs/LocalBiz/SHELF_TRAFFIC_GROWTH_SPEC.md` (shelf referrer, siblings rail, deferred sticky claim pill)
 > - `docs/LocalBiz/MULTI_CATEGORY_SHELF_PLACEMENT_AND_CLAIM_CTA_SPEC.md` (parallel `/place` vs `/directory` browse engines)
+> - `docs/LocalBiz/CATEGORY_PAGE_LAYOUT_RESTRUCTURE_SPEC.md` (shared category/location shelf flow; this spec adds the missing shared card/action contract)
 > - `docs/LocalBiz/VISIBLE_SHELF_DIRECTORY_PLACE_ABOUT_SPEC.md` (owner-offer page copy)
 > - `docs/LocalBiz/NARRATIVE_COPY_APPROVAL_MATRIX.md` (§1.1 CTA canon, §1.2 terminology sweep)
 > - `docs/HOMEPAGE_BOUNCE_DIAGNOSIS_SPEC.md` (evidence-led audit format)
@@ -29,6 +30,8 @@ The page is doing two jobs in one scroll: a **shopper utility page** (is it open
 - **The Terrazzo restyle is carried by CSS overrides**, so legacy blue/green/yellow accents, rounded pills, emoji icons, and a bright blue QR code leak through.
 
 What is working and should be kept: the compact title plate (content begins in the first viewport), the shelf-referrer `?shelf=` back link + siblings rail, the honest "Reported features / Sources" framing, the labeled illustrative shelf preview (and its SSR exclusion), the `/c/{code}` claim short path, and the map Directions affordance.
+
+**Cohesion patch (2027-01-02):** the original audit under-specified the shelf pair. Category and location already share the same macro flow from `CATEGORY_PAGE_LAYOUT_RESTRUCTURE_SPEC.md` (orientation → scoped controls → listings → proof → guide/disclosure → CTAs), but they do **not** yet share the same business-card action contract. That missing parity is now a P0 gap (P0-7) and part of the first implementation slice.
 
 ---
 
@@ -99,6 +102,7 @@ That is a **desktop-first stack**: the two facts a shopper needs first (open/clo
 | P0-4 | P0 | IA | Parallel `/place` and `/directory` link graphs split the shelf session |
 | P0-5 | P0 | Hierarchy | Raw attribute wall + owner promos precede the narrative; About is buried |
 | P0-6 | P0 | Empty states | Cold visitors get a "No recently viewed items" empty section; 6-skeleton grid; 280px SSR gap |
+| P0-7 | P0 | Shelf parity | Category cards expose View details/Call/claim affordances; location cards are whole-card links with no tap-to-call or visible action |
 | P1-1 | P1 | Duplication | Hero repeats category 2–3×; referrer label overrides business category; back link = Browse chip URL |
 | P1-2 | P1 | Referrer | `directory_category` back link drops city scope; subpages drop `?shelf=` entirely |
 | P1-3 | P1 | Duplication | "Browse more places" duplicates siblings rail + hero chips (5 links to the same two shelves) |
@@ -141,9 +145,9 @@ That is a **desktop-first stack**: the two facts a shopper needs first (open/clo
 
 **Problem:** At <1024px the shopper scrolls through the hero, a 4-line unclaimed banner, the map iframe + owner footnote, the contact card, and a 300×250 "Your free business report" box before reaching the open/closed badge and weekly hours. Hours is the primary question for a grocery store; the promo box is the least important element on the page.
 
-**Fix:** Reorder the mobile stack independently of the desktop columns (CSS `order` on the grid children, or move `hours` into `main` ahead of `map`/`contact` and keep it in the sidebar visually at `lg` via grid placement). Target mobile order: title plate + actions → compact provenance strip → hours/status → map/directions → contact/call → about → attributes → onward → owner block → intel → footer.
+**Fix:** Reorder the mobile stack independently of the desktop columns. Implementation architecture: split the sidebar into direct grid children (`hours` first, `attributes` after the main column) and use explicit `lg` grid placement so desktop keeps the two-column scan while mobile gets the utility-first order. Target mobile order: title plate + actions (with today's status) → compact provenance strip → detailed hours/status → map/directions → contact/call → about → attributes → onward → owner block → intel → footer. The free-report square is removed from this content column entirely (P1-7), so it cannot sit between contact and hours.
 
-**Acceptance:** At 390px, Store Status (or its summary) appears within the first two screens; the sponsored report box never renders between contact and hours.
+**Acceptance:** At 390px, the title-plate action row shows today's status and detailed Store Hours renders before the map; no sponsored/report box renders between contact and hours.
 
 #### P0-2 — No unified shopper action cluster near the title
 
@@ -226,6 +230,25 @@ That is a **desktop-first stack**: the two facts a shopper needs first (open/clo
 
 **Acceptance:** First-time visitor sees no "No recently viewed items" section; no CLS jump from the shelf preview or Recently Viewed; one "Recently viewed" heading.
 
+#### P0-7 — Category and location shelves do not share the same business-card action contract
+
+**Evidence:** `/place/category/[categorySlug]` renders `PlaceCard` (`PlaceCategoryClient.tsx:392-546`) with a visible title link, tap-to-call phone link, wrapped hours message, "View details" action, and claim/claimed affordance. `/place/city/[citySlug]` renders `CityPlaceCard` (`PlaceCityClient.tsx:415-473`) as one whole-card `<Link>` with no visible action row, no explicit claim/claimed affordance, and no logo treatment even though the API projects `logoUrl`/`zipCode` in the same `PlaceListing` shape (`PlacesBrowsePublicService.ts:22-51`).
+
+**Problem:** The two shelves are the same shopper job — scan businesses in a market, then call, get directions, or open details — but they train different interactions. On mobile the location card's phone number is only text inside the card link, so a shopper cannot call without first opening the entry. Nested-interaction constraints also make the whole-card pattern less accessible and harder to extend.
+
+**Fix:** Introduce one shared `ShelfPlaceCard` contract used by both category and location shelves:
+
+- title/business name links to the attributed entry URL and fires the shelf click hook;
+- hours badge/message, SNAP/EBT, delivery/pickup, description, category/context line, address, phone, and logo treatment use one grammar;
+- phone is a real `tel:` link with a ≥44px hit target;
+- one visible primary action, "View details", carries the same attributed entry URL;
+- claim/claimed status renders when the surface's data includes it, never as a competing primary action;
+- the card is not one giant link when it contains phone/claim actions.
+
+Valid shelf differences stay explicit: category may show the shelf category line and claim token; location may omit the redundant category line inside its grouped shelf sections and may show compact repeat rows for businesses already carded once. Those are data/context differences, not different interaction models.
+
+**Acceptance:** At 390px, a shopper can tap Call or View details from both `/place/category/*` and `/place/city/*` cards without opening the entry first; both surfaces use the same component/card grammar; no nested interactive elements are required.
+
 ---
 
 ### 4.2 P1 — Placement and duplication
@@ -256,7 +279,7 @@ That is a **desktop-first stack**: the two facts a shopper needs first (open/clo
 
 **Problem:** Five category/city links in three consecutive sections, with inconsistent scoping (city-scoped siblings link vs national browse-places chip). The centered "Browse more local businesses by category or city." sentence is filler.
 
-**Fix:** Fold "Browse more places" into the siblings rail as a compact footer row ("Browse all International Grocery Store · Places in Indianapolis") or remove it when the rail renders. If kept as a standalone, align its category link scoping with the rail's and drop the filler sentence.
+**Fix:** Fold "Browse more places" into the siblings rail as a compact footer row ("Browse all International Grocery Store" and "Places in Indianapolis") or remove it when the rail renders. If kept as a standalone, align its category link scoping with the rail's and drop the filler sentence.
 
 **Acceptance:** One category destination per surface on the page; no two consecutive sections both offer a "browse" block.
 
@@ -280,7 +303,7 @@ That is a **desktop-first stack**: the two facts a shopper needs first (open/clo
 - One heading ("Store Hours"); drop the outer "Store Status" plaque or make the plaque the only heading.
 - Collapse uniform weeks to a one-line summary ("Open every day 9 AM – 9 PM") with an expandable full week; keep today's row visible.
 - State the timezone once in the header ("All times EST"), not on every row.
-- Consider a less alarming closed state label ("Closed now · Opens 9 AM") when the store opens later today.
+- Consider a less alarming closed state label ("Closed now, opens 9 AM") when the store opens later today.
 
 **Acceptance:** Uniform-week store renders a compact summary with the week expandable; timezone appears once; no duplicated heading.
 
@@ -568,24 +591,43 @@ That is a **desktop-first stack**: the two facts a shopper needs first (open/clo
 
 This keeps the SHELF_TRAFFIC_GROWTH_SPEC P1 rule (**onward shelf path before the owner funnel**) and the existing data/wiring, while giving each audience one clear block.
 
-### 5.1 Desktop (≥1024px)
+### 5.1 Shared shelf-flow contract (entry ↔ category ↔ location)
+
+The entry page is the destination; category and location are the two browse shelves that feed it. They do not need identical content, but they must feel like one system and preserve the same shopper job order.
+
+**Shared macro flow for both shelves** (already normative in `CATEGORY_PAGE_LAYOUT_RESTRUCTURE_SPEC.md`; restated here as the cohesion contract):
+
+1. Orientation hero: breadcrumb, one H1, one factual count/meta line, clamped packet lede, shelf-local navigation chips.
+2. Scoped controls only when the endpoint supports them: category gets market chips; location gets sort/view controls. No control may navigate away to the global `/directory` search.
+3. Listings first: one shared `ShelfPlaceCard` grammar (P0-7), crawlable pagination where the endpoint paginates.
+4. Proof strip after consumer listings, never before them.
+5. Guide/enrichment band.
+6. Public-information disclosure.
+7. One house market-intel impression in the surface-specific slot allowed by R8.
+8. Merchant Add/Suggest CTAs and footer.
+
+**Allowed differences:** category is a flat shelf with city/market chips; location is a grouped multi-shelf view with sort/map/pagination. Category may expose claim tokens on cards when its endpoint returns them; location may use compact repeat rows after the first full card for a multi-shelf business. These differences must not change the primary actions, tap targets, or visual grammar.
+
+**Mobile rule:** the first screen of either shelf answers "where am I, what is here, and what can I do next"; the first business card is visible within the first two screens at 390px, and Call/View details are directly tappable without opening the entry first.
+
+### 5.2 Desktop (≥1024px)
 
 1. **Header** — brand "VisibleShelf"; one browse nav item (or clearly distinguished links); optional "Claim your free listing" action on unclaimed entries.
 2. **Title plate** — referrer-aware Back link; H1; **primary category** subtitle; Unclaimed pill; tabs with active state; **action row**: Get Directions · Call · Hours (today's status) · Share.
-3. **Provenance strip** — one line: "Assembled from public information. Not claimed yet." + **Claim your free listing →**.
+3. **Provenance strip** — one line: "Assembled from public information. Not claimed yet." + **Claim your free listing**.
 4. **Two-column content grid**
-   - **Left (7/12):** About this listing (narrative) → Location (map, directions, address) → Contact (phone/website/email; no duplicate address).
+   - **Left (7/12):** Location (map, directions, address) → Contact (phone/website/email; no duplicate address) → About this listing (narrative).
    - **Right (5/12):** Store Hours (summary + status; week expandable; timezone once) → Reported features (grouped; top 6–8 + expand).
 5. **Shopper onward** — More {category plural} in {city} rail (2-col when <3 cards, or 3rd slot = full-shelf card); fold "Browse more places" into a compact footer row of the rail.
-6. **Owner block (one consolidated section)** — "Own this business?" + **Claim your free listing** + claim benefits (verify details, update hours, add a photo, web address, 5 product slots) + QR "Share this listing / Scan to visit" + "See what claiming includes →" `/place/about` + optional collapsed 5-slot example. No separate full-width 5-slot band, no "Add your business" card.
+6. **Owner block (one consolidated section)** — "Own this business?" + **Claim your free listing** + claim benefits (verify details, update hours, add a photo, web address, 5 product slots) + QR "Share this listing / Scan to visit" + "See what claiming includes" `/place/about` + optional collapsed 5-slot example. No separate full-width 5-slot band, no "Add your business" card.
 7. **Market Intel** — one module: "How we found this business" card (free report) + collapsed "More insights"; no duplicate "Sponsored" square; paid owner report only behind the owner block/expand.
 8. **Recently Viewed** — only when the visitor has history; one heading; compact rail consistent with sibling cards; "Browse all …" link.
 9. **Suggest** — one compact "Know a business we're missing?" card (no "Add your business" on unclaimed entries).
 10. **Footer** — disclaimer once; "Claim your free listing" (claim href) or "How claiming works" (`/place/about`); platform links.
 
-### 5.2 Mobile (<1024px)
+### 5.3 Mobile (<1024px)
 
-`title plate + actions → provenance strip with claim link → Store Hours summary → map/directions → contact/call → About → Reported features (collapsed/grouped) → siblings rail → owner block → Market Intel (collapsed) → Recently Viewed (if history) → Suggest → footer`
+`title plate + actions (including today's status) → provenance strip with claim link → detailed Store Hours → map/directions → contact/call → About → Reported features (collapsed/grouped) → siblings rail → owner block → Market Intel (collapsed) → Recently Viewed (if history) → Suggest → footer`
 
 The sponsored report box must not appear between contact and hours. Hours/status and Call/Directions must be reachable before the first owner promo.
 
@@ -593,7 +635,7 @@ The sponsored report box must not appear between contact and hours. Hours/status
 
 ## 6. Copy-approval matrix (proposed — needs approval before editing)
 
-Format follows `docs/LocalBiz/NARRATIVE_COPY_APPROVAL_MATRIX.md`. **No copy in this table has been applied.** Claim source = code/live evidence; approver = operator unless noted.
+Format follows `docs/LocalBiz/NARRATIVE_COPY_APPROVAL_MATRIX.md`. Rows required by the first implementation slice are approved as a batch (§10.8); rows outside that slice remain proposals. Claim source = code/live evidence; approver = operator unless noted.
 
 | # | Slot | Current | Proposed | Claim source | Evidence | Approver |
 |---|---|---|---|---|---|---|
@@ -601,7 +643,7 @@ Format follows `docs/LocalBiz/NARRATIVE_COPY_APPROVAL_MATRIX.md`. **No copy in t
 | C-2 | Header nav | "Browse All / Directory / Home" | "Home / Browse" (one browse link) until engines converge | `PlaceHeader.tsx:20-24` | P0-4, P2-1 | operator |
 | C-3 | Back link | "Back to International Grocery Store" | "Back to International Grocery Store listings" (or breadcrumb "Directory › International Grocery Store") | live capture 1 | P1-1 | operator |
 | C-4 | Unclaimed pill | "Unclaimed listing" | keep | live capture 1 | — | keep |
-| C-5 | Unclaimed banner | "…claim it free to verify the details, keep the listing current, pick your own web address, and put up to 5 products on the map where shoppers browse." | "This listing is assembled from public information and hasn't been claimed yet. Is this your business? **Claim your free listing →**" (benefits move to owner block) | `UnclaimedDirectoryBanner.tsx:33-37` | P0-3, P2-5 | operator |
+| C-5 | Unclaimed banner | "…claim it free to verify the details, keep the listing current, pick your own web address, and put up to 5 products on the map where shoppers browse." | "This listing is assembled from public information and hasn't been claimed yet. Is this your business? **Claim your free listing**" (benefits move to owner block) | `UnclaimedDirectoryBanner.tsx:33-37` | P0-3, P2-5 | operator |
 | C-6 | Map footnote | "Today this map pin only shows your store location. Claim your listing free — its 5 product slots put your items on the map right away — and connect Clover POS or your catalog to put your full catalog on VisibleShelf's directory map and Google Maps, Search, and Shopping." | Remove from map card; move gist to owner block: "Claimed listings can put up to 5 products on the map and sync their catalog." | `placeSections.tsx:214-222` | P0-5, P1-10 | operator |
 | C-7 | Store card plaque | "Store Status" | "Store Hours" (single heading) | `placeSections.tsx:268` | P1-5 | operator |
 | C-8 | Contact heading | "Contact Us" + "2 contact methods" | "Contact" (no count pill) | `ContactInformationCollapsible.tsx:69-74` | P1-6 | operator |
@@ -609,7 +651,7 @@ Format follows `docs/LocalBiz/NARRATIVE_COPY_APPROVAL_MATRIX.md`. **No copy in t
 | C-10 | Keyword heading | "Filed under these searches" | "Related searches" (or "Tags") | `placeSections.tsx:337` | P2-5 | operator |
 | C-11 | Keyword claim link | "Claim this listing to tune them" | "Claim your free listing to update these" | `placeSections.tsx:338-343` | P2-2, P2-5 | operator |
 | C-12 | Sponsored label | "SPONSORED" | "From VisibleShelf" (house creative) | `BannerSlot.tsx:34` | P1-7 | operator |
-| C-13 | Sponsored title/body | "Your free business report" / "We found this business across public directories and local sources, and documented the work in a free report." | "How we found this business" / "See the public sources we checked and what they show, in a free report." CTA "Read the report →" | `MarketIntelBanner.tsx:51-55` | P1-7, P2-5 | operator |
+| C-13 | Sponsored title/body | "Your free business report" / "We found this business across public directories and local sources, and documented the work in a free report." | "How we found this business" / "See the public sources we checked and what they show, in a free report." CTA "Read the report" | `MarketIntelBanner.tsx:51-55` | P1-7, P2-5 | operator |
 | C-14 | Market Intel module | Plaque "Market Intel" + card "How We Found This Business" + toggle "Market Intel / Insights available" | One label: "How we found this business" card + "More insights" toggle | `MarketIntelSidebar.tsx:169-210`; `placeSections.tsx:440` | P1-8 | operator |
 | C-15 | Claim & share heading | "Claim & share" | "Own this business?" (owner column) + "Share this listing" (shopper column) | `placeSections.tsx:361` | P1-9 | operator |
 | C-16 | QR labels | "Scan to Share" / "Scan to visit" / "Small (256px)" | "Share this listing" / "Scan to visit" / "Download QR" | `placeSections.tsx:390`; `TenantQRCode.tsx:490,583,600` | P1-9, P2-7 | operator |
@@ -617,13 +659,13 @@ Format follows `docs/LocalBiz/NARRATIVE_COPY_APPROVAL_MATRIX.md`. **No copy in t
 | C-18 | Shelf slots link | "See how your shelf gets found" | "See how product slots work" | `placeSections.tsx:421-423` | P2-3, P2-4 | operator |
 | C-19 | Owner block link | "Learn what VisibleShelf offers" | "See what claiming includes" | `placeSections.tsx:381` | P2-3 | operator |
 | C-20 | Siblings heading | "More International Grocery Store in Indianapolis" | "More International Grocery Stores in Indianapolis" | `ShelfSiblingsRail.tsx:48-51` | P1-4 | operator |
-| C-21 | Browse more places | "Browse more places" / "Browse more local businesses by category or city." | Fold into rail footer: "Browse all International Grocery Store · Places in Indianapolis" | `placeSections.tsx:512-515` | P1-3 | operator |
+| C-21 | Browse more places | "Browse more places" / "Browse more local businesses by category or city." | Fold into rail footer: "Browse all International Grocery Store" and "Places in Indianapolis" | `placeSections.tsx:512-515` | P1-3 | operator |
 | C-22 | Add business card | "Own a business that's missing?" / "Add your listing and get a free directory presence once our team verifies your information." | Suppress on unclaimed `/place`; if kept, "Is this your business? Claim your free listing" | `AddBusinessCta.tsx:39-42` | P0-3, P1-11 | operator |
 | C-23 | Suggest card | "Don't see a business you know?" / "Help us build a better local directory…" | "Know a business we're missing?" / "Suggest it and our team will review it." | `SuggestBusinessCta.tsx:39-42` | P1-11 | operator |
 | C-24 | Recently Viewed | "Recently Viewed" plaque + "Recently Viewed Stores" h3 | One heading: "Recently viewed" | `LastViewed.tsx:313-315,592` | P0-6, P1-12 | operator |
 | C-25 | Recently Viewed card meta | "Store Highlights" + "VIEWED 1/2/2027" | "Category" + "Viewed Jan 2, 2027" | live capture 5 | P1-12, P2-7 | operator |
 | C-26 | Footer claim link | "Claim Your Listing" → `/place/about` | "How claiming works" (if `/place/about`) or "Claim your free listing" → claim href | `PoweredByFooter.tsx:42-44` | P0-3, P2-2 | operator |
-| C-27 | Hours summary | "Today 9 AM – 9 PM" / "Closed now • Opens today at 9:00 AM EST" / rows "9:00 AM – 9:00 PM EST" | "Today 9 AM – 9 PM" / "Closed now · Opens 9 AM" / rows "9 AM – 9 PM"; timezone once ("All times EST") | `BusinessHoursCollapsible.tsx:86-130,190-194` | P1-5, P2-5 | operator |
+| C-27 | Hours summary | "Today 9 AM – 9 PM" / "Closed now • Opens today at 9:00 AM EST" / rows "9:00 AM – 9:00 PM EST" | "Today 9 AM – 9 PM" / "Closed now, opens 9 AM" / rows "9 AM – 9 PM"; timezone once ("All times EST") | `BusinessHoursCollapsible.tsx:86-130,190-194` | P1-5, P2-5 | operator |
 | C-28 | Address format | "4640 W 38th St, Indianapolis, IN, 46254" | "4640 W 38th St, Indianapolis, IN 46254" | live capture 2; `PlacePageClient.tsx:51-56` | P2-5 | operator |
 | C-29 | Sources line | "Sources: google, apple maps, mapquest, loc8nearme +8 more" | "Sources: Google, Apple Maps, MapQuest, Loc8NearMe +8 more" (expandable) | live capture 2; `ListingAttributeSections.tsx:289-293` | P2-6 | operator |
 | C-30 | Subpage titles | `{slug} - About` / `{slug} - Photos` | "{Business Name} - About" / "{Business Name} - Photos" | `about/page.tsx:16-19`; `photos/page.tsx:16-19` | P2-8 | operator |
@@ -634,11 +676,11 @@ Format follows `docs/LocalBiz/NARRATIVE_COPY_APPROVAL_MATRIX.md`. **No copy in t
 
 | Slice | Scope | Depends on | Exit gate |
 |---|---|---|---|
-| S0 | Copy decisions in §6 + update pinned tests (list below) | operator approval | Copy matrix approved; tests updated in the same PR as copy edits |
-| S1 | Mobile stack + shopper action row (P0-1, P0-2) | S0 | 390px capture: hours/actions before map/contact/owner promo |
+| S0 | Copy decisions in §6 + update pinned tests (list below) | §10 decisions | Copy matrix approved for first slice; tests updated in the same PR as copy edits |
+| S1 | Mobile stack + shopper action row (P0-1, P0-2) | S0 | 390px capture: actions/status in first viewport; detailed hours before map; no owner promo before hours |
 | S2 | Consolidate owner funnel + suppress add-business (P0-3, P1-10, P1-11, P2-2, P2-3) | S0 | One owner block, one claim label, one `/place/about` link |
 | S3 | Narrative/attributes order + attribute grouping (P0-5, P2-6) | S0 | About precedes full attributes; grouped/collapsed chips |
-| S4 | Nav/graph consistency + referrer preservation (P0-4, P1-1, P1-2, P1-3, P1-4, P1-13, P4-3) | S0 | All category/city links stay on the current shelf graph; `?shelf=` survives tabs/QR/keywords |
+| S4 | Nav/graph consistency + shelf-card parity + referrer preservation (P0-4, P0-7, P1-1, P1-2, P1-3, P1-4, P1-13, P4-3) | S0 | All category/city links stay on the current shelf graph; `?shelf=` survives tabs/QR/keywords; category and location use `ShelfPlaceCard` with direct Call/View details actions |
 | S5 | Visual cleanup (P3-1, P3-2, P3-3, P3-4, P3-5, P3-6) | S1–S4 | One chip taxonomy, no legacy accents, one container/heading system, shared subpage chrome |
 | S6 | Empty states, subpage data-awareness, a11y, metadata (P0-6, P3-7, P4-1, P4-2, P2-7, P2-8) | S0 | No empty sections for cold visitors; Photos hidden when empty; a11y pass; titles use business name |
 
@@ -693,13 +735,16 @@ Format follows `docs/LocalBiz/NARRATIVE_COPY_APPROVAL_MATRIX.md`. **No copy in t
 
 ---
 
-## 10. Open questions / decisions needed
+## 10. Decisions for the first implementation slice
 
-1. **Canonical public noun:** "Directory" vs "Places" vs "Stores" — and do we expose one browse link in the `/place` header before the two engines converge? (Recommendation: "Directory" + one browse link.)
-2. **Sponsored square banner:** is the 300×250 slot a required revenue/CLS contract on `/place`, or can it be folded into the Market Intel card? (Recommendation: fold; if it must stay, label "From VisibleShelf" and move it below shopper content.)
-3. **About subpage:** keep as a distinct story (and strip duplicated claim/funnel sections), or fold into the entry page and drop the tab? (Recommendation: make it distinct or drop.)
-4. **Photos tab:** hide when the listing has no photos, or keep with a claim-to-add empty state? (Recommendation: hide when empty; show a claim-to-add state on `/place/about` or the owner block.)
-5. **5-slot preview on the entry page:** keep as a compact owner-block preview, or move entirely to `/place/about` and link? (Recommendation: compact in owner block; no full-width band.)
-6. **Sticky "Is this your business?" pill:** promote the deferred SHELF_TRAFFIC_GROWTH_SPEC P3 fast-follow now that the owner block is consolidated? (Recommendation: yes, after S2.)
-7. **Recently Viewed on `/place`:** keep only when history exists, or drop from the entry page entirely to shorten the scroll? (Recommendation: keep only with history; no empty state.)
-8. **Copy approval:** §6 rows need operator approval before edits; several are pinned by tests — approve as a batch to avoid piecemeal wording.
+Resolved for implementation on 2027-01-02. These decisions can be revisited after capture, but they are no longer blockers:
+
+1. **Canonical public noun:** use **"Directory"** for the browse surface and **"listing"** for a business page. Until the engines converge, `/place` header chrome exposes one browse destination plus Home; it does not show "Browse All" and "Directory" as two unexplained parallel links.
+2. **Sponsored square banner on `/place/[slug]`:** fold it into the Market Intel module. Do not label house creative "Sponsored"; do not leave the 300×250 square in the shopper utility column.
+3. **About subpage:** keep it only as a distinct owner/story page. Do not repeat the entry claim funnel there; longer-term it may be folded away, but the first slice only prevents empty/duplicate chrome drift.
+4. **Photos tab:** hide it when neither gallery nor GBP photos exist. If data awareness is not available in the nav builder yet, leave the route intact and treat this as a fast-follow rather than rendering a broken tab.
+5. **5-slot preview on the entry page:** keep only as a compact owner-block preview. No separate full-width band on the entry page.
+6. **Sticky "Is this your business?" pill:** defer until after the consolidated owner block ships; it must appear only after the owner block leaves the viewport, otherwise it becomes a seventh claim repetition.
+7. **Recently Viewed on `/place`:** render only when history exists; never render the cold empty state.
+8. **Copy approval:** the §6 rows required by the first slice are approved as a batch by the operator request to implement this cohesion pass. Copy edits must stay inside those rows; factual or newly invented copy still needs separate approval.
+9. **Shelf-card parity:** implement shared `ShelfPlaceCard` in the first slice even though the older shelf-layout spec named card redesign a non-goal. This is deliberately scoped to interaction/grammar parity, not a visual redesign of every card.

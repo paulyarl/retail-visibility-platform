@@ -265,50 +265,66 @@ export default function PlaceCategoryClient({
           )}
       </ShelfHero>
 
-      {/* Places list */}
+      {/* Places list + tall-banner rail (spec R5/R8) — the same frame the
+          directory category surface runs: listings column left, sticky
+          300×600 report slot right at lg+. */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        {places.length === 0 ? (
-          <div className="text-center py-16">
-            <Store className="w-16 h-16 text-neutral-400 mx-auto mb-4" />
-            <h2 className="text-xl font-semibold text-neutral-900 dark:text-neutral-100 mb-2">
-              No Places in {categoryName}
-              {city ? ` in ${city}` : ''}
-            </h2>
-            <p className="text-neutral-600 dark:text-neutral-400 mb-6">
-              We don’t have any published listings in this category yet.
-            </p>
-            <Link
-              href="/place"
-              className="inline-flex items-center text-blue-600 hover:text-blue-700 font-medium"
-            >
-              <ArrowLeft className="w-4 h-4 mr-1" />
-              Browse all categories
-            </Link>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {places.map((place) => (
-              <PlaceCard
-                key={place.id}
-                place={place}
-                categoryName={categoryName}
-                shelfRef={`place/category/${categorySlug}`}
-              />
-            ))}
-          </div>
-        )}
+        <div className="lg:flex lg:gap-8">
+          <div className="min-w-0 flex-1">
+            {places.length === 0 ? (
+              <div className="text-center py-16">
+                <Store className="w-16 h-16 text-neutral-400 mx-auto mb-4" />
+                <h2 className="text-xl font-semibold text-neutral-900 dark:text-neutral-100 mb-2">
+                  No Places in {categoryName}
+                  {city ? ` in ${city}` : ''}
+                </h2>
+                <p className="text-neutral-600 dark:text-neutral-400 mb-6">
+                  We don’t have any published listings in this category yet.
+                </p>
+                <Link
+                  href="/place"
+                  className="inline-flex items-center text-blue-600 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 font-medium"
+                >
+                  <ArrowLeft className="w-4 h-4 mr-1" />
+                  Browse all categories
+                </Link>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                {places.map((place) => (
+                  <PlaceCard
+                    key={place.id}
+                    place={place}
+                    categoryName={categoryName}
+                    shelfRef={`place/category/${categorySlug}`}
+                  />
+                ))}
+              </div>
+            )}
 
-        {/* Category-scoped projection proof — a supplement for prospective
-            merchants, ordered after the consumer-facing place cards. */}
-        {proofProducts && proofProducts.length > 0 && (
-          <div className="mt-10">
-            <PlaceProductsProofStrip
-              products={proofProducts}
-              categoryName={categoryName}
-              browseHref={`/directory/products?category=${encodeURIComponent(categoryName)}${city ? `&city=${encodeURIComponent(city)}` : ''}`}
-            />
+            {/* Category-scoped projection proof — a supplement for prospective
+                merchants, ordered after the consumer-facing place cards. */}
+            {proofProducts && proofProducts.length > 0 && (
+              <div className="mt-10">
+                <PlaceProductsProofStrip
+                  products={proofProducts}
+                  categoryName={categoryName}
+                  browseHref={`/directory/products?category=${encodeURIComponent(categoryName)}${city ? `&city=${encodeURIComponent(city)}` : ''}`}
+                />
+              </div>
+            )}
           </div>
-        )}
+
+          <aside className="hidden shrink-0 lg:mt-0 lg:block lg:w-[336px]">
+            <div className="lg:sticky lg:top-6">
+              <MarketIntelBanner
+                variant="tall"
+                surfaceType="category"
+                teaser={marketIntelTeaser}
+              />
+            </div>
+          </aside>
+        </div>
       </div>
 
       {/* Guide band — the shared 2-col render path (spec R7). */}
@@ -347,10 +363,10 @@ export default function PlaceCategoryClient({
         </div>
       </div>
 
-      {/* Square banner (300x250) — below the disclosure at every breakpoint;
-          the place shelf carries no tall rail (spec R8). */}
+      {/* Square banner (300x250) — below the disclosure at <lg only; the
+          sticky rail owns the impression on desktop (spec R8). */}
       {places.length > 0 && (
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 flex justify-center">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 flex justify-center lg:hidden">
           <MarketIntelBanner
             variant="square"
             surfaceType="category"
@@ -373,13 +389,16 @@ export default function PlaceCategoryClient({
 
       <PoweredByFooter />
 
-      {/* Market Intel sidebar (§12.3) — server-rendered teaser for SEO. */}
+      {/* Market Intel sidebar (§12.3) — server-rendered teaser for SEO.
+          showBanner=false: the tall slot lives in the right rail, so the
+          panel carries only the intelligence cards (one tall slot/page). */}
       <MarketIntelSurfaceSidebar
         surfaceType="category"
         surfaceKey={categorySlug}
         city={city ?? '__all__'}
         state={state ?? null}
         initialTeaser={marketIntelTeaser}
+        showBanner={false}
       />
     </div>
   );

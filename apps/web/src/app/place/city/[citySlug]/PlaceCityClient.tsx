@@ -213,7 +213,7 @@ export default function PlaceCityClient({ citySlug: citySlugProp, marketIntelTea
             <select
               value={sort}
               onChange={(e) => updateParam('sort', e.target.value)}
-              className="px-3 py-2 min-h-11 border border-neutral-400 dark:border-neutral-600 rounded-lg text-sm bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              className="px-3 py-2 min-h-11 border border-neutral-500 dark:border-neutral-500 rounded-lg text-sm bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
               <option value="name">Name (A-Z)</option>
               <option value="recent">Recently Added</option>
@@ -251,8 +251,13 @@ export default function PlaceCityClient({ citySlug: citySlugProp, marketIntelTea
         </ShelfToolbar>
       )}
 
-      {/* Listings */}
+      {/* Listings + tall-banner rail (spec R5/R8) — the same frame the
+          directory surfaces run: listings column left, sticky 300×600
+          report slot right at lg+. The in-feed square keeps its
+          highest-viewability placement at <lg. */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="lg:flex lg:gap-8">
+          <div className="min-w-0 flex-1">
         {data.total === 0 ? (
           <div className="text-center py-16">
             <h2 className="text-xl font-semibold text-neutral-900 dark:text-neutral-100 mb-2">
@@ -361,7 +366,7 @@ export default function PlaceCityClient({ citySlug: citySlugProp, marketIntelTea
                             <span className="min-w-0">
                               <span className="font-medium text-neutral-900">{p.businessName}</span>
                               {p.address && (
-                                <span className="text-neutral-500"> — {p.address}</span>
+                                <span className="text-neutral-500">, {p.address}</span>
                               )}
                             </span>
                             <span className="text-xs text-neutral-400 flex-shrink-0">Listed above</span>
@@ -372,9 +377,10 @@ export default function PlaceCityClient({ citySlug: citySlugProp, marketIntelTea
                   )}
                 </section>
                 {/* Square banner slot (300x250) — in-feed placement after the
-                    first shelf, the highest-viewability spot in the flow. */}
+                    first shelf, the highest-viewability spot in the flow.
+                    <lg only; the sticky rail owns the impression at lg+ (R8). */}
                 {idx === 0 && (
-                  <div className="flex justify-center">
+                  <div className="flex justify-center lg:hidden">
                     <MarketIntelBanner
                       variant="square"
                       surfaceType="city"
@@ -396,13 +402,28 @@ export default function PlaceCityClient({ citySlug: citySlugProp, marketIntelTea
             )}
           </>
         )}
+          </div>
+
+          <aside className="hidden shrink-0 lg:block lg:w-[336px]">
+            <div className="lg:sticky lg:top-20">
+              <MarketIntelBanner
+                variant="tall"
+                surfaceType="city"
+                teaser={marketIntelTeaser}
+              />
+            </div>
+          </aside>
+        </div>
       </div>
 
-      {/* Market Intel sidebar (§12.3) — server-rendered teaser for SEO. */}
+      {/* Market Intel sidebar (§12.3) — server-rendered teaser for SEO.
+          showBanner=false: the tall slot lives in the right rail, so the
+          panel carries only the intelligence cards (one tall slot/page). */}
       <MarketIntelSurfaceSidebar
         surfaceType="city"
         surfaceKey={citySlug}
         initialTeaser={marketIntelTeaser}
+        showBanner={false}
       />
     </div>
   );

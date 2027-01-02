@@ -198,7 +198,7 @@ Composition differs: the hero + enrichment band are **server-rendered** in `page
 
 #### R5 — Listings + rail
 - Grid columns: `grid-cols-1 sm:grid-cols-2` when the rail is present (the `StoreList` default `xl:grid-cols-4` must be overridden via `gridClassName`). Never 4-up inside the rail layout. When the rail is absent (no teaser), `sm:grid-cols-2 xl:grid-cols-3`.
-- Rail (directory surfaces only — `/place/*` carries no tall rail): unchanged host (`lg:w-[336px]`, `lg:sticky lg:top-20` when a sticky toolbar exists, `lg:top-6` when it doesn't), tall banner inside. The `<aside>` is `hidden lg:block` so the tall creative never renders in-flow under the grid on small screens. (`/directory/location` already passes `gridClassName="grid-cols-1 sm:grid-cols-2"` — `/directory/categories` catches up.)
+- Rail host: unchanged (`lg:w-[336px]`, `lg:sticky lg:top-20` when a sticky toolbar exists, `lg:top-6` when it doesn't), tall banner inside, `<aside>` `hidden lg:block` so the tall creative never renders in-flow under the grid on small screens. All four surfaces run the rail — `/directory/categories`, `/directory/location`, `/place/category`, and `/place/city` (the city teaser feeds it, `lg:sticky lg:top-20` under its sticky toolbar); the frame behaves identically for each pair. The banner renders its fallback card when no teaser exists, so the rail is unconditional and the rail-surface grid rule above always applies on it.
 - Card hours message: `HoursStatusMessage` gains a `wrap` prop → `line-clamp-2` instead of `truncate` (`HoursStatusMessage.tsx:55`). `StoreCard`, `PlaceCard` (`/place/category`) and `CityPlaceCard` (`/place/city`) all pass `wrap`. The full text stays in `title`. No ellipsis in shelf cards.
 - Map/List views unchanged; List view renders inside the same content column.
 
@@ -231,7 +231,7 @@ Same band surface, same 2-column rule, same accordion FAQ — different packet f
 #### R8 — Banner slots (one per viewport)
 - `lg+`: tall banner in the rail only. Square slot **suppressed** on rail surfaces (the sticky rail holds the identical `fullReport` creative in view — a second impression of the same card in the same viewport is wasted inventory and reads as a rendering bug).
 - `<lg`: square banner in-flow, centered, **after** the guide band and **before** the merchant CTAs. Tall slot hidden.
-- Per surface: `/directory/categories` + `/directory/location` — tall rail at `lg+`, square at `<lg`. `/place/category` — square only, after the guide band at every breakpoint (no rail exists). `/place/city` — square only, **keeps its in-feed placement after the first shelf** (the highest-viewability spot; still exactly one impression).
+- Per surface: `/directory/categories`, `/directory/location`, `/place/category` — tall rail at `lg+`, square after the disclosure at `<lg`. `/place/city` — tall rail at `lg+` beside the shelf column; **keeps its in-feed square placement after the first shelf at `<lg`** (the highest-viewability spot in the mobile flow; still exactly one impression per viewport).
 - This carves an exception into `DIRECTORY_REPORT_BANNER_SPEC.md` §4.4 / §8.1–8.2 for the two directory surfaces; update that doc's surface matrix when Phase 1 lands.
 - Alternative (if the banner owner wants both slots kept on desktop): keep the square slot but require a different creative from the rail's `fullReport` — not in this pass.
 
