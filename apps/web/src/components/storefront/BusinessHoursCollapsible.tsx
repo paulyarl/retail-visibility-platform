@@ -124,6 +124,14 @@ export default function BusinessHoursCollapsible({
             <span className={`text-sm px-3 py-1 rounded-full ${todayTone.chip}`} title="Today's hours">
               {todaySummary}
             </span>
+            {tzLabel && (
+              <span
+                className="text-xs px-2 py-1 rounded-full border border-neutral-300 dark:border-neutral-600 text-neutral-600 dark:text-neutral-300 font-medium whitespace-nowrap"
+                title={`All times shown in the business's local timezone (${tz || tzLabel})`}
+              >
+                {tzLabel}
+              </span>
+            )}
           </div>
           <HoursStatusMessage status={hoursStatus} />
         </div>
@@ -203,9 +211,6 @@ export default function BusinessHoursCollapsible({
                 );
               })}
             </div>
-            {tzLabel && (
-              <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">All times {tzLabel}</p>
-            )}
 
             {/* Special Hours - Today & Upcoming (occasion-grouped) */}
             {(() => {
