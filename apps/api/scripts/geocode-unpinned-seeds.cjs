@@ -1,11 +1,15 @@
 #!/usr/bin/env node
 /**
- * Backfill: geocode published/invited seed listings that have no lat/lng.
+ * Backfill: geocode published listings that have no lat/lng.
  *
- * The write paths (createSeed/updateFields/publishSeed) now geocode on
- * address write, but seeds pushed before that hook exist stay map-invisible.
- * This runs the same geocode over the existing pool — one pass, idempotent
- * (only fills NULL coords, never stomps operator-set values).
+ * The write paths (createSeed/updateFields/publishSeed, claim accept) now
+ * geocode on address write, but listings pushed before those hooks exist
+ * stay map-invisible — and claimed listings whose seed never geocoded keep
+ * NULL coords through the claim. This runs the same geocode over the
+ * existing pool — one pass, idempotent (only fills NULL coords, never
+ * stomps operator-set values). Selection is every published listing with
+ * NULL geo, so claimed rows (seed status 'claimed' — outside the old
+ * 'published'/'invited' filter) are covered too.
  *
  * Geocoders: Google when a server-usable key exists (the NEXT_PUBLIC key is
  * referrer-restricted — REQUEST_DENIED server-side), else Nominatim at the
@@ -25,6 +29,45 @@ async function geocodeGoogle(address) {
   const data = await (await fetch(url)).json();
   const loc = data.results?.[0]?.geometry?.location;
   return data.status === 'OK' && loc ? loc : null;
+}
+
+// US Census Bureau geocoder — free, keyless, strong on US street addresses
+// (TIGER address-range interpolation) where Nominatim misses. Structured
+// input only — no POI names — and street-less queries return nothing.
+async function geocodeCensus(street, city, state, zip) {
+  if (!street) return null;
+  try {
+    const params = new URLSearchParams({ benchmark: 'Public_AR_Current', format: 'json' });
+    params.set('street', street);
+    if (city) params.set('city', city);
+    if (state) params.set('state', state);
+    if (zip) params.set('zip', zip);
+    const url = `https://geocoding.geo.census.gov/geocoder/locations/address?${params}`;
+    const data = await (await fetch(url)).json();
+    const hit = data.result?.addressMatches?.[0]?.coordinates;
+    if (!hit) return null;
+    return { lat: hit.y, lng: hit.x };
+  } catch {
+    return null;
+  }
+}
+
+// '6250 S Cedar St Suite 16A' → '6250 S Cedar St' — unit designators break
+// street matching in both Census and Nominatim.
+function stripUnitDesignator(address) {
+  if (!address) return null;
+  const stripped = address
+    .replace(/[,\s]+(ste|suite|unit|apt|apartment|bldg|rm|room|fl|floor|#)\s*\.?\s*[\w#-]*\s*$/i, '')
+    .trim();
+  return stripped || null;
+}
+
+// Some rows carry a full 'street, city, ST zip' inside `address` — the
+// structured Census 'street' param wants only the street segment.
+function streetSegment(address) {
+  if (!address) return null;
+  const first = address.split(',')[0]?.trim();
+  return first || null;
 }
 
 // Nominatim usage policy: max ~1 req/s. Enforce per-request (pass 2 makes two
@@ -79,15 +122,13 @@ async function main() {
 
   const { rows } = await client.query(`
     SELECT dll.id, dll.business_name, dll.address, dll.city, dll.state, dll.zip_code
-    FROM directory_presence_seeds dps
-    JOIN directory_listings_list dll ON dll.id = dps.listing_id
-    WHERE dps.status IN ('published','invited')
-      AND dll.is_published = true
+    FROM directory_listings_list dll
+    WHERE dll.is_published = true
       AND (dll.latitude IS NULL OR dll.longitude IS NULL)
     ORDER BY dll.city, dll.business_name
   `);
   const engine = googleKey ? 'google' : 'nominatim';
-  console.log(`${rows.length} seed listings missing coordinates — geocoder: ${engine}${dryRun ? ' (dry run)' : ''}`);
+  console.log(`${rows.length} published listings missing coordinates — geocoder: ${engine}${dryRun ? ' (dry run)' : ''}`);
 
   let ok = 0, skipped = 0, failed = 0;
   for (const row of rows) {
@@ -96,15 +137,22 @@ async function main() {
       skipped++;
       continue;
     }
+    const street = /^address not available$/i.test(row.address || '') ? null : row.address;
     const address = [
-      /^address not available$/i.test(row.address || '') ? null : row.address,
-      row.city, row.state, row.zip_code, 'USA',
+      street, row.city, row.state, row.zip_code, 'USA',
     ].filter(Boolean).join(', ');
     try {
-      // Pass 2 on miss: POI name search — Nominatim/Google resolve many
+      // Census first (street-accurate, keyless), then the text geocoders;
+      // last pass is a POI name search — Nominatim/Google resolve many
       // storefronts by name that the strict street syntax misses.
       const nameQuery = [row.business_name, row.city, row.state, 'USA'].filter(Boolean).join(', ');
-      const loc = (await geocodeGoogle(address))
+      const seg = streetSegment(street);
+      const loc = (await geocodeCensus(seg, row.city, row.state, row.zip_code))
+        || (await geocodeCensus(stripUnitDesignator(seg), row.city, row.state, row.zip_code))
+        // City labels drift (township vs post office) — a zip-scoped retry
+        // tolerates a stale city without over-matching.
+        || (row.zip_code ? await geocodeCensus(stripUnitDesignator(seg), null, row.state, row.zip_code) : null)
+        || (await geocodeGoogle(address))
         || (await geocodeNominatim(address))
         || (await geocodeNominatim(nameQuery));
       if (!loc) {

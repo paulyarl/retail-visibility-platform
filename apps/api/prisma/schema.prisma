@@ -1833,6 +1833,17 @@ model directory_listings_list {
   @@index([business_name(ops: raw("gin_trgm_ops"))], map: "idx_dll_business_name_trgm", type: Gin)
 }
 
+model directory_market_centroids {
+  market_key String   @id @db.VarChar(200)
+  city       String   @db.VarChar(120)
+  state      String?  @db.VarChar(60)
+  latitude   Float
+  longitude  Float
+  source     String   @default("geocode") @db.VarChar(30)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  updated_at DateTime @default(now()) @db.Timestamptz(6)
+}
+
 model directory_mv_refresh_log {
   id                   Int       @id @default(autoincrement())
   view_name            String

@@ -3543,6 +3543,28 @@ View the seed at Settings → Directory → Presence Seeds.`,
       WHERE tenant_id = ${tenantId}
         AND listing_origin IN ('directory_seed', 'public_suggestion', 'owner_submitted', 'owner_request', 'chain_spawn')
     `;
+
+    // Pin the newly-claimed listing — suggestion-path seeds can reach claim
+    // without coordinates, and every geo-aware read (distance sort, market
+    // radius, map) silently demotes a NULL-geo row. Fill-only (never
+    // overwrites) and fire-and-forget — a geocode failure must not block
+    // the claim.
+    void (async () => {
+      try {
+        const { geocodeListingIfMissing } = await import('../lib/geocode-listing');
+        const listingRows = await prisma.$queryRaw<{ id: string }[]>`
+          SELECT id FROM directory_listings_list WHERE tenant_id = ${tenantId}
+        `;
+        for (const row of listingRows) {
+          await geocodeListingIfMissing(row.id);
+        }
+      } catch (err: any) {
+        logger.warn('DirectoryClaimService — post-claim geocode failed', undefined, {
+          tenantId,
+          error: { name: err?.name || 'Error', message: err?.message || String(err) },
+        });
+      }
+    })();
   }
 
   /**

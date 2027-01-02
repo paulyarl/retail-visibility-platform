@@ -10,10 +10,16 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import express from 'express';
 import request from 'supertest';
 
-const { poolQuery } = vi.hoisted(() => ({ poolQuery: vi.fn() }));
+const { poolQuery, resolveMarketCentroid } = vi.hoisted(() => ({
+  poolQuery: vi.fn(),
+  resolveMarketCentroid: vi.fn(async () => null),
+}));
 
 vi.mock('../utils/db-pool', () => ({
   getDirectPool: () => ({ query: poolQuery }),
+}));
+vi.mock('../lib/market-centroid', () => ({
+  resolveMarketCentroid,
 }));
 vi.mock('../services/TenantSingletonService', () => ({
   default: { getTenantSlug: vi.fn(async () => 'store-slug') },
@@ -136,5 +142,67 @@ describe('GET /api/directory/mv/search open-now', () => {
       Number(m[1]),
     );
     expect(Math.max(...placeholders)).toBeLessThanOrEqual(listingsParams.length);
+  });
+});
+
+describe('GET /api/directory/mv/search market union + sort', () => {
+  beforeEach(() => {
+    poolQuery.mockImplementation(async (sql: string) => {
+      if (isCountQuery(sql)) return { rows: [{ count: '2' }] };
+      if (isOpenNowQuery(sql)) return { rows: [] };
+      return { rows: LISTINGS };
+    });
+    resolveMarketCentroid.mockResolvedValue(null);
+  });
+
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('unions the exact city match with a radius arm when the centroid resolves', async () => {
+    resolveMarketCentroid.mockResolvedValue({ lat: 42.73, lng: -84.55 });
+
+    const res = await request(buildApp()).get(
+      '/api/directory/mv/search?city=Lansing&state=MI&sort=rating',
+    );
+
+    expect(res.status).toBe(200);
+    expect(resolveMarketCentroid).toHaveBeenCalledWith('Lansing', 'MI');
+    const [listingsSql, listingsParams] = poolQuery.mock.calls.find(
+      ([sql]) => isListingsQuery(sql),
+    )!;
+    expect(listingsSql).toContain('LOWER(dll.city) = LOWER($1::text)');
+    expect(listingsSql).toContain('3959 * acos');
+    // [city, centroidLat, centroidLng, radiusMiles, state, limit, offset]
+    expect(listingsParams).toEqual(['Lansing', 42.73, -84.55, 25, 'MI', 12, 0]);
+  });
+
+  it('degrades to the exact city match when no centroid resolves', async () => {
+    const res = await request(buildApp()).get(
+      '/api/directory/mv/search?city=Lansing',
+    );
+
+    expect(res.status).toBe(200);
+    const [listingsSql, listingsParams] = poolQuery.mock.calls.find(
+      ([sql]) => isListingsQuery(sql),
+    )!;
+    expect(listingsSql).toContain('LOWER(dll.city) = LOWER($1::text)');
+    expect(listingsSql).not.toContain('acos');
+    expect(listingsParams).toEqual(['Lansing', 12, 0]);
+  });
+
+  it('applies non-distance sorts on the outer query, not the dedupe order', async () => {
+    const res = await request(buildApp()).get(
+      '/api/directory/mv/search?sort=newest',
+    );
+
+    expect(res.status).toBe(200);
+    const [listingsSql] = poolQuery.mock.calls.find(
+      ([sql]) => isListingsQuery(sql),
+    )!;
+    // The inner ORDER BY only picks the DISTINCT ON survivor — the page
+    // order is the ORDER BY after the closing `) sub`.
+    const outerSql = listingsSql.slice(listingsSql.lastIndexOf(') sub'));
+    expect(outerSql).toContain('ORDER BY created_at DESC');
   });
 });

@@ -11,8 +11,16 @@ import { getDirectPool } from '../utils/db-pool';
 import tenantSingletonService from '../services/TenantSingletonService';
 import { logger } from '../logger';
 import { computeStoreStatus } from '../lib/hours-utils';
+import { resolveMarketCentroid } from '../lib/market-centroid';
 
 const router = Router();
+
+/**
+ * Radius of the market union — a ?city= search matches the municipality
+ * exactly plus geocoded listings in neighboring municipalities within this
+ * distance of the market centroid ('Lansing' reaches 'East Lansing').
+ */
+const MARKET_RADIUS_MILES = 25;
 
 // NEW: Activity score calculation utility
 function calculateActivityScore(lastUpdated: string, firstAdded: string): number {
@@ -178,11 +186,34 @@ router.get('/search', async (req: Request, res: Response) => {
       paramIndex += 5;
     }
 
-    // Location filters — case-insensitive exact match on city / state
+    // Location filters — the city arm is a market union: the exact
+    // (case-insensitive) municipality match keeps every row filed under the
+    // city itself, and when the market centroid resolves, geocoded listings
+    // in neighboring municipalities inside MARKET_RADIUS_MILES join too. A
+    // centroid miss degrades to the exact match. The state filter below
+    // stays independent — an explicit state still constrains the union.
     if (city && typeof city === 'string') {
-      conditions.push(`LOWER(dll.city) = LOWER($${paramIndex}::text)`);
-      params.push(city);
-      paramIndex++;
+      const centroid = await resolveMarketCentroid(
+        city,
+        typeof state === 'string' ? state : null,
+      );
+      if (centroid) {
+        conditions.push(`(
+          LOWER(dll.city) = LOWER($${paramIndex}::text)
+          OR (dll.latitude IS NOT NULL AND dll.longitude IS NOT NULL
+              AND 3959 * acos(LEAST(1.0, GREATEST(-1.0,
+                cos(radians($${paramIndex + 1}::float8)) * cos(radians(dll.latitude)) *
+                cos(radians(dll.longitude) - radians($${paramIndex + 2}::float8)) +
+                sin(radians($${paramIndex + 1}::float8)) * sin(radians(dll.latitude))
+              ))) <= $${paramIndex + 3}::float8)
+        )`);
+        params.push(city, centroid.lat, centroid.lng, MARKET_RADIUS_MILES);
+        paramIndex += 4;
+      } else {
+        conditions.push(`LOWER(dll.city) = LOWER($${paramIndex}::text)`);
+        params.push(city);
+        paramIndex++;
+      }
     }
     if (state && typeof state === 'string') {
       conditions.push(`LOWER(dll.state) = LOWER($${paramIndex}::text)`);
@@ -321,13 +352,16 @@ router.get('/search', async (req: Request, res: Response) => {
           WHERE ${conditions.join(' AND ')}
         ) sub
         WHERE rn = 1
-        ORDER BY distance_km ASC NULLS LAST
+        ORDER BY ${orderByClause}
         ${pagingClause}
       `;
     } else {
-      // For other sorting, use DISTINCT ON as before
+      // For other sorting, DISTINCT ON picks each tenant's best listing and
+      // the outer query applies the requested order — the inner ORDER BY
+      // only decides which row survives the dedupe, it is not the page order.
       listingsQuery = `
-        SELECT DISTINCT ON (dll.tenant_id)
+        SELECT * FROM (
+          SELECT DISTINCT ON (dll.tenant_id)
           dll.tenant_id as id,
           dll.tenant_id,
           dll.business_name,
@@ -384,8 +418,10 @@ router.get('/search', async (req: Request, res: Response) => {
             AND directory_category_id IS NOT NULL
           GROUP BY tenant_id
         ) real_counts ON dll.tenant_id = real_counts.tenant_id
-        WHERE ${conditions.join(' AND ')}
-        ORDER BY dll.tenant_id, dll.rating_avg DESC NULLS LAST, dll.rating_count DESC
+          WHERE ${conditions.join(' AND ')}
+          ORDER BY dll.tenant_id, dll.rating_avg DESC NULLS LAST, dll.rating_count DESC
+        ) sub
+        ORDER BY ${orderByClause}
         ${pagingClause}
       `;
     }
