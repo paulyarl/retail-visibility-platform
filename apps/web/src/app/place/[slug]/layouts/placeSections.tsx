@@ -165,13 +165,21 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
             </a>
           )}
           {c.showsHours && (
-            <a
-              href="#store-hours"
+            // Button, not an anchor — the section scroll is JS anyway (same
+            // pattern as the directory entry Hours pill), and an href would
+            // echo the full current URL + #store-hours in the status bar.
+            // replaceState keeps the deep-link affordance.
+            <button
+              type="button"
+              onClick={() => {
+                document.getElementById('store-hours')?.scrollIntoView({ behavior: 'smooth' });
+                history.replaceState(null, '', '#store-hours');
+              }}
               className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/30 font-medium text-white/90 hover:text-white transition-colors"
             >
               <Clock className="w-4 h-4" />
               Hours
-            </a>
+            </button>
           )}
         </div>
       )}
