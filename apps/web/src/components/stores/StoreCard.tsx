@@ -323,7 +323,7 @@ export function StoreCard({
                 {/* Hours badge hangs as a sign in the header band. */}
               </div>
             )}
-            <HoursStatusMessage status={hoursStatus} className="mt-1" />
+            <HoursStatusMessage status={hoursStatus} className="mt-1" wrap />
 
             {/* Description */}
             {store.description && (
@@ -485,7 +485,7 @@ export function StoreCard({
                     )}
                   </div>
 
-                  <HoursStatusMessage status={hoursStatus} className="mt-1" />
+                  <HoursStatusMessage status={hoursStatus} className="mt-1" wrap />
 
                   {/* Popular Categories */}
                   {categories.length > 0 && (

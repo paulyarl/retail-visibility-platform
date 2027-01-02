@@ -43,7 +43,7 @@ export default function SuggestBusinessCta({
       </p>
       <Link
         href={href}
-        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white dark:bg-neutral-800 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-900 hover:bg-blue-50 dark:hover:bg-blue-900/20 font-medium text-sm transition-colors"
+        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white dark:bg-neutral-800 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-900 hover:bg-blue-50 dark:hover:bg-blue-900/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:bg-blue-100 dark:active:bg-blue-900/40 font-medium text-sm motion-safe:transition-colors"
       >
         <Lightbulb className="w-4 h-4" />
         Suggest a business

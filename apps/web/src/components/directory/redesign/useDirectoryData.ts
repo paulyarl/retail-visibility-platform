@@ -20,6 +20,11 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { useDirectoryStores } from '@/hooks/useDirectoryStores';
 import { directoryService } from '@/services/DirectorySingletonService';
 import type { DirectoryCategory } from '@/services/DirectorySingletonService';
+import { recommendationsService } from '@/services/RecommendationsSingletonService';
+import placesBrowsePublicService, {
+  type CategoryEnrichmentResponse,
+} from '@/services/PlacesBrowsePublicService';
+import type { DirectoryShelfIndexEntry } from '@/lib/directory-shelves';
 import { externalApiService } from '@/services/ExternalApiService';
 import { trackBehaviorClient } from '@/utils/behaviorTracking';
 import { useActiveFeatured } from '@/hooks/useActiveFeatured';
@@ -246,6 +251,13 @@ export function useDirectoryData(): DirectoryData {
   const [userLocation, setUserLocation] =
     useState<DirectoryUserLocation | null>(null);
 
+  // --- Category enrichment packet (only while ?category= filters the view) ---
+  const [categoryEnrichment, setCategoryEnrichment] =
+    useState<CategoryEnrichmentResponse | null>(null);
+  const [categoryShelfIndex, setCategoryShelfIndex] = useState<
+    DirectoryShelfIndexEntry[]
+  >([]);
+
   // --- UI state ---
   const [viewMode, setViewModeState] = useState<DirectoryViewMode>('grid');
   const [pageSize, setPageSizeState] = useState(24);
@@ -355,6 +367,39 @@ export function useDirectoryData(): DirectoryData {
     fetchFilters();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // --- Category enrichment packet ---
+  // While ?category= filters the view, resolve the market packet the same way
+  // the canonical category page does: the visitor's resolved city packet when
+  // one exists (the city lane of the rollout), national '__all__' as the floor.
+  useEffect(() => {
+    if (!activeCategory) {
+      setCategoryEnrichment(null);
+      return;
+    }
+    let cancelled = false;
+    const city = userLocation?.city;
+    const state = userLocation?.state;
+    const hasResolvedMarket =
+      !!city && !!state && city !== 'Unknown' && state !== 'Unknown';
+
+    (async () => {
+      const [national, mv, local] = await Promise.all([
+        placesBrowsePublicService.getCategoryEnrichment(activeCategory, '__all__'),
+        recommendationsService.getDirectoryMVCategories(),
+        hasResolvedMarket
+          ? placesBrowsePublicService.getCategoryEnrichment(activeCategory, city, state)
+          : Promise.resolve(null),
+      ]);
+      if (cancelled) return;
+      setCategoryShelfIndex(mv?.categories ?? []);
+      setCategoryEnrichment(local ?? national);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeCategory, userLocation?.city, userLocation?.state]);
 
   // --- Track search behavior (once per unique search) ---
   useEffect(() => {
@@ -468,6 +513,8 @@ export function useDirectoryData(): DirectoryData {
     activeSort,
     hasLocation,
     hasActiveQuery,
+    categoryEnrichment,
+    categoryShelfIndex,
     activeFeatured: activeFeatured ?? undefined,
     setViewMode,
     setPageSize,

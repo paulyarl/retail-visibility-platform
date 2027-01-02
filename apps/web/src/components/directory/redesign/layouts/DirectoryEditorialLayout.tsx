@@ -29,6 +29,11 @@ import PromotedStoresCarousel from '@/components/directory/PromotedStoresCarouse
 import LastViewed from '@/components/directory/LastViewed';
 import { ProductSingletonProvider } from '@/providers/data/ProductSingleton';
 import { StoreSingletonProvider } from '@/providers/data/StoreSingleton';
+import {
+  CategoryEnrichmentIntro,
+  CategoryEnrichmentBand,
+  hasCategoryEnrichmentBand,
+} from '@/components/directory/CategoryEnrichmentSections';
 import type { DirectoryLayoutProps } from '../types';
 
 export default function DirectoryEditorialLayout({ data }: DirectoryLayoutProps) {
@@ -156,6 +161,15 @@ export default function DirectoryEditorialLayout({ data }: DirectoryLayoutProps)
           </div>
         )}
 
+        {/* Category packet intro — the filtered view IS the category shelf,
+            so it emits the same enrichment copy as the category page. */}
+        {data.activeCategory && (
+          <CategoryEnrichmentIntro
+            enrichment={data.categoryEnrichment}
+            className="mb-6"
+          />
+        )}
+
         {/* Results grid — 2-up large cards */}
         <section>
           <h2 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100 mb-6">
@@ -190,6 +204,17 @@ export default function DirectoryEditorialLayout({ data }: DirectoryLayoutProps)
             </div>
           )}
         </section>
+
+        {/* Category packet band — About / Shopper Guide / FAQ / taxonomy. */}
+        {data.activeCategory && hasCategoryEnrichmentBand(data.categoryEnrichment) && (
+          <div className="mt-12 border-t border-neutral-200 dark:border-neutral-800 pt-10">
+            <CategoryEnrichmentBand
+              enrichment={data.categoryEnrichment}
+              categoryName={data.categoryEnrichment?.market?.categoryName}
+              shelfIndex={data.categoryShelfIndex}
+            />
+          </div>
+        )}
 
         {/* More discovery sections */}
         {showDiscoverySections && (

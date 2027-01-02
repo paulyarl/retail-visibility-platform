@@ -59,18 +59,17 @@ export default async function CategoryViewPage({ params, searchParams }: PagePro
   const resolvedParams = await params;
   const resolvedSearchParams = await searchParams;
 
-  // Server-render the market intel teaser for SEO (§12.3/§11.5). This is the
-  // national (city-agnostic) category view, so the teaser is '__all__'-scoped.
-  let marketIntelTeaser = null;
-  try {
-    marketIntelTeaser = await marketIntelSurfaceService.getCategoryTeaser(
-      resolvedParams.categorySlug,
-      '__all__',
-      null,
-    );
-  } catch {
-    // Degrade gracefully — sidebar just won't render.
-  }
+  // Server-render the market intel teaser for SEO (§12.3/§11.5) + the
+  // '__all__' enrichment packet (spec R1) so the lede/band land in the SSR
+  // HTML. The service's 5-min cache shares the call with generateMetadata.
+  const [marketIntelTeaser, initialEnrichment] = await Promise.all([
+    marketIntelSurfaceService
+      .getCategoryTeaser(resolvedParams.categorySlug, '__all__', null)
+      .catch(() => null),
+    placesBrowsePublicService
+      .getCategoryEnrichment(resolvedParams.categorySlug, '__all__')
+      .catch(() => null),
+  ]);
 
   return (
     <Suspense
@@ -89,6 +88,7 @@ export default async function CategoryViewPage({ params, searchParams }: PagePro
         categorySlug={resolvedParams.categorySlug}
         searchParams={resolvedSearchParams}
         marketIntelTeaser={marketIntelTeaser}
+        initialEnrichment={initialEnrichment}
       />
     </Suspense>
   );

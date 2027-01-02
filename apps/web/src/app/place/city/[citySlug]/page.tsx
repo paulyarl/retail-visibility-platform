@@ -11,6 +11,7 @@ import SuggestBusinessCta from '@/components/directory/SuggestBusinessCta';
 import { PoweredByFooter } from '@/components/PoweredByFooter';
 import { stripStaleBusinessCount } from '@/lib/strip-stale-business-count';
 import { parsePlaceCitySlug } from '@/utils/slug';
+import { Info } from 'lucide-react';
 import { platformOrigin } from '@/lib/storefront-routing';
 import PlaceProductsProofStrip from '@/app/place/PlaceProductsProofStrip';
 import type { DirectoryProductItem } from '@/app/directory/products/seo';
@@ -178,6 +179,27 @@ export default async function PlaceCityPage({ params }: { params: Promise<{ city
           shelfIndex={shelfIndex?.categories ?? []}
         />
       )}
+
+      {/* Listings disclosure — after the guide band, before the CTAs
+          (spec R9; moved out of the client so it's SSR too). */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-6">
+          <div className="flex items-start gap-3">
+            <Info className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
+            <div>
+              <h3 className="text-sm font-semibold text-blue-900 dark:text-blue-200 mb-1">
+                About These Listings
+              </h3>
+              <p className="text-sm text-blue-700 dark:text-blue-300">
+                Places listed here are assembled from public information such as address,
+                phone, and publicly available business data. They are not claimed profiles.
+                If you own one of these businesses, you can claim the listing for free and
+                correct the details from your dashboard.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
 
       {/* Footer CTAs — sit directly above the platform footer. */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-2 gap-6">

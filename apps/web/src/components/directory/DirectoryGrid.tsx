@@ -2,6 +2,7 @@
 
 import { StoreList, StoreData } from '@/components/stores';
 import { LinkType } from '../stores/StoreCard';
+import ShelfPagination from '@/components/directory/ShelfPagination';
 import type { DirectoryShelfIndexEntry } from '@/lib/directory-shelves';
 
 
@@ -133,59 +134,15 @@ export default function DirectoryGrid({
         shelfIndex={shelfIndex}
       />
 
-      {/* Pagination */}
-      {pagination && pagination.totalPages > 1 && (
-        <div className="mt-8 flex items-center justify-center gap-2">
-          {/* Previous Button */}
-          {pagination.page > 1 && (
-            <a
-              href={`${baseUrl}${categorySlug ? `/${categorySlug}` : ''}?page=${pagination.page - 1}`}
-              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
-            >
-              Previous
-            </a>
-          )}
-
-          {/* Page Numbers */}
-          <div className="flex items-center gap-1">
-            {Array.from({ length: Math.min(5, pagination.totalPages) }, (_, i) => {
-              let pageNum: number;
-              if (pagination.totalPages <= 5) {
-                pageNum = i + 1;
-              } else if (pagination.page <= 3) {
-                pageNum = i + 1;
-              } else if (pagination.page >= pagination.totalPages - 2) {
-                pageNum = pagination.totalPages - 4 + i;
-              } else {
-                pageNum = pagination.page - 2 + i;
-              }
-              
-              return (
-                <a
-                  key={pageNum}
-                  href={`${baseUrl}${categorySlug ? `/${categorySlug}` : ''}?page=${pageNum}`}
-                  className={`px-4 py-2 text-sm font-medium rounded-lg ${
-                    pageNum === pagination.page
-                      ? 'bg-blue-600 text-white'
-                      : 'text-gray-700 bg-white border border-gray-300 hover:bg-gray-50'
-                  }`}
-                >
-                  {pageNum}
-                </a>
-              );
-            })}
-          </div>
-
-          {/* Next Button */}
-          {pagination.page < pagination.totalPages && (
-            <a
-              href={`${baseUrl}${categorySlug ? `/${categorySlug}` : ''}?page=${pagination.page + 1}`}
-              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
-            >
-              Next
-            </a>
-          )}
-        </div>
+      {/* Pagination — the shared compact form (spec R6). */}
+      {pagination && (
+        <ShelfPagination
+          page={pagination.page}
+          totalPages={pagination.totalPages}
+          hrefForPage={(p) =>
+            `${baseUrl}${categorySlug ? `/${categorySlug}` : ''}?page=${p}`
+          }
+        />
       )}
     </>
   );

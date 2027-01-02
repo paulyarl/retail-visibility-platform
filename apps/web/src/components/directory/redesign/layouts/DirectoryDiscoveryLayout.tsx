@@ -31,6 +31,11 @@ import LastViewed from '@/components/directory/LastViewed';
 import { ProductSingletonProvider } from '@/providers/data/ProductSingleton';
 import { StoreSingletonProvider } from '@/providers/data/StoreSingleton';
 import { usePlatformUrl } from '@/components/storefront/StorefrontUrlContext';
+import {
+  CategoryEnrichmentIntro,
+  CategoryEnrichmentBand,
+  hasCategoryEnrichmentBand,
+} from '@/components/directory/CategoryEnrichmentSections';
 import type { DirectoryLayoutProps } from '../types';
 
 export default function DirectoryDiscoveryLayout({ data }: DirectoryLayoutProps) {
@@ -103,6 +108,16 @@ export default function DirectoryDiscoveryLayout({ data }: DirectoryLayoutProps)
           />
 
           <div className="flex-1 min-w-0">
+            {/* Category packet intro — the filtered view IS the category
+                shelf, so it emits the same enrichment copy as the canonical
+                category page. */}
+            {data.activeCategory && (
+              <CategoryEnrichmentIntro
+                enrichment={data.categoryEnrichment}
+                className="mb-6"
+              />
+            )}
+
             {/* Results */}
             <StoreResults
               stores={data.stores}
@@ -134,6 +149,17 @@ export default function DirectoryDiscoveryLayout({ data }: DirectoryLayoutProps)
             )}
           </div>
         </div>
+
+        {/* Category packet band — About / Shopper Guide / FAQ / taxonomy. */}
+        {data.activeCategory && hasCategoryEnrichmentBand(data.categoryEnrichment) && (
+          <div className="mt-12 border-t border-neutral-200 dark:border-neutral-800 pt-10">
+            <CategoryEnrichmentBand
+              enrichment={data.categoryEnrichment}
+              categoryName={data.categoryEnrichment?.market?.categoryName}
+              shelfIndex={data.categoryShelfIndex}
+            />
+          </div>
+        )}
 
         {/* Discovery sections — only when no active query/filter */}
         {showDiscoverySections && (

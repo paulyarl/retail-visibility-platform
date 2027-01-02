@@ -12,13 +12,14 @@ import {
   ArrowLeft,
   ArrowRight,
   ChevronRight,
-  Info,
   ShoppingBasket,
 } from 'lucide-react';
 import { PublicApiSingleton } from '@/providers/base/PublicApiSingleton';
 import { buildShelfSections } from './place-city-shelves';
 import { MarketIntelSurfaceSidebar } from '@/components/place/MarketIntelSurfaceSidebar';
 import { MarketIntelBanner } from '@/components/place/MarketIntelBanner';
+import ShelfToolbar from '@/components/directory/ShelfToolbar';
+import ShelfPagination from '@/components/directory/ShelfPagination';
 import LocationBrowseTracker from '@/components/tracking/LocationBrowseTracker';
 import { reportShelfListingClick } from '@/services/DirectoryPresencePublicService';
 import type { CityMarketIntelTeaser } from '@/services/MarketIntelSurfaceService';
@@ -94,7 +95,7 @@ class PlacesCityService extends PublicApiSingleton {
 
 const DirectoryMapGoogle = dynamic(() => import('@/components/directory/DirectoryMapGoogle'), {
   ssr: false,
-  loading: () => <div className="w-full h-[500px] bg-neutral-100 rounded-xl flex items-center justify-center text-sm text-neutral-500">Loading map...</div>,
+  loading: () => <div className="w-full h-[500px] bg-neutral-100 rounded-xl flex items-center justify-center text-sm text-neutral-500">Loading map…</div>,
 });
 
 const cityService = PlacesCityService.getInstance();
@@ -152,18 +153,18 @@ export default function PlaceCityClient({ citySlug: citySlugProp, marketIntelTea
   if (loading) {
     return (
       <div className="min-h-screen bg-neutral-50 flex items-center justify-center">
-        <p className="text-neutral-500">Loading...</p>
+        <p className="text-neutral-500">Loading…</p>
       </div>
     );
   }
 
   if (!data) {
     return (
-      <div className="min-h-screen bg-neutral-50 flex items-center justify-center">
+      <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900 flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-neutral-900 mb-2">No Places Found</h1>
-          <p className="text-neutral-600 mb-4">We don&apos;t have any listings in this city yet.</p>
-          <Link href="/place" className="text-blue-600 hover:underline">← Browse all places</Link>
+          <h2 className="text-2xl font-bold text-neutral-900 dark:text-neutral-100 mb-2">No Places Found</h2>
+          <p className="text-neutral-600 dark:text-neutral-400 mb-4">We don&apos;t have any listings in this city yet.</p>
+          <Link href="/place" className="text-blue-600 dark:text-blue-400 hover:underline">← Browse all places</Link>
         </div>
       </div>
     );
@@ -183,9 +184,16 @@ export default function PlaceCityClient({ citySlug: citySlugProp, marketIntelTea
   // Canonical parity — the scoped shelf's <link rel=canonical> carries state;
   // the shelf links here must match it (SHELF_TRAFFIC_GROWTH_SPEC P2).
   const marketQs = `?city=${encodeURIComponent(data.city)}${data.state ? `&state=${encodeURIComponent(data.state)}` : ''}`;
+  // Pagination links stay crawlable and preserve the live sort/view params
+  // (spec R6) — the toolbar's updateParam still clears page on changes.
+  const hrefForPage = (p: number) => {
+    const sp = new URLSearchParams(searchParams.toString());
+    sp.set('page', String(p));
+    return `/place/city/${citySlug}?${sp.toString()}`;
+  };
 
   return (
-    <div className="min-h-screen bg-neutral-50">
+    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900">
       {/* Seed city shelf browse event (Layer 2 surface: 'place') — mirrors
           /directory/location's LocationBrowseTracker. */}
       <LocationBrowseTracker
@@ -197,70 +205,75 @@ export default function PlaceCityClient({ citySlug: citySlugProp, marketIntelTea
         filterSignature={sort}
       />
 
+      {/* Toolbar — the shelf's own controls, already URL-scoped (spec R3). */}
+      {data.total > 0 && (
+        <ShelfToolbar containerClass="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <span className="text-sm text-neutral-500 dark:text-neutral-400">Sort:</span>
+            <select
+              value={sort}
+              onChange={(e) => updateParam('sort', e.target.value)}
+              className="px-3 py-2 min-h-11 border border-neutral-400 dark:border-neutral-600 rounded-lg text-sm bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            >
+              <option value="name">Name (A-Z)</option>
+              <option value="recent">Recently Added</option>
+              <option value="snap">SNAP/EBT First</option>
+            </select>
+          </div>
+          <div className="ml-auto inline-flex rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 p-0.5">
+            <button
+              type="button"
+              onClick={() => updateParam('view', '')}
+              aria-pressed={viewMode === 'list'}
+              className={`inline-flex min-h-11 items-center gap-1.5 px-3 rounded-md text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:opacity-80 motion-safe:transition-colors ${
+                viewMode === 'list'
+                  ? 'bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900'
+                  : 'text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100'
+              }`}
+            >
+              <List className="w-4 h-4" />
+              Shelves
+            </button>
+            <button
+              type="button"
+              onClick={() => updateParam('view', 'map')}
+              aria-pressed={viewMode === 'map'}
+              className={`inline-flex min-h-11 items-center gap-1.5 px-3 rounded-md text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:opacity-80 motion-safe:transition-colors ${
+                viewMode === 'map'
+                  ? 'bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900'
+                  : 'text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100'
+              }`}
+            >
+              <Map className="w-4 h-4" />
+              Product Map
+            </button>
+          </div>
+        </ShelfToolbar>
+      )}
+
       {/* Listings */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         {data.total === 0 ? (
           <div className="text-center py-16">
-            <h2 className="text-xl font-semibold text-neutral-900 mb-2">
+            <h2 className="text-xl font-semibold text-neutral-900 dark:text-neutral-100 mb-2">
               No Places in {locationName} Yet
             </h2>
-            <p className="text-neutral-600 mb-6">
+            <p className="text-neutral-600 dark:text-neutral-400 mb-6">
               We don&apos;t have any published listings in this city yet.
             </p>
-            <Link href="/place" className="inline-flex items-center text-blue-600 hover:text-blue-700 font-medium">
+            <Link href="/place" className="inline-flex items-center text-blue-600 hover:text-blue-700 dark:hover:text-blue-400 font-medium">
               <ArrowLeft className="w-4 h-4 mr-1" />
               Browse all places
             </Link>
           </div>
         ) : (
           <>
-            {/* Sort & View Toggle */}
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-              <div className="flex items-center gap-3">
-                <span className="text-sm text-neutral-500">Sort:</span>
-                <select
-                  value={sort}
-                  onChange={(e) => updateParam('sort', e.target.value)}
-                  className="px-3 py-2 border border-neutral-300 rounded-lg text-sm bg-white"
-                >
-                  <option value="name">Name (A-Z)</option>
-                  <option value="recent">Recently Added</option>
-                  <option value="snap">SNAP/EBT First</option>
-                </select>
-              </div>
-              <div className="inline-flex rounded-lg border border-neutral-300 bg-white p-0.5">
-                <button
-                  type="button"
-                  onClick={() => updateParam('view', '')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                    viewMode === 'list'
-                      ? 'bg-neutral-900 text-white'
-                      : 'text-neutral-600 hover:text-neutral-900'
-                  }`}
-                >
-                  <List className="w-4 h-4" />
-                  Shelves
-                </button>
-                <button
-                  type="button"
-                  onClick={() => updateParam('view', 'map')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                    viewMode === 'map'
-                      ? 'bg-neutral-900 text-white'
-                      : 'text-neutral-600 hover:text-neutral-900'
-                  }`}
-                >
-                  <Map className="w-4 h-4" />
-                  Product Map
-                </button>
-              </div>
-            </div>
 
             {viewMode === 'map' ? (
               <div className="mb-10 space-y-4">
                 <div className="rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-950 flex flex-wrap items-center justify-between gap-2">
                   <span>
-                    Stores in {data.city} project products directly on this map. Claim your listing free — its 5 product slots put your items here, and connecting Clover POS or your catalog syncs the whole shelf.
+                    Stores in {data.city} project products directly on this map. Claim your listing free. Its 5 product slots put your items here, and connecting Clover POS or your catalog syncs the whole shelf.
                   </span>
                   <Link href="/place/about" className="font-semibold text-violet-700 hover:underline whitespace-nowrap">
                     See how it works
@@ -373,48 +386,12 @@ export default function PlaceCityClient({ citySlug: citySlugProp, marketIntelTea
               ))}
             </div>
 
-            {/* Info banner */}
-            <div className="mt-12 bg-blue-50 border border-blue-200 rounded-xl p-6">
-              <div className="flex items-start gap-3">
-                <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                <div>
-                  <h3 className="text-sm font-semibold text-blue-900 mb-1">
-                    About These Listings
-                  </h3>
-                  <p className="text-sm text-blue-700">
-                    Places listed here are assembled from public information such as address,
-                    phone, and publicly available business data. They are not claimed profiles.
-                    If you own one of these businesses, you can claim the listing for free and
-                    correct the details from your dashboard.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Pagination */}
-            {data.totalPages > 1 && (
-              <div className="flex items-center justify-center gap-2 mt-8">
-                {page > 1 && (
-                  <button
-                    onClick={() => updateParam('page', String(page - 1))}
-                    className="px-3 py-2 border border-neutral-300 rounded-lg text-sm hover:bg-neutral-50"
-                  >
-                    Previous
-                  </button>
-                )}
-                <span className="text-sm text-neutral-600">
-                  Page {page} of {data.totalPages}
-                </span>
-                {page < data.totalPages && (
-                  <button
-                    onClick={() => updateParam('page', String(page + 1))}
-                    className="px-3 py-2 border border-neutral-300 rounded-lg text-sm hover:bg-neutral-50"
-                  >
-                    Next
-                  </button>
-                )}
-              </div>
-            )}
+            {/* Pagination — crawlable links, shared compact form (spec R6). */}
+            <ShelfPagination
+              page={page}
+              totalPages={data.totalPages}
+              hrefForPage={hrefForPage}
+            />
               </>
             )}
           </>
@@ -490,7 +467,7 @@ function CityPlaceCard({ place, citySlug }: { place: PlaceResult; citySlug: stri
       </div>
 
       {/* Status message — bottom of the card */}
-      <HoursStatusMessage status={hoursStatus} className="mt-3" />
+      <HoursStatusMessage status={hoursStatus} className="mt-3" wrap />
     </Link>
   );
 }

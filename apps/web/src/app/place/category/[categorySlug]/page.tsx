@@ -164,13 +164,26 @@ export default async function PlaceCategoryPage({ params, searchParams }: PagePr
   // Server-render the market intel teaser for SEO (§11.5).
   const city = resolvedSearchParams.city ?? '__all__';
   const state = resolvedSearchParams.state ?? null;
-  const [marketIntelTeaser, placesResult, proofProducts] = await Promise.all([
+  const [marketIntelTeaser, placesResult, initialEnrichment, proofProducts] = await Promise.all([
     marketIntelSurfaceService
       .getCategoryTeaser(resolvedParams.categorySlug, city, state)
       .catch(() => null),
     // First page of the shelf — server-rendered detail links (spec §4.4.1).
     placesBrowsePublicService
       .getPlacesByCategory(resolvedParams.categorySlug, resolvedSearchParams.city)
+      .catch(() => null),
+    // The market's enrichment packet (spec R1) — lede + band land in SSR
+    // HTML. Same cached call generateMetadata makes for this route+params.
+    placesBrowsePublicService
+      .getCategoryEnrichment(resolvedParams.categorySlug, city, state ?? undefined)
+      .then((packet) =>
+        packet ||
+        (resolvedSearchParams.city
+          ? placesBrowsePublicService
+              .getCategoryEnrichment(resolvedParams.categorySlug, resolvedSearchParams.city)
+              .catch(() => null)
+          : null),
+      )
       .catch(() => null),
     // Category-scoped projection proof — [] on failure, the strip renders nothing.
     fetchMergedCategoryProofProducts(
@@ -198,6 +211,7 @@ export default async function PlaceCategoryPage({ params, searchParams }: PagePr
         state={resolvedSearchParams.state}
         marketIntelTeaser={marketIntelTeaser}
         initialPlaces={initialPlaces}
+        initialEnrichment={initialEnrichment}
         proofProducts={proofProducts}
       />
     </Suspense>

@@ -76,7 +76,7 @@ export function MarketIntelSurfaceSidebar({
       {/* Toggle tab */}
       <button
         onClick={() => setOpen(!open)}
-        className="fixed right-0 top-1/2 -translate-y-1/2 z-40 bg-blue-600 text-white rounded-l-lg px-2 py-4 shadow-lg hover:bg-blue-700 transition-colors"
+        className="fixed right-0 top-1/2 -translate-y-1/2 z-40 bg-blue-600 text-white rounded-l-lg px-2 py-4 shadow-lg hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:bg-blue-800 motion-safe:transition-colors"
         aria-label={open ? 'Close Market Intel' : 'Open Market Intel'}
       >
         {open ? <ChevronRight className="w-5 h-5" /> : <ChevronLeft className="w-5 h-5" />}

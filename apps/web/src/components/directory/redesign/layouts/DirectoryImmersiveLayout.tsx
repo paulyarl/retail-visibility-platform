@@ -28,6 +28,11 @@ import { ActiveFeaturedSection } from '../ActiveFeaturedSection';
 import PromotedStoresCarousel from '@/components/directory/PromotedStoresCarousel';
 import LastViewed from '@/components/directory/LastViewed';
 import { ProductSingletonProvider } from '@/providers/data/ProductSingleton';
+import {
+  CategoryEnrichmentIntro,
+  CategoryEnrichmentBand,
+  hasCategoryEnrichmentBand,
+} from '@/components/directory/CategoryEnrichmentSections';
 import type { DirectoryLayoutProps } from '../types';
 
 const DirectoryMapGoogle = dynamic(
@@ -134,6 +139,15 @@ export default function DirectoryImmersiveLayout({ data }: DirectoryLayoutProps)
           } flex-col lg:w-[40%] xl:w-[38%] shrink-0`}
         >
           <div className="flex-1 overflow-y-auto lg:max-h-[calc(100vh-140px)] space-y-3 pr-1">
+            {/* Category packet intro — the filtered view IS the category
+                shelf, so it emits the same enrichment copy as the category
+                page. Inside the scroll column so it doesn't eat map height. */}
+            {data.activeCategory && (
+              <CategoryEnrichmentIntro
+                enrichment={data.categoryEnrichment}
+              />
+            )}
+
             <StoreResults
               stores={data.stores}
               loading={data.loading}
@@ -180,6 +194,20 @@ export default function DirectoryImmersiveLayout({ data }: DirectoryLayoutProps)
           </div>
         </div>
       </div>
+
+      {/* Category packet band — About / Shopper Guide / FAQ / taxonomy,
+          full width below the split view. */}
+      {data.activeCategory && hasCategoryEnrichmentBand(data.categoryEnrichment) && (
+        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-8">
+          <div className="border-t border-neutral-200 dark:border-neutral-800 pt-10">
+            <CategoryEnrichmentBand
+              enrichment={data.categoryEnrichment}
+              categoryName={data.categoryEnrichment?.market?.categoryName}
+              shelfIndex={data.categoryShelfIndex}
+            />
+          </div>
+        </div>
+      )}
 
       {/* Random featured products — merchant visibility */}
       <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-8 space-y-12">

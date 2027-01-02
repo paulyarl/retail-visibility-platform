@@ -43,7 +43,7 @@ export default function AddBusinessCta({
       </p>
       <Link
         href={href}
-        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm transition-colors"
+        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:bg-blue-800 text-white font-medium text-sm motion-safe:transition-colors"
       >
         <Building2 className="w-4 h-4" />
         Add your business

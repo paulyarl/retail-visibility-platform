@@ -5,6 +5,10 @@ import { resolveStatusVisual, type StoreStatus } from '@/lib/store-status';
 interface HoursStatusMessageProps {
   status: { status?: StoreStatus['status'] | null; label?: string; occasion?: StoreStatus['occasion'] } | null | undefined;
   className?: string;
+  /** Wrap the label to two lines instead of truncating — shelf cards pass
+   *  this so the message never ellipsizes (CATEGORY_PAGE_LAYOUT_-
+   *  RESTRUCTURE_SPEC.md R5). */
+  wrap?: boolean;
 }
 
 // Mantine color names in STATUS_CONFIG/OCCASION_CONFIG → subtle tailwind tints.
@@ -34,7 +38,7 @@ const TONE_DEFAULT =
  * single-line truncation keep the message inside card chrome; the full
  * text stays on the title tooltip.
  */
-export function HoursStatusMessage({ status, className = '' }: HoursStatusMessageProps) {
+export function HoursStatusMessage({ status, className = '', wrap = false }: HoursStatusMessageProps) {
   const label = status?.label;
   if (!status?.status || !label) return null;
 
@@ -52,7 +56,7 @@ export function HoursStatusMessage({ status, className = '' }: HoursStatusMessag
             {visual.config.emoji}
           </span>
         )}
-        <span className="truncate">{label}</span>
+        <span className={wrap ? 'line-clamp-2' : 'truncate'}>{label}</span>
       </span>
     </span>
   );

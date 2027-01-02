@@ -28,7 +28,12 @@ import type { CategoryMarketIntelTeaser } from '@/services/MarketIntelSurfaceSer
 import { reportShelfListingClick } from '@/services/DirectoryPresencePublicService';
 import PlaceProductsProofStrip from '@/app/place/PlaceProductsProofStrip';
 import type { DirectoryProductItem } from '@/app/directory/products/seo';
-import { resolveShelfForLabel, shelfHrefFor } from '@/lib/place-shelves';
+import ShelfHero from '@/components/directory/ShelfHero';
+import {
+  CategoryEnrichmentIntro,
+  CategoryEnrichmentBand,
+  hasCategoryEnrichmentBand,
+} from '@/components/directory/CategoryEnrichmentSections';
 import { getPlaceCityShelfUrl } from '@/utils/slug';
 import { useStoreStatus } from '@/hooks/useStoreStatus';
 import HoursStatusBadge from '@/components/storefront/HoursStatusBadge';
@@ -42,6 +47,9 @@ interface PlaceCategoryClientProps {
   marketIntelTeaser?: CategoryMarketIntelTeaser | null;
   /** Server-rendered first page of the shelf — spec §4.4.1. */
   initialPlaces?: PlaceListing[] | null;
+  /** Server-passed enrichment packet (spec R1) — the lede + band are in SSR
+      HTML; the client fetch is only a fallback when it's absent. */
+  initialEnrichment?: CategoryEnrichmentResponse | null;
   /** Category-scoped live product projection proof — server-fetched. */
   proofProducts?: DirectoryProductItem[];
 }
@@ -59,10 +67,13 @@ export default function PlaceCategoryClient({
   state,
   marketIntelTeaser,
   initialPlaces,
+  initialEnrichment,
   proofProducts,
 }: PlaceCategoryClientProps) {
   const [places, setPlaces] = useState<PlaceListing[]>(initialPlaces ?? []);
-  const [enrichment, setEnrichment] = useState<CategoryEnrichmentResponse | null>(null);
+  const [enrichment, setEnrichment] = useState<CategoryEnrichmentResponse | null>(
+    initialEnrichment ?? null,
+  );
   const [shelfIndex, setShelfIndex] = useState<PlaceCategory[]>([]);
   const [loading, setLoading] = useState(!initialPlaces);
   const [error, setError] = useState<string | null>(null);
@@ -81,8 +92,11 @@ export default function PlaceCategoryClient({
           needsPlaces
             ? placesBrowsePublicService.getPlacesByCategory(categorySlug, city)
             : Promise.resolve(null),
-          // No city → national category view; fetch the '__all__' packet.
-          placesBrowsePublicService.getCategoryEnrichment(categorySlug, city ?? '__all__', state),
+          // No city → national category view; fetch the '__all__' packet —
+          // skipped when the server already passed it (initialEnrichment).
+          initialEnrichment
+            ? Promise.resolve(null)
+            : placesBrowsePublicService.getCategoryEnrichment(categorySlug, city ?? '__all__', state),
           // Live shelf index — resolves taxonomy labels to real shelves with
           // canonical slugs + per-market listing counts.
           placesBrowsePublicService.getCategories(),
@@ -92,7 +106,8 @@ export default function PlaceCategoryClient({
         } else if (needsPlaces) {
           setError('Failed to load places.');
         }
-        setEnrichment(enrichmentData);
+        if (enrichmentData) setEnrichment(enrichmentData);
+        else if (initialEnrichment) setEnrichment(initialEnrichment);
         setShelfIndex(shelfData?.categories ?? []);
       } catch {
         if (needsPlaces) setError('Failed to load places.');
@@ -101,12 +116,12 @@ export default function PlaceCategoryClient({
       }
     };
     fetchData();
-  }, [categorySlug, city, state, initialPlaces]);
+  }, [categorySlug, city, state, initialPlaces, initialEnrichment]);
 
   if (loading) {
     return (
       <div className="min-h-screen bg-neutral-50 dark:bg-neutral-900 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <div className="motion-safe:animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
       </div>
     );
   }
@@ -130,10 +145,6 @@ export default function PlaceCategoryClient({
     }
   }
   const cities = Object.entries(cityCounts).sort((a, b) => b[1] - a[1]);
-
-  // Taxonomy label → live shelf for this market (see lib/place-shelves).
-  const shelfForLabel = (label: string) => resolveShelfForLabel(label, city, state, shelfIndex);
-  const shelfHref = (slug: string) => shelfHrefFor(slug, city, state);
 
   const jsonLd = enrichment
     ? {
@@ -166,72 +177,50 @@ export default function PlaceCategoryClient({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       )}
-      {/* Header */}
-      <div className="bg-white dark:bg-neutral-800 border-b border-neutral-200 dark:border-neutral-700">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-          {/* Breadcrumb */}
-          <div className="flex items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400 mb-4">
+      {/* Hero — compact band: breadcrumb + H1 + one meta line + clamped
+          lede; the city chips + city-shelf hop stay (spec R1/R3). */}
+      <ShelfHero
+        containerClass="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8"
+        breadcrumb={
+          <>
             <Link href="/directory" className="hover:text-neutral-700 dark:hover:text-neutral-200">
               Directory
             </Link>
-            <span>/</span>
+            <span aria-hidden="true">/</span>
             <Link href="/place" className="hover:text-neutral-700 dark:hover:text-neutral-200">
               Places
             </Link>
-            <span>/</span>
+            <span aria-hidden="true">/</span>
             <span className="text-neutral-900 dark:text-neutral-100 font-medium">
               {categoryName}
             </span>
+          </>
+        }
+        icon={
+          <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
+            <Store className="w-5 h-5 text-blue-600 dark:text-blue-400" />
           </div>
+        }
+        title={categoryName}
+        meta={`${places.length} ${places.length === 1 ? 'place' : 'places'} listed${city ? ` in ${city}` : ''}`}
+        action={
+          <Link
+            href="/place"
+            className="inline-flex items-center text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200"
+          >
+            <ArrowLeft className="w-4 h-4 mr-1" />
+            All categories
+          </Link>
+        }
+      >
+        <CategoryEnrichmentIntro enrichment={enrichment} className="mt-4" />
 
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
-                <Store className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-              </div>
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-neutral-100">
-                  {categoryName}
-                </h1>
-                <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1">
-                  {places.length} {places.length === 1 ? 'place' : 'places'} listed
-                  {city ? ` in ${city}` : ''}
-                </p>
-              </div>
-            </div>
-            <Link
-              href="/place"
-              className="inline-flex items-center text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200"
-            >
-              <ArrowLeft className="w-4 h-4 mr-1" />
-              All categories
-            </Link>
-          </div>
-
-          {/* Page intro — held in its own panel so the shelf copy reads as a
-              distinct block rather than trailing the title. */}
-          {(enrichment?.bodyCopy || enrichment?.effective?.description) && (
-            <div className="mt-6 max-w-3xl rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900/40 p-5 sm:p-6">
-              <p className="text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 mb-2">
-                Overview
-              </p>
-              <p className="text-neutral-700 dark:text-neutral-300 leading-relaxed whitespace-pre-line">
-                {enrichment?.bodyCopy ?? enrichment?.effective?.description}
-              </p>
-              {enrichment?.effective?.synonyms && enrichment.effective.synonyms.length > 0 && (
-                <p className="mt-3 pt-3 border-t border-neutral-200 dark:border-neutral-700 text-sm text-neutral-500 dark:text-neutral-400">
-                  Related: {enrichment.effective.synonyms.join(', ')}
-                </p>
-              )}
-            </div>
-          )}
-
-          {/* City filter chips */}
-          {cities.length > 1 && (
+        {/* City filter chips — market navigation, stays in the hero (spec R3) */}
+        {cities.length > 1 && (
             <div className="mt-6 flex flex-wrap gap-2">
               <Link
                 href={`/place/category/${categorySlug}`}
-                className={`inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-full transition-colors ${
+                className={`inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 motion-safe:transition-colors ${
                   !city
                     ? 'bg-blue-600 text-white'
                     : 'bg-neutral-100 dark:bg-neutral-700 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-600'
@@ -246,7 +235,7 @@ export default function PlaceCategoryClient({
                   <Link
                     key={cityName}
                     href={`/place/category/${categorySlug}?city=${encodeURIComponent(cityName)}${stateQs}`}
-                    className={`inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-full transition-colors ${
+                    className={`inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:bg-neutral-300 dark:active:bg-neutral-500 motion-safe:transition-colors ${
                       city === cityName
                         ? 'bg-blue-600 text-white'
                         : 'bg-neutral-100 dark:bg-neutral-700 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-600'
@@ -274,8 +263,7 @@ export default function PlaceCategoryClient({
               </Link>
             </div>
           )}
-        </div>
-      </div>
+      </ShelfHero>
 
       {/* Places list */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -287,7 +275,7 @@ export default function PlaceCategoryClient({
               {city ? ` in ${city}` : ''}
             </h2>
             <p className="text-neutral-600 dark:text-neutral-400 mb-6">
-              We don't have any published listings in this category yet.
+              We don’t have any published listings in this category yet.
             </p>
             <Link
               href="/place"
@@ -298,7 +286,7 @@ export default function PlaceCategoryClient({
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {places.map((place) => (
               <PlaceCard
                 key={place.id}
@@ -307,18 +295,6 @@ export default function PlaceCategoryClient({
                 shelfRef={`place/category/${categorySlug}`}
               />
             ))}
-          </div>
-        )}
-
-        {/* Square banner slot (300x250) — in-feed placement at the end of the
-            listing grid, before the listings disclosure. */}
-        {places.length > 0 && (
-          <div className="mt-10 flex justify-center">
-            <MarketIntelBanner
-              variant="square"
-              surfaceType="category"
-              teaser={marketIntelTeaser}
-            />
           </div>
         )}
 
@@ -333,9 +309,27 @@ export default function PlaceCategoryClient({
             />
           </div>
         )}
+      </div>
 
-        {/* Info banner */}
-        <div className="mt-12 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-6">
+      {/* Guide band — the shared 2-col render path (spec R7). */}
+      {hasCategoryEnrichmentBand(enrichment) && (
+        <div className="bg-white dark:bg-neutral-900 border-t border-neutral-200 dark:border-neutral-800">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+            <CategoryEnrichmentBand
+              enrichment={enrichment}
+              categoryName={categoryName}
+              shelfIndex={shelfIndex}
+              shelfMode="place"
+              city={city}
+              state={state}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Info banner — after the guide band, before the CTAs (spec R9). */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-6">
           <div className="flex items-start gap-3">
             <Info className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
             <div>
@@ -353,129 +347,15 @@ export default function PlaceCategoryClient({
         </div>
       </div>
 
-      {/* Enrichment Content: About + Shopper Guide + Hierarchy + FAQ */}
-      {(enrichment?.shopperGuide ||
-        enrichment?.context?.category_overview ||
-        (enrichment?.context?.sub_categories && enrichment.context.sub_categories.length > 0) ||
-        (enrichment?.context?.adjacent_categories && enrichment.context.adjacent_categories.length > 0) ||
-        (enrichment?.faq && enrichment.faq.length > 0)) && (
-        <div className="bg-neutral-50 dark:bg-neutral-900 border-t border-neutral-200 dark:border-neutral-800">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
-            {/* About this category */}
-            {enrichment?.context?.category_overview && (
-              <section className="max-w-3xl rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 p-5 sm:p-6">
-                <h2 className="text-lg font-semibold text-neutral-900 dark:text-white mb-3">
-                  About {categoryName}
-                </h2>
-                <p className="text-neutral-700 dark:text-neutral-300 leading-relaxed whitespace-pre-line">
-                  {enrichment.context.category_overview}
-                </p>
-              </section>
-            )}
-
-            {/* Shopper Guide */}
-            {enrichment?.shopperGuide && (
-              <section className="max-w-3xl rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 p-5 sm:p-6">
-                <h2 className="text-lg font-semibold text-neutral-900 dark:text-white mb-3">
-                  What to Look For
-                </h2>
-                <p className="text-neutral-700 dark:text-neutral-300 leading-relaxed whitespace-pre-line">
-                  {enrichment.shopperGuide}
-                </p>
-              </section>
-            )}
-
-            {/* FAQ */}
-            {enrichment?.faq && enrichment.faq.length > 0 && (
-              <section className="max-w-3xl rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 p-5 sm:p-6">
-                <h2 className="text-lg font-semibold text-neutral-900 dark:text-white mb-1">
-                  Frequently Asked Questions
-                </h2>
-                <div className="divide-y divide-neutral-200 dark:divide-neutral-700">
-                  {enrichment.faq.map((item, idx) => (
-                    <div key={idx} className="py-4 last:pb-0">
-                      <h3 className="font-semibold text-neutral-900 dark:text-white mb-1">{item.question}</h3>
-                      <p className="text-neutral-700 dark:text-neutral-300 text-sm leading-relaxed">{item.answer}</p>
-                    </div>
-                  ))}
-                </div>
-                {/* FAQ Schema */}
-                <script
-                  type="application/ld+json"
-                  dangerouslySetInnerHTML={{
-                    __html: JSON.stringify({
-                      '@context': 'https://schema.org',
-                      '@type': 'FAQPage',
-                      mainEntity: enrichment.faq.map((item) => ({
-                        '@type': 'Question',
-                        name: item.question,
-                        acceptedAnswer: {
-                          '@type': 'Answer',
-                          text: item.answer,
-                        },
-                      })),
-                    }),
-                  }}
-                />
-              </section>
-            )}
-
-            {/* Sub-categories */}
-            {enrichment?.context?.sub_categories && enrichment.context.sub_categories.length > 0 && (
-              <section className="max-w-3xl rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 p-5 sm:p-6">
-                <h2 className="text-lg font-semibold text-neutral-900 dark:text-white mb-3">
-                  Browse {categoryName} by Type
-                </h2>
-                <div className="flex flex-wrap gap-2">
-                  {enrichment.context.sub_categories.map((sub) => (
-                    <ShelfChip key={sub} label={sub} shelf={shelfForLabel(sub)} hrefFor={shelfHref} />
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* Related categories */}
-            {enrichment?.context?.adjacent_categories && enrichment.context.adjacent_categories.length > 0 && (
-              <section className="max-w-3xl rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 p-5 sm:p-6">
-                <h2 className="text-lg font-semibold text-neutral-900 dark:text-white mb-3">
-                  Related Categories
-                </h2>
-                <div className="flex flex-wrap gap-2">
-                  {enrichment.context.adjacent_categories.map((adj) => (
-                    <ShelfChip key={adj} label={adj} shelf={shelfForLabel(adj)} hrefFor={shelfHref} />
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* Secondary categories — overlapping shelves this category is filed under */}
-            {enrichment?.effective?.secondaryCategories && enrichment.effective.secondaryCategories.length > 0 && (
-              <section className="max-w-3xl rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 p-5 sm:p-6">
-                <h2 className="text-lg font-semibold text-neutral-900 dark:text-white mb-3">
-                  Also Filed Under
-                </h2>
-                <div className="flex flex-wrap gap-2">
-                  {enrichment.effective.secondaryCategories.map((label) => (
-                    <ShelfChip key={label} label={label} shelf={shelfForLabel(label)} hrefFor={shelfHref} />
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* Super categories — broader parent shelves */}
-            {enrichment?.context?.super_categories && enrichment.context.super_categories.length > 0 && (
-              <section className="max-w-3xl rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 p-5 sm:p-6">
-                <h2 className="text-lg font-semibold text-neutral-900 dark:text-white mb-3">
-                  Broader Categories
-                </h2>
-                <div className="flex flex-wrap gap-2">
-                  {enrichment.context.super_categories.map((label) => (
-                    <ShelfChip key={label} label={label} shelf={shelfForLabel(label)} hrefFor={shelfHref} />
-                  ))}
-                </div>
-              </section>
-            )}
-          </div>
+      {/* Square banner (300x250) — below the disclosure at every breakpoint;
+          the place shelf carries no tall rail (spec R8). */}
+      {places.length > 0 && (
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 flex justify-center">
+          <MarketIntelBanner
+            variant="square"
+            surfaceType="category"
+            teaser={marketIntelTeaser}
+          />
         </div>
       )}
 
@@ -506,44 +386,6 @@ export default function PlaceCategoryClient({
 }
 
 // ====================
-// ShelfChip — taxonomy label that links to its live shelf when one exists
-// ====================
-
-function ShelfChip({
-  label,
-  shelf,
-  hrefFor,
-}: {
-  label: string;
-  shelf: { slug: string; count: number } | null;
-  hrefFor: (slug: string) => string;
-}) {
-  const base =
-    'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium border';
-
-  // Cold chip — label doesn't resolve to a live shelf in this market.
-  if (!shelf) {
-    return (
-      <span className={`${base} border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900/40 text-neutral-500 dark:text-neutral-400`}>
-        {label}
-      </span>
-    );
-  }
-
-  // Hot chip — links to a live shelf, styled as the platform's link-chip
-  // vocabulary so the tap target is visible at a glance.
-  return (
-    <Link
-      href={hrefFor(shelf.slug)}
-      className={`${base} border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 hover:bg-blue-100 hover:border-blue-300 dark:hover:bg-blue-900/50 dark:hover:border-blue-700 transition-colors`}
-    >
-      {label}
-      <span className="text-xs font-semibold text-blue-500 dark:text-blue-400">{shelf.count}</span>
-    </Link>
-  );
-}
-
-// ====================
 // PlaceCard — compact card for category browse pages
 // ====================
 
@@ -569,7 +411,7 @@ function PlaceCard({
   const entryHref = `/${place.listingOrigin === 'claimed' ? 'directory' : 'place'}/${place.slug}?shelf=${encodeURIComponent(shelfRef)}`;
 
   return (
-    <div className="relative bg-white dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 overflow-hidden hover:shadow-md transition-shadow h-full flex flex-col">
+    <div className="relative bg-white dark:bg-neutral-800 rounded-xl border border-neutral-200 dark:border-neutral-700 overflow-hidden hover:shadow-md motion-safe:transition-shadow h-full flex flex-col">
       {/* Logo — no empty media slab when the seed has no image. */}
       {place.logoUrl && (
         <div className="h-32 bg-gradient-to-br from-blue-50 to-neutral-100 dark:from-blue-900/20 dark:to-neutral-700 flex items-center justify-center">
@@ -657,7 +499,7 @@ function PlaceCard({
         </div>
 
         {/* Status message — bottom of the card, above the actions */}
-        <HoursStatusMessage status={hoursStatus} className="mt-4" />
+        <HoursStatusMessage status={hoursStatus} className="mt-4" wrap />
 
         {/* Actions — mt-auto pins the row to the card bottom so CTAs align
             across the grid row regardless of content above. */}
@@ -665,7 +507,7 @@ function PlaceCard({
           <Link
             href={entryHref}
             onClick={() => reportShelfListingClick(shelfRef)}
-            className="inline-flex items-center rounded-none border border-neutral-800 dark:border-neutral-600 bg-white dark:bg-neutral-900 px-3 py-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 shadow-[2px_3px_0_0_rgba(0,0,0,0.14)] hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors"
+            className="inline-flex items-center rounded-none border border-neutral-800 dark:border-neutral-600 bg-white dark:bg-neutral-900 px-3 py-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 shadow-[2px_3px_0_0_rgba(0,0,0,0.14)] hover:bg-neutral-50 dark:hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:bg-neutral-100 dark:active:bg-neutral-700 motion-safe:transition-colors"
           >
             View details
             <ArrowRight className="w-4 h-4 ml-1" />

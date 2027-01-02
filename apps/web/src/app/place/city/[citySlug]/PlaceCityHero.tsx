@@ -3,16 +3,17 @@ import { MapPin, ArrowLeft } from 'lucide-react';
 import type { LocationEnrichmentResponse, PlaceCategory } from '@/services/PlacesBrowsePublicService';
 import { stripStaleBusinessCount } from '@/lib/strip-stale-business-count';
 import { resolveShelfForLabel, shelfHrefFor } from '@/lib/place-shelves';
+import ShelfHero from '@/components/directory/ShelfHero';
+import { LocationEnrichmentIntro } from '@/components/directory/LocationEnrichmentSections';
 
 /**
- * Server-rendered seed city shelf hero — breadcrumb, title, listing count, the
- * location packet's narrative overview, and the top-category chips.
+ * Server-rendered seed city shelf hero — breadcrumb, title, listing count,
+ * the location packet's narrative as a clamped lede, and the top-category
+ * chips (the location pair's market navigation — spec R1/R2).
  *
- * Rendered by page.tsx OUTSIDE the client's loading gate so the packet copy is
- * crawler-visible without waiting for the listings fetch (same contract as
- * PlaceCityEnrichmentContent). The overview leads with `bodyCopy` — the same
- * "About {city}" prose /directory/location renders — and falls back to the
- * shorter `effective.description` only when no narrative was composed.
+ * Rendered by page.tsx OUTSIDE the client's loading gate so the packet copy
+ * is crawler-visible without waiting for the listings fetch (same contract
+ * as PlaceCityEnrichmentContent).
  */
 export default function PlaceCityHero({
   citySlug,
@@ -32,17 +33,6 @@ export default function PlaceCityHero({
   shelfIndex?: PlaceCategory[];
 }) {
   const locationName = state ? `${city}, ${state}` : city;
-  // Legacy packets carry a baked listing count that goes stale (see the helper)
-  // — the live count renders below the title instead.
-  const packetNarrative = enrichment?.bodyCopy && !enrichment.bodyCopy.includes('Browse top categories:')
-    ? enrichment.bodyCopy
-    : null;
-  const overview = stripStaleBusinessCount(
-    packetNarrative ||
-      (enrichment
-        ? `Discover local businesses in ${locationName}, assembled from public information and organized by category so you can choose where to shop.`
-        : null),
-  );
   const topCategories = enrichment?.topCategories ?? [];
 
   const jsonLd = enrichment
@@ -56,59 +46,59 @@ export default function PlaceCityHero({
     : null;
 
   return (
-    <div className="bg-white border-b border-neutral-200">
+    <>
       {jsonLd && (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       )}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="flex items-center gap-2 text-sm text-neutral-500 mb-4">
-          <Link href="/directory" className="hover:text-neutral-700">Directory</Link>
-          <span>/</span>
-          <Link href="/place" className="hover:text-neutral-700">Places</Link>
-          <span>/</span>
-          <span className="text-neutral-900 font-medium">{locationName}</span>
-        </div>
-
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
-              <MapPin className="w-5 h-5 text-blue-600" />
-            </div>
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900">
-                Places in {locationName}
-              </h1>
-              {total > 0 && (
-                <p className="text-sm text-neutral-600 mt-1">
-                  {total} business{total !== 1 ? 'es' : ''} listed from public information
-                </p>
-              )}
-            </div>
+      <ShelfHero
+        containerClass="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8"
+        breadcrumb={
+          <>
+            <Link href="/directory" className="hover:text-neutral-700 dark:hover:text-neutral-200">
+              Directory
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/place" className="hover:text-neutral-700 dark:hover:text-neutral-200">
+              Places
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="text-neutral-900 dark:text-neutral-100 font-medium">{locationName}</span>
+          </>
+        }
+        icon={
+          <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
+            <MapPin className="w-5 h-5 text-blue-600 dark:text-blue-400" />
           </div>
+        }
+        title={`Places in ${locationName}`}
+        meta={
+          total > 0
+            ? `${total} business${total !== 1 ? 'es' : ''} listed from public information`
+            : undefined
+        }
+        action={
           <Link
             href="/place"
-            className="inline-flex items-center text-sm text-neutral-600 hover:text-neutral-900 flex-shrink-0"
+            className="inline-flex items-center text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 flex-shrink-0"
           >
             <ArrowLeft className="w-4 h-4 mr-1" />
             All places
           </Link>
-        </div>
-
-        {overview && (
-          <div className="mt-6 max-w-3xl rounded-xl border border-neutral-200 bg-neutral-50 p-5 sm:p-6">
-            <p className="text-[11px] font-semibold text-neutral-500 mb-2">
-              Overview
-            </p>
-            <p className="text-neutral-700 leading-relaxed whitespace-pre-line">{overview}</p>
-          </div>
-        )}
+        }
+      >
+        <LocationEnrichmentIntro
+          enrichment={enrichment}
+          city={city}
+          state={state}
+          className="mt-4"
+        />
 
         {topCategories.length > 0 && (
           <div className="mt-6">
-            <p className="text-sm text-neutral-500 mb-2">Top categories in {city}</p>
+            <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-2">Top categories in {city}</p>
             <div className="flex flex-wrap gap-2 max-w-3xl">
               {topCategories.slice(0, 8).map((category) => {
                 const shelf = resolveShelfForLabel(category, city, state ?? undefined, shelfIndex);
@@ -116,7 +106,7 @@ export default function PlaceCityHero({
                   return (
                     <span
                       key={category}
-                      className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700"
+                      className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300"
                     >
                       {category}
                     </span>
@@ -126,17 +116,17 @@ export default function PlaceCityHero({
                   <Link
                     key={category}
                     href={shelfHrefFor(shelf.slug, city, state ?? undefined)}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors"
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 active:bg-blue-100 dark:active:bg-blue-900/50 motion-safe:transition-colors"
                   >
                     {category}
-                    <span className="text-blue-400">{shelf.count}</span>
+                    <span className="text-blue-400 dark:text-blue-500">{shelf.count}</span>
                   </Link>
                 );
               })}
             </div>
           </div>
         )}
-      </div>
-    </div>
+      </ShelfHero>
+    </>
   );
 }

@@ -10,6 +10,8 @@
 
 import type { DirectoryStore, DirectoryCategory } from '@/services/DirectorySingletonService';
 import type { ActiveFeaturedResult } from '@/services/ActiveFeaturedService';
+import type { CategoryEnrichmentResponse } from '@/services/PlacesBrowsePublicService';
+import type { DirectoryShelfIndexEntry } from '@/lib/directory-shelves';
 export type { DirectoryCategory };
 
 // ---------------------------------------------------------------------------
@@ -143,6 +145,12 @@ export interface DirectoryData {
   activeSort: string;
   hasLocation: boolean;
   hasActiveQuery: boolean;
+
+  // Category enrichment packet — populated only while ?category= filters the
+  // view. City-scoped packet when the visitor's resolved market has one,
+  // national '__all__' otherwise. shelfIndex feeds the taxonomy hot-links.
+  categoryEnrichment: CategoryEnrichmentResponse | null;
+  categoryShelfIndex: DirectoryShelfIndexEntry[];
 
   // Active featured products (from ActiveFeaturedResolver)
   activeFeatured?: ActiveFeaturedResult;
