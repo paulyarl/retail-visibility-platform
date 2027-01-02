@@ -261,28 +261,37 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
       </div>
     ),
 
-  contact: (c) =>
-    c.showsContact && (
+  contact: (c) => {
+    if (!c.showsContact) return null;
+    const whatsappCtaNumber =
+      // WHATSAPP_PUBLIC_CTA_SPEC: place surfaces emit the CTA only for
+      // claimed/owner-controlled listings. /place redirects claimed
+      // listings to /directory — latent by design.
+      !isUnclaimedSeedListing(c.listing) && c.dirEntryOpts?.whatsappEnabled
+        ? (c.dirEntryOpts?.whatsappCtaNumber ?? null)
+        : null;
+    // P1-6: the address lives in the Location/map card — the Contact card
+    // carries contact methods only. When the map is hidden the address moves
+    // here instead of vanishing; when neither exists the card doesn't render
+    // at all rather than repeating the map or framing an empty card.
+    const addressHere = c.showsLocation ? '' : c.fullAddress;
+    const hasMethods = !!(c.listing.phone || c.listing.email || whatsappCtaNumber);
+    if (!hasMethods && !addressHere) return null;
+    return (
       <div id="contact" className="scroll-mt-24">
         <ContactInformationCollapsible
           tenant={c.listing}
-          fullAddress={c.showsLocation ? c.fullAddress : ''}
+          fullAddress={addressHere}
           initialExpanded={true}
           isRetailStore={true}
           onPhoneClick={c.trackCallClick}
           onEmailClick={c.trackEmailClick}
           onWhatsappClick={() => c.trackExternalClick('whatsapp')}
-          whatsappCtaNumber={
-            // WHATSAPP_PUBLIC_CTA_SPEC: place surfaces emit the CTA only for
-            // claimed/owner-controlled listings. /place redirects claimed
-            // listings to /directory — latent by design.
-            !isUnclaimedSeedListing(c.listing) && c.dirEntryOpts?.whatsappEnabled
-              ? (c.dirEntryOpts?.whatsappCtaNumber ?? null)
-              : null
-          }
+          whatsappCtaNumber={whatsappCtaNumber}
         />
       </div>
-    ),
+    );
+  },
 
   // The free-report square is folded into the consolidated Market Intel
   // module below the shopper content; it no longer interrupts the utility
