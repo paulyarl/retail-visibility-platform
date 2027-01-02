@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { ClipboardList } from 'lucide-react';
 import { BannerSlot, type BannerVariant } from './BannerSlot';
 import { generateQrDataUrl, type PersistedQrStyle, type QrEngineOptions } from '@/lib/qr-engine';
 import { platformSettingsService } from '@/services/PlatformSettingsSingletonService';
@@ -249,7 +250,7 @@ export function MarketIntelBanner({
     <BannerSlot variant={variant} label="From VisibleShelf" className={className}>
       <div className="flex h-full w-full flex-col p-4">
         <div className="mb-2 flex items-center gap-2">
-          <span className="text-lg" aria-hidden>📋</span>
+          <ClipboardList className="h-4 w-4 text-neutral-700" aria-hidden />
           <h3 className="text-sm font-semibold text-neutral-900">{promo.reportTitle}</h3>
         </div>
 

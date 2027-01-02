@@ -305,7 +305,7 @@ export const PLACE_SECTION_RENDERERS: Record<string, (c: PlaceSectionCtx, props?
                   className="text-blue-600 hover:underline font-medium">
                   Claim your free listing
                 </a>{' '}
-                to add your hours — open, closed, and holiday hours then show here and on every card where shoppers browse.
+                to add your hours. Open, closed, and holiday hours then show here and on every card where shoppers browse.
               </p>
             )}
           </div>
